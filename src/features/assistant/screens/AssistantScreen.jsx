@@ -1,15 +1,18 @@
-import { Ionicons } from '@expo/vector-icons';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
+import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
 import { AssistantActionList } from '../components/AssistantActionList';
-import { AssistantComposer } from '../components/AssistantComposer';
-import { ASSISTANT_LEAD } from '../constants/assistantCopy';
+import { AssistantAskButton } from '../components/AssistantAskButton';
+import { ASSISTANT_INTRO } from '../constants/assistantCopy';
 
 export function AssistantScreen() {
   const { colors } = useTheme();
+  const navigation = useNavigation();
 
   const styles = useMemo(
     () =>
@@ -22,29 +25,30 @@ export function AssistantScreen() {
           paddingHorizontal: SCREEN_GUTTER,
           paddingTop: 16,
         },
-        leadRow: {
+        intro: {
           alignItems: 'center',
           flexDirection: 'row',
           marginBottom: 20,
           width: '100%',
         },
-        leadIcon: {
+        icon: {
           alignItems: 'center',
-          height: 22,
+          height: 24,
           justifyContent: 'center',
-          marginRight: 8,
-          width: 22,
+          marginRight: 10,
+          width: 24,
         },
-        leadCopy: {
+        introCopy: {
           flex: 1,
           justifyContent: 'center',
           minWidth: 0,
         },
-        lead: {
-          color: colors.textSecondary,
+        introText: {
+          color: colors.text,
           fontSize: 16,
           fontWeight: '500',
           letterSpacing: -0.2,
+          lineHeight: 22,
         },
         spacer: {
           flex: 1,
@@ -61,19 +65,19 @@ export function AssistantScreen() {
   return (
     <View style={styles.root}>
       <View style={styles.body}>
-        <View style={styles.leadRow}>
-          <View style={styles.leadIcon}>
-            <Ionicons color={colors.text} name="sparkles" size={16} />
+        <View style={styles.intro}>
+          <View accessibilityElementsHidden style={styles.icon}>
+            <MaterialCommunityIcons color={colors.text} name="robot-outline" size={22} />
           </View>
-          <View style={styles.leadCopy}>
-            <AppText style={styles.lead}>{ASSISTANT_LEAD}</AppText>
+          <View style={styles.introCopy}>
+            <AppText style={styles.introText}>{ASSISTANT_INTRO}</AppText>
           </View>
         </View>
         <AssistantActionList />
       </View>
       <View style={styles.spacer} />
       <View style={styles.composer}>
-        <AssistantComposer />
+        <AssistantAskButton onPress={() => navigation.navigate(ROUTES.ASSISTANT_CHAT)} />
       </View>
     </View>
   );

@@ -44,6 +44,10 @@ export const ROUTES = {
   REVIEWS: 'Reviews',
   /** More stack — owner assistant home. */
   ASSISTANT: 'Assistant',
+  /** More stack — one assistant action: who it reaches, the message, send. */
+  ASSISTANT_ACTION: 'AssistantAction',
+  /** More stack — ask the assistant in chat. */
+  ASSISTANT_CHAT: 'AssistantChat',
   /** More stack — maintenance enrollments inbox. */
   MAINTENANCE: 'Maintenance',
   /** More stack — single maintenance enrollment detail. */
@@ -132,6 +136,8 @@ export const PATHS = {
   QUOTE_DETAIL: '/quotes/detail',
   REVIEWS: '/reviews',
   ASSISTANT: '/assistant',
+  ASSISTANT_ACTION: '/assistant/action',
+  ASSISTANT_CHAT: '/assistant/chat',
   MAINTENANCE: '/maintenance',
   MAINTENANCE_DETAIL: '/maintenance/detail',
   TEAM: '/more/team',

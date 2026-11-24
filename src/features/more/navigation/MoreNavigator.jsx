@@ -35,7 +35,7 @@ import {
   PromoCodeDetailScreen,
   SaleDetailScreen,
 } from '../../marketing';
-import { AssistantScreen } from '../../assistant';
+import { AssistantActionScreen, AssistantChatScreen, AssistantScreen } from '../../assistant';
 import { ReviewsScreen } from '../../reviews';
 import { ExpensesScreen } from '../../expenses';
 import { InvoiceDetailScreen, InvoicesScreen } from '../../invoicing';
@@ -178,6 +178,24 @@ export function MoreNavigator() {
             name={ROUTES.ASSISTANT}
             options={{
               title: 'Assistant',
+              headerBackButtonDisplayMode: 'minimal',
+              headerBackTitleVisible: false,
+            }}
+          />
+          <Stack.Screen
+            component={AssistantChatScreen}
+            name={ROUTES.ASSISTANT_CHAT}
+            options={{
+              title: 'Chat',
+              headerBackButtonDisplayMode: 'minimal',
+              headerBackTitleVisible: false,
+            }}
+          />
+          <Stack.Screen
+            component={AssistantActionScreen}
+            name={ROUTES.ASSISTANT_ACTION}
+            options={{
+              title: '',
               headerBackButtonDisplayMode: 'minimal',
               headerBackTitleVisible: false,
             }}
