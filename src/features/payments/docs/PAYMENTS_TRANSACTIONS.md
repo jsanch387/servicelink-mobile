@@ -16,22 +16,23 @@ Payments → Transactions
   header:  Available $1,247.50
            On the way $320.00
   rows:    Lights                    +$38.54
-           Jordan Lee · Tap to pay
+           Tap to pay
            Signature Shine +1 more   +$189.00
-           Jordan Lee · Card
+           Card
            Payout                    $120.00
            Arrived
+  tap:     receipt — customer, paid with, date, Stripe fees, you receive, services
 ```
 
-| UI           | Field                                                                                   |
-| ------------ | --------------------------------------------------------------------------------------- |
-| Header       | Available hero (`availableCaption` + `availableLabel`) + On the way row                 |
-| Row title    | `title` — first service only. Smaller `+N more` from `extraCount` when `extraCount > 0` |
-| Row subtitle | `Customer · how they paid`. Method only when the name is missing                        |
-| Payout       | Title `Payout` + `statusLabel` (`Arrived`). Same two-line row. `subtitle` is empty      |
-| Day label    | `dateLabel` (grouped; painted as-is)                                                    |
-| Status       | `statusLabel` only when it is not `Paid`                                                |
-| Amount       | `amountLabel` — color from `tone`                                                       |
+| UI           | Field                                                                                        |
+| ------------ | -------------------------------------------------------------------------------------------- |
+| Header       | White card, black type. Available is the large figure. On the way is the row under the line. |
+| Row title    | `title` — first service only. Smaller `+N more` from `extraCount` when `extraCount > 0`      |
+| Row subtitle | How they paid (`Card`, `Tap to pay`, `Cash`). The customer name is on the receipt.           |
+| Payout       | Title `Payout` + `statusLabel` (`Arrived`). Same two-line row. `subtitle` is empty           |
+| Day label    | `dateLabel` (grouped; painted as-is)                                                         |
+| Status       | `statusLabel` only when it is not `Paid`                                                     |
+| Amount       | `amountLabel` — color from `tone`                                                            |
 
 | Field         | Rule                                                                                           |
 | ------------- | ---------------------------------------------------------------------------------------------- |

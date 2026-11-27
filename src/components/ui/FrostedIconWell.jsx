@@ -21,6 +21,8 @@ export function frostedSurfaceColors(isDark) {
  *   iconSize?: number;
  *   iconLibrary?: 'ionicons' | 'material-community';
  *   size?: number;
+ *   radius?: number;
+ *   bordered?: boolean;
  * }} props
  */
 export function FrostedIconWell({
@@ -29,11 +31,13 @@ export function FrostedIconWell({
   iconSize,
   iconLibrary = 'ionicons',
   size = FROSTED_ICON_WELL_SIZE,
+  radius: radiusProp,
+  bordered = true,
 }) {
   const { isDark } = useTheme();
   const Icon = iconLibrary === 'material-community' ? MaterialCommunityIcons : Ionicons;
   const glyphSize = iconSize ?? Math.round(size * (20 / FROSTED_ICON_WELL_SIZE));
-  const radius = Math.max(8, Math.round(size * (10 / FROSTED_ICON_WELL_SIZE)));
+  const radius = radiusProp ?? Math.max(8, Math.round(size * (10 / FROSTED_ICON_WELL_SIZE)));
 
   const styles = useMemo(
     () =>
@@ -42,13 +46,13 @@ export function FrostedIconWell({
           alignItems: 'center',
           ...frostedSurfaceColors(isDark),
           borderRadius: radius,
-          borderWidth: StyleSheet.hairlineWidth,
+          borderWidth: bordered ? StyleSheet.hairlineWidth : 0,
           height: size,
           justifyContent: 'center',
           width: size,
         },
       }),
-    [isDark, radius, size],
+    [bordered, isDark, radius, size],
   );
 
   return (

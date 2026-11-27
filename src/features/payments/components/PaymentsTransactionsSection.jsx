@@ -1,27 +1,18 @@
-import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, FrostedIconWell, LoadMoreLink } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
 import { usePaymentsTransactions } from '../hooks/usePaymentsTransactions';
 import { groupPaymentsTransactionsByDate } from '../utils/groupPaymentsTransactionsByDate';
 import { presentPaymentsTransactionRow } from '../utils/presentPaymentsTransactionRow';
 import { isGenericMultiJobTitle } from '../utils/splitPaymentsTransactionTitle';
+import { transactionRowIcon } from '../utils/transactionRowIcon';
+import { PaymentsTransactionDetailSheet } from './PaymentsTransactionDetailSheet';
 import { PaymentsTransactionsBalance } from './PaymentsTransactionsBalance';
 import { PaymentsTransactionsMessage } from './PaymentsTransactionsMessage';
 import { PaymentsTransactionsSkeleton } from './PaymentsTransactionsSkeleton';
 
-function rowIcon(item) {
-  if (item.kind === 'refund') return { icon: 'return-down-back' };
-  if (item.source === 'tap_to_pay') return { icon: 'phone-portrait' };
-  if (item.source === 'payment_link') return { icon: 'link' };
-  if (item.source === 'booking') return { icon: 'card' };
-  if (item.source === 'membership') return { icon: 'repeat' };
-  if (item.source === 'payout') return { icon: 'arrow-down-circle' };
-  if (item.source === 'cash') return { icon: 'cash-multiple', iconLibrary: 'material-community' };
-  if (item.source === 'payment_app') return { icon: 'wallet' };
-  if (item.source === 'other') return { icon: 'ellipse' };
-  return { icon: 'receipt' };
-}
+const ICON_WELL_RADIUS = 8;
 
 function rowIconColor(item, colors) {
   if (item.kind === 'refund' || item.tone === 'out') {
@@ -36,6 +27,7 @@ function rowIconColor(item, colors) {
 export function PaymentsTransactionsSection() {
   const { colors } = useTheme();
   const feed = usePaymentsTransactions();
+  const [selected, setSelected] = useState(null);
 
   const groups = useMemo(() => groupPaymentsTransactionsByDate(feed.items), [feed.items]);
 
@@ -62,6 +54,9 @@ export function PaymentsTransactionsSection() {
           fontSize: 13,
           fontWeight: '600',
           letterSpacing: -0.1,
+        },
+        rowPressed: {
+          opacity: 0.72,
         },
         row: {
           alignItems: 'center',
@@ -194,51 +189,69 @@ export function PaymentsTransactionsSection() {
                       ? styles.amountPayout
                       : styles.amountIn;
                 const presented = presentPaymentsTransactionRow(item);
-                const glyph = rowIcon(item);
+                const glyph = transactionRowIcon(item);
                 const primary = isGenericMultiJobTitle(presented.primary) ? '' : presented.primary;
                 const extraLabel = presented.extraLabel;
                 const subtitle = isGenericMultiJobTitle(presented.subtitle)
                   ? ''
                   : presented.subtitle;
+                const rowLabel = [primary, subtitle, item.amountLabel].filter(Boolean).join(', ');
                 return (
-                  <View key={item.id} style={styles.row}>
-                    <FrostedIconWell
-                      color={rowIconColor(item, colors)}
-                      icon={glyph.icon}
-                      iconLibrary={glyph.iconLibrary}
-                    />
-                    <View style={styles.copy}>
-                      {primary || extraLabel ? (
-                        <View style={styles.titleRow}>
-                          {primary ? (
-                            <View style={styles.titleCol}>
-                              <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.title}>
-                                {primary}
-                              </AppText>
+                  <Pressable
+                    key={item.id}
+                    accessibilityLabel={rowLabel}
+                    accessibilityRole="button"
+                    onPress={() => setSelected(item)}
+                  >
+                    {({ pressed }) => (
+                      <View style={[styles.row, pressed && styles.rowPressed]}>
+                        <FrostedIconWell
+                          bordered={false}
+                          color={rowIconColor(item, colors)}
+                          icon={glyph.icon}
+                          iconLibrary={glyph.iconLibrary}
+                          radius={ICON_WELL_RADIUS}
+                        />
+                        <View style={styles.copy}>
+                          {primary || extraLabel ? (
+                            <View style={styles.titleRow}>
+                              {primary ? (
+                                <View style={styles.titleCol}>
+                                  <AppText
+                                    ellipsizeMode="tail"
+                                    numberOfLines={1}
+                                    style={styles.title}
+                                  >
+                                    {primary}
+                                  </AppText>
+                                </View>
+                              ) : null}
+                              {extraLabel ? (
+                                <View style={styles.moreCol}>
+                                  <AppText numberOfLines={1} style={styles.more}>
+                                    {extraLabel}
+                                  </AppText>
+                                </View>
+                              ) : null}
                             </View>
                           ) : null}
-                          {extraLabel ? (
-                            <View style={styles.moreCol}>
-                              <AppText numberOfLines={1} style={styles.more}>
-                                {extraLabel}
-                              </AppText>
-                            </View>
+                          {subtitle ? (
+                            <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.subtitle}>
+                              {subtitle}
+                            </AppText>
                           ) : null}
                         </View>
-                      ) : null}
-                      {subtitle ? (
-                        <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.subtitle}>
-                          {subtitle}
-                        </AppText>
-                      ) : null}
-                    </View>
-                    <View style={styles.amountCol}>
-                      {item.amountLabel ? (
-                        <AppText style={amountStyle}>{item.amountLabel}</AppText>
-                      ) : null}
-                      {item.feeLabel ? <AppText style={styles.fee}>{item.feeLabel}</AppText> : null}
-                    </View>
-                  </View>
+                        <View style={styles.amountCol}>
+                          {item.amountLabel ? (
+                            <AppText style={amountStyle}>{item.amountLabel}</AppText>
+                          ) : null}
+                          {item.feeLabel ? (
+                            <AppText style={styles.fee}>{item.feeLabel}</AppText>
+                          ) : null}
+                        </View>
+                      </View>
+                    )}
+                  </Pressable>
                 );
               })}
             </View>
@@ -254,6 +267,12 @@ export function PaymentsTransactionsSection() {
           onPress={feed.fetchMore}
         />
       ) : null}
+
+      <PaymentsTransactionDetailSheet
+        item={selected}
+        visible={selected != null}
+        onRequestClose={() => setSelected(null)}
+      />
     </View>
   );
 }

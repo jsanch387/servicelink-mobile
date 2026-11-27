@@ -1,11 +1,14 @@
-import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText, FrostedCard, frostedSurfaceColors } from '../../../components/ui';
-import { FONT_FAMILIES, useTheme } from '../../../theme';
+import { AppText, FrostedCard } from '../../../components/ui';
+import { FONT_FAMILIES } from '../../../theme';
+
+const INK = '#000000';
+const INK_MUTED = 'rgba(0, 0, 0, 0.55)';
+const RULE = 'rgba(0, 0, 0, 0.12)';
 
 /**
  * Wallet-style Stripe balance: available is the hero, on the way sits underneath.
- * Card fill matches the frosted transaction icon wells.
+ * Solid white card with black type, inverted from the dark list.
  *
  * @param {{
  *   availableCaption: string;
@@ -20,65 +23,8 @@ export function PaymentsTransactionsBalance({
   pendingCaption,
   pendingLabel,
 }) {
-  const { colors, isDark } = useTheme();
-  const frost = frostedSurfaceColors(isDark);
-
-  const styles = useMemo(
-    () =>
-      StyleSheet.create({
-        hero: {
-          gap: 6,
-        },
-        caption: {
-          color: colors.textMuted,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 13,
-          fontWeight: '500',
-          letterSpacing: 0.2,
-        },
-        available: {
-          color: '#ffffff',
-          fontFamily: FONT_FAMILIES.bold,
-          fontSize: 34,
-          fontWeight: '700',
-          letterSpacing: -1.1,
-          lineHeight: 40,
-        },
-        pendingRow: {
-          alignItems: 'center',
-          borderTopColor: frost.borderColor,
-          borderTopWidth: StyleSheet.hairlineWidth,
-          flexDirection: 'row',
-          marginTop: 16,
-          paddingTop: 14,
-          width: '100%',
-        },
-        pendingLabelCol: {
-          flex: 1,
-          minWidth: 0,
-        },
-        pendingAmountCol: {
-          flexShrink: 0,
-        },
-        pendingCaption: {
-          color: colors.textMuted,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 14,
-          fontWeight: '500',
-        },
-        pendingValue: {
-          color: '#ffffff',
-          fontFamily: FONT_FAMILIES.bold,
-          fontSize: 15,
-          fontWeight: '700',
-          letterSpacing: -0.2,
-        },
-      }),
-    [colors, frost.borderColor],
-  );
-
   return (
-    <FrostedCard>
+    <FrostedCard style={styles.card}>
       <View style={styles.hero}>
         <AppText style={styles.caption}>{availableCaption}</AppText>
         <AppText style={styles.available}>{availableLabel}</AppText>
@@ -94,3 +40,56 @@ export function PaymentsTransactionsBalance({
     </FrostedCard>
   );
 }
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: '#ffffff',
+  },
+  hero: {
+    gap: 6,
+  },
+  caption: {
+    color: INK_MUTED,
+    fontFamily: FONT_FAMILIES.medium,
+    fontSize: 13,
+    fontWeight: '500',
+    letterSpacing: 0.2,
+  },
+  available: {
+    color: INK,
+    fontFamily: FONT_FAMILIES.bold,
+    fontSize: 34,
+    fontWeight: '700',
+    letterSpacing: -1.1,
+    lineHeight: 40,
+  },
+  pendingRow: {
+    alignItems: 'center',
+    borderTopColor: RULE,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    marginTop: 16,
+    paddingTop: 14,
+    width: '100%',
+  },
+  pendingLabelCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  pendingAmountCol: {
+    flexShrink: 0,
+  },
+  pendingCaption: {
+    color: INK_MUTED,
+    fontFamily: FONT_FAMILIES.medium,
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  pendingValue: {
+    color: INK,
+    fontFamily: FONT_FAMILIES.bold,
+    fontSize: 15,
+    fontWeight: '700',
+    letterSpacing: -0.2,
+  },
+});

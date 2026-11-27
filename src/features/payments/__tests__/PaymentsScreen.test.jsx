@@ -432,7 +432,8 @@ describe('PaymentsScreen', () => {
     fireEvent.press(screen.getByLabelText('Transactions'));
     expect(screen.getByTestId('payments-transactions')).toBeTruthy();
     expect(screen.getByText('Lights')).toBeTruthy();
-    expect(screen.getByText('Jordan Lee · Tap to pay')).toBeTruthy();
+    expect(screen.getByText('Tap to pay')).toBeTruthy();
+    expect(screen.queryByText('Jordan Lee')).toBeNull();
     expect(screen.getByText('+$38.54')).toBeTruthy();
   });
 

@@ -1,7 +1,7 @@
 import { presentPaymentsTransactionRow } from '../utils/presentPaymentsTransactionRow';
 
 describe('presentPaymentsTransactionRow', () => {
-  it('paints customer · how they paid on the left', () => {
+  it('puts the service on the row and keeps the customer for the receipt', () => {
     expect(
       presentPaymentsTransactionRow({
         title: 'Lights',
@@ -12,7 +12,8 @@ describe('presentPaymentsTransactionRow', () => {
     ).toEqual({
       primary: 'Lights',
       extraLabel: '',
-      subtitle: 'Jordan Lee · Tap to pay',
+      subtitle: 'Tap to pay',
+      customer: 'Jordan Lee',
     });
   });
 
@@ -27,7 +28,8 @@ describe('presentPaymentsTransactionRow', () => {
     ).toEqual({
       primary: 'Signature Shine',
       extraLabel: '+1 more',
-      subtitle: 'Jordan Lee · Card',
+      subtitle: 'Card',
+      customer: 'Jordan Lee',
     });
   });
 
@@ -41,7 +43,8 @@ describe('presentPaymentsTransactionRow', () => {
     ).toEqual({
       primary: '',
       extraLabel: '+1 more',
-      subtitle: 'Pat · Tap to pay',
+      subtitle: 'Tap to pay',
+      customer: 'Pat',
     });
   });
 
@@ -56,7 +59,8 @@ describe('presentPaymentsTransactionRow', () => {
     ).toEqual({
       primary: 'Signature Shine',
       extraLabel: '+1 more',
-      subtitle: 'Jordan Lee · Card',
+      subtitle: 'Card',
+      customer: 'Jordan Lee',
     });
   });
 
@@ -71,7 +75,8 @@ describe('presentPaymentsTransactionRow', () => {
     ).toEqual({
       primary: 'Signature Shine',
       extraLabel: '+1 more',
-      subtitle: 'Jordan Lee · Card',
+      subtitle: 'Card',
+      customer: 'Jordan Lee',
     });
   });
 
@@ -86,7 +91,8 @@ describe('presentPaymentsTransactionRow', () => {
     ).toEqual({
       primary: 'Lights',
       extraLabel: '',
-      subtitle: 'Jordan Lee · Card',
+      subtitle: 'Card',
+      customer: 'Jordan Lee',
     });
   });
 
@@ -102,6 +108,7 @@ describe('presentPaymentsTransactionRow', () => {
       primary: 'Lights',
       extraLabel: '',
       subtitle: 'Tap to pay',
+      customer: '',
     });
   });
 
@@ -116,6 +123,7 @@ describe('presentPaymentsTransactionRow', () => {
       primary: 'Wax',
       extraLabel: '',
       subtitle: 'Cash',
+      customer: '',
     });
   });
 
@@ -130,10 +138,11 @@ describe('presentPaymentsTransactionRow', () => {
       primary: 'Interior',
       extraLabel: '',
       subtitle: 'Payment link',
+      customer: '',
     });
   });
 
-  it('keeps a notable status when there is no name', () => {
+  it('shows how they paid when the customer is missing', () => {
     expect(
       presentPaymentsTransactionRow({
         title: 'Lights',
@@ -145,7 +154,8 @@ describe('presentPaymentsTransactionRow', () => {
     ).toEqual({
       primary: 'Lights',
       extraLabel: '',
-      subtitle: 'Refunded · Card',
+      subtitle: 'Card',
+      customer: '',
     });
   });
 
@@ -164,6 +174,7 @@ describe('presentPaymentsTransactionRow', () => {
       primary: 'Payout',
       extraLabel: '',
       subtitle: 'Arrived',
+      customer: '',
     });
   });
 });

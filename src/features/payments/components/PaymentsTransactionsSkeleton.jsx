@@ -1,12 +1,7 @@
-import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import {
-  FROSTED_ICON_WELL_SIZE,
-  FrostedCard,
-  SkeletonBox,
-  frostedSurfaceColors,
-} from '../../../components/ui';
-import { useTheme } from '../../../theme';
+import { FROSTED_ICON_WELL_SIZE, FrostedCard, SkeletonBox } from '../../../components/ui';
+
+const BONE = 'rgba(0, 0, 0, 0.12)';
 
 const ROW_WIDTHS = [
   { title: '48%', sub: '62%', amount: 64 },
@@ -19,66 +14,40 @@ const ROW_WIDTHS = [
  * Balance + list bones that match the loaded Transactions layout.
  */
 export function PaymentsTransactionsSkeleton() {
-  const { isDark } = useTheme();
-  const frost = frostedSurfaceColors(isDark);
-
-  const stylesLocal = useMemo(
-    () =>
-      StyleSheet.create({
-        stack: {
-          gap: 16,
-        },
-        pendingRow: {
-          alignItems: 'center',
-          borderTopColor: frost.borderColor,
-          borderTopWidth: StyleSheet.hairlineWidth,
-          flexDirection: 'row',
-          marginTop: 16,
-          paddingTop: 14,
-          width: '100%',
-        },
-        pendingLabelCol: {
-          flex: 1,
-          minWidth: 0,
-        },
-        list: {
-          gap: 0,
-        },
-        dayHead: {
-          paddingBottom: 4,
-          paddingTop: 4,
-        },
-      }),
-    [frost.borderColor],
-  );
-
   return (
     <View
       accessibilityLabel="Loading transactions"
       accessibilityRole="progressbar"
       accessible
-      style={stylesLocal.stack}
+      style={styles.stack}
       testID="payments-transactions"
     >
-      <FrostedCard>
-        <SkeletonBox borderRadius={6} height={13} pulse width={72} />
-        <SkeletonBox borderRadius={10} height={34} pulse style={{ marginTop: 10 }} width={168} />
-        <View style={stylesLocal.pendingRow}>
-          <View style={stylesLocal.pendingLabelCol}>
-            <SkeletonBox borderRadius={6} height={14} pulse width={88} />
+      <FrostedCard style={styles.balanceCard}>
+        <SkeletonBox backgroundColor={BONE} borderRadius={6} height={13} pulse width={72} />
+        <SkeletonBox
+          backgroundColor={BONE}
+          borderRadius={10}
+          height={34}
+          pulse
+          style={{ marginTop: 10 }}
+          width={168}
+        />
+        <View style={styles.pendingRow}>
+          <View style={styles.pendingLabelCol}>
+            <SkeletonBox backgroundColor={BONE} borderRadius={6} height={14} pulse width={88} />
           </View>
-          <SkeletonBox borderRadius={6} height={14} pulse width={64} />
+          <SkeletonBox backgroundColor={BONE} borderRadius={6} height={14} pulse width={64} />
         </View>
       </FrostedCard>
 
-      <View style={stylesLocal.list}>
-        <View style={stylesLocal.dayHead}>
+      <View style={styles.list}>
+        <View style={styles.dayHead}>
           <SkeletonBox borderRadius={6} height={13} pulse width={56} />
         </View>
         {ROW_WIDTHS.map((widths) => (
           <View key={widths.title} style={styles.row}>
             <SkeletonBox
-              borderRadius={10}
+              borderRadius={8}
               height={FROSTED_ICON_WELL_SIZE}
               pulse
               width={FROSTED_ICON_WELL_SIZE}
@@ -102,6 +71,32 @@ export function PaymentsTransactionsSkeleton() {
 }
 
 const styles = StyleSheet.create({
+  stack: {
+    gap: 16,
+  },
+  balanceCard: {
+    backgroundColor: '#ffffff',
+  },
+  pendingRow: {
+    alignItems: 'center',
+    borderTopColor: BONE,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    marginTop: 16,
+    paddingTop: 14,
+    width: '100%',
+  },
+  pendingLabelCol: {
+    flex: 1,
+    minWidth: 0,
+  },
+  list: {
+    gap: 0,
+  },
+  dayHead: {
+    paddingBottom: 4,
+    paddingTop: 4,
+  },
   row: {
     alignItems: 'center',
     flexDirection: 'row',

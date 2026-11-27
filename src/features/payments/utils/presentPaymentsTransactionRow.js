@@ -64,18 +64,11 @@ function splitCustomerAndMethod(subtitle, methodField) {
   return { customer, method: isGenericMultiJobTitle(method) ? '' : method };
 }
 
-function whoHowLine(customer, method, status) {
-  if (customer && method) return `${customer} · ${method}`;
-  if (customer) return customer;
-  if (status && method) return `${status} · ${method}`;
-  return method || status;
-}
-
 /**
- * Owner-facing row. Customer · how they paid on the left.
+ * List row. The service is the title. How they paid sits under it. The customer stays for the receipt.
  *
  * @param {import('../constants/paymentsTransactions').PaymentsTransactionItem} item
- * @returns {{ primary: string; extraLabel: string; subtitle: string }}
+ * @returns {{ primary: string; extraLabel: string; subtitle: string; customer: string }}
  */
 export function presentPaymentsTransactionRow(item) {
   const extraCount = Math.max(0, Math.round(Number(item?.extraCount) || 0));
@@ -92,6 +85,7 @@ export function presentPaymentsTransactionRow(item) {
       primary,
       extraLabel: '',
       subtitle: notableStatus(item),
+      customer: '',
     };
   }
 
@@ -101,6 +95,7 @@ export function presentPaymentsTransactionRow(item) {
   return {
     primary,
     extraLabel,
-    subtitle: whoHowLine(customer, method, notableStatus(item)),
+    subtitle: method || notableStatus(item),
+    customer,
   };
 }

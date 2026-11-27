@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '../../home/__tests__/testUtils';
 import { PaymentsTransactionsSection } from '../components/PaymentsTransactionsSection';
 
@@ -47,6 +47,13 @@ jest.mock('../hooks/usePaymentsTransactions', () => ({
   usePaymentsTransactions: () => mockFeed,
 }));
 
+jest.mock('../api/fetchTransactionVisitLines', () => ({
+  fetchTransactionVisitLines: jest.fn(async () => [
+    { name: 'Exterior wash', addOns: [] },
+    { name: 'Interior detail', addOns: ['Ceramic coating'] },
+  ]),
+}));
+
 describe('PaymentsTransactionsSection', () => {
   beforeEach(() => {
     mockFeed.isLoading = false;
@@ -64,7 +71,8 @@ describe('PaymentsTransactionsSection', () => {
     expect(screen.getByText('On the way')).toBeTruthy();
     expect(screen.getByText('$320.00')).toBeTruthy();
     expect(screen.getByText('Lights')).toBeTruthy();
-    expect(screen.getByText('Jordan Lee · Tap to pay')).toBeTruthy();
+    expect(screen.getByText('Tap to pay')).toBeTruthy();
+    expect(screen.queryByText('Jordan Lee')).toBeNull();
     expect(screen.getByText('+$38.54')).toBeTruthy();
     expect(screen.getByText('Fee $1.46')).toBeTruthy();
     expect(screen.getByText('Wax')).toBeTruthy();
@@ -90,7 +98,8 @@ describe('PaymentsTransactionsSection', () => {
     renderWithProviders(<PaymentsTransactionsSection />);
     expect(screen.getByText(/Signature Shine/)).toBeTruthy();
     expect(screen.getByText('+1 more')).toBeTruthy();
-    expect(screen.getByText('Jordan Lee · Card')).toBeTruthy();
+    expect(screen.getByText('Card')).toBeTruthy();
+    expect(screen.queryByText('Jordan Lee')).toBeNull();
   });
 
   it('does not paint a leading · when the customer is missing', () => {
@@ -232,6 +241,27 @@ describe('PaymentsTransactionsSection', () => {
     expect(screen.getByText('Arrived')).toBeTruthy();
     expect(screen.queryByText('Payout to your bank')).toBeNull();
     expect(screen.queryByText(/Chase/)).toBeNull();
+  });
+
+  it('opens a receipt with the customer, method, fee, and every service', async () => {
+    renderWithProviders(<PaymentsTransactionsSection />);
+
+    fireEvent.press(screen.getByRole('button', { name: /Lights, Tap to pay, \+\$38\.54/ }));
+
+    expect(screen.getByText('Jordan Lee')).toBeTruthy();
+    expect(screen.getByText('Paid with')).toBeTruthy();
+    expect(screen.getByText('Stripe fees')).toBeTruthy();
+    expect(screen.getByText('-$1.46')).toBeTruthy();
+    expect(screen.getByText('You receive')).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByText('Exterior wash')).toBeTruthy();
+      expect(screen.getByText('Interior detail')).toBeTruthy();
+      expect(screen.getByText('Ceramic coating')).toBeTruthy();
+    });
+
+    fireEvent.press(screen.getByRole('button', { name: 'Close' }));
+    expect(screen.queryByText('You receive')).toBeNull();
+    expect(screen.queryByText('Jordan Lee')).toBeNull();
   });
 
   it('loads the next page without formatting amounts', () => {
