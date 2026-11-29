@@ -117,6 +117,8 @@ function formatUsd(amount) {
  *   onTapToPaySetupPress?: () => void;
  *   isTeamMember?: boolean;
  *   onMarkPaidInPerson: (method: string, amount: number) => void;
+ *   tipCents?: number;
+ *   onTipChange?: (tipCents: number) => void;
  *   amountDue: number;
  *   subtotal: number;
  *   paidOnline: number;
@@ -148,6 +150,8 @@ function CompleteVisitDesignBody({
   tapToPayConnectLoading = false,
   onTapToPaySetupPress,
   isTeamMember = false,
+  tipCents = 0,
+  onTipChange,
   amountDue,
   subtotal,
   paidOnline,
@@ -331,10 +335,13 @@ function CompleteVisitDesignBody({
     Keyboard.dismiss();
     overlay?.show(
       <CompleteVisitAddFeeSheet
+        amountDue={amountDue}
         items={adjustments}
+        tipCents={tipCents}
         onAdd={onAddFee}
         onClose={() => overlay.hide()}
         onRemove={onRemoveFee}
+        onTipChange={onTipChange}
       />,
     );
   };
@@ -417,11 +424,22 @@ function CompleteVisitDesignBody({
       return;
     }
     if (canUseTapToPay) {
+      if (tipCents > 0) {
+        void openTapToPaySheet(tipCents);
+        return;
+      }
       openTapToPayTipSheet();
       return;
     }
     setSetupSheetVisible(true);
-  }, [canUseTapToPay, openTapToPayTipSheet, tapToPayConnectLoading, tapToPayNeedsReceiptContact]);
+  }, [
+    canUseTapToPay,
+    openTapToPaySheet,
+    openTapToPayTipSheet,
+    tapToPayConnectLoading,
+    tapToPayNeedsReceiptContact,
+    tipCents,
+  ]);
 
   const handleSetupPaymentsPress = useCallback(() => {
     setSetupSheetVisible(false);
@@ -430,11 +448,13 @@ function CompleteVisitDesignBody({
 
   const openMarkPaidSheet = () => {
     Keyboard.dismiss();
+    const collectedCents = Math.max(0, Math.round(amountDue * 100)) + Math.max(0, tipCents);
     overlay?.show(
       <CompleteVisitMarkPaidSheet
-        amountDue={amountDue}
+        amountDue={collectedCents / 100}
+        tipCents={tipCents}
         onClose={() => overlay.hide()}
-        onConfirm={(method) => onMarkPaidInPerson(method, amountDue)}
+        onConfirm={(method) => onMarkPaidInPerson(method, collectedCents / 100)}
       />,
     );
   };
@@ -519,7 +539,7 @@ function CompleteVisitDesignBody({
                   <View style={styles.feeIconCol}>
                     <Ionicons color={colors.text} name="add" size={18} />
                   </View>
-                  <AppText style={styles.feeActionLabel}>Fee or discount</AppText>
+                  <AppText style={styles.feeActionLabel}>Fee, discount, or tip</AppText>
                 </View>
               </Pressable>
             </View>
@@ -541,6 +561,7 @@ function CompleteVisitDesignBody({
             appliedPayments={appliedPayments}
             formatUsd={formatUsd}
             lineItems={lineItems}
+            tipAmount={tipCents / 100}
             total={subtotal}
           />
 
@@ -663,6 +684,7 @@ export function BookingCompleteVisitSheet({
     /** @type {string | null} */ (null),
   );
   const [tapToPayTipCents, setTapToPayTipCents] = useState(0);
+  const [visitTipCents, setVisitTipCents] = useState(0);
   const [submitPhase, setSubmitPhase] = useState(
     /** @type {'idle' | 'pending' | 'success' | 'error'} */ ('idle'),
   );
@@ -731,6 +753,8 @@ export function BookingCompleteVisitSheet({
       setTapToPayAmount(0);
       setInPersonPayment(null);
       setStripePaymentIntentId(null);
+      setTapToPayTipCents(0);
+      setVisitTipCents(0);
       setSubmitPhase('idle');
       setSubmitError('');
       setReceiptEmailDraft('');
@@ -1120,7 +1144,7 @@ export function BookingCompleteVisitSheet({
         tapToPayAmount,
         inPersonPayment,
         stripePaymentIntentId,
-        tipCents: tapToPayTipCents,
+        tipCents: tapToPayAmount > 0 ? tapToPayTipCents : visitTipCents,
       });
       await onComplete(checkout);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {
@@ -1148,6 +1172,7 @@ export function BookingCompleteVisitSheet({
     submitPhase,
     tapToPayAmount,
     tapToPayTipCents,
+    visitTipCents,
   ]);
 
   const handleCompletePress = useCallback(() => {
@@ -1254,6 +1279,8 @@ export function BookingCompleteVisitSheet({
                     tapToPayPrewarmConnectParams={tapToPayPrewarmConnectParams}
                     subtotal={subtotal}
                     tapToPayAmount={tapToPayAmount}
+                    tipCents={tapToPayAmount > 0 ? tapToPayTipCents : visitTipCents}
+                    onTipChange={setVisitTipCents}
                     savedReceiptEmail={savedReceiptEmail}
                     savedReceiptPhone={savedReceiptPhone}
                     onPressAddReceiptContact={() => setReceiptContactDialogVisible(true)}

@@ -100,4 +100,25 @@ describe('applyCheckoutSnapshotToBooking', () => {
     expect(result.payment.totalAmountCents).toBe(10000);
     expect(result.payment.sessionPaymentAmountCents).toBe(12000);
   });
+
+  it('keeps a cash tip off the appointment total', () => {
+    const result = applyCheckoutSnapshotToBooking(
+      {
+        id: 'b-5',
+        status: 'completed',
+        service_price_cents: 8000,
+        addon_details: null,
+      },
+      {
+        sessionFees: [],
+        sessionPayment: { method: 'cash', amount: 96, stripePaymentIntentId: null },
+        tipCents: 1600,
+      },
+    );
+
+    expect(result.session_fee_lines).toEqual([]);
+    expect(result.payment.tipCents).toBe(1600);
+    expect(result.payment.totalAmountCents).toBe(8000);
+    expect(result.payment.sessionPaymentAmountCents).toBe(9600);
+  });
 });

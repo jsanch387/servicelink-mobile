@@ -10,7 +10,7 @@ import { parseJobDetailsFromBooking } from './parseJobDetailsFromBooking';
  *   amount: number;
  *   stripePaymentIntentId?: string | null;
  * } | null} sessionPayment — in-person or tap-to-pay collection; omit when paid in full online
- * @property {number} [tipCents] Customer tip in cents. Sent only with `tap_to_pay`.
+ * @property {number} [tipCents] Customer tip in cents. The collected payment includes this amount. Not a fee line.
  */
 
 /**
@@ -135,7 +135,7 @@ export function buildJobCompletedPayload(checkout) {
     body.sessionPayment = sessionPayment;
   }
   const tipCents = Math.max(0, Math.round(Number(checkout.tipCents) || 0));
-  if (tipCents > 0 && sessionPayment?.method === 'tap_to_pay') {
+  if (tipCents > 0 && sessionPayment) {
     body.tipCents = tipCents;
   }
 

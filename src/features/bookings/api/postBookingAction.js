@@ -154,7 +154,7 @@ export async function postBookingAction(accessToken, bookingId, action, options 
       requestBody.sessionPayment = options.sessionPayment;
     }
     const tipCents = Math.max(0, Math.round(Number(options.tipCents) || 0));
-    if (tipCents > 0 && options.sessionPayment?.method === 'tap_to_pay') {
+    if (tipCents > 0 && options.sessionPayment) {
       requestBody.tipCents = tipCents;
     }
   }

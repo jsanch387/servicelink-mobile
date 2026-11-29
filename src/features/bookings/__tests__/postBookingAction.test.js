@@ -218,7 +218,7 @@ describe('postBookingAction', () => {
     }
   });
 
-  it('posts tipCents only for tap to pay', async () => {
+  it('posts tipCents for tap to pay', async () => {
     global.fetch.mockResolvedValue({
       ok: true,
       status: 200,
@@ -253,6 +253,36 @@ describe('postBookingAction', () => {
             stripePaymentIntentId: 'pi_123',
           },
           tipCents: 2000,
+        }),
+      }),
+    );
+  });
+
+  it('posts tipCents for cash', async () => {
+    global.fetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: { get: () => null },
+      json: async () => ({
+        success: true,
+        action: 'job_completed',
+        jobStatus: 'completed',
+        bookingStatus: 'completed',
+      }),
+    });
+
+    await postBookingAction('token', 'booking-1', BOOKING_ACTION.JOB_COMPLETED, {
+      sessionPayment: { method: 'cash', amountCents: 9600 },
+      tipCents: 1600,
+    });
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://app.example.com/api/availability/bookings/booking-1/actions',
+      expect.objectContaining({
+        body: JSON.stringify({
+          action: 'job_completed',
+          sessionPayment: { method: 'cash', amountCents: 9600 },
+          tipCents: 1600,
         }),
       }),
     );

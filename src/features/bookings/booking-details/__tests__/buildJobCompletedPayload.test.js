@@ -113,16 +113,17 @@ describe('buildJobCompletedPayload', () => {
     });
   });
 
-  it('does not send a tip on mark as paid', () => {
+  it('sends a cash tip beside the collected amount and leaves it out of the fee lines', () => {
     expect(
       buildJobCompletedPayload({
         sessionFees: [],
-        sessionPayment: { method: 'cash', amount: 80, stripePaymentIntentId: null },
-        tipCents: 2000,
+        sessionPayment: { method: 'cash', amount: 96, stripePaymentIntentId: null },
+        tipCents: 1600,
       }),
     ).toEqual({
       action: BOOKING_ACTION.JOB_COMPLETED,
-      sessionPayment: { method: 'cash', amountCents: 8000 },
+      sessionPayment: { method: 'cash', amountCents: 9600 },
+      tipCents: 1600,
     });
   });
 

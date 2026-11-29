@@ -28,4 +28,20 @@ describe('TapToPayTipSheet', () => {
     fireEvent.press(screen.getByRole('button', { name: 'Charge $80.00' }));
     expect(onContinue).toHaveBeenCalledWith(0);
   });
+
+  it('saves a tip without charging a card', () => {
+    const onContinue = jest.fn();
+    renderWithProviders(
+      <TapToPayTipSheet
+        amountDueCents={8000}
+        intent="save"
+        onClose={() => {}}
+        onContinue={onContinue}
+      />,
+    );
+
+    fireEvent.press(screen.getByRole('button', { name: '15 percent, $12.00' }));
+    fireEvent.press(screen.getByRole('button', { name: 'Add $12.00 tip' }));
+    expect(onContinue).toHaveBeenCalledWith(1200);
+  });
 });

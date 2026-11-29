@@ -198,12 +198,16 @@ export function PaymentsRevenueSection({ businessId }) {
           marginTop: 12,
           width: '100%',
         },
+        footnote: {
+          gap: 6,
+          marginTop: 12,
+          width: '100%',
+        },
         taxRow: {
           alignItems: 'center',
           flexDirection: 'row',
           gap: 8,
           justifyContent: 'flex-start',
-          marginTop: 12,
           width: '100%',
         },
         taxLabel: {
@@ -374,7 +378,6 @@ export function PaymentsRevenueSection({ businessId }) {
             formatValue={formatUsd}
             gradientId="revenueFill"
             holdSelection={false}
-            plotInset={0}
             points={chartPoints}
           />
           <View
@@ -382,12 +385,24 @@ export function PaymentsRevenueSection({ businessId }) {
             importantForAccessibility="no"
             style={styles.chartRule}
           />
-          {summary.taxCollectedCents > 0 ? (
-            <View style={styles.taxRow}>
-              <AppText style={styles.taxLabel}>Tax collected;</AppText>
-              <AppText style={styles.taxValue}>
-                {formatTaxCollected(summary.taxCollectedCents)}
-              </AppText>
+          {summary.taxCollectedCents > 0 || summary.tipsCollectedCents > 0 ? (
+            <View style={styles.footnote}>
+              {summary.taxCollectedCents > 0 ? (
+                <View style={styles.taxRow}>
+                  <AppText style={styles.taxLabel}>Tax collected:</AppText>
+                  <AppText style={styles.taxValue}>
+                    {formatTaxCollected(summary.taxCollectedCents)}
+                  </AppText>
+                </View>
+              ) : null}
+              {summary.tipsCollectedCents > 0 ? (
+                <View style={styles.taxRow}>
+                  <AppText style={styles.taxLabel}>Tips:</AppText>
+                  <AppText style={styles.taxValue}>
+                    {formatTaxCollected(summary.tipsCollectedCents)}
+                  </AppText>
+                </View>
+              ) : null}
             </View>
           ) : null}
         </View>

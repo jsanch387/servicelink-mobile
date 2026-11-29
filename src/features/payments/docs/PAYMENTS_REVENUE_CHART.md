@@ -65,7 +65,8 @@ from bookings
          job_details, visit_job_count, service_price_cents, addon_details,
          subtotal_cents, discount_cents,
          booking_payments (
-           total_amount_cents, paid_online_amount_cents, session_fees_total_cents,
+           total_amount_cents, paid_online_amount_cents, tax_cents, tip_cents,
+           session_fees_total_cents, session_discounts_total_cents,
            session_payment_amount_cents, remaining_amount_cents,
            session_payment_method, session_payment_recorded_at
          )
@@ -115,8 +116,10 @@ Month and year include **future days in the calendar period** (rest of this week
 
 1. Skip unless `status === 'completed'` (defense in depth; the query already filters).
 2. `earnings = computeBookingEarningsCents(row)` — skip if null or no calendar day.
-3. Add `earnings.collectedCents` to the total and to `byDay[scheduled_date]`.
-4. Increment `jobsPaid` by **1 per booking row**, not per payment.
+3. If `tip_cents` is inside the door charge (`session_payment_amount_cents` is the job amount plus the tip), subtract it before charting. The tip still counts on the tips line.
+4. If the charged total includes `tax_cents`, subtract tax from the bar. Tax counts on the tax line.
+5. Add the remaining job cents to the total and to `byDay[scheduled_date]`.
+6. Increment `jobsPaid` by **1 per booking row**, not per payment.
 
 `computeBookingEarningsCents` (Home + Revenue, one helper):
 

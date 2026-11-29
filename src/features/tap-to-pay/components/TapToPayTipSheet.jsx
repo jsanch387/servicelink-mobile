@@ -38,15 +38,17 @@ function normalizeTipAmountInput(raw) {
 }
 
 /**
- * Customer-facing tip step shown before Apple's Tap to Pay screen.
+ * Tip step. Tap to Pay charges the card next. Saving a tip records it on the
+ * payment screen for cash, a payment app, or other.
  *
  * @param {{
  *   amountDueCents: number;
  *   onClose: () => void;
  *   onContinue: (tipCents: number) => void;
+ *   intent?: 'charge' | 'save';
  * }} props
  */
-export function TapToPayTipSheet({ amountDueCents, onClose, onContinue }) {
+export function TapToPayTipSheet({ amountDueCents, onClose, onContinue, intent = 'charge' }) {
   const { colors } = useTheme();
   const [visible, setVisible] = useState(true);
   const pendingAfterCloseRef = useRef(null);
@@ -221,6 +223,16 @@ export function TapToPayTipSheet({ amountDueCents, onClose, onContinue }) {
     return `Includes a ${formatTipUsd(tipCents)} tip.`;
   }, [tipCents]);
 
+  const continueTitle = useMemo(() => {
+    if (tipCents == null) {
+      return intent === 'save' ? 'Add tip' : 'Charge';
+    }
+    if (intent === 'save') {
+      return tipCents <= 0 ? 'No tip' : `Add ${formatTipUsd(tipCents)} tip`;
+    }
+    return `Charge ${formatTipUsd(chargeCents)}`;
+  }, [chargeCents, intent, tipCents]);
+
   return (
     <BottomSheetModal
       footer={
@@ -228,7 +240,7 @@ export function TapToPayTipSheet({ amountDueCents, onClose, onContinue }) {
           <Button
             disabled={tipCents == null}
             fullWidth
-            title={tipCents == null ? 'Charge' : `Charge ${formatTipUsd(chargeCents)}`}
+            title={continueTitle}
             variant="primary"
             onPress={handleCharge}
           />

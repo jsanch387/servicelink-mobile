@@ -75,8 +75,41 @@ describe('aggregatePaymentsRevenue', () => {
 
     expect(summary.collectedCents).toBe(8500);
     expect(summary.taxCollectedCents).toBe(191);
+    expect(summary.tipsCollectedCents).toBe(0);
     expect(summary.bars[1].cents).toBe(8500);
     expect(summary.changePct).toBe(0);
+  });
+
+  it('keeps a card tip off the chart and on the tips total', () => {
+    const tipped = completedRow({ id: 'tipped', scheduled_date: '2026-07-08', totalCents: 8755 });
+    tipped.booking_payments.session_payment_amount_cents = 9755;
+    tipped.booking_payments.paid_online_amount_cents = 0;
+    tipped.booking_payments.tip_cents = 1000;
+
+    const summary = aggregatePaymentsRevenue({
+      range: REVENUE_RANGE.MONTH,
+      currentRows: [tipped],
+      now,
+    });
+
+    expect(summary.collectedCents).toBe(8755);
+    expect(summary.tipsCollectedCents).toBe(1000);
+    expect(summary.bars[1].cents).toBe(8755);
+  });
+
+  it('counts a tip that was stored beside the job price without shrinking the chart', () => {
+    const tipped = completedRow({ id: 'cash-tip', scheduled_date: '2026-07-08', totalCents: 8755 });
+    tipped.booking_payments.tip_cents = 1000;
+
+    const summary = aggregatePaymentsRevenue({
+      range: REVENUE_RANGE.MONTH,
+      currentRows: [tipped],
+      now,
+    });
+
+    expect(summary.collectedCents).toBe(8755);
+    expect(summary.tipsCollectedCents).toBe(1000);
+    expect(summary.bars[1].cents).toBe(8755);
   });
 
   it('keeps exactly four weeks even when calendar weeks would spill to six', () => {

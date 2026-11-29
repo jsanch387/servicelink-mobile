@@ -87,7 +87,7 @@ export function applyCheckoutSnapshotToBooking(booking, checkout) {
   }
 
   const tipCents = Math.max(0, Math.round(Number(checkout.tipCents) || 0));
-  if (tipCents > 0 && sessionPayment?.method === 'tap_to_pay') {
+  if (tipCents > 0) {
     nextPayment.tipCents = tipCents;
     nextPayment.tip_cents = tipCents;
   }

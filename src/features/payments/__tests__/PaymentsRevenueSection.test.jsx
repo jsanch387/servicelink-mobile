@@ -106,8 +106,30 @@ describe('PaymentsRevenueSection', () => {
     renderWithProviders(<PaymentsRevenueSection businessId="biz-1" />);
 
     expect(screen.getAllByText('$85').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText('Tax collected;')).toBeTruthy();
+    expect(screen.getByText('Tax collected:')).toBeTruthy();
     expect(screen.getByText('$1.91')).toBeTruthy();
+    expect(screen.queryByText('Tips:')).toBeNull();
+  });
+
+  it('shows tips under the chart without adding them to the headline', () => {
+    mockUsePaymentsRevenue.mockReturnValue(
+      emptySummary({
+        summary: {
+          collectedCents: 8755,
+          tipsCollectedCents: 1000,
+          jobsPaid: 1,
+          changePct: null,
+          compareLabel: null,
+          bars: [{ key: 'w1', label: 'Wk 1', fullLabel: 'Jul 1–7', cents: 8755 }],
+        },
+      }),
+    );
+
+    renderWithProviders(<PaymentsRevenueSection businessId="biz-1" />);
+
+    expect(screen.getAllByText('$88').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Tips:')).toBeTruthy();
+    expect(screen.getByText('$10.00')).toBeTruthy();
   });
 
   it('surfaces load errors without hiding the chart stack', () => {

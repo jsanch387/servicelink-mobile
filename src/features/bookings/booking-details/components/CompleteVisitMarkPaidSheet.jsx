@@ -40,6 +40,7 @@ function formatUsd(amount) {
  * @param {{
  *   onClose: () => void;
  *   amountDue: number;
+ *   tipCents?: number;
  *   onConfirm: (method: InPersonPaymentMethod) => void;
  *   requireMethod?: boolean;
  *   confirming?: boolean;
@@ -49,6 +50,7 @@ function formatUsd(amount) {
 export function CompleteVisitMarkPaidSheet({
   onClose,
   amountDue,
+  tipCents = 0,
   onConfirm,
   requireMethod = false,
   confirming = false,
@@ -206,7 +208,11 @@ export function CompleteVisitMarkPaidSheet({
           <AppText accessibilityRole="text" style={styles.amountLine}>
             {formatUsd(amountDue)}
           </AppText>
-          <AppText style={styles.sheetHint}>Record payment collected outside the app.</AppText>
+          <AppText style={styles.sheetHint}>
+            {tipCents > 0
+              ? `Includes a ${formatUsd(tipCents / 100)} tip.`
+              : 'Record payment collected outside the app.'}
+          </AppText>
         </View>
 
         <View style={styles.methodPanel}>

@@ -8,7 +8,7 @@ Related docs: [Tap to Pay SDK](./MOBILE_BOOKING_TAP_TO_PAY.md), [job_completed](
 
 1. Open **Complete** on the appointment. The Payment sheet opens.
 2. The hero is **Amount due**. That number is before the tip.
-3. Optional: **Fee or discount**. Add as many as needed. A fee raises the amount due. A discount lowers it. Adding or removing one clears any in-progress tap, so the next charge uses the new list.
+3. Optional: **Fee, discount, or tip**. Add as many fees or discounts as needed. A fee raises the amount due. A discount lowers it. A tip stays off the amount due until you collect. Remove a tip from Fee, discount, or tip. Adding or removing a fee or discount clears any in-progress tap, so the next charge uses the new list.
 4. Collect the balance:
    - **Tap to Pay** — tip sheet first (15%, 20%, 25%, custom, or no tip), then the card tap. Every owner on iPhone sees the tip sheet.
    - **Mark as paid** — cash, payment app, or other. No tip.

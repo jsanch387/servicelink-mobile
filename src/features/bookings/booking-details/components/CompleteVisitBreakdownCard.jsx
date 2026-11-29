@@ -10,6 +10,7 @@ import { groupCompleteVisitBreakdown } from '../utils/groupCompleteVisitBreakdow
  *   adjustments: Array<{ id: string; label: string; amount: number }>;
  *   appliedPayments?: Array<{ id: string; label: string; amount: number }>;
  *   total: number;
+ *   tipAmount?: number;
  *   formatUsd: (amount: number) => string;
  * }} props
  */
@@ -18,6 +19,7 @@ export function CompleteVisitBreakdownCard({
   adjustments,
   appliedPayments = [],
   total,
+  tipAmount = 0,
   formatUsd,
 }) {
   const { colors } = useTheme();
@@ -207,6 +209,9 @@ export function CompleteVisitBreakdownCard({
             quiet
             styles={styles}
           />
+        ) : null}
+        {tipAmount > 0 ? (
+          <BreakdownLine amountLabel={formatUsd(tipAmount)} label="Tip" styles={styles} />
         ) : null}
         <View style={styles.totalRow}>
           <View style={styles.labelCol}>

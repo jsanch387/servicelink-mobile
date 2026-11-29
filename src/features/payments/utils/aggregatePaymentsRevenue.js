@@ -19,6 +19,7 @@ import {
  * @typedef {{
  *   collectedCents: number;
  *   taxCollectedCents: number;
+ *   tipsCollectedCents: number;
  *   jobsPaid: number;
  *   changePct: number | null;
  *   compareLabel: string | null;
@@ -69,14 +70,46 @@ function splitJobAndTaxCents(row, earnings) {
 }
 
 /**
+ * A tip is not job revenue. `tip_cents` always counts on the tips line.
+ * Tap to Pay and mark-paid store the tip inside `session_payment_amount_cents`,
+ * and earnings uses max(job price, that charge), so the tip is peeled back out
+ * of the chart when the door charge is the job amount plus the tip.
+ *
+ * @param {object} row
+ * @param {number} collectedCents
+ * @returns {{ collectedCents: number; tipCents: number }}
+ */
+function peelEmbeddedTip(row, collectedCents) {
+  const payment = firstPayment(row);
+  const tipCents = positiveCents(payment?.tip_cents ?? payment?.tipCents);
+  const collected = Math.max(0, Math.round(Number(collectedCents) || 0));
+  if (tipCents <= 0) return { collectedCents: collected, tipCents: 0 };
+
+  const session = positiveCents(payment?.session_payment_amount_cents);
+  const paymentTotal = positiveCents(payment?.total_amount_cents);
+  const paidOnline = positiveCents(payment?.paid_online_amount_cents);
+  const discounts = positiveCents(payment?.session_discounts_total_cents);
+  const doorWithoutTip = Math.max(0, paymentTotal - paidOnline - discounts);
+  const doorIncludesTip = session >= tipCents && Math.abs(session - tipCents - doorWithoutTip) <= 1;
+  const collectionIncludesTip = collected + 1 >= doorWithoutTip + tipCents;
+
+  if (!doorIncludesTip || !collectionIncludesTip || collected < tipCents) {
+    return { collectedCents: collected, tipCents };
+  }
+
+  return { collectedCents: collected - tipCents, tipCents };
+}
+
+/**
  * @param {object[] | null | undefined} rows
- * @returns {{ collectedCents: number; taxCollectedCents: number; jobsPaid: number; byDay: Map<string, number> }}
+ * @returns {{ collectedCents: number; taxCollectedCents: number; tipsCollectedCents: number; jobsPaid: number; byDay: Map<string, number> }}
  */
 function summarizeCompletedRows(rows) {
   /** @type {Map<string, number>} */
   const byDay = new Map();
   let collectedCents = 0;
   let taxCollectedCents = 0;
+  let tipsCollectedCents = 0;
   let jobsPaid = 0;
 
   for (const row of rows ?? []) {
@@ -89,14 +122,16 @@ function summarizeCompletedRows(rows) {
     if (!earnings) continue;
     const day = rowCalendarDay(row);
     if (!day) continue;
-    const split = splitJobAndTaxCents(row, earnings);
+    const peeled = peelEmbeddedTip(row, earnings.collectedCents);
+    const split = splitJobAndTaxCents(row, { collectedCents: peeled.collectedCents });
     collectedCents += split.jobCents;
     taxCollectedCents += split.taxCents;
+    tipsCollectedCents += peeled.tipCents;
     jobsPaid += 1;
     byDay.set(day, (byDay.get(day) ?? 0) + split.jobCents);
   }
 
-  return { collectedCents, taxCollectedCents, jobsPaid, byDay };
+  return { collectedCents, taxCollectedCents, tipsCollectedCents, jobsPaid, byDay };
 }
 
 /**
@@ -435,6 +470,7 @@ export function aggregatePaymentsRevenue({
   return {
     collectedCents: current.collectedCents,
     taxCollectedCents: current.taxCollectedCents,
+    tipsCollectedCents: current.tipsCollectedCents,
     jobsPaid: current.jobsPaid,
     changePct,
     compareLabel,
