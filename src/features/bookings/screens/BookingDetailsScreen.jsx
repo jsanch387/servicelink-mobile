@@ -1,12 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  InteractionManager,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { AppText, Button, InlineCardError, SurfaceCard, useToast } from '../../../components/ui';
@@ -142,12 +135,12 @@ export function BookingDetailsScreen({ route }) {
       return undefined;
     }
 
-    const task = InteractionManager.runAfterInteractions(() => {
+    const idleId = requestIdleCallback(() => {
       requestAnimationFrame(() => {
         scrollRef.current?.scrollTo({ animated: true, y: 0 });
       });
     });
-    return () => task.cancel();
+    return () => cancelIdleCallback(idleId);
   }, [completeScrollRequestId, isCompletedStatus]);
 
   const handleOpenMaps = useCallback(() => {

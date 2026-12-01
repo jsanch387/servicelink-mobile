@@ -1,13 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import {
-  InteractionManager,
-  ScrollView,
-  StyleSheet,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useAuth } from '../../auth';
 import { useTheme } from '../../../theme';
 import { markProfileWelcomeModalSeen } from '../api/bookingLink';
@@ -101,14 +95,10 @@ export function BookingLinkScreen() {
       setWelcomeAfterTransition(false);
       return undefined;
     }
-    const task = InteractionManager.runAfterInteractions(() => {
+    const idleId = requestIdleCallback(() => {
       setWelcomeAfterTransition(true);
     });
-    return () => {
-      if (typeof task?.cancel === 'function') {
-        task.cancel();
-      }
-    };
+    return () => cancelIdleCallback(idleId);
   }, [bookingWelcomeVisible]);
 
   const businessId = profile?.id ?? null;

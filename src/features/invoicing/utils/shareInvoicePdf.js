@@ -16,7 +16,7 @@ export async function shareInvoicePdf(bytes, filename) {
 
   const file = new File(Paths.cache, filename || 'Invoice.pdf');
   file.create({ overwrite: true });
-  file.write(bytes);
+  await file.write(bytes);
   await Sharing.shareAsync(file.uri, {
     mimeType: 'application/pdf',
     UTI: 'com.adobe.pdf',
