@@ -1,28 +1,46 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useLayoutEffect, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { AppText, AppTextInput, Button, SurfaceCard, useToast } from '../../../components/ui';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { AppText, Button, InlineCardError, SurfaceCard, useToast } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
 import { useTheme } from '../../../theme';
+import { AssistantFixedMessage } from '../components/AssistantFixedMessage';
+import { AssistantPrepareSkeleton } from '../components/AssistantPrepareSkeleton';
 import { AssistantRecipientRow } from '../components/AssistantRecipientRow';
-import { assistantSendLabel, getAssistantActionDraft } from '../constants/assistantActionDrafts';
+import { useAssistantMessage } from '../hooks/useAssistantMessage';
+import { useAssistantToday } from '../hooks/useAssistantToday';
+import {
+  ASSISTANT_PREPARE_COPY,
+  assistantSendLabel,
+  peopleForAssistantSubject,
+} from '../utils/assistantPrepare';
 
 export function AssistantActionScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
   const toast = useToast();
-  const draft = getAssistantActionDraft(route.params?.actionId);
-  const [message, setMessage] = useState(draft?.message ?? '');
-  const [selectedIds, setSelectedIds] = useState(
-    () => new Set(draft?.recipients.map((person) => person.id) ?? []),
+  const subject = route.params?.subject;
+  const copy = ASSISTANT_PREPARE_COPY[subject] ?? null;
+  const message = useAssistantMessage(subject);
+  const { reviews, checkIns, isPending, errorMessage } = useAssistantToday();
+  const people = useMemo(
+    () => peopleForAssistantSubject({ reviews, checkIns }, subject),
+    [checkIns, reviews, subject],
   );
+  const [selectedIds, setSelectedIds] = useState(/** @type {Set<string> | null} */ (null));
 
-  const selectedCount = selectedIds.size;
+  useEffect(() => {
+    if (selectedIds != null || people.length === 0) return;
+    setSelectedIds(new Set(people.map((person) => person.id)));
+  }, [people, selectedIds]);
+
+  const selected = people.filter((person) => selectedIds?.has(person.id));
+  const selectedCount = selected.length;
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: draft?.title ?? 'Assistant' });
-  }, [draft?.title, navigation]);
+    navigation.setOptions({ title: copy?.title ?? 'Assistant' });
+  }, [copy?.title, navigation]);
 
   const styles = useMemo(
     () =>
@@ -39,6 +57,13 @@ export function AssistantActionScreen() {
           paddingHorizontal: SCREEN_GUTTER,
           paddingTop: 8,
         },
+        subtitle: {
+          color: colors.textMuted,
+          fontSize: 15,
+          letterSpacing: -0.2,
+          lineHeight: 20,
+          marginBottom: 20,
+        },
         sectionLabel: {
           color: colors.textSecondary,
           fontSize: 15,
@@ -52,17 +77,18 @@ export function AssistantActionScreen() {
         messageCard: {
           borderRadius: 16,
         },
-        messageInput: {
-          color: colors.text,
+        peopleCard: {
+          borderRadius: 16,
+        },
+        empty: {
+          color: colors.textMuted,
           fontSize: 16,
           letterSpacing: -0.2,
           lineHeight: 22,
-          minHeight: 88,
-          padding: 0,
-          textAlignVertical: 'top',
+          paddingVertical: 8,
         },
-        peopleCard: {
-          borderRadius: 16,
+        error: {
+          marginBottom: 16,
         },
         footer: {
           paddingBottom: 12,
@@ -81,7 +107,7 @@ export function AssistantActionScreen() {
 
   const togglePerson = (id) => {
     setSelectedIds((current) => {
-      const next = new Set(current);
+      const next = new Set(current ?? []);
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
@@ -89,13 +115,12 @@ export function AssistantActionScreen() {
   };
 
   const send = () => {
-    if (!draft || selectedCount === 0 || message.trim().length === 0) return;
-    const texts = selectedCount === 1 ? '1 text' : `${selectedCount} texts`;
-    toast.success(`Sent ${texts}.`);
-    navigation.goBack();
+    if (selectedCount === 0) return;
+    // TODO: POST /api/assistant/send { items: selected.map(({ customerId, bookingId, subject }) => ({ customerId, bookingId, subject, body: message })) }
+    toast.info('Sending texts is coming soon.');
   };
 
-  if (!draft) {
+  if (!copy) {
     return (
       <View style={styles.root}>
         <AppText style={styles.missing}>This action is no longer available.</AppText>
@@ -104,50 +129,55 @@ export function AssistantActionScreen() {
   }
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={88}
-      style={styles.root}
-    >
+    <View style={styles.root}>
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         style={styles.scroll}
       >
-        <AppText style={styles.sectionLabel}>Message</AppText>
-        <SurfaceCard style={styles.messageCard}>
-          <AppTextInput
-            accessibilityLabel="Message"
-            multiline
-            placeholder="Write a message"
-            placeholderTextColor={colors.placeholder}
-            style={styles.messageInput}
-            value={message}
-            onChangeText={setMessage}
-          />
-        </SurfaceCard>
-        <AppText style={[styles.sectionLabel, styles.peopleLabel]}>Sending to</AppText>
-        <SurfaceCard padding="none" style={styles.peopleCard}>
-          {draft.recipients.map((person, index) => (
-            <AssistantRecipientRow
-              key={person.id}
-              name={person.name}
-              selected={selectedIds.has(person.id)}
-              showDivider={index < draft.recipients.length - 1}
-              onPress={() => togglePerson(person.id)}
-            />
-          ))}
-        </SurfaceCard>
+        {copy.subtitle ? <AppText style={styles.subtitle}>{copy.subtitle}</AppText> : null}
+        {isPending && people.length === 0 ? (
+          <AssistantPrepareSkeleton />
+        ) : (
+          <>
+            {errorMessage ? (
+              <View style={styles.error}>
+                <InlineCardError message={errorMessage} />
+              </View>
+            ) : null}
+            <AppText style={styles.sectionLabel}>Message</AppText>
+            <SurfaceCard style={styles.messageCard}>
+              <AssistantFixedMessage message={message} />
+            </SurfaceCard>
+            <AppText style={[styles.sectionLabel, styles.peopleLabel]}>Sending to</AppText>
+            {people.length === 0 ? (
+              <AppText style={styles.empty}>No customers to message.</AppText>
+            ) : (
+              <SurfaceCard padding="none" style={styles.peopleCard}>
+                {people.map((person, index) => (
+                  <AssistantRecipientRow
+                    key={person.id}
+                    name={person.name}
+                    selected={selectedIds?.has(person.id) ?? false}
+                    showDivider={index < people.length - 1}
+                    visitDate={person.visitDate}
+                    onPress={() => togglePerson(person.id)}
+                  />
+                ))}
+              </SurfaceCard>
+            )}
+          </>
+        )}
       </ScrollView>
       <View style={styles.footer}>
         <Button
-          disabled={selectedCount === 0 || message.trim().length === 0}
+          disabled={selectedCount === 0}
           fullWidth
           title={assistantSendLabel(selectedCount)}
           onPress={send}
         />
       </View>
-    </KeyboardAvoidingView>
+    </View>
   );
 }

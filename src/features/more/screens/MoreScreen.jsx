@@ -89,7 +89,8 @@ export function MoreScreen() {
           {canSeeOffice ? (
             <>
               <SettingsNavRow
-                icon="sparkles-outline"
+                icon="robot-outline"
+                iconLibrary="material-community"
                 label="Assistant"
                 onPress={() => navigation.navigate(ROUTES.ASSISTANT)}
               />

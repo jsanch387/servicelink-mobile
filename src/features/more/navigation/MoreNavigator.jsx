@@ -186,7 +186,7 @@ export function MoreNavigator() {
             component={AssistantChatScreen}
             name={ROUTES.ASSISTANT_CHAT}
             options={{
-              title: 'Chat',
+              title: '',
               headerBackButtonDisplayMode: 'minimal',
               headerBackTitleVisible: false,
             }}

@@ -9,7 +9,13 @@ const CHECK_W = 26;
 /**
  * One person the assistant would message. Tap to include or leave them out.
  */
-export function AssistantRecipientRow({ name, selected, onPress, showDivider = false }) {
+export function AssistantRecipientRow({
+  name,
+  visitDate = '',
+  selected,
+  onPress,
+  showDivider = false,
+}) {
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -36,6 +42,13 @@ export function AssistantRecipientRow({ name, selected, onPress, showDivider = f
           fontSize: 16,
           letterSpacing: -0.2,
         },
+        visitDate: {
+          color: colors.textMuted,
+          fontSize: 13,
+          letterSpacing: -0.1,
+          lineHeight: 18,
+          marginTop: 2,
+        },
         checkCol: {
           alignItems: 'center',
           height: CHECK_W,
@@ -55,6 +68,7 @@ export function AssistantRecipientRow({ name, selected, onPress, showDivider = f
   return (
     <View>
       <Pressable
+        accessibilityLabel={name}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: selected }}
         onPress={onPress}
@@ -65,6 +79,11 @@ export function AssistantRecipientRow({ name, selected, onPress, showDivider = f
               <AppText numberOfLines={1} style={styles.name}>
                 {name}
               </AppText>
+              {visitDate ? (
+                <AppText numberOfLines={1} style={styles.visitDate}>
+                  {visitDate}
+                </AppText>
+              ) : null}
             </View>
             <View style={styles.checkCol}>
               <Ionicons

@@ -5,9 +5,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
-import { ASSISTANT_ACTIONS } from '../constants/assistantCopy';
+import { assistantSubjectForAction } from '../utils/assistantPrepare';
 
-const CARD_PADDING = 20;
+const CARD_PADDING = 16;
 const CAPSULE_HEIGHT = 36;
 const ICON_WELL = 36;
 
@@ -29,7 +29,7 @@ function AssistantActionCard({ icon, headline, detail, action, primary = false, 
           backgroundColor: colors.buttonGhostPressed,
         },
         header: {
-          alignItems: 'flex-start',
+          alignItems: 'center',
           flexDirection: 'row',
           width: '100%',
         },
@@ -48,21 +48,22 @@ function AssistantActionCard({ icon, headline, detail, action, primary = false, 
         },
         headline: {
           color: colors.text,
-          fontSize: 24,
+          fontSize: 20,
           fontWeight: '600',
-          letterSpacing: -0.5,
+          letterSpacing: -0.4,
+          lineHeight: 24,
         },
         detail: {
           color: colors.textMuted,
-          fontSize: 16,
+          fontSize: 14,
           fontWeight: '400',
-          letterSpacing: -0.2,
-          lineHeight: 22,
-          marginTop: 4,
+          letterSpacing: -0.1,
+          lineHeight: 18,
+          marginTop: 2,
         },
         capsule: {
           alignSelf: 'flex-start',
-          marginTop: 20,
+          marginTop: 16,
         },
         face: {
           alignItems: 'center',
@@ -108,16 +109,23 @@ function AssistantActionCard({ icon, headline, detail, action, primary = false, 
   );
 }
 
-export function AssistantActionList() {
+/**
+ * @param {{ actions: Array<{ id: string; icon: string; headline: string; detail: string; action: string }> }} props
+ */
+export function AssistantActionList({ actions = [] }) {
   const navigation = useNavigation();
 
   const openAction = (actionId) => {
-    navigation.navigate(ROUTES.ASSISTANT_ACTION, { actionId });
+    const subject = assistantSubjectForAction(actionId);
+    if (!subject) return;
+    navigation.navigate(ROUTES.ASSISTANT_ACTION, { subject });
   };
+
+  if (!actions.length) return null;
 
   return (
     <View style={styles.list}>
-      {ASSISTANT_ACTIONS.map((item, index) => (
+      {actions.map((item, index) => (
         <AssistantActionCard
           key={item.id}
           action={item.action}
