@@ -1,19 +1,30 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppText, Button, InlineCardError, SurfaceCard, useToast } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
 import { useTheme } from '../../../theme';
+import { getSession } from '../../auth';
+import { showWebAccountFeatureAlert, useSubscription } from '../../subscription';
+import { sendAssistantTexts } from '../api/sendAssistantTexts';
 import { AssistantFixedMessage } from '../components/AssistantFixedMessage';
 import { AssistantPrepareSkeleton } from '../components/AssistantPrepareSkeleton';
 import { AssistantRecipientRow } from '../components/AssistantRecipientRow';
-import { useAssistantMessage } from '../hooks/useAssistantMessage';
+import { AssistantTextUsage } from '../components/AssistantTextUsage';
+import { ASSISTANT_SEND_PRO_MESSAGE, ASSISTANT_SEND_PRO_TITLE } from '../constants/assistantCopy';
 import { useAssistantToday } from '../hooks/useAssistantToday';
 import {
   ASSISTANT_PREPARE_COPY,
   assistantSendLabel,
   peopleForAssistantSubject,
 } from '../utils/assistantPrepare';
+import {
+  assistantSelectionCapMessage,
+  assistantSendCap,
+  assistantSendResultMessage,
+  defaultAssistantSelection,
+  toAssistantSendItems,
+} from '../utils/assistantSend';
 
 export function AssistantActionScreen() {
   const { colors } = useTheme();
@@ -22,18 +33,37 @@ export function AssistantActionScreen() {
   const toast = useToast();
   const subject = route.params?.subject;
   const copy = ASSISTANT_PREPARE_COPY[subject] ?? null;
-  const message = useAssistantMessage(subject);
-  const { reviews, checkIns, isPending, errorMessage } = useAssistantToday();
+  const { hasProAccess, isOwnerProfileLoaded } = useSubscription();
+  const {
+    reviews,
+    checkIns,
+    isPending,
+    errorMessage,
+    usage: loadedUsage,
+    refetch,
+  } = useAssistantToday();
+  const [usageNow, setUsageNow] = useState(null);
+  const usage = usageNow ?? loadedUsage;
+
+  useEffect(() => {
+    setUsageNow(null);
+  }, [loadedUsage]);
   const people = useMemo(
     () => peopleForAssistantSubject({ reviews, checkIns }, subject),
     [checkIns, reviews, subject],
   );
-  const [selectedIds, setSelectedIds] = useState(/** @type {Set<string> | null} */ (null));
+  const [selectedIds, setSelectedIds] = useState(() => new Set());
+  const [sending, setSending] = useState(false);
+  const peopleRef = useRef(people);
+  const usageRef = useRef(usage);
+  peopleRef.current = people;
+  usageRef.current = usage;
+  const peopleKey = people.map((person) => person.id).join('\n');
+  const cap = assistantSendCap(usage);
 
   useEffect(() => {
-    if (selectedIds != null || people.length === 0) return;
-    setSelectedIds(new Set(people.map((person) => person.id)));
-  }, [people, selectedIds]);
+    setSelectedIds(new Set(defaultAssistantSelection(peopleRef.current, usageRef.current)));
+  }, [peopleKey, usage?.remaining]);
 
   const selected = people.filter((person) => selectedIds?.has(person.id));
   const selectedCount = selected.length;
@@ -95,6 +125,10 @@ export function AssistantActionScreen() {
           paddingHorizontal: SCREEN_GUTTER,
           paddingTop: 8,
         },
+        usage: {
+          alignSelf: 'center',
+          marginTop: 14,
+        },
         missing: {
           color: colors.textMuted,
           fontSize: 16,
@@ -106,19 +140,79 @@ export function AssistantActionScreen() {
   );
 
   const togglePerson = (id) => {
-    setSelectedIds((current) => {
-      const next = new Set(current ?? []);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+    if (sending) return;
+    const current = selectedIds;
+    if (current.has(id)) {
+      const next = new Set(current);
+      next.delete(id);
+      setSelectedIds(next);
+      return;
+    }
+    if (current.size >= cap) {
+      toast.info(assistantSelectionCapMessage(cap, usage));
+      return;
+    }
+    const next = new Set(current);
+    next.add(id);
+    setSelectedIds(next);
   };
 
-  const send = () => {
-    if (selectedCount === 0) return;
-    // TODO: POST /api/assistant/send { items: selected.map(({ customerId, bookingId, subject }) => ({ customerId, bookingId, subject, body: message })) }
-    toast.info('Sending texts is coming soon.');
+  const send = async () => {
+    if (sending || selectedCount === 0 || cap === 0) return;
+    if (isOwnerProfileLoaded && !hasProAccess) {
+      showWebAccountFeatureAlert({
+        title: ASSISTANT_SEND_PRO_TITLE,
+        message: ASSISTANT_SEND_PRO_MESSAGE,
+      });
+      return;
+    }
+    const items = toAssistantSendItems({ people: selected, subject });
+    if (items.length === 0) {
+      toast.error('The message is missing.');
+      return;
+    }
+    setSending(true);
+    try {
+      const { data } = await getSession();
+      const result = await sendAssistantTexts({
+        accessToken: data?.session?.access_token,
+        items,
+      });
+      if (!result.ok) {
+        if (result.usage) setUsageNow(result.usage);
+        if (result.proRequired) {
+          showWebAccountFeatureAlert({
+            title: ASSISTANT_SEND_PRO_TITLE,
+            message: ASSISTANT_SEND_PRO_MESSAGE,
+          });
+          return;
+        }
+        if (result.limitReached) toast.info(result.userMessage);
+        else toast.error(result.userMessage);
+        return;
+      }
+      const named = result.results.map((row) => ({
+        ...row,
+        name: selected.find((person) => person.customerId === row.customerId)?.name ?? '',
+      }));
+      const text = assistantSendResultMessage({
+        results: named,
+        backlogLeft: people.length > selected.length,
+      });
+      const failed = named.some((row) => row.ok === false);
+      if (named.length > 0 && named.every((row) => row.ok === false)) toast.error(text);
+      else if (failed) toast.info(text);
+      else toast.success(text);
+      await refetch?.();
+    } finally {
+      setSending(false);
+    }
   };
+
+  const previewBody =
+    selected.find((person) => String(person.body ?? '').trim())?.body ??
+    people.find((person) => String(person.body ?? '').trim())?.body ??
+    '';
 
   if (!copy) {
     return (
@@ -146,10 +240,14 @@ export function AssistantActionScreen() {
                 <InlineCardError message={errorMessage} />
               </View>
             ) : null}
-            <AppText style={styles.sectionLabel}>Message</AppText>
-            <SurfaceCard style={styles.messageCard}>
-              <AssistantFixedMessage message={message} />
-            </SurfaceCard>
+            {previewBody ? (
+              <>
+                <AppText style={styles.sectionLabel}>Message</AppText>
+                <SurfaceCard style={styles.messageCard}>
+                  <AssistantFixedMessage message={previewBody} />
+                </SurfaceCard>
+              </>
+            ) : null}
             <AppText style={[styles.sectionLabel, styles.peopleLabel]}>Sending to</AppText>
             {people.length === 0 ? (
               <AppText style={styles.empty}>No customers to message.</AppText>
@@ -159,7 +257,8 @@ export function AssistantActionScreen() {
                   <AssistantRecipientRow
                     key={person.id}
                     name={person.name}
-                    selected={selectedIds?.has(person.id) ?? false}
+                    disabled={sending}
+                    selected={selectedIds.has(person.id)}
                     showDivider={index < people.length - 1}
                     visitDate={person.visitDate}
                     onPress={() => togglePerson(person.id)}
@@ -167,13 +266,15 @@ export function AssistantActionScreen() {
                 ))}
               </SurfaceCard>
             )}
+            <AssistantTextUsage style={styles.usage} usage={usage} variant="ring" />
           </>
         )}
       </ScrollView>
       <View style={styles.footer}>
         <Button
-          disabled={selectedCount === 0}
+          disabled={selectedCount === 0 || cap === 0}
           fullWidth
+          loading={sending}
           title={assistantSendLabel(selectedCount)}
           onPress={send}
         />

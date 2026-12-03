@@ -13,6 +13,7 @@ export function AssistantRecipientRow({
   name,
   visitDate = '',
   selected,
+  disabled = false,
   onPress,
   showDivider = false,
 }) {
@@ -71,6 +72,7 @@ export function AssistantRecipientRow({
         accessibilityLabel={name}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: selected }}
+        disabled={disabled}
         onPress={onPress}
       >
         {({ pressed }) => (

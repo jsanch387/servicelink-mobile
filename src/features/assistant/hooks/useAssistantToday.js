@@ -40,6 +40,7 @@ export function useAssistantToday() {
     actions: query.data ? presented.actions : [],
     reviews: query.data?.today?.reviews ?? [],
     checkIns: query.data?.today?.checkIns ?? [],
+    usage: query.data?.usage ?? null,
     isPending: query.isPending,
     isRefreshing: query.isRefetching && !query.isPending,
     errorMessage: query.isError ? (query.error?.message ?? 'Could not load your assistant.') : null,

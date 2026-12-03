@@ -18,6 +18,10 @@ jest.mock('../hooks/useAssistantToday', () => ({
   useAssistantToday: () => mockUseAssistantToday(),
 }));
 
+jest.mock('../hooks/useAssistantWelcome', () => ({
+  useAssistantWelcome: () => ({ visible: false, dismiss: jest.fn() }),
+}));
+
 function readyToday(overrides = {}) {
   return {
     intro: 'Two things need your attention.',
@@ -40,6 +44,7 @@ function readyToday(overrides = {}) {
     isPending: false,
     isRefreshing: false,
     errorMessage: null,
+    usage: { sent: 4, limit: 30, remaining: 26 },
     refetch: jest.fn(),
     ...overrides,
   };
@@ -78,7 +83,8 @@ describe('AssistantScreen', () => {
     expect(screen.getByText('last booked 90+ days ago')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try to rebook' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Ask about your business' })).toBeTruthy();
-    expect(screen.queryByText('Your assistant')).toBeNull();
+    expect(screen.queryByText('26 texts left this month')).toBeNull();
+    expect(screen.queryByText('Nothing needs your attention.')).toBeNull();
   });
 
   it('opens the send screen from a suggestion', () => {
@@ -110,6 +116,8 @@ describe('AssistantScreen', () => {
     renderWithProviders(<AssistantScreen />);
 
     expect(screen.getByText('Nothing needs your attention.')).toBeTruthy();
+    expect(screen.getByText('Reviews and check-ins will show up here.')).toBeTruthy();
+    expect(screen.queryByText('26 texts left this month')).toBeNull();
     expect(screen.queryByText('Send a message')).toBeNull();
     expect(screen.queryByText('Try to rebook')).toBeNull();
   });

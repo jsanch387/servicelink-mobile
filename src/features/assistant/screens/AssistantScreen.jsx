@@ -7,14 +7,19 @@ import { SCREEN_GUTTER } from '../../../constants/layout';
 import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
 import { AssistantActionList } from '../components/AssistantActionList';
+import { AssistantEmptyState } from '../components/AssistantEmptyState';
 import { AssistantAskButton } from '../components/AssistantAskButton';
 import { AssistantScreenSkeleton } from '../components/AssistantScreenSkeleton';
+import { AssistantWelcomeModal } from '../components/AssistantWelcomeModal';
 import { useAssistantToday } from '../hooks/useAssistantToday';
+import { useAssistantWelcome } from '../hooks/useAssistantWelcome';
 
 export function AssistantScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation();
   const { intro, actions, isPending, isRefreshing, errorMessage, refetch } = useAssistantToday();
+  const welcome = useAssistantWelcome();
+  const caughtUp = !errorMessage && actions.length === 0;
 
   const styles = useMemo(
     () =>
@@ -22,6 +27,7 @@ export function AssistantScreen() {
         root: {
           backgroundColor: colors.shell,
           flex: 1,
+          position: 'relative',
         },
         scroll: {
           flex: 1,
@@ -29,6 +35,9 @@ export function AssistantScreen() {
         body: {
           paddingHorizontal: SCREEN_GUTTER,
           paddingTop: 16,
+        },
+        bodyEmpty: {
+          flexGrow: 1,
         },
         intro: {
           alignItems: 'center',
@@ -70,7 +79,7 @@ export function AssistantScreen() {
   return (
     <View style={styles.root}>
       <ScrollView
-        contentContainerStyle={styles.body}
+        contentContainerStyle={[styles.body, caughtUp && styles.bodyEmpty]}
         keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl
@@ -85,6 +94,8 @@ export function AssistantScreen() {
       >
         {isPending ? (
           <AssistantScreenSkeleton />
+        ) : caughtUp ? (
+          <AssistantEmptyState />
         ) : (
           <>
             <View style={styles.intro}>
@@ -107,6 +118,7 @@ export function AssistantScreen() {
       <View style={styles.composer}>
         <AssistantAskButton onPress={() => navigation.navigate(ROUTES.ASSISTANT_CHAT)} />
       </View>
+      <AssistantWelcomeModal visible={welcome.visible} onDismiss={welcome.dismiss} />
     </View>
   );
 }

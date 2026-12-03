@@ -46,7 +46,7 @@ export const ROUTES = {
   ASSISTANT: 'Assistant',
   /** More stack — one assistant action: who it reaches, the message, send. */
   ASSISTANT_ACTION: 'AssistantAction',
-  /** More stack — ask the assistant in chat. */
+  /** Root stack — assistant chat covers the tabs (back returns to Assistant). */
   ASSISTANT_CHAT: 'AssistantChat',
   /** More stack — maintenance enrollments inbox. */
   MAINTENANCE: 'Maintenance',

@@ -24,7 +24,6 @@ const Tab = createBottomTabNavigator();
 
 /** Screens inside a tab stack where the bottom tab bar should be hidden. */
 const CUSTOMERS_TAB_BAR_HIDDEN_ROUTES = new Set([ROUTES.MAINTENANCE_INVITE]);
-const MORE_TAB_BAR_HIDDEN_ROUTES = new Set([ROUTES.ASSISTANT_CHAT]);
 
 function tabBarHiddenOptions(route, hiddenRoutes, fallbackName) {
   const routeName = getFocusedRouteNameFromRoute(route) ?? fallbackName;
@@ -106,9 +105,7 @@ export function MainTabNavigator() {
                       CUSTOMERS_TAB_BAR_HIDDEN_ROUTES,
                       ROUTES.CUSTOMERS_LIST,
                     )
-                  : route === ROUTES.MORE
-                    ? tabBarHiddenOptions(tabRoute, MORE_TAB_BAR_HIDDEN_ROUTES, ROUTES.MORE_HOME)
-                    : null),
+                  : null),
                 tabBarIcon: ({ color, focused }) => (
                   <Ionicons color={color} name={icon} size={focused ? 24 : 22} />
                 ),

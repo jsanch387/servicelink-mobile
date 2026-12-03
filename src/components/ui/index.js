@@ -53,6 +53,7 @@ export { SegmentedToggle } from './SegmentedToggle';
 export { WhiteSegmentedTabs } from './WhiteSegmentedTabs';
 export { FloatingActionButton } from './FloatingActionButton';
 export { FrostedCard } from './FrostedCard';
+export { GlassSurface } from './GlassSurface';
 export { FrostedIconWell, FROSTED_ICON_WELL_SIZE, frostedSurfaceColors } from './FrostedIconWell';
 export { DashedBorderFrame } from './DashedBorderFrame';
 export { SpotlightCard, SurfaceCard, SURFACE_CARD_MD_PADDING_VERTICAL } from './Card';
