@@ -1,19 +1,30 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { posthog } from '../../../lib/posthog';
-import { updateReviewReply } from '../api/reviews';
-import { reviewsListQueryKey } from '../queryKeys';
-import { mapReviewRowToModel, validateReviewReply } from '../utils/reviewModel';
+import { getSession, useAuth } from '../../auth';
+import { patchReviewReply } from '../api/patchReviewReply';
+import { reviewsInboxQueryKey } from '../queryKeys';
+import { validateReviewReply } from '../utils/reviewModel';
 
 /**
- * @param {string | null | undefined} businessId
+ * Posts a public reply on a ServiceLink review through the server.
+ * Google reviews are refused before the request.
  */
-export function useSubmitReviewReply(businessId) {
+export function useSubmitReviewReply() {
+  const { user } = useAuth();
+  const userId = user?.id;
   const queryClient = useQueryClient();
 
-  const mutation = useMutation({
+  return useMutation({
     mutationFn: async ({ reviewId, replyText }) => {
-      if (!businessId) {
-        throw new Error('Could not post reply: missing business.');
+      const id = String(reviewId ?? '').trim();
+      if (!id) {
+        throw new Error('Could not post this reply.');
+      }
+
+      const cached = queryClient.getQueryData(reviewsInboxQueryKey(userId));
+      const existing = cached?.reviews?.find((review) => review.id === id);
+      if (existing?.source === 'google') {
+        throw new Error('Replies are not available for Google reviews.');
       }
 
       const validation = validateReviewReply(replyText);
@@ -21,24 +32,22 @@ export function useSubmitReviewReply(businessId) {
         throw new Error(validation.message);
       }
 
-      const { data, error } = await updateReviewReply(businessId, reviewId, validation.value);
-      if (error) {
-        throw new Error(error.message ?? 'Could not post reply');
-      }
-      if (!data) {
-        throw new Error('Could not post reply');
-      }
-
-      return mapReviewRowToModel(data);
+      const { data } = await getSession();
+      const result = await patchReviewReply(data?.session?.access_token, id, validation.value);
+      if (!result.ok) throw new Error(result.userMessage);
+      return result.review;
     },
     onSuccess: (updatedReview) => {
       posthog?.capture('review_reply_submitted');
-      queryClient.setQueryData(reviewsListQueryKey(businessId), (current) => {
-        if (!Array.isArray(current)) return current;
-        return current.map((review) => (review.id === updatedReview.id ? updatedReview : review));
+      queryClient.setQueryData(reviewsInboxQueryKey(userId), (current) => {
+        if (!current || !Array.isArray(current.reviews)) return current;
+        return {
+          ...current,
+          reviews: current.reviews.map((review) =>
+            review.id === updatedReview.id ? updatedReview : review,
+          ),
+        };
       });
     },
   });
-
-  return mutation;
 }

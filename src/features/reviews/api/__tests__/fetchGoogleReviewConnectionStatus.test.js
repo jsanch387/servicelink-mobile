@@ -8,11 +8,15 @@ describe('parseGoogleReviewConnectionStatus', () => {
         connected: true,
         locationTitle: 'Northside Detail',
         lastSyncedAt: '2026-11-01T12:00:00.000Z',
+        googleReviewUrl: ' https://search.google.com/local/writereview?placeid=abc ',
+        googlePlaceId: 'abc',
       }),
     ).toEqual({
       connected: true,
       locationTitle: 'Northside Detail',
       lastSyncedAt: '2026-11-01T12:00:00.000Z',
+      googleReviewUrl: 'https://search.google.com/local/writereview?placeid=abc',
+      googlePlaceId: 'abc',
     });
   });
 
@@ -28,6 +32,8 @@ describe('parseGoogleReviewConnectionStatus', () => {
       connected: false,
       locationTitle: null,
       lastSyncedAt: null,
+      googleReviewUrl: null,
+      googlePlaceId: null,
     });
   });
 

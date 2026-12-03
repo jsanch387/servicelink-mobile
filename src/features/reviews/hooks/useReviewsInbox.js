@@ -5,12 +5,9 @@ import { getSession, useAuth } from '../../auth';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
 import { fetchOwnerReviewPage } from '../api/fetchOwnerReviewFeed';
-import { fetchReviewsForBusiness } from '../api/reviews';
 import { EMPTY_REVIEWS_LIST, REVIEWS_EMPTY_SUMMARY } from '../constants';
-import { REVIEWS_INBOX_PAGE_SIZE } from '../constants/reviewsApiRoutes';
-import { REVIEWS_QUERY_ROOT, reviewsListQueryKey } from '../queryKeys';
-import { buildReviewsSummary } from '../utils/buildReviewsSummary';
-import { mapDashboardReviewToModel, mapReviewRowToModel } from '../utils/reviewModel';
+import { REVIEWS_QUERY_ROOT, reviewsInboxQueryKey } from '../queryKeys';
+import { mapDashboardReviewToModel } from '../utils/reviewModel';
 
 export function useReviewsInbox() {
   const { user } = useAuth();
@@ -42,45 +39,24 @@ export function useReviewsInbox() {
   });
 
   const business = businessQ.data ?? null;
-  const businessId = business?.id;
-  const hasBusinessRow = Boolean(businessId);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState(/** @type {string | null} */ (null));
 
   const listQ = useQuery({
-    queryKey: reviewsListQueryKey(businessId),
+    queryKey: reviewsInboxQueryKey(userId),
     queryFn: async () => {
       const { data: sessionData } = await getSession();
       const feed = await fetchOwnerReviewPage(sessionData?.session?.access_token, 0);
-      if (feed.ok) {
-        return {
-          mode: /** @type {'api'} */ ('api'),
-          reviews: feed.reviews.map(mapDashboardReviewToModel),
-          summary: feed.summary,
-          hasMore: feed.hasMore,
-          nextOffset: REVIEWS_INBOX_PAGE_SIZE,
-        };
+      if (!feed.ok) {
+        throw new Error(feed.userMessage);
       }
-
-      // The list route still rejects Bearer until the server accepts it.
-      if (feed.httpStatus === 401) {
-        const { data, error, hasMore } = await fetchReviewsForBusiness(businessId, 0);
-        if (error) {
-          throw new Error(error.message ?? 'Could not load reviews');
-        }
-        const reviews = (data ?? []).map(mapReviewRowToModel);
-        return {
-          mode: /** @type {'supabase'} */ ('supabase'),
-          reviews,
-          summary: buildReviewsSummary(reviews),
-          hasMore,
-          nextOffset: REVIEWS_INBOX_PAGE_SIZE,
-        };
-      }
-
-      throw new Error(feed.userMessage);
+      return {
+        reviews: feed.reviews.map(mapDashboardReviewToModel),
+        summary: feed.summary,
+        hasMore: feed.hasMore,
+      };
     },
-    enabled: hasBusinessRow,
+    enabled: Boolean(userId),
     staleTime: 45 * 1000,
     gcTime: 15 * 60 * 1000,
   });
@@ -90,65 +66,39 @@ export function useReviewsInbox() {
   const hasMore = listQ.data?.hasMore === true;
 
   const loadMore = useCallback(async () => {
-    const current = queryClient.getQueryData(reviewsListQueryKey(businessId));
-    if (!current?.hasMore || isLoadingMore || !businessId) return;
+    const current = queryClient.getQueryData(reviewsInboxQueryKey(userId));
+    if (!current?.hasMore || isLoadingMore || !userId) return;
 
     setLoadMoreError(null);
     setIsLoadingMore(true);
     try {
-      if (current.mode === 'api') {
-        const { data: sessionData } = await getSession();
-        const page = await fetchOwnerReviewPage(
-          sessionData?.session?.access_token,
-          current.nextOffset,
-        );
-        if (!page.ok) {
-          setLoadMoreError(page.userMessage);
-          return;
-        }
-        const seen = new Set(current.reviews.map((review) => review.id));
-        const nextReviews = page.reviews
-          .map(mapDashboardReviewToModel)
-          .filter((review) => !seen.has(review.id));
-        queryClient.setQueryData(reviewsListQueryKey(businessId), {
-          ...current,
-          reviews: [...current.reviews, ...nextReviews],
-          hasMore: page.hasMore,
-          nextOffset: current.nextOffset + REVIEWS_INBOX_PAGE_SIZE,
-        });
-        return;
-      }
-
-      const page = await fetchReviewsForBusiness(businessId, current.nextOffset);
-      if (page.error) {
-        setLoadMoreError(page.error.message ?? 'Could not load reviews');
+      const { data: sessionData } = await getSession();
+      const page = await fetchOwnerReviewPage(
+        sessionData?.session?.access_token,
+        current.reviews.length,
+      );
+      if (!page.ok) {
+        setLoadMoreError(page.userMessage);
         return;
       }
       const seen = new Set(current.reviews.map((review) => review.id));
-      const nextReviews = (page.data ?? [])
-        .map(mapReviewRowToModel)
+      const nextReviews = page.reviews
+        .map(mapDashboardReviewToModel)
         .filter((review) => !seen.has(review.id));
-      queryClient.setQueryData(reviewsListQueryKey(businessId), {
-        ...current,
+      queryClient.setQueryData(reviewsInboxQueryKey(userId), {
         reviews: [...current.reviews, ...nextReviews],
-        summary: buildReviewsSummary([...current.reviews, ...nextReviews]),
+        summary: current.summary,
         hasMore: page.hasMore,
-        nextOffset: current.nextOffset + REVIEWS_INBOX_PAGE_SIZE,
       });
     } finally {
       setIsLoadingMore(false);
     }
-  }, [businessId, isLoadingMore, queryClient]);
+  }, [isLoadingMore, queryClient, userId]);
 
   const businessError = businessQ.isError
     ? (businessQ.error?.message ?? 'Could not load business')
     : null;
   const listError = listQ.isError ? (listQ.error?.message ?? 'Could not load reviews') : null;
-
-  const isPendingBusiness = Boolean(userId) && businessQ.isPending;
-  const isPendingList = hasBusinessRow && listQ.isPending;
-  const isLoading = isPendingBusiness || isPendingList;
-  const isFetching = businessQ.isFetching || listQ.isFetching;
 
   const refetch = useCallback(async () => {
     await queryClient.refetchQueries({ queryKey: REVIEWS_QUERY_ROOT });
@@ -167,9 +117,9 @@ export function useReviewsInbox() {
     reviews,
     summary,
     hasMore,
-    isLoading,
+    isLoading: Boolean(userId) && listQ.isPending,
     isLoadingMore,
-    isFetching,
+    isFetching: businessQ.isFetching || listQ.isFetching,
     loadMore,
     refetch,
   };

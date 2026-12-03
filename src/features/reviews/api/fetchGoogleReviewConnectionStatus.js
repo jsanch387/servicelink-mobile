@@ -4,7 +4,13 @@ import { API_ROUTES } from '../constants/reviewsApiRoutes';
 
 /**
  * @param {unknown} payload
- * @returns {{ connected: boolean; locationTitle: string | null; lastSyncedAt: string | null } | null}
+ * @returns {{
+ *   connected: boolean;
+ *   locationTitle: string | null;
+ *   lastSyncedAt: string | null;
+ *   googleReviewUrl: string | null;
+ *   googlePlaceId: string | null;
+ * } | null}
  */
 export function parseGoogleReviewConnectionStatus(payload) {
   if (!payload || typeof payload !== 'object' || payload.success !== true) {
@@ -12,10 +18,17 @@ export function parseGoogleReviewConnectionStatus(payload) {
   }
 
   const record = /** @type {Record<string, unknown>} */ (payload);
+  const reviewUrl = typeof record.googleReviewUrl === 'string' ? record.googleReviewUrl.trim() : '';
+  const placeId = typeof record.googlePlaceId === 'string' ? record.googlePlaceId.trim() : '';
   return {
     connected: record.connected === true,
-    locationTitle: typeof record.locationTitle === 'string' ? record.locationTitle : null,
+    locationTitle:
+      typeof record.locationTitle === 'string' && record.locationTitle.trim()
+        ? record.locationTitle.trim()
+        : null,
     lastSyncedAt: typeof record.lastSyncedAt === 'string' ? record.lastSyncedAt : null,
+    googleReviewUrl: reviewUrl || null,
+    googlePlaceId: placeId || null,
   };
 }
 
@@ -24,7 +37,17 @@ export function parseGoogleReviewConnectionStatus(payload) {
  *
  * @param {string | null | undefined} accessToken
  * @returns {Promise<
- *   | { ok: true; status: { connected: boolean; locationTitle: string | null; lastSyncedAt: string | null }; httpStatus: number }
+ *   | {
+ *       ok: true;
+ *       status: {
+ *         connected: boolean;
+ *         locationTitle: string | null;
+ *         lastSyncedAt: string | null;
+ *         googleReviewUrl: string | null;
+ *         googlePlaceId: string | null;
+ *       };
+ *       httpStatus: number;
+ *     }
  *   | { ok: false; error: Error; httpStatus: number }
  * >}
  */

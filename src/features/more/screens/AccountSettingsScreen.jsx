@@ -228,6 +228,7 @@ export function AccountSettingsScreen() {
         accessibilityHint="Signs you out of ServiceLink on this device"
         accessibilityLabel="Log out"
         fullWidth
+        iconName="log-out-outline"
         loading={isSigningOut}
         style={styles.signOutButton}
         title="Log out"

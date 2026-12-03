@@ -291,11 +291,11 @@ export function BookingProfileHeader({
           flexGrow: 0,
           flexShrink: 0,
           height: CTA_BUTTON_HEIGHT,
-          paddingHorizontal: 28,
+          paddingHorizontal: 40,
         },
         requestQuoteButtonSolo: {
           height: CTA_BUTTON_HEIGHT,
-          paddingHorizontal: 28,
+          paddingHorizontal: 40,
         },
         requestQuoteButtonText: {
           color: colors.buttonPrimaryText,

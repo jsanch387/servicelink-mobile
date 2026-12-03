@@ -283,7 +283,7 @@ export function MoreNavigator() {
             component={BookingLinkScreen}
             name={ROUTES.BOOKING_LINK}
             options={{
-              title: 'Booking link',
+              title: 'Booking page',
               headerBackButtonDisplayMode: 'minimal',
               headerBackTitleVisible: false,
             }}

@@ -19,23 +19,15 @@ import {
 } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
 import { useTheme } from '../../../theme';
-import { useAuth } from '../../auth';
+import { fireSuccessHaptic } from '../../../utils/feedbackHaptics';
 import { ReviewCard } from '../components/ReviewCard';
-import { ReviewsEmptyState } from '../components/ReviewsEmptyState';
-import {
-  ReviewsGoogleConnectCard,
-  ReviewsGoogleConnectCardSkeleton,
-} from '../components/ReviewsGoogleConnectCard';
-import { ReviewsHowItWorks } from '../components/ReviewsHowItWorks';
+import { ReviewsEmptyKnowledge } from '../components/ReviewsEmptyKnowledge';
 import { ReviewsListSkeleton } from '../components/ReviewsListSkeleton';
+import { ReviewsScreenTabs } from '../components/ReviewsScreenTabs';
+import { ReviewsSettingsPanel } from '../components/ReviewsSettingsPanel';
 import { ReviewsSummaryCard } from '../components/ReviewsSummaryCard';
-import {
-  REVIEWS_EMPTY_STATE_COPY,
-  REVIEWS_FILTER_NEEDS_REPLY,
-  REVIEWS_FILTER_OPTIONS,
-} from '../constants';
-import { useGoogleReviewConnection } from '../hooks/useGoogleReviewConnection';
-import { canSeeGoogleReviewsConnect } from '../utils/canSeeGoogleReviewsConnect';
+import { REVIEWS_FILTER_NEEDS_REPLY, REVIEWS_FILTER_OPTIONS } from '../constants';
+import { REVIEWS_SCREEN_TAB } from '../constants/reviewsScreenTabs';
 import { useReviewsInbox } from '../hooks/useReviewsInbox';
 import { useSubmitReviewReply } from '../hooks/useSubmitReviewReply';
 import { filterReviews } from '../utils/filterReviews';
@@ -45,15 +37,10 @@ const IOS_KEYBOARD_VERTICAL_OFFSET = 88;
 
 export function ReviewsScreen() {
   const { colors } = useTheme();
-  const { user } = useAuth();
-  const userId = user?.id;
-  const canSeeGoogleConnect = canSeeGoogleReviewsConnect(
-    typeof user?.email === 'string' ? user.email : '',
-  );
   const tabBarHeight = useBottomTabBarHeight();
   const inbox = useReviewsInbox();
-  const googleConnection = useGoogleReviewConnection(userId, { enabled: canSeeGoogleConnect });
-  const submitReply = useSubmitReviewReply(inbox.business?.id);
+  const submitReply = useSubmitReviewReply();
+  const [screenTab, setScreenTab] = useState(REVIEWS_SCREEN_TAB.REVIEWS);
   const [filterKey, setFilterKey] = useState(REVIEWS_FILTER_OPTIONS[0].key);
   const [submittingReviewId, setSubmittingReviewId] = useState(/** @type {string | null} */ (null));
   const [keyboardHeight, setKeyboardHeight] = useState(0);
@@ -68,20 +55,22 @@ export function ReviewsScreen() {
     [filterKey, inbox.reviews],
   );
 
-  const totalCount = inbox.reviews.length;
+  const loadedCount = inbox.reviews.length;
+  const feedCount = inbox.summary.totalCount;
   const showingCount = filteredReviews.length;
-  const hasReviews = totalCount > 0;
-
-  const showBusinessMissing =
-    !inbox.isLoading && !inbox.businessError && Boolean(userId) && !inbox.business?.id;
+  const hasReviews = loadedCount > 0;
+  const showServiceLinkSummary = feedCount > 0;
 
   const countLabel = useMemo(() => {
-    if (totalCount === 0) return REVIEWS_EMPTY_STATE_COPY.title;
-    if (showingCount === totalCount) {
-      return `${totalCount} review${totalCount === 1 ? '' : 's'}`;
+    if (filterKey !== REVIEWS_FILTER_NEEDS_REPLY) {
+      if (feedCount > loadedCount) {
+        return `Showing ${loadedCount} of ${feedCount} reviews`;
+      }
+      const count = feedCount || loadedCount;
+      return `${count} review${count === 1 ? '' : 's'}`;
     }
-    return `Showing ${showingCount} of ${totalCount} reviews`;
-  }, [showingCount, totalCount]);
+    return `Showing ${showingCount} of ${loadedCount} reviews`;
+  }, [feedCount, filterKey, loadedCount, showingCount]);
 
   const emptyFilterCopy = useMemo(() => {
     if (!hasReviews) return null;
@@ -124,6 +113,7 @@ export function ReviewsScreen() {
       setSubmittingReviewId(reviewId);
       try {
         await submitReply.mutateAsync({ reviewId, replyText });
+        fireSuccessHaptic();
       } finally {
         setSubmittingReviewId(null);
       }
@@ -153,6 +143,8 @@ export function ReviewsScreen() {
   }, [scrollToReviewComposer]);
 
   const scrollBottomPad = 28 + Math.max(tabBarHeight, 72) + keyboardHeight;
+  const showSettingsTab = screenTab === REVIEWS_SCREEN_TAB.SETTINGS;
+  const showEmptyKnowledge = !hasReviews && !inbox.listError && !inbox.isLoading;
 
   const styles = useMemo(
     () =>
@@ -171,7 +163,7 @@ export function ReviewsScreen() {
           gap: 16,
           paddingBottom: scrollBottomPad,
           paddingHorizontal: SCREEN_GUTTER,
-          paddingTop: 8,
+          paddingTop: 4,
         },
         filtersBlock: {
           gap: 10,
@@ -184,8 +176,9 @@ export function ReviewsScreen() {
         list: {
           gap: 10,
         },
-        howItWorksBlock: {
-          marginTop: -6,
+        tabsBar: {
+          paddingHorizontal: SCREEN_GUTTER,
+          paddingTop: 8,
         },
         errorBlock: {
           marginBottom: 4,
@@ -221,6 +214,9 @@ export function ReviewsScreen() {
         keyboardVerticalOffset={Platform.OS === 'ios' ? IOS_KEYBOARD_VERTICAL_OFFSET : 0}
         style={styles.flex}
       >
+        <View style={styles.tabsBar}>
+          <ReviewsScreenTabs value={screenTab} onChange={setScreenTab} />
+        </View>
         <ScrollView
           ref={scrollRef}
           automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
@@ -232,135 +228,110 @@ export function ReviewsScreen() {
               colors={[colors.accent]}
               onRefresh={() => {
                 void inbox.refetch();
-                void googleConnection.refetch();
               }}
-              refreshing={
-                (inbox.isFetching && !inbox.isLoading) ||
-                (googleConnection.isFetching && !googleConnection.isLoading)
-              }
+              refreshing={inbox.isFetching && !inbox.isLoading}
               tintColor={colors.accent}
             />
           }
           showsVerticalScrollIndicator={false}
           style={styles.scroll}
         >
-          {inbox.businessError ? (
-            <View style={styles.errorBlock}>
-              <SurfaceCard padding="md">
-                <InlineCardError message={inbox.businessError} />
-              </SurfaceCard>
-            </View>
-          ) : null}
-
-          {inbox.listError ? (
-            <View style={styles.errorBlock}>
-              <SurfaceCard padding="md">
-                <InlineCardError message={inbox.listError} />
-              </SurfaceCard>
-            </View>
-          ) : null}
-
-          {inbox.isLoading ? (
-            <ReviewsListSkeleton showGoogleConnect={canSeeGoogleConnect} />
+          {showSettingsTab ? (
+            <ReviewsSettingsPanel />
           ) : (
             <>
-              <ReviewsSummaryCard
-                averageRating={inbox.summary.averageRating}
-                breakdown={inbox.summary.breakdown}
-                totalCount={inbox.summary.totalCount}
-              />
-
-              {canSeeGoogleConnect ? (
-                googleConnection.isLoading ? (
-                  <ReviewsGoogleConnectCardSkeleton />
-                ) : googleConnection.connected === true ? (
-                  <ReviewsGoogleConnectCard connected />
-                ) : googleConnection.connected === false ? (
-                  <ReviewsGoogleConnectCard
-                    connectError={googleConnection.connectError}
-                    connecting={googleConnection.connectLoading}
-                    onConnect={() => {
-                      void googleConnection.startConnect();
-                    }}
-                  />
-                ) : null
-              ) : null}
-
-              {!hasReviews && !showBusinessMissing && !inbox.listError ? (
-                <View style={styles.howItWorksBlock}>
-                  <ReviewsHowItWorks />
+              {inbox.businessError ? (
+                <View style={styles.errorBlock}>
+                  <SurfaceCard padding="md">
+                    <InlineCardError message={inbox.businessError} />
+                  </SurfaceCard>
                 </View>
               ) : null}
 
-              {hasReviews ? (
-                <View style={styles.filtersBlock}>
-                  <FilterPills
-                    options={REVIEWS_FILTER_OPTIONS}
-                    selectedKey={filterKey}
-                    onSelect={setFilterKey}
-                  />
-                  <AppText style={styles.count}>{countLabel}</AppText>
+              {inbox.listError ? (
+                <View style={styles.errorBlock}>
+                  <SurfaceCard padding="md">
+                    <InlineCardError message={inbox.listError} />
+                  </SurfaceCard>
                 </View>
               ) : null}
 
-              {showBusinessMissing ? (
-                <View style={styles.emptyWrap}>
-                  <AppText style={styles.emptyTitle}>Business profile not found</AppText>
-                  <AppText style={styles.emptyBody}>
-                    Finish onboarding on this account so we can load reviews.
-                  </AppText>
-                </View>
-              ) : inbox.listError ? null : !hasReviews ? (
-                <ReviewsEmptyState />
-              ) : filteredReviews.length > 0 ? (
-                <View
-                  onLayout={(event) => {
-                    listOffsetRef.current = event.nativeEvent.layout.y;
-                  }}
-                  style={styles.list}
-                >
-                  {filteredReviews.map((review) => (
-                    <View
-                      key={review.id}
-                      onLayout={(event) => {
-                        cardOffsetRef.current[review.id] = event.nativeEvent.layout.y;
-                      }}
-                    >
-                      <ReviewCard
-                        body={review.body}
-                        dateLabel={review.dateLabel}
-                        isSubmittingReply={submittingReviewId === review.id}
-                        rating={review.rating}
-                        reply={review.ownerReply?.body ?? null}
-                        reviewerName={review.authorDisplayName}
-                        source={review.source}
-                        onComposerClose={handleComposerClose}
-                        onComposerOpen={() => handleComposerOpen(review.id)}
-                        onReplySubmit={(text) => handleReplySubmit(review.id, text)}
+              {inbox.isLoading ? (
+                <ReviewsListSkeleton />
+              ) : (
+                <>
+                  {hasReviews && showServiceLinkSummary ? (
+                    <ReviewsSummaryCard
+                      averageRating={inbox.summary.averageRating}
+                      breakdown={inbox.summary.breakdown}
+                      totalCount={feedCount}
+                    />
+                  ) : null}
+
+                  {showEmptyKnowledge ? <ReviewsEmptyKnowledge /> : null}
+
+                  {hasReviews ? (
+                    <View style={styles.filtersBlock}>
+                      <FilterPills
+                        options={REVIEWS_FILTER_OPTIONS}
+                        selectedKey={filterKey}
+                        onSelect={setFilterKey}
                       />
+                      <AppText style={styles.count}>{countLabel}</AppText>
                     </View>
-                  ))}
-                </View>
-              ) : emptyFilterCopy ? (
-                <View style={styles.emptyWrap}>
-                  <AppText style={styles.emptyTitle}>{emptyFilterCopy.title}</AppText>
-                  <AppText style={styles.emptyBody}>{emptyFilterCopy.body}</AppText>
-                </View>
-              ) : null}
+                  ) : null}
 
-              {inbox.hasMore ? (
-                <LoadMoreLink
-                  accessibilityHint="Loads the next reviews"
-                  label="Load more"
-                  loading={inbox.isLoadingMore}
-                  onPress={() => {
-                    void inbox.loadMore();
-                  }}
-                />
-              ) : null}
-              {inbox.loadMoreError ? (
-                <AppText style={styles.emptyBody}>{inbox.loadMoreError}</AppText>
-              ) : null}
+                  {inbox.listError || !hasReviews ? null : filteredReviews.length > 0 ? (
+                    <View
+                      onLayout={(event) => {
+                        listOffsetRef.current = event.nativeEvent.layout.y;
+                      }}
+                      style={styles.list}
+                    >
+                      {filteredReviews.map((review) => (
+                        <View
+                          key={review.id}
+                          onLayout={(event) => {
+                            cardOffsetRef.current[review.id] = event.nativeEvent.layout.y;
+                          }}
+                        >
+                          <ReviewCard
+                            body={review.body}
+                            dateLabel={review.dateLabel}
+                            isSubmittingReply={submittingReviewId === review.id}
+                            rating={review.rating}
+                            reply={review.ownerReply?.body ?? null}
+                            reviewerName={review.authorDisplayName}
+                            source={review.source}
+                            onComposerClose={handleComposerClose}
+                            onComposerOpen={() => handleComposerOpen(review.id)}
+                            onReplySubmit={(text) => handleReplySubmit(review.id, text)}
+                          />
+                        </View>
+                      ))}
+                    </View>
+                  ) : emptyFilterCopy ? (
+                    <View style={styles.emptyWrap}>
+                      <AppText style={styles.emptyTitle}>{emptyFilterCopy.title}</AppText>
+                      <AppText style={styles.emptyBody}>{emptyFilterCopy.body}</AppText>
+                    </View>
+                  ) : null}
+
+                  {inbox.hasMore ? (
+                    <LoadMoreLink
+                      accessibilityHint="Loads the next reviews"
+                      label="Load more"
+                      loading={inbox.isLoadingMore}
+                      onPress={() => {
+                        void inbox.loadMore();
+                      }}
+                    />
+                  ) : null}
+                  {inbox.loadMoreError ? (
+                    <AppText style={styles.emptyBody}>{inbox.loadMoreError}</AppText>
+                  ) : null}
+                </>
+              )}
             </>
           )}
         </ScrollView>

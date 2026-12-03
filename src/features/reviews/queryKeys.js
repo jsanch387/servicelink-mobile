@@ -1,8 +1,12 @@
 /** @type {const} */
 export const REVIEWS_QUERY_ROOT = ['reviews'];
 
-export function reviewsListQueryKey(businessId) {
-  return [...REVIEWS_QUERY_ROOT, 'list', businessId ?? 'none'];
+export function reviewsInboxQueryKey(userId) {
+  return [...REVIEWS_QUERY_ROOT, 'inbox', userId ?? 'none'];
+}
+
+export function reviewsSettingsQueryKey(userId) {
+  return [...REVIEWS_QUERY_ROOT, 'settings', userId ?? 'none'];
 }
 
 export function reviewsGoogleStatusQueryKey(userId) {
