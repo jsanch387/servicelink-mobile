@@ -3,7 +3,7 @@
     "name": "ServiceLink",
     "slug": "servicelink-mobile",
     "icon": "./assets/images/app-icon.png",
-    "version": "1.0.13",
+    "version": "1.0.14",
     "scheme": "servicelinkmobile",
     "userInterfaceStyle": "dark",
     "plugins": [
@@ -102,7 +102,7 @@
         "backgroundColor": "#0a0a0a"
       }
     },
-    "runtimeVersion": "1.0.13",
+    "runtimeVersion": "1.0.14",
     "updates": {
       "url": "https://u.expo.dev/0bcb9f83-d0dc-4157-a81c-ecc3e1a069ee",
       "enabled": true,

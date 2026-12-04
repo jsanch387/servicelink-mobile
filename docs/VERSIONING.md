@@ -1,5 +1,7 @@
 # App versioning (ServiceLink mobile)
 
+Current store line: **1.0.14**. The release checklist is [store-release.md](./store-release.md).
+
 ## Single source of truth
 
 | Field                 | File                                    | Example | Shown in app                |

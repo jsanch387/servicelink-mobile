@@ -1,5 +1,7 @@
 # Deploy to TestFlight (simple checklist)
 
+Store review builds for iOS and Android are in [store-release.md](./store-release.md). Current marketing version: **1.0.14**.
+
 Ship code changes to **internal TestFlight** testers. You do **not** need a finished App Store listing (screenshots, full description) for internal testing.
 
 ---
