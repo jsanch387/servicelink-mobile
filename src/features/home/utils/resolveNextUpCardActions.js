@@ -30,9 +30,13 @@ export function resolveNextUpCardActionMode(jobStatus) {
  * Home section label above the spotlight card.
  *
  * @param {NextUpCardActionMode} actionMode
- * @returns {'Next Up' | 'In progress'}
+ * @param {{ finished?: boolean }} [options]
+ * @returns {'Next Up' | 'In progress' | 'Done'}
  */
-export function resolveNextUpSectionTitle(actionMode) {
+export function resolveNextUpSectionTitle(actionMode, options = {}) {
+  if (actionMode === 'working' && options.finished) {
+    return 'Done';
+  }
   if (actionMode === 'working') {
     return 'In progress';
   }

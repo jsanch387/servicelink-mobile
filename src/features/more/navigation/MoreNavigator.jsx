@@ -35,6 +35,7 @@ import {
   PromoCodeDetailScreen,
   SaleDetailScreen,
 } from '../../marketing';
+import { AssistantActionScreen, AssistantScreen } from '../../assistant';
 import { ReviewsScreen } from '../../reviews';
 import { ExpensesScreen } from '../../expenses';
 import { InvoiceDetailScreen, InvoicesScreen } from '../../invoicing';
@@ -173,6 +174,24 @@ export function MoreNavigator() {
             }}
           />
           <Stack.Screen
+            component={AssistantScreen}
+            name={ROUTES.ASSISTANT}
+            options={{
+              title: 'Assistant',
+              headerBackButtonDisplayMode: 'minimal',
+              headerBackTitleVisible: false,
+            }}
+          />
+          <Stack.Screen
+            component={AssistantActionScreen}
+            name={ROUTES.ASSISTANT_ACTION}
+            options={{
+              title: '',
+              headerBackButtonDisplayMode: 'minimal',
+              headerBackTitleVisible: false,
+            }}
+          />
+          <Stack.Screen
             component={TeamScreen}
             name={ROUTES.TEAM}
             options={{
@@ -264,7 +283,7 @@ export function MoreNavigator() {
             component={BookingLinkScreen}
             name={ROUTES.BOOKING_LINK}
             options={{
-              title: 'Booking link',
+              title: 'Booking page',
               headerBackButtonDisplayMode: 'minimal',
               headerBackTitleVisible: false,
             }}

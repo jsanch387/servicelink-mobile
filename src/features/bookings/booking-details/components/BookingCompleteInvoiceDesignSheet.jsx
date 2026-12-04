@@ -28,6 +28,7 @@ import {
   useModalFadeBackdropSlideSheet,
 } from '../../../../components/ui/useModalFadeBackdropSlideSheet';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { fireLightImpactHaptic } from '../../../../utils/feedbackHaptics';
 import { SUBMIT_OUTCOME_SUCCESS } from '../../../../components/ui/submitOutcomeTokens';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
 import { safeUserFacingMessage } from '../../../../utils/safeUserFacingMessage';
@@ -423,6 +424,7 @@ function CompleteVisitDesignBody({
     if (tapToPayConnectLoading || tapToPayNeedsReceiptContact) {
       return;
     }
+    fireLightImpactHaptic();
     if (canUseTapToPay) {
       if (tipCents > 0) {
         void openTapToPaySheet(tipCents);
@@ -447,6 +449,7 @@ function CompleteVisitDesignBody({
   }, [onTapToPaySetupPress]);
 
   const openMarkPaidSheet = () => {
+    fireLightImpactHaptic();
     Keyboard.dismiss();
     const collectedCents = Math.max(0, Math.round(amountDue * 100)) + Math.max(0, tipCents);
     overlay?.show(
@@ -1180,6 +1183,7 @@ export function BookingCompleteVisitSheet({
       toast.error(completeHint ?? 'Collect payment to complete this booking.');
       return;
     }
+    fireLightImpactHaptic();
     void handleCompleteVisit();
   }, [canCompleteVisit, completeHint, handleCompleteVisit, toast]);
 

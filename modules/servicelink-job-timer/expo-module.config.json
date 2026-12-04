@@ -1,0 +1,14 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["ServicelinkJobTimerModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.servicelinkjobtimer.ServicelinkJobTimerModule"],
+    "publication": {
+      "groupId": "expo.modules.servicelinkjobtimer",
+      "artifactId": "servicelink-job-timer",
+      "repository": "local-maven-repo"
+    }
+  }
+}

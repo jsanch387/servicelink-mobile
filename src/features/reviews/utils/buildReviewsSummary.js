@@ -1,7 +1,7 @@
 import { REVIEWS_EMPTY_SUMMARY } from '../constants';
 
 /**
- * Star average from `GET /api/reviews`. That summary is ServiceLink-only.
+ * Star average from `GET /api/reviews`. `reviewCount` is the full merged feed.
  *
  * @param {unknown} summary
  */

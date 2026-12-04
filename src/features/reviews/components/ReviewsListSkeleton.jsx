@@ -1,6 +1,5 @@
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBox, SurfaceCard } from '../../../components/ui';
-import { ReviewsGoogleConnectCardSkeleton } from './ReviewsGoogleConnectCard';
 
 function ReviewsSummarySkeleton() {
   return (
@@ -43,14 +42,10 @@ function ReviewsCardsSkeleton() {
   );
 }
 
-/**
- * @param {{ showGoogleConnect?: boolean }} [props]
- */
-export function ReviewsListSkeleton({ showGoogleConnect = false }) {
+export function ReviewsListSkeleton() {
   return (
     <View style={rootStyles.wrap}>
       <ReviewsSummarySkeleton />
-      {showGoogleConnect ? <ReviewsGoogleConnectCardSkeleton /> : null}
       <ReviewsCardsSkeleton />
     </View>
   );

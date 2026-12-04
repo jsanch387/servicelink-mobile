@@ -1,5 +1,6 @@
-import { getBookingServiceLabelParts } from '../../bookings/utils/formatBookingServiceLabel';
 import { getBookingStatusVisualKind } from '../../bookings/utils/bookingStatusVisual';
+import { actualDurationLabel } from '../../bookings/utils/formatActualDuration';
+import { getBookingServiceLabelParts } from '../../bookings/utils/formatBookingServiceLabel';
 
 /**
  * @typedef {'scheduled' | 'completed' | 'cancelled'} RestOfTodayStatusKind
@@ -15,6 +16,7 @@ import { getBookingStatusVisualKind } from '../../bookings/utils/bookingStatusVi
  *   title: string;
  *   extraCount: number;
  *   statusKind: RestOfTodayStatusKind;
+ *   actualDuration: string | null;
  * }[]}
  */
 export function mapBookingsToRestOfTodayItems(rows) {
@@ -31,6 +33,7 @@ export function mapBookingsToRestOfTodayItems(rows) {
       title: primary,
       extraCount,
       statusKind,
+      actualDuration: actualDurationLabel(row),
     };
   });
 }

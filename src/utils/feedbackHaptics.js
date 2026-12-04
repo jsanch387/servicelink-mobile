@@ -23,7 +23,7 @@ export function fireErrorHaptic() {
 }
 
 export function fireLightImpactHaptic() {
-  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {
+  return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {
     if (Platform.OS === 'android') {
       Vibration.vibrate(12);
     }

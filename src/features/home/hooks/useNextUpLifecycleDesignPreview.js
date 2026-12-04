@@ -1,11 +1,15 @@
 import { useCallback, useMemo, useState } from 'react';
 import { JOB_STATUS, WORK_HANDOFF_STATUS } from '../../bookings/constants/jobStatus';
 import { phoneForSmsUri } from '../../../utils/phone';
+import { NEXT_UP_LIFECYCLE_DESIGN_PREVIEW } from '../constants/nextUpDesignFlags';
 import {
   NEXT_UP_LIFECYCLE_DESIGN_MOCK_BOOKING,
   NEXT_UP_LIFECYCLE_DESIGN_SUBTITLES,
 } from '../constants/nextUpLifecycleDesignMock';
 import { resolveNextUpWorkingPhase } from '../utils/resolveNextUpCardActions';
+
+const DESIGN_PREVIEW_ENABLED =
+  typeof __DEV__ !== 'undefined' && __DEV__ && NEXT_UP_LIFECYCLE_DESIGN_PREVIEW;
 
 const DESIGN_SEND_MS = 700;
 const DESIGN_ON_MY_WAY_MS = 2600;
@@ -37,13 +41,16 @@ export function useNextUpLifecycleDesignPreview() {
   const [completeSheetVisible, setCompleteSheetVisible] = useState(false);
 
   const reset = useCallback(() => {
-    setJobStatus(JOB_STATUS.NOT_STARTED);
+    setJobStatus(JOB_STATUS.ON_THE_WAY);
     setWorkHandoffStatus(null);
     setIsSending(false);
     setCompleteSheetVisible(false);
   }, []);
 
   const start = useCallback(() => {
+    if (!DESIGN_PREVIEW_ENABLED) {
+      return;
+    }
     reset();
     setIsActive(true);
   }, [reset]);
@@ -132,7 +139,7 @@ export function useNextUpLifecycleDesignPreview() {
   );
 
   return {
-    isActive,
+    isActive: DESIGN_PREVIEW_ENABLED && isActive,
     start,
     stop,
     reset,

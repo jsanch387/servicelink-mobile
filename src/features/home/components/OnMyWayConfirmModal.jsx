@@ -13,6 +13,7 @@ import { useCyclingStatusMessage } from '../../../hooks/useCyclingStatusMessage'
 import { useTheme } from '../../../theme';
 import {
   fireErrorHaptic,
+  fireLightImpactHaptic,
   fireSelectionHaptic,
   fireSuccessHaptic,
 } from '../../../utils/feedbackHaptics';
@@ -134,6 +135,7 @@ export function OnMyWayConfirmModal({
     if (busyRef.current || phase === 'pending') {
       return;
     }
+    fireLightImpactHaptic();
     busyRef.current = true;
     setPhase('pending');
     setErrorMessage('');
@@ -161,6 +163,7 @@ export function OnMyWayConfirmModal({
     if (phase !== 'idle' || typeof onSkip !== 'function') {
       return;
     }
+    fireLightImpactHaptic();
     onSkip();
   }, [onSkip, phase]);
 
@@ -377,7 +380,7 @@ export function OnMyWayConfirmModal({
             accessibilityElementsHidden
             color={colors.buttonPrimaryText}
             importantForAccessibility="no"
-            name="chatbubble-ellipses-outline"
+            name="chatbox-ellipses"
             size={28}
           />
         </View>

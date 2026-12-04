@@ -87,6 +87,27 @@ export function MoreScreen() {
         <AppText style={styles.screenTitle}>More</AppText>
         <SettingsSection first title="Business">
           {canSeeOffice ? (
+            <SettingsNavRow
+              icon="robot-outline"
+              iconLibrary="material-community"
+              label="Assistant"
+              onPress={() => navigation.navigate(ROUTES.ASSISTANT)}
+            />
+          ) : null}
+          {canSeeOffice ? (
+            <SettingsNavRow
+              icon="storefront-outline"
+              label="Booking page"
+              onPress={() => navigation.navigate(ROUTES.BOOKING_LINK)}
+            />
+          ) : null}
+          <SettingsNavRow
+            icon="qr-code-outline"
+            label="QR code"
+            showDividerBelow={canSeeOffice}
+            onPress={() => navigation.navigate(ROUTES.QR_CODE)}
+          />
+          {canSeeOffice ? (
             <>
               <SettingsNavRow
                 icon="albums-outline"
@@ -97,11 +118,6 @@ export function MoreScreen() {
                 icon="time-outline"
                 label="Availability"
                 onPress={() => navigation.navigate(ROUTES.AVAILABILITY)}
-              />
-              <SettingsNavRow
-                icon="document-text-outline"
-                label="Quotes"
-                onPress={() => navigation.navigate(ROUTES.QUOTES)}
               />
               <SettingsNavRow
                 icon="star-outline"
@@ -116,56 +132,52 @@ export function MoreScreen() {
                   onPress={() => navigation.navigate(ROUTES.TEAM)}
                 />
               ) : null}
-              {canManageBilling && subscriptionsAccess.featureEnabled ? (
-                <SettingsNavRow
-                  icon="layers-outline"
-                  label="Subscriptions"
-                  onPress={() => navigation.navigate(ROUTES.SUBSCRIPTIONS)}
-                />
-              ) : null}
-              <SettingsNavRow
-                icon="link-outline"
-                label="Booking link"
-                onPress={() => navigation.navigate(ROUTES.BOOKING_LINK)}
-              />
-            </>
-          ) : null}
-          <SettingsNavRow
-            icon="qr-code-outline"
-            label="QR code"
-            showDividerBelow={canSeeOffice}
-            onPress={() => navigation.navigate(ROUTES.QR_CODE)}
-          />
-          {canSeeOffice ? (
-            <>
               <SettingsNavRow
                 icon="megaphone-outline"
                 label="Marketing"
-                onPress={() => navigation.navigate(ROUTES.MARKETING)}
-              />
-              {canManagePayments ? (
-                <SettingsNavRow
-                  icon="card-outline"
-                  label="Payments"
-                  onPress={() => navigation.navigate(ROUTES.MORE_PAYMENTS)}
-                />
-              ) : null}
-              {showInvoices ? (
-                <SettingsNavRow
-                  icon="documents-outline"
-                  label="Invoices"
-                  onPress={() => navigation.navigate(ROUTES.INVOICES)}
-                />
-              ) : null}
-              <SettingsNavRow
-                icon="receipt-outline"
-                label="Expenses"
                 showDividerBelow={false}
-                onPress={() => navigation.navigate(ROUTES.EXPENSES)}
+                onPress={() => navigation.navigate(ROUTES.MARKETING)}
               />
             </>
           ) : null}
         </SettingsSection>
+
+        {canSeeOffice ? (
+          <SettingsSection title="Money">
+            <SettingsNavRow
+              icon="document-text-outline"
+              label="Quotes"
+              onPress={() => navigation.navigate(ROUTES.QUOTES)}
+            />
+            {canManagePayments ? (
+              <SettingsNavRow
+                icon="card-outline"
+                label="Payments"
+                onPress={() => navigation.navigate(ROUTES.MORE_PAYMENTS)}
+              />
+            ) : null}
+            {showInvoices ? (
+              <SettingsNavRow
+                icon="documents-outline"
+                label="Invoices"
+                onPress={() => navigation.navigate(ROUTES.INVOICES)}
+              />
+            ) : null}
+            {canManageBilling && subscriptionsAccess.featureEnabled ? (
+              <SettingsNavRow
+                icon="layers-outline"
+                label="Subscriptions"
+                onPress={() => navigation.navigate(ROUTES.SUBSCRIPTIONS)}
+              />
+            ) : null}
+            <SettingsNavRow
+              icon="receipt-outline"
+              label="Expenses"
+              showDividerBelow={false}
+              onPress={() => navigation.navigate(ROUTES.EXPENSES)}
+            />
+          </SettingsSection>
+        ) : null}
 
         <SettingsSection title="Account">
           <SettingsNavRow

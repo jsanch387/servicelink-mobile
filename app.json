@@ -85,7 +85,8 @@
       },
       "infoPlist": {
         "CFBundleDisplayName": "ServiceLink",
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSSupportsLiveActivities": true
       }
     },
     "android": {

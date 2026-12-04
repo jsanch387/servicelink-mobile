@@ -1,5 +1,11 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { Modal } from 'react-native';
 import { renderWithProviders } from '../../../../home/__tests__/testUtils';
+
+/** RN 0.88 keeps iOS modal children mounted after `visible` flips off. */
+function expectAssigneeSheetClosed() {
+  expect(screen.UNSAFE_getByType(Modal).props.visible).toBe(false);
+}
 import { BookingAssigneeSection } from '../BookingAssigneeSection';
 
 const mockAssignees = {
@@ -58,7 +64,7 @@ describe('BookingAssigneeSection', () => {
       expect(mockAssignBooking).toHaveBeenCalledWith('mem-1');
     });
     await waitFor(() => {
-      expect(screen.queryByLabelText('Sam Rivera, sam@shop.com')).toBeNull();
+      expectAssigneeSheetClosed();
     });
   });
 
@@ -75,7 +81,7 @@ describe('BookingAssigneeSection', () => {
     fireEvent.press(screen.getByLabelText('Sam Rivera, sam@shop.com'));
 
     await waitFor(() => {
-      expect(screen.queryByLabelText('Sam Rivera, sam@shop.com')).toBeNull();
+      expectAssigneeSheetClosed();
     });
     expect(mockAssignBooking).not.toHaveBeenCalled();
   });

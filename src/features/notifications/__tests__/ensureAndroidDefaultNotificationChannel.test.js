@@ -1,4 +1,5 @@
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 import { ANDROID_PUSH_CHANNEL_ID } from '../constants/pushAlertSetup';
 import {
@@ -53,7 +54,7 @@ describe('ensureAndroidDefaultNotificationChannel', () => {
     );
     expect(ANDROID_DEFAULT_PUSH_CHANNEL.sound).toBe('default');
     expect(ANDROID_DEFAULT_PUSH_CHANNEL.enableVibrate).toBe(true);
-    expect(ANDROID_DEFAULT_PUSH_CHANNEL.importance).toBe(Notifications.AndroidImportance.HIGH);
+    expect(ANDROID_DEFAULT_PUSH_CHANNEL.importance).toBe(AndroidImportance.HIGH);
   });
 
   it('deletes and recreates a silent existing channel', async () => {

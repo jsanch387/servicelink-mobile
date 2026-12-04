@@ -1,18 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import {
-  Alert,
-  InteractionManager,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { AppText, Button, InlineCardError, SurfaceCard, useToast } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
 import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
+import { fireLightImpactHaptic } from '../../../utils/feedbackHaptics';
 import { openMapsToAddress } from '../../../utils/openMapsToAddress';
 import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
 import { BookingActionsMovedTip } from '../booking-details/components/BookingActionsMovedTip';
@@ -142,12 +136,12 @@ export function BookingDetailsScreen({ route }) {
       return undefined;
     }
 
-    const task = InteractionManager.runAfterInteractions(() => {
+    const idleId = requestIdleCallback(() => {
       requestAnimationFrame(() => {
         scrollRef.current?.scrollTo({ animated: true, y: 0 });
       });
     });
-    return () => task.cancel();
+    return () => cancelIdleCallback(idleId);
   }, [completeScrollRequestId, isCompletedStatus]);
 
   const handleOpenMaps = useCallback(() => {
@@ -179,6 +173,7 @@ export function BookingDetailsScreen({ route }) {
     if (isCompletedStatus || isCancelledStatus || !bookingId) {
       return;
     }
+    fireLightImpactHaptic();
     markCompleteFlow.openSheet();
   }, [bookingId, isCancelledStatus, isCompletedStatus, markCompleteFlow]);
 
@@ -202,14 +197,15 @@ export function BookingDetailsScreen({ route }) {
     [markCompleteFlow],
   );
   const handleOpenNotes = useCallback(() => {
-    if (!canEditBooking || !bookingId) {
+    if (!bookingId) {
       return;
     }
     notesSave.resetSaveError();
     setNotesSheetOpen(true);
-  }, [bookingId, canEditBooking, notesSave]);
+  }, [bookingId, notesSave]);
   const handleSaveNotes = useCallback(
     async (nextNotes) => {
+      if (!canEditBooking) return;
       try {
         await notesSave.saveNotes(nextNotes);
         setNotesSheetOpen(false);
@@ -217,7 +213,7 @@ export function BookingDetailsScreen({ route }) {
         // The sheet stays open and shows the save error.
       }
     },
-    [notesSave],
+    [canEditBooking, notesSave],
   );
   const handleEditBooking = useCallback(() => {
     if (isCancelledStatus || isCompletedStatus || !bookingId) {
@@ -475,6 +471,7 @@ export function BookingDetailsScreen({ route }) {
       <BookingNotesSheet
         errorMessage={notesSave.saveError}
         notes={notesDisplay}
+        readOnly={!canEditBooking}
         saving={notesSave.isSaving}
         visible={notesSheetOpen}
         onRequestClose={() => {
@@ -542,6 +539,7 @@ export function BookingDetailsScreen({ route }) {
             />
 
             <BookingDetailsMetaSection
+              actualDuration={details.schedule.actualDuration}
               assignee={
                 <BookingAssigneeSection
                   assignedUserId={readAssignedUserId(detailsQuery.booking)}
@@ -553,7 +551,7 @@ export function BookingDetailsScreen({ route }) {
               notes={notesDisplay}
               vehicle={sharedVehicleInMeta}
               onActivityPress={handleOpenActivity}
-              onNotesPress={canEditBooking ? handleOpenNotes : undefined}
+              onNotesPress={handleOpenNotes}
             />
           </>
         ) : null}

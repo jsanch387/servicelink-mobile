@@ -40,8 +40,8 @@ export function BookingLocationCard({ location, onOpenMaps }) {
         },
         street: {
           color: colors.text,
-          fontSize: 16,
-          fontWeight: '600',
+          fontSize: 15,
+          fontWeight: '500',
           letterSpacing: -0.2,
         },
         locality: {

@@ -43,6 +43,24 @@ jest.mock('expo-splash-screen', () => ({
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/lib/module/mock'));
 
+// Reanimated 4.7's JS fallback throws from these methods, and the official Jest
+// mock loads that fallback while initializing. Neutralize them before the mock imports it.
+jest.mock('react-native-reanimated/src/ReanimatedModule/js-reanimated/JSReanimated', () => {
+  const actual = jest.requireActual(
+    'react-native-reanimated/src/ReanimatedModule/js-reanimated/JSReanimated',
+  );
+  const createJSReanimatedModule = actual.createJSReanimatedModule;
+  actual.createJSReanimatedModule = () => {
+    const reanimatedModule = createJSReanimatedModule();
+    reanimatedModule.setCSSEventHandler = () => {};
+    reanimatedModule.setViewStyle = () => {};
+    reanimatedModule.markNodeAsRemovable = () => {};
+    reanimatedModule.unmarkNodeAsRemovable = () => {};
+    return reanimatedModule;
+  };
+  return actual;
+});
+
 jest.mock('react-native-reanimated', () => {
   const Reanimated = require('react-native-reanimated/mock');
   Reanimated.default.call = () => {};

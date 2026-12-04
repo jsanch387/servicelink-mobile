@@ -54,7 +54,7 @@ function ContactAction({ accessibilityLabel, accessibilityHint, icon, onPress })
 }
 
 /**
- * Customer name, phone, and message / call actions.
+ * Customer name and message / call actions. The name opens the customer.
  *
  * @param {object} props
  * @param {{ id?: string | null, name?: string, phone?: string }} props.customer
@@ -87,20 +87,30 @@ export function BookingCustomerCard({ customer, onOpenCustomer }) {
           justifyContent: 'center',
           minWidth: 0,
         },
+        identity: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          width: '100%',
+        },
         namePressed: {
           opacity: 0.72,
+        },
+        iconCol: {
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginRight: 10,
+          width: 28,
+        },
+        nameTextCol: {
+          flex: 1,
+          justifyContent: 'center',
+          minWidth: 0,
         },
         name: {
           color: colors.text,
           fontSize: 17,
           fontWeight: '700',
           letterSpacing: -0.3,
-        },
-        meta: {
-          color: colors.textMuted,
-          fontSize: 14,
-          letterSpacing: -0.1,
-          marginTop: 2,
         },
         actions: {
           alignItems: 'center',
@@ -139,15 +149,15 @@ export function BookingCustomerCard({ customer, onOpenCustomer }) {
   }, [phoneUri]);
 
   const nameBlock = (
-    <View>
-      <AppText numberOfLines={2} style={styles.name}>
-        {name}
-      </AppText>
-      {phone ? (
-        <AppText numberOfLines={1} style={styles.meta}>
-          {phone}
+    <View style={styles.identity}>
+      <View style={styles.iconCol}>
+        <Ionicons color={colors.text} name="person" size={22} />
+      </View>
+      <View style={styles.nameTextCol}>
+        <AppText numberOfLines={2} style={styles.name}>
+          {name}
         </AppText>
-      ) : null}
+      </View>
     </View>
   );
 

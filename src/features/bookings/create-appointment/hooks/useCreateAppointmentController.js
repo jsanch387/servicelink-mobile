@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { InteractionManager } from 'react-native';
 import { useToast } from '../../../../components/ui';
 import { posthog } from '../../../../lib/posthog';
 import { posthogLog } from '../../../../lib/posthogLogs';
@@ -769,7 +768,7 @@ export function useCreateAppointmentController({
       ]);
       setSuccessReplayKey((n) => n + 1);
       setAppointmentConfirmed(true);
-      InteractionManager.runAfterInteractions(() => {
+      requestIdleCallback(() => {
         showAppointmentConfirmationSmsToast(
           toast,
           customer.phone,

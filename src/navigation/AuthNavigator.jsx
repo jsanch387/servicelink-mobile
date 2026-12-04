@@ -28,6 +28,7 @@ import { NotificationsInboxScreen } from '../features/notifications/screens/Noti
 import { CreatePaymentScreen } from '../features/payments';
 import { CreateInvoicePreviewScreen, CreateInvoiceScreen } from '../features/invoicing';
 import { CreateQuoteScreen } from '../features/quotes/screens/CreateQuoteScreen';
+import { AssistantChatScreen } from '../features/assistant';
 import { useSubscription } from '../features/subscription';
 import { MainTabNavigator } from './MainTabNavigator';
 import { ROUTES } from '../routes/routes';
@@ -336,6 +337,18 @@ export function AuthNavigator() {
                   component={MainTabNavigator}
                   name={ROUTES.MAIN_APP}
                   options={{ headerTransparent: true }}
+                />
+                <Stack.Screen
+                  component={AssistantChatScreen}
+                  name={ROUTES.ASSISTANT_CHAT}
+                  options={{
+                    headerShown: true,
+                    title: '',
+                    headerBackButtonDisplayMode: 'minimal',
+                    headerBackTitleVisible: false,
+                    headerShadowVisible: false,
+                    headerStyle: { backgroundColor: colors.shell },
+                  }}
                 />
                 <Stack.Screen
                   component={NotificationsInboxScreen}

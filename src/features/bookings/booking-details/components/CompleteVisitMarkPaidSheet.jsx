@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
+import { fireLightImpactHaptic } from '../../../../utils/feedbackHaptics';
 
 /** @typedef {'cash' | 'payment_app' | 'other'} InPersonPaymentMethod */
 
@@ -165,8 +166,11 @@ export function CompleteVisitMarkPaidSheet({
 
   const handleConfirm = () => {
     if (!selectedMethod || confirming) return;
-    onConfirm(selectedMethod);
-    if (!keepOpenOnConfirm) close();
+    const method = selectedMethod;
+    void fireLightImpactHaptic().finally(() => {
+      onConfirm(method);
+      if (!keepOpenOnConfirm) close();
+    });
   };
 
   return (

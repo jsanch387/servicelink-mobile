@@ -10,6 +10,10 @@ import { resolveBookingSessionFees } from './resolveBookingSessionFees';
 import { resolveSessionPaymentForDisplay } from './resolveSessionPaymentForDisplay';
 import { getSessionPaymentMethodLabel } from './sessionPaymentDisplay';
 import { formatHeadlineDate, formatTimeRange } from './formatBookingScheduleHeadline';
+import {
+  formatActualDurationCompact,
+  readActualDurationSeconds,
+} from '../../utils/formatActualDuration';
 
 function formatMoney(amount) {
   const safe = Number.isFinite(amount) ? amount : 0;
@@ -764,6 +768,9 @@ export function buildBookingDetailsModel(booking) {
       time: buildTimeLine(ms),
       timeRange: formatTimeRange(ms, booking?.duration_minutes),
       duration: formatDuration(booking?.duration_minutes),
+      /** Words for the real visit. Null until mark complete seals `actual_duration_seconds`. */
+      actualDuration: formatActualDurationCompact(booking?.actual_duration_seconds),
+      actualDurationSeconds: readActualDurationSeconds(booking?.actual_duration_seconds),
     },
     price: {
       servicePrice,

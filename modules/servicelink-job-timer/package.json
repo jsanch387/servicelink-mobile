@@ -1,0 +1,12 @@
+{
+  "name": "servicelink-job-timer",
+  "version": "1.0.0",
+  "description": "Live job timer for Dynamic Island and Android ongoing notifications",
+  "main": "src/index.js",
+  "private": true,
+  "peerDependencies": {
+    "expo": "*",
+    "expo-modules-core": "*",
+    "react-native": "*"
+  }
+}

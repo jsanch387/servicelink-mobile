@@ -74,6 +74,21 @@ describe('BookingCard', () => {
     expect(screen.getByText('Signature Shine +1 more')).toBeTruthy();
   });
 
+  it('does not show the sealed visit length on the list card', () => {
+    renderWithProviders(
+      <BookingCard
+        booking={makeBooking({
+          status: 'completed',
+          duration_minutes: 60,
+          actual_duration_seconds: 11109,
+        })}
+      />,
+    );
+    expect(screen.queryByText('3:05:09')).toBeNull();
+    expect(screen.queryByText('3 hrs 5 min 9 sec')).toBeNull();
+    expect(screen.queryByText('1 hr')).toBeNull();
+  });
+
   it('omits vehicle line when no vehicle fields', () => {
     renderWithProviders(
       <BookingCard

@@ -1,6 +1,6 @@
 import { REVIEWS_FILTER_NEEDS_REPLY } from '../../constants';
 import { filterReviews } from '../filterReviews';
-import { mapReviewRowToModel } from '../reviewModel';
+import { mapDashboardReviewToModel, mapReviewRowToModel } from '../reviewModel';
 
 const SAMPLE_REVIEWS = [
   mapReviewRowToModel({
@@ -34,5 +34,21 @@ describe('filterReviews', () => {
     const result = filterReviews(SAMPLE_REVIEWS, REVIEWS_FILTER_NEEDS_REPLY);
     expect(result).toHaveLength(1);
     expect(result[0].replyStatus).toBe(REVIEWS_FILTER_NEEDS_REPLY);
+  });
+
+  it('leaves Google reviews out of needs reply', () => {
+    const reviews = [
+      ...SAMPLE_REVIEWS,
+      mapDashboardReviewToModel({
+        id: 'google:1',
+        authorDisplayName: 'Mia',
+        rating: 5,
+        body: 'Nice work',
+        createdAt: '2026-06-03T12:00:00.000Z',
+        source: 'google',
+      }),
+    ];
+    const result = filterReviews(reviews, REVIEWS_FILTER_NEEDS_REPLY);
+    expect(result.map((review) => review.id)).toEqual(['1']);
   });
 });
