@@ -24,6 +24,7 @@ import { NextUpCard } from '../components/NextUpCard';
 import { RestOfTodayCard } from '../components/restOfToday';
 import { TodaysPotentialCard } from '../components/TodaysPotentialCard';
 import { NEXT_UP_LIFECYCLE_DESIGN_PREVIEW } from '../constants/nextUpDesignFlags';
+import { useHomeJobTimer } from '../hooks/useHomeJobTimer';
 import { useNextUpLifecycleDesignPreview } from '../hooks/useNextUpLifecycleDesignPreview';
 import { useHomeDashboard } from '../hooks/useHomeDashboard';
 import { useLinkViewsAnalytics } from '../hooks/useLinkViewsAnalytics';
@@ -161,13 +162,6 @@ export function HomeScreen() {
     lifecycleDesignPreview.booking,
     lifecycleDesignPreview.isActive,
   ]);
-
-  const nextUpSectionTitle = useMemo(() => {
-    if (!useNextUpLifecycle) {
-      return 'Next Up';
-    }
-    return resolveNextUpSectionTitle(nextUpActionMode);
-  }, [nextUpActionMode, useNextUpLifecycle]);
 
   /** Show while business exists, or during first business fetch so the timeline skeleton paints with the rest of home. */
   const showTodayTimelineSection =
@@ -428,6 +422,10 @@ export function HomeScreen() {
   const effectiveNextBooking = lifecycleDesignPreview.isActive
     ? lifecycleDesignPreview.booking
     : dashboard.nextBooking;
+  const jobTimer = useHomeJobTimer({
+    booking: effectiveNextBooking,
+    designActive: lifecycleDesignPreview.isActive,
+  });
   const effectiveNextSubtitle = lifecycleDesignPreview.isActive
     ? lifecycleDesignPreview.subtitle
     : dashboard.nextSubtitle;
@@ -448,6 +446,18 @@ export function HomeScreen() {
       ) ?? 'ready'
     );
   }, [dashboard.nextBooking, lifecycleDesignPreview.isActive, lifecycleDesignPreview.workingPhase]);
+
+  const nextUpSectionTitle = useMemo(() => {
+    if (!useNextUpLifecycle) {
+      return 'Next Up';
+    }
+    return resolveNextUpSectionTitle(nextUpActionMode, {
+      finished:
+        nextUpActionMode === 'working' &&
+        nextUpWorkingPhase === 'ready' &&
+        Boolean(effectiveNextBooking),
+    });
+  }, [effectiveNextBooking, nextUpActionMode, nextUpWorkingPhase, useNextUpLifecycle]);
 
   const nextUpMarkCompleteEnabled =
     useNextUpLifecycle &&
@@ -583,8 +593,8 @@ export function HomeScreen() {
             {showLifecycleDesignPreview ? (
               <>
                 <Pressable
-                  accessibilityHint="Starts a mock Next Up card at the first job step"
-                  accessibilityLabel="Preview job lifecycle"
+                  accessibilityHint="Shows a sample visit so you can slide to start and watch the job timer"
+                  accessibilityLabel="Preview job timer"
                   accessibilityRole="button"
                   style={[
                     styles.designPreviewBtn,
@@ -604,7 +614,7 @@ export function HomeScreen() {
                       lifecycleDesignPreview.isActive && styles.designPreviewBtnTextActive,
                     ]}
                   >
-                    {lifecycleDesignPreview.isActive ? 'Exit job preview' : 'Preview job flow'}
+                    {lifecycleDesignPreview.isActive ? 'Exit job preview' : 'Preview job timer'}
                   </AppText>
                 </Pressable>
                 {lifecycleDesignPreview.isActive ? (
@@ -644,6 +654,9 @@ export function HomeScreen() {
           {nextUpSectionTitle}
         </AppText>
         <NextUpCard
+          elapsedAccessibilityLabel={jobTimer.elapsedAccessibilityLabel}
+          elapsedDone={jobTimer.elapsedDone}
+          elapsedLabel={jobTimer.elapsedLabel}
           actionHandlers={
             lifecycleDesignPreview.isActive ? lifecycleDesignPreview.actionHandlers : null
           }

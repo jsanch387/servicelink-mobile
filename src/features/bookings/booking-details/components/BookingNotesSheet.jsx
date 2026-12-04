@@ -17,6 +17,7 @@ import { BOOKING_NOTES_MAX_LENGTH } from '../api/updateBookingNotes';
  * @param {{
  *   visible: boolean;
  *   notes?: string;
+ *   readOnly?: boolean;
  *   saving?: boolean;
  *   errorMessage?: string | null;
  *   onRequestClose: () => void;
@@ -26,6 +27,7 @@ import { BOOKING_NOTES_MAX_LENGTH } from '../api/updateBookingNotes';
 export function BookingNotesSheet({
   visible,
   notes = '',
+  readOnly = false,
   saving = false,
   errorMessage = null,
   onRequestClose,
@@ -34,7 +36,7 @@ export function BookingNotesSheet({
   const { colors } = useTheme();
   const stored = String(notes ?? '').trim();
   const [draft, setDraft] = useState(stored);
-  const [editing, setEditing] = useState(stored.length === 0);
+  const [editing, setEditing] = useState(!readOnly && stored.length === 0);
   const wasVisible = useRef(false);
   const trimmed = draft.trim();
   const unchanged = trimmed === stored;
@@ -42,10 +44,10 @@ export function BookingNotesSheet({
   useEffect(() => {
     if (visible && !wasVisible.current) {
       setDraft(stored);
-      setEditing(stored.length === 0);
+      setEditing(!readOnly && stored.length === 0);
     }
     wasVisible.current = visible;
-  }, [stored, visible]);
+  }, [readOnly, stored, visible]);
 
   const styles = useMemo(
     () =>
@@ -90,7 +92,7 @@ export function BookingNotesSheet({
     setEditing(false);
   };
 
-  const footer = editing ? (
+  const footer = readOnly ? null : editing ? (
     stored ? (
       <View style={styles.actions}>
         <View style={styles.actionCell}>
@@ -128,7 +130,7 @@ export function BookingNotesSheet({
   return (
     <BottomSheetModal
       allowBackdropClose={!saving}
-      footer={<View style={styles.footer}>{footer}</View>}
+      footer={footer ? <View style={styles.footer}>{footer}</View> : null}
       showCloseButton={!saving}
       stickyFooter
       title="Notes"
@@ -154,7 +156,7 @@ export function BookingNotesSheet({
         />
       ) : (
         <AppText selectable style={styles.body}>
-          {stored}
+          {stored || 'No notes for this visit.'}
         </AppText>
       )}
     </BottomSheetModal>

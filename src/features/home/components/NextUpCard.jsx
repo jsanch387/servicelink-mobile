@@ -11,6 +11,7 @@ import {
   TryItLabel,
 } from '../../../components/ui';
 import { useTheme } from '../../../theme';
+import { fireLightImpactHaptic } from '../../../utils/feedbackHaptics';
 import { phoneForSmsUri } from '../../../utils/phone';
 import { useBookingAction } from '../../bookings/hooks/useBookingAction';
 import {
@@ -138,6 +139,9 @@ function NextUpSkeleton() {
 export function NextUpCard({
   nextBooking,
   subtitle,
+  elapsedLabel = null,
+  elapsedDone = false,
+  elapsedAccessibilityLabel = null,
   isLoading,
   businessError,
   bookingsError,
@@ -294,7 +298,9 @@ export function NextUpCard({
   const a11ySummary = useMemo(() => {
     if (!headlines) return undefined;
     const parts = [];
-    if (actionMode === 'working' || spotlightMode === 'in_progress') {
+    if (elapsedDone) {
+      parts.push('Done');
+    } else if (actionMode === 'working' || spotlightMode === 'in_progress') {
       parts.push('In progress');
     }
     parts.push(headlines.customerName);
@@ -302,7 +308,15 @@ export function NextUpCard({
     parts.push(serviceDisplayLine);
     if (vehicleOnlyLine) parts.push(vehicleOnlyLine);
     return parts.join('. ');
-  }, [actionMode, headlines, serviceDisplayLine, spotlightMode, subtitle, vehicleOnlyLine]);
+  }, [
+    actionMode,
+    elapsedDone,
+    headlines,
+    serviceDisplayLine,
+    spotlightMode,
+    subtitle,
+    vehicleOnlyLine,
+  ]);
 
   const [onMyWayConfirmVisible, setOnMyWayConfirmVisible] = useState(false);
   const [workFinishedConfirmVisible, setWorkFinishedConfirmVisible] = useState(false);
@@ -324,6 +338,7 @@ export function NextUpCard({
   // Legacy mode: the owner texts from their own phone, so hand off to Messages
   // directly. No confirm sheet — we can't know whether they actually sent it.
   const openDeviceOnMyWaySms = useCallback(() => {
+    fireLightImpactHaptic();
     if (nextBooking) {
       void openSmsOnMyWay(nextBooking, { businessName });
     }
@@ -467,6 +482,7 @@ export function NextUpCard({
   }, [coachTip, dismissCoachTip, markTryItSeen]);
 
   const handleOpenOnMyWayConfirm = useCallback(() => {
+    fireLightImpactHaptic();
     completeCoachTipWithWin();
     openOnMyWayConfirm();
   }, [completeCoachTipWithWin, openOnMyWayConfirm]);
@@ -477,6 +493,7 @@ export function NextUpCard({
   }, [completeCoachTipWithWin, startJob]);
 
   const handleOpenWorkFinishedConfirm = useCallback(() => {
+    fireLightImpactHaptic();
     completeCoachTipWithWin();
     openWorkFinishedConfirm();
   }, [completeCoachTipWithWin, openWorkFinishedConfirm]);
@@ -485,6 +502,7 @@ export function NextUpCard({
     if (!onMarkComplete) {
       return;
     }
+    fireLightImpactHaptic();
     completeCoachTipWithWin();
     void onMarkComplete();
   }, [completeCoachTipWithWin, onMarkComplete]);
@@ -565,7 +583,30 @@ export function NextUpCard({
                 {headlines?.customerName}
               </AppText>
             )}
-            {subtitle ? (
+            {elapsedLabel ? (
+              <View style={styles.elapsedRow}>
+                <View style={styles.elapsedIcon}>
+                  <Ionicons
+                    color={elapsedDone ? colors.nextUpTextMuted : colors.nextUpText}
+                    name="timer-outline"
+                    size={16}
+                  />
+                </View>
+                <AppText
+                  accessibilityLabel={elapsedAccessibilityLabel ?? `Job timer ${elapsedLabel}`}
+                  accessibilityRole="timer"
+                  numberOfLines={1}
+                  style={[
+                    styles.elapsed,
+                    elapsedDone && styles.elapsedDone,
+                    { color: elapsedDone ? colors.nextUpTextMuted : colors.nextUpText },
+                  ]}
+                  testID="next-up-job-timer"
+                >
+                  {elapsedLabel}
+                </AppText>
+              </View>
+            ) : subtitle ? (
               <AppText
                 ellipsizeMode="tail"
                 numberOfLines={2}
@@ -648,7 +689,8 @@ export function NextUpCard({
                         accessibilityLabel="Done"
                         disabled={actionDisabled || !hasCustomerSmsNumber}
                         fullWidth
-                        iconName="chatbubble-ellipses-outline"
+                        iconLibrary="material-community"
+                        iconName="flag-checkered"
                         title="Done"
                         variant="surfaceDark"
                         onPress={handleOpenWorkFinishedConfirm}
@@ -705,7 +747,7 @@ export function NextUpCard({
                         accessibilityLabel="On my way"
                         disabled={actionDisabled || !hasCustomerSmsNumber}
                         fullWidth
-                        iconName="chatbubble-ellipses-outline"
+                        iconName="chatbox-ellipses"
                         title="On my way"
                         variant="surfaceDark"
                         onPress={
@@ -919,6 +961,29 @@ const styles = StyleSheet.create({
     marginTop: 3,
     opacity: 0.9,
     width: '100%',
+  },
+  elapsedRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6,
+    marginTop: 4,
+  },
+  elapsedIcon: {
+    alignItems: 'center',
+    height: 18,
+    justifyContent: 'center',
+    width: 18,
+  },
+  elapsed: {
+    fontSize: 17,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '500',
+    letterSpacing: -0.2,
+    lineHeight: 22,
+  },
+  elapsedDone: {
+    fontSize: 15,
+    fontWeight: '500',
   },
   serviceRow: {
     alignItems: 'baseline',

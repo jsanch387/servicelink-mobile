@@ -18,5 +18,6 @@ Pod::Spec.new do |s|
 
   s.source_files = '**/*.swift'
 
+  s.frameworks = 'ActivityKit'
   s.weak_frameworks = 'ProximityReader'
 end

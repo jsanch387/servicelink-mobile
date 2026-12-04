@@ -1,5 +1,6 @@
 import ExpoModulesCore
 import UIKit
+import ActivityKit
 
 #if canImport(ProximityReader)
 import ProximityReader
@@ -47,6 +48,33 @@ public class ServicelinkTapToPayEducationModule: Module {
       #endif
     }
     .runOnQueue(.main)
+
+    Function("isJobTimerAvailable") { () -> Bool in
+      if #available(iOS 16.2, *) {
+        return ActivityAuthorizationInfo().areActivitiesEnabled
+      }
+      return false
+    }
+
+    AsyncFunction("startJobTimer") {
+      (customerName: String, serviceName: String, startedAtMs: Double) async -> Bool in
+      if #available(iOS 16.2, *) {
+        return await JobTimerActivityController.start(
+          customerName: customerName,
+          serviceName: serviceName,
+          startedAtMs: startedAtMs
+        )
+      }
+      return false
+    }
+
+    AsyncFunction("stopJobTimer") { () async -> Bool in
+      if #available(iOS 16.2, *) {
+        await JobTimerActivityController.stop()
+        return true
+      }
+      return false
+    }
   }
 
   private static func topViewController() -> UIViewController? {
@@ -62,5 +90,64 @@ public class ServicelinkTapToPayEducationModule: Module {
       top = presented
     }
     return top
+  }
+}
+
+/// Keep this struct identical to `JobTimerAttributes` in `ios/JobTimerWidget/JobTimerWidget.swift`.
+public struct JobTimerAttributes: ActivityAttributes {
+  public struct ContentState: Codable, Hashable {
+    var serviceName: String
+
+    public init(serviceName: String) {
+      self.serviceName = serviceName
+    }
+  }
+
+  var customerName: String
+  var startedAt: Date
+
+  public init(customerName: String, startedAt: Date) {
+    self.customerName = customerName
+    self.startedAt = startedAt
+  }
+}
+
+@available(iOS 16.2, *)
+enum JobTimerActivityController {
+  @MainActor
+  static func start(customerName: String, serviceName: String, startedAtMs: Double) async -> Bool {
+    guard ActivityAuthorizationInfo().areActivitiesEnabled else {
+      print("[JobTimer] Live Activities are turned off")
+      return false
+    }
+
+    let startedAt = Date(timeIntervalSince1970: startedAtMs / 1000)
+    let attributes = JobTimerAttributes(
+      customerName: customerName.isEmpty ? "Customer" : customerName,
+      startedAt: startedAt
+    )
+    let state = JobTimerAttributes.ContentState(
+      serviceName: serviceName.isEmpty ? "Service" : serviceName
+    )
+    let content = ActivityContent(state: state, staleDate: nil, relevanceScore: 100)
+
+    for activity in Activity<JobTimerAttributes>.activities {
+      await activity.end(nil, dismissalPolicy: .immediate)
+    }
+
+    do {
+      _ = try Activity.request(attributes: attributes, content: content, pushType: nil)
+      return true
+    } catch {
+      print("[JobTimer] Live Activity failed: \(error.localizedDescription)")
+      return false
+    }
+  }
+
+  @MainActor
+  static func stop() async {
+    for activity in Activity<JobTimerAttributes>.activities {
+      await activity.end(nil, dismissalPolicy: .immediate)
+    }
   }
 }

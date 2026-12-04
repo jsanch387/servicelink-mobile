@@ -28,6 +28,7 @@ describe('resolveNextUpSectionTitle', () => {
     expect(resolveNextUpSectionTitle('upcoming')).toBe('Next Up');
     expect(resolveNextUpSectionTitle('en_route')).toBe('Next Up');
     expect(resolveNextUpSectionTitle('working')).toBe('In progress');
+    expect(resolveNextUpSectionTitle('working', { finished: true })).toBe('Done');
     expect(resolveNextUpSectionTitle('complete')).toBe('Next Up');
   });
 });

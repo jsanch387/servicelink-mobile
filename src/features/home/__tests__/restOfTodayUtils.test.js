@@ -30,8 +30,24 @@ describe('mapBookingsToRestOfTodayItems', () => {
     expect(items[0].title).toBe('Paint correction');
     expect(items[0].extraCount).toBe(0);
     expect(items[1].statusKind).toBe('completed');
+    expect(items[1].actualDuration).toBeNull();
     expect(items[2].statusKind).toBe('cancelled');
     expect(items[0]).not.toHaveProperty('vehicle');
+  });
+
+  it('maps a sealed multi-hour duration and ignores booked minutes', () => {
+    const items = mapBookingsToRestOfTodayItems([
+      {
+        id: '2',
+        scheduled_date: '2026-05-13',
+        start_time: '13:00:00',
+        status: 'completed',
+        service_name: 'Full detail',
+        duration_minutes: 60,
+        actual_duration_seconds: 11109,
+      },
+    ]);
+    expect(items[0].actualDuration).toBe('3:05:09');
   });
 
   it('sets extraCount from multi-job job_details', () => {

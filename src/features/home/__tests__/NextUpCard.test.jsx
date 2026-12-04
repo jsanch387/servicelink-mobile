@@ -268,6 +268,46 @@ describe('NextUpCard', () => {
     expect(screen.queryByLabelText('On my way')).toBeNull();
   });
 
+  it('in progress: shows the live job timer in place of the schedule line', () => {
+    renderWithProviders(
+      <NextUpCard
+        bookingsError={null}
+        businessError={null}
+        elapsedAccessibilityLabel="Job timer 4 minutes 12 seconds"
+        elapsedLabel="4:12"
+        isLoading={false}
+        nextBooking={{ ...baseBooking, job_status: 'in_progress', work_handoff_status: null }}
+        subtitle="Started at 2:00 PM"
+        onMarkComplete={jest.fn()}
+      />,
+    );
+    expect(screen.getByTestId('next-up-job-timer')).toHaveTextContent('4:12');
+    expect(screen.queryByText('Started at 2:00 PM')).toBeNull();
+  });
+
+  it('finished job: shows a quiet Done label beside the frozen time', () => {
+    renderWithProviders(
+      <NextUpCard
+        bookingsError={null}
+        businessError={null}
+        elapsedAccessibilityLabel="Job finished in 2 hours 15 minutes 4 seconds"
+        elapsedDone
+        elapsedLabel="2:15:04"
+        isLoading={false}
+        nextBooking={{
+          ...baseBooking,
+          job_status: 'in_progress',
+          work_handoff_status: 'notified',
+        }}
+        subtitle="Started at 2:00 PM"
+        onMarkComplete={jest.fn()}
+      />,
+    );
+    expect(screen.getByTestId('next-up-job-timer')).toHaveTextContent('2:15:04');
+    expect(screen.queryByText('Done')).toBeNull();
+    expect(screen.getByLabelText(/Done.*Alex/i)).toBeTruthy();
+  });
+
   it('en route: keeps Navigate in header when spotlight is in progress by time', () => {
     renderWithProviders(
       <NextUpCard

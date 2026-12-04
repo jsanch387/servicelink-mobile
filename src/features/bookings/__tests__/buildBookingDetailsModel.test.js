@@ -113,6 +113,26 @@ describe('buildBookingDetailsModel', () => {
     expect(buildBookingDetailsModel({ duration_minutes: 30 }).schedule.duration).toBe('30 min');
   });
 
+  it('shows the sealed visit length and leaves the booked duration alone', () => {
+    const model = buildBookingDetailsModel({
+      duration_minutes: 60,
+      actual_duration_seconds: 11109,
+    });
+    expect(model.schedule.duration).toBe('1 hr');
+    expect(model.schedule.actualDuration).toBe('3 hrs 5 min 9 sec');
+    expect(model.schedule.actualDurationSeconds).toBe(11109);
+  });
+
+  it('does not invent a visit length from the booked duration', () => {
+    const model = buildBookingDetailsModel({
+      status: 'completed',
+      duration_minutes: 180,
+      actual_duration_seconds: null,
+    });
+    expect(model.schedule.duration).toBe('3 hrs');
+    expect(model.schedule.actualDuration).toBeNull();
+  });
+
   it('maps customer_id when the booking is linked to a CRM customer', () => {
     const model = buildBookingDetailsModel({
       customer_id: 'cust-1',

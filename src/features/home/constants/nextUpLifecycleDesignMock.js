@@ -1,8 +1,11 @@
 import { JOB_STATUS } from '../../bookings/constants/jobStatus';
 
+/** Stable id for the Home job-timer design preview. Never persisted as a real visit. */
+export const NEXT_UP_LIFECYCLE_DESIGN_BOOKING_ID = 'design-next-up-lifecycle';
+
 /** Static mock booking for the Next Up lifecycle design preview (no API). */
 export const NEXT_UP_LIFECYCLE_DESIGN_MOCK_BOOKING = {
-  id: 'design-next-up-lifecycle',
+  id: NEXT_UP_LIFECYCLE_DESIGN_BOOKING_ID,
   customer_id: 'design-customer-1',
   customer_name: 'Maria Santos',
   customer_phone: '5558675309',

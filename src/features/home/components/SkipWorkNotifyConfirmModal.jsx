@@ -3,7 +3,7 @@ import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import { fireSelectionHaptic } from '../../../utils/feedbackHaptics';
+import { fireLightImpactHaptic } from '../../../utils/feedbackHaptics';
 
 /**
  * Confirm before skipping the “job done” customer text from Next Up.
@@ -89,7 +89,7 @@ export function SkipWorkNotifyConfirmModal({ visible, onRequestClose, onConfirmS
                 title="Continue"
                 variant="primary"
                 onPress={() => {
-                  fireSelectionHaptic();
+                  fireLightImpactHaptic();
                   onConfirmSkip();
                 }}
               />
@@ -109,7 +109,7 @@ export function SkipWorkNotifyConfirmModal({ visible, onRequestClose, onConfirmS
             accessibilityElementsHidden
             color={colors.buttonPrimaryText}
             importantForAccessibility="no"
-            name="chatbubble-ellipses-outline"
+            name="chatbox-ellipses"
             size={28}
           />
         </View>

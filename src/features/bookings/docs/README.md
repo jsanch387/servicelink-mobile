@@ -38,6 +38,7 @@ Index for owner appointments (create → edit → details → Complete) and rela
 | [`BOOKING_COMPLETE_PHASE1_SERVER.md`](./BOOKING_COMPLETE_PHASE1_SERVER.md) | Phase 1 persist + invoice + notify     |
 | [`BOOKING_JOB_COMPLETED_SERVER.md`](./BOOKING_JOB_COMPLETED_SERVER.md)     | Pointer to mobile + Phase 1 server doc |
 | [`BOOKING_JOB_STARTED_SERVER.md`](./BOOKING_JOB_STARTED_SERVER.md)         | `job_started` only                     |
+| [`BOOKING_ACTUAL_DURATION_SERVER.md`](./BOOKING_ACTUAL_DURATION_SERVER.md) | Actual visit duration on close-out     |
 
 ## Legacy (flag off only)
 
@@ -60,6 +61,8 @@ Index for owner appointments (create → edit → details → Complete) and rela
 **Read for Complete sheet UI:** prefer `job_details` (services + add-ons); fall back to `addon_details` when job add-ons are empty. Also `booking_payments.paid_online_amount_cents`.
 
 **Read for Next Up gating:** `bookings.job_status`, `bookings.work_handoff_status`.
+
+**Actual duration (server writes it; mobile reads it):** `job_started_at`, `job_finished_at`, and `actual_duration_seconds` on `bookings`. History shows `actual_duration_seconds` only. `duration_minutes` stays the booked length. See [`BOOKING_ACTUAL_DURATION_SERVER.md`](./BOOKING_ACTUAL_DURATION_SERVER.md).
 
 See also [`DATABASE_SCHEMA_REFERENCE.md`](../../../DATABASE_SCHEMA_REFERENCE.md) for core `bookings` columns.
 
