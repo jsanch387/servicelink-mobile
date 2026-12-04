@@ -8,23 +8,28 @@ Internal TestFlight-only steps are in [deploy-testflight.md](./deploy-testflight
 
 ## Current release
 
-|                           |                                                                                     |
-| ------------------------- | ----------------------------------------------------------------------------------- |
-| **Marketing version**     | **1.0.14** (`expo.version`, shown as ServiceLink v1.0.14)                           |
-| **Runtime version**       | **1.0.14** (OTA updates only install on this binary)                                |
-| **Previous store line**   | 1.0.13                                                                              |
-| **iOS bundle id**         | `com.jsanchdev.servicelinkmobile`                                                   |
-| **iOS build number**      | Managed on EAS (`autoIncrement`). Local seed in `Info.plist` is `50`.               |
-| **App Store Connect app** | [6768877250](https://appstoreconnect.apple.com/apps/6768877250)                     |
-| **Apple team**            | `68X9PNRM6Z`                                                                        |
-| **Android package**       | `com.myservicelink.app`                                                             |
-| **Android version code**  | Managed on EAS (`autoIncrement`). Local seed in `android/app/build.gradle` is `23`. |
-| **EAS project**           | `0bcb9f83-d0dc-4157-a81c-ecc3e1a069ee`                                              |
-| **Expo account**          | `jsanch-dev`                                                                        |
-| **Production channel**    | `production`                                                                        |
-| **Profile**               | `production` in `eas.json`                                                          |
+|                           |                                                                                                                                                                              |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Marketing version**     | **1.0.14** (`expo.version`, shown as ServiceLink v1.0.14)                                                                                                                    |
+| **Runtime version**       | **1.0.14** (OTA updates only install on this binary)                                                                                                                         |
+| **Previous store line**   | 1.0.13                                                                                                                                                                       |
+| **iOS bundle id**         | `com.jsanchdev.servicelinkmobile`                                                                                                                                            |
+| **iOS build number**      | Managed on EAS (`autoIncrement`). Local seed in `Info.plist` is `50`. Next build will be **53** (51 and 52 were consumed by attempts that never queued).                     |
+| **App Store Connect app** | [6768877250](https://appstoreconnect.apple.com/apps/6768877250)                                                                                                              |
+| **Apple team**            | `68X9PNRM6Z`                                                                                                                                                                 |
+| **Android package**       | `com.myservicelink.app`                                                                                                                                                      |
+| **Android version code**  | Managed on EAS (`autoIncrement`). Local seed in `android/app/build.gradle` is `23`. Version codes 24 and 25 failed `npm ci` and were not uploaded. The next build is **26**. |
+| **EAS project**           | `0bcb9f83-d0dc-4157-a81c-ecc3e1a069ee`                                                                                                                                       |
+| **Expo account**          | `jsanch-dev`                                                                                                                                                                 |
+| **Production channel**    | `production`                                                                                                                                                                 |
+| **Profile**               | `production` in `eas.json`                                                                                                                                                   |
 
 This 1.0.14 cut is the job timer (iOS Live Activity and Android ongoing notification), booking details polish, and the Assistant beta row.
+
+**1.0.14 status (Dec 4, 2026)**
+
+- Android version codes 24 and 25 failed in Install dependencies. EAS runs `npm ci` with **npm 10.9.10**, and the lockfile was missing `typescript@5.9.3` (an optional peer of `@expo/config`). The lockfile now includes it. The next Android build is version code **26**.
+- iOS has not queued. The Job Timer widget (`com.jsanchdev.servicelinkmobile.JobTimerWidget`) has no App Store provisioning profile yet. Creating it needs an Apple login, so run the iOS command in step 3 from a terminal and sign in when asked. Do not let a script type the Apple ID.
 
 ---
 
@@ -71,10 +76,18 @@ git push origin main
 
 ```bash
 npx eas-cli whoami
-npx eas-cli build --platform all --profile production --non-interactive --no-wait
+npx eas-cli build --platform android --profile production --non-interactive --no-wait
+npx eas-cli build --platform ios --profile production --no-wait
 ```
 
-`--no-wait` queues the builds and prints the Expo URLs. Production `autoIncrement` raises the iOS build number and Android version code on EAS. Open the build page and wait until both are **Finished**.
+Run the iOS command in a real terminal. It asks whether to log in to Apple. Answer yes and use the Apple ID that owns team `68X9PNRM6Z`. EAS then creates a provisioning profile for each target:
+
+- `ServiceLink` — `com.jsanchdev.servicelinkmobile`
+- `JobTimerWidget` — `com.jsanchdev.servicelinkmobile.JobTimerWidget`
+
+They share the existing distribution certificate. `--non-interactive` cannot create the widget profile, so the first iOS build after a new native target has to be interactive.
+
+`--no-wait` queues the builds and prints the Expo URLs. Production `autoIncrement` raises the iOS build number and Android version code on EAS even if the command fails after that step. Open the build page and wait until both are **Finished**.
 
 ### 4. Upload
 
@@ -116,9 +129,10 @@ A later marketing version (1.0.15) needs a new store build. It will not receive 
 
 ## If a build fails
 
-| What happened                     | What to do                                                                                                                                  |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Version rejected as already used  | Run `npx eas-cli build:version:get`, then build again. Do not reuse an iOS build number or Android version code.                            |
-| iOS signing or Tap to Pay profile | `npx eas-cli credentials:configure-build -p ios -e production`, regenerate the distribution profile, rebuild.                               |
-| Android `google-services.json`    | The production profile runs `node scripts/copyGoogleServicesForAndroidBuild.js`. The file must exist as the EAS env `GOOGLE_SERVICES_JSON`. |
-| Submit cannot find a build        | Wait until the Expo build status is **Finished**, then run submit again with `--latest`.                                                    |
+| What happened                                        | What to do                                                                                                                                                                                                                                           |
+| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Version rejected as already used                     | Run `npx eas-cli build:version:get`, then build again. Do not reuse an iOS build number or Android version code.                                                                                                                                     |
+| `npm ci` missing a package                           | The EAS image uses npm **10.9.10**. Refresh the lock with `npx npm@10.9.10 install --package-lock-only`, commit it, and build again. A newer local npm can omit peers that npm 10 still requires.                                                    |
+| iOS signing, Tap to Pay, or Job Timer widget profile | Run `npx eas-cli build --platform ios --profile production` in a terminal and log in to Apple. The widget target needs its own provisioning profile. Tap to Pay stays on the app target (`com.apple.developer.proximity-reader.payment.acceptance`). |
+| Android `google-services.json`                       | The production profile runs `node scripts/copyGoogleServicesForAndroidBuild.js`. The file must exist as the EAS env `GOOGLE_SERVICES_JSON`.                                                                                                          |
+| Submit cannot find a build                           | Wait until the Expo build status is **Finished**, then run submit again with `--latest`.                                                                                                                                                             |
