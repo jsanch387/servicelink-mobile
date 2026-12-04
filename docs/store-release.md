@@ -8,27 +8,27 @@ Internal TestFlight-only steps are in [deploy-testflight.md](./deploy-testflight
 
 ## Current release
 
-|                           |                                                                                                                                                                              |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Marketing version**     | **1.0.14** (`expo.version`, shown as ServiceLink v1.0.14)                                                                                                                    |
-| **Runtime version**       | **1.0.14** (OTA updates only install on this binary)                                                                                                                         |
-| **Previous store line**   | 1.0.13                                                                                                                                                                       |
-| **iOS bundle id**         | `com.jsanchdev.servicelinkmobile`                                                                                                                                            |
-| **iOS build number**      | Managed on EAS (`autoIncrement`). Local seed in `Info.plist` is `50`. Next build will be **53** (51 and 52 were consumed by attempts that never queued).                     |
-| **App Store Connect app** | [6768877250](https://appstoreconnect.apple.com/apps/6768877250)                                                                                                              |
-| **Apple team**            | `68X9PNRM6Z`                                                                                                                                                                 |
-| **Android package**       | `com.myservicelink.app`                                                                                                                                                      |
-| **Android version code**  | Managed on EAS (`autoIncrement`). Local seed in `android/app/build.gradle` is `23`. Version codes 24 and 25 failed `npm ci` and were not uploaded. The next build is **26**. |
-| **EAS project**           | `0bcb9f83-d0dc-4157-a81c-ecc3e1a069ee`                                                                                                                                       |
-| **Expo account**          | `jsanch-dev`                                                                                                                                                                 |
-| **Production channel**    | `production`                                                                                                                                                                 |
-| **Profile**               | `production` in `eas.json`                                                                                                                                                   |
+|                           |                                                                                                                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Marketing version**     | **1.0.14** (`expo.version`, shown as ServiceLink v1.0.14)                                                                                                                                         |
+| **Runtime version**       | **1.0.14** (OTA updates only install on this binary)                                                                                                                                              |
+| **Previous store line**   | 1.0.13                                                                                                                                                                                            |
+| **iOS bundle id**         | `com.jsanchdev.servicelinkmobile`                                                                                                                                                                 |
+| **iOS build number**      | Managed on EAS (`autoIncrement`). Local seed in `Info.plist` is `50`. Next build will be **53** (51 and 52 were consumed by attempts that never queued).                                          |
+| **App Store Connect app** | [6768877250](https://appstoreconnect.apple.com/apps/6768877250)                                                                                                                                   |
+| **Apple team**            | `68X9PNRM6Z`                                                                                                                                                                                      |
+| **Android package**       | `com.myservicelink.app`                                                                                                                                                                           |
+| **Android version code**  | Managed on EAS (`autoIncrement`). Local seed in `android/app/build.gradle` is `23`. **1.0.14 version code 26** is the store build. Version codes 24 and 25 failed `npm ci` and were not uploaded. |
+| **EAS project**           | `0bcb9f83-d0dc-4157-a81c-ecc3e1a069ee`                                                                                                                                                            |
+| **Expo account**          | `jsanch-dev`                                                                                                                                                                                      |
+| **Production channel**    | `production`                                                                                                                                                                                      |
+| **Profile**               | `production` in `eas.json`                                                                                                                                                                        |
 
 This 1.0.14 cut is the job timer (iOS Live Activity and Android ongoing notification), booking details polish, and the Assistant beta row.
 
 **1.0.14 status (Dec 4, 2026)**
 
-- Android version codes 24 and 25 failed in Install dependencies. EAS runs `npm ci` with **npm 10.9.10**, and the lockfile was missing `typescript@5.9.3` (an optional peer of `@expo/config`). The lockfile now includes it. The next Android build is version code **26**.
+- Android version code **26** is building: [eacdf806](https://expo.dev/accounts/jsanch-dev/projects/servicelink-mobile/builds/eacdf806-d342-470b-83fc-22d1557c2757). Version codes 24 and 25 failed `npm ci` (EAS npm 10.9.10 was missing `typescript@5.9.3`). When this build is Finished, run the Android submit in step 4 from a terminal. Play service-account keys cannot be created with `--non-interactive`.
 - iOS has not queued. The Job Timer widget (`com.jsanchdev.servicelinkmobile.JobTimerWidget`) has no App Store provisioning profile yet. Creating it needs an Apple login, so run the iOS command in step 3 from a terminal and sign in when asked. Do not let a script type the Apple ID.
 
 ---
