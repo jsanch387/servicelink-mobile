@@ -36,6 +36,8 @@ import {
   SaleDetailScreen,
 } from '../../marketing';
 import { AssistantActionScreen, AssistantScreen } from '../../assistant';
+import { canSeeAssistant } from '../../assistant/constants/assistantFeatureFlags';
+import { useAuth } from '../../auth';
 import { ReviewsScreen } from '../../reviews';
 import { ExpensesScreen } from '../../expenses';
 import { InvoiceDetailScreen, InvoicesScreen } from '../../invoicing';
@@ -46,6 +48,8 @@ const Stack = createNativeStackNavigator();
 
 export function MoreNavigator() {
   const { colors } = useTheme();
+  const { user } = useAuth();
+  const showAssistant = canSeeAssistant(user?.email);
 
   return (
     <MarketingCampaignsProvider>
@@ -173,24 +177,28 @@ export function MoreNavigator() {
               headerBackTitleVisible: false,
             }}
           />
-          <Stack.Screen
-            component={AssistantScreen}
-            name={ROUTES.ASSISTANT}
-            options={{
-              title: 'Assistant',
-              headerBackButtonDisplayMode: 'minimal',
-              headerBackTitleVisible: false,
-            }}
-          />
-          <Stack.Screen
-            component={AssistantActionScreen}
-            name={ROUTES.ASSISTANT_ACTION}
-            options={{
-              title: '',
-              headerBackButtonDisplayMode: 'minimal',
-              headerBackTitleVisible: false,
-            }}
-          />
+          {showAssistant ? (
+            <Stack.Screen
+              component={AssistantScreen}
+              name={ROUTES.ASSISTANT}
+              options={{
+                title: 'Assistant',
+                headerBackButtonDisplayMode: 'minimal',
+                headerBackTitleVisible: false,
+              }}
+            />
+          ) : null}
+          {showAssistant ? (
+            <Stack.Screen
+              component={AssistantActionScreen}
+              name={ROUTES.ASSISTANT_ACTION}
+              options={{
+                title: '',
+                headerBackButtonDisplayMode: 'minimal',
+                headerBackTitleVisible: false,
+              }}
+            />
+          ) : null}
           <Stack.Screen
             component={TeamScreen}
             name={ROUTES.TEAM}

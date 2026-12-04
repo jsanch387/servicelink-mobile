@@ -29,6 +29,7 @@ import { CreatePaymentScreen } from '../features/payments';
 import { CreateInvoicePreviewScreen, CreateInvoiceScreen } from '../features/invoicing';
 import { CreateQuoteScreen } from '../features/quotes/screens/CreateQuoteScreen';
 import { AssistantChatScreen } from '../features/assistant';
+import { canSeeAssistant } from '../features/assistant/constants/assistantFeatureFlags';
 import { useSubscription } from '../features/subscription';
 import { MainTabNavigator } from './MainTabNavigator';
 import { ROUTES } from '../routes/routes';
@@ -338,18 +339,20 @@ export function AuthNavigator() {
                   name={ROUTES.MAIN_APP}
                   options={{ headerTransparent: true }}
                 />
-                <Stack.Screen
-                  component={AssistantChatScreen}
-                  name={ROUTES.ASSISTANT_CHAT}
-                  options={{
-                    headerShown: true,
-                    title: '',
-                    headerBackButtonDisplayMode: 'minimal',
-                    headerBackTitleVisible: false,
-                    headerShadowVisible: false,
-                    headerStyle: { backgroundColor: colors.shell },
-                  }}
-                />
+                {canSeeAssistant(user?.email) ? (
+                  <Stack.Screen
+                    component={AssistantChatScreen}
+                    name={ROUTES.ASSISTANT_CHAT}
+                    options={{
+                      headerShown: true,
+                      title: '',
+                      headerBackButtonDisplayMode: 'minimal',
+                      headerBackTitleVisible: false,
+                      headerShadowVisible: false,
+                      headerStyle: { backgroundColor: colors.shell },
+                    }}
+                  />
+                ) : null}
                 <Stack.Screen
                   component={NotificationsInboxScreen}
                   name={ROUTES.NOTIFICATIONS_INBOX}
