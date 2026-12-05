@@ -1,5 +1,3 @@
-import { ROUTES } from '../../../routes/routes';
-
 /**
  * In-app feature announcements — one modal at a time. Each `id` is shown at most once per device.
  *
@@ -25,19 +23,4 @@ import { ROUTES } from '../../../routes/routes';
  */
 
 /** @type {WhatsNewAnnouncement[]} */
-export const APP_UPDATE_ANNOUNCEMENTS = [
-  {
-    id: 'expenses-v1',
-    badge: 'New',
-    icon: 'receipt-outline',
-    title: 'Expenses',
-    bullets: [
-      'Log what the business spends from More.',
-      'See totals and categories for the week, month, or year.',
-      'Add, edit, or remove a charge when it changes.',
-    ],
-    primaryLabel: 'Open Expenses',
-    secondaryLabel: 'Not now',
-    cta: { tab: ROUTES.MORE, screen: ROUTES.EXPENSES },
-  },
-];
+export const APP_UPDATE_ANNOUNCEMENTS = [];
