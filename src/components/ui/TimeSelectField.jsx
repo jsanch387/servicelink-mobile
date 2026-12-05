@@ -259,7 +259,7 @@ export function TimeSelectField({
 const styles = StyleSheet.create({
   trigger: {
     alignItems: 'center',
-    borderRadius: 16,
+    borderRadius: 12,
     borderWidth: 1,
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -36,7 +36,7 @@ export function Button({
   /** Custom node shown in place of the default spinner while `loading` (e.g. EchoBarsLoader). */
   loadingNode = null,
   fullWidth = false,
-  /** Squarer corners (e.g. paired row actions) — overrides default 14px radius. */
+  /** Squarer corners (e.g. paired row actions) — overrides default 12px radius. */
   squared = false,
   /** When `variant="outline"`, use 1px border instead of 2px. */
   outlineThin = false,
@@ -268,7 +268,7 @@ const styles = StyleSheet.create({
   },
   face: {
     alignItems: 'center',
-    borderRadius: 14,
+    borderRadius: 12,
     justifyContent: 'center',
     minHeight: 52,
     overflow: 'hidden',
@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   faceSquared: {
-    borderRadius: 10,
+    borderRadius: 8,
   },
   faceBorder: {
     borderWidth: 1,

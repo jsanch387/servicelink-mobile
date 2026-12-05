@@ -747,7 +747,9 @@ export function NextUpCard({
                         accessibilityLabel="On my way"
                         disabled={actionDisabled || !hasCustomerSmsNumber}
                         fullWidth
-                        iconName="chatbox-ellipses"
+                        iconNode={
+                          <Ionicons name="chatbox-ellipses" size={18} style={styles.onMyWayIcon} />
+                        }
                         title="On my way"
                         variant="surfaceDark"
                         onPress={
@@ -1041,6 +1043,9 @@ const styles = StyleSheet.create({
     flexBasis: 0,
     minWidth: 0,
     position: 'relative',
+  },
+  onMyWayIcon: {
+    transform: [{ translateY: 2 }],
   },
   onMyWayTryItBadge: {
     position: 'absolute',

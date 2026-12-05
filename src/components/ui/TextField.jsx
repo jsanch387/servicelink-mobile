@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   input: {
-    borderRadius: 14,
+    borderRadius: 12,
     borderWidth: 1.5,
     fontSize: 16,
     paddingHorizontal: 16,

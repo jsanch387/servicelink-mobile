@@ -95,15 +95,10 @@ export function RestOfTodayCard({ items, isLoading, error }) {
               ? 'Canceled'
               : 'Upcoming';
         const a11yTitle = extraCount > 0 ? `${item.title} +${extraCount} more` : item.title;
-        const timeOnJob = String(item.actualDuration ?? '').trim();
         return (
           <View
             key={item.id}
-            accessibilityLabel={
-              timeOnJob
-                ? `${item.time}. ${a11yTitle}. ${a11yStatus}. Time on job ${timeOnJob}`
-                : `${item.time}. ${a11yTitle}. ${a11yStatus}`
-            }
+            accessibilityLabel={`${item.time}. ${a11yTitle}. ${a11yStatus}`}
             accessibilityRole="text"
             style={styles.row}
           >
@@ -154,16 +149,6 @@ export function RestOfTodayCard({ items, isLoading, error }) {
                   </AppText>
                 ) : null}
               </View>
-              {timeOnJob ? (
-                <View style={styles.durationRow}>
-                  <View style={styles.durationIcon}>
-                    <Ionicons color={colors.textMuted} name="timer-outline" size={14} />
-                  </View>
-                  <AppText style={[styles.durationText, { color: colors.textMuted }]}>
-                    {timeOnJob}
-                  </AppText>
-                </View>
-              ) : null}
             </View>
           </View>
         );
@@ -229,22 +214,6 @@ const styles = StyleSheet.create({
     flexGrow: 0,
     flexShrink: 0,
     fontSize: 13,
-    fontWeight: '500',
-  },
-  durationRow: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    marginTop: 4,
-  },
-  durationIcon: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: 4,
-    width: 18,
-  },
-  durationText: {
-    fontSize: 13,
-    fontVariant: ['tabular-nums'],
     fontWeight: '500',
   },
   emptyWrap: {

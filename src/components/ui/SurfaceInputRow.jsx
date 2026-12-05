@@ -17,7 +17,7 @@ export function SurfaceInputRow({ left, right, children, style }) {
         wrap: {
           alignItems: 'center',
           backgroundColor: colors.cardSurface,
-          borderRadius: 16,
+          borderRadius: 12,
           flexDirection: 'row',
           minHeight: 52,
           paddingHorizontal: 12,

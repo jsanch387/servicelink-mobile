@@ -166,7 +166,7 @@ export function SelectField({
           alignItems: 'center',
           backgroundColor: colors.cardSurface,
           borderColor: pressed ? colors.borderStrong : colors.inputBorder,
-          borderRadius: 16,
+          borderRadius: 12,
           borderWidth: pressed ? 1.5 : 1,
           flexDirection: 'row',
           minHeight: 52,
