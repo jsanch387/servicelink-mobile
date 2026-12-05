@@ -167,7 +167,7 @@ Without it, Terminal `easyConnect` fails with `UNSUPPORTED_OPERATION` even when 
 **Checklist:**
 
 1. [Apple Developer](https://developer.apple.com) → **Identifiers** → `com.jsanchdev.servicelinkmobile` → enable **Tap to Pay on iPhone** (Apple approval required). TestFlight requires **distribution** provisioning support — if the portal shows **Development** only, reply to Apple’s approval email and request distribution access.
-2. `app.json` includes `@stripe/stripe-terminal-react-native` with `"tapToPayCheck": true` and `ios.entitlements.com.apple.developer.proximity-reader.payment.acceptance`.
+2. `app.json` includes `ios.entitlements.com.apple.developer.proximity-reader.payment.acceptance`. Leave `"tapToPayCheck"` and `"appDelegate"` **false**. Those flags start the Stripe Terminal SDK in the Android process, and Play's 16 KB page-size lab crashes on that startup. Tap to Pay stays iPhone-only.
 3. **Regenerate provisioning profile** after Apple adds the entitlement (cached profiles from before approval will fail signing):
 
    ```bash

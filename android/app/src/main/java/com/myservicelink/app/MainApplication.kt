@@ -5,8 +5,6 @@ import android.content.res.Configuration
 
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
-import com.stripeterminalreactnative.TapToPay
-import com.stripeterminalreactnative.TerminalApplicationDelegate
 import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.ReactPackage
 import com.facebook.react.ReactHost
@@ -31,8 +29,9 @@ class MainApplication : Application(), ReactApplication {
 
   override fun onCreate() {
     super.onCreate()
-    if (TapToPay.isInTapToPayProcess()) { return }
-    TerminalApplicationDelegate.onCreate(this)
+    // Tap to Pay is iPhone-only. Do not touch the Stripe Terminal SDK here.
+    // TerminalApplicationDelegate.onCreate and TapToPay.isInTapToPayProcess()
+    // load Tap to Pay native libraries and crash Play's 16 KB page-size lab.
     DefaultNewArchitectureEntryPoint.releaseLevel = try {
       ReleaseLevel.valueOf(BuildConfig.REACT_NATIVE_RELEASE_LEVEL.uppercase())
     } catch (e: IllegalArgumentException) {
