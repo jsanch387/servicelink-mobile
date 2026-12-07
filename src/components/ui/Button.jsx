@@ -19,7 +19,8 @@ const DANGER_TEXT = '#ffffff';
 /**
  * Shared button — theme `primary` / `secondary` / `ghost`, plus fixed high-contrast pairs for
  * hero surfaces (e.g. Next up card): `surfaceLight` (white + black), `surfaceDark` (black + white),
- * `outline` (transparent + 2px border by default, uses `outlineColor` or theme text), and `danger`.
+ * `outline` (transparent + 2px border by default, uses `outlineColor` or theme text), `social`
+ * (surface fill, 1px border, same radius as every other variant), and `danger`.
  * Use `outlineThin` for a 1px outline (e.g. muted border + primary label via `labelColor`).
  * Optional `outlineBg` adds a tone behind outline pills (pair with `outlineBgPressed` or defaults to `buttonSecondaryBgPressed`).
  * `iconLibrary` selects the icon set for `iconName` (default Ionicons; use `material-community` for other glyphs).
@@ -38,6 +39,8 @@ export function Button({
   fullWidth = false,
   /** Squarer corners (e.g. paired row actions) — overrides default 12px radius. */
   squared = false,
+  /** Tighter padding and label. Used by `variant="social"` for side-by-side rows. */
+  compact = false,
   /** When `variant="outline"`, use 1px border instead of 2px. */
   outlineThin = false,
   /** Fills the outline face; when set, default press state is `buttonSecondaryBgPressed` unless `outlineBgPressed` is set. */
@@ -68,6 +71,7 @@ export function Button({
     if (variant === 'surfaceLight') return SURFACE_LIGHT_TEXT;
     if (variant === 'surfaceDark') return SURFACE_DARK_TEXT;
     if (variant === 'outline') return outlineTint;
+    if (variant === 'social') return colors.text;
     if (variant === 'danger') return colors.buttonDangerText ?? DANGER_TEXT;
     return colors.accent;
   }, [colors, variant, outlineTint]);
@@ -149,6 +153,19 @@ export function Button({
             },
           ];
           textColor = outlineTint;
+        } else if (variant === 'social') {
+          faceStyle = [
+            styles.face,
+            styles.faceBorder,
+            styles.socialFace,
+            compact && styles.socialFaceCompact,
+            {
+              backgroundColor: colors.surface,
+              borderColor: colors.border,
+              opacity: pressed || loading ? 0.88 : 1,
+            },
+          ];
+          textColor = colors.text;
         } else if (variant === 'danger') {
           faceStyle = [
             styles.face,
@@ -184,7 +201,12 @@ export function Button({
             : iconNode;
         const renderIcon = (position) => {
           if (!iconName) return null;
-          const iconStyle = position === 'left' ? styles.iconLeft : styles.iconRight;
+          const iconStyle = [
+            position === 'left' ? styles.iconLeft : styles.iconRight,
+            variant === 'social' &&
+              position === 'left' &&
+              (compact ? styles.socialIconGapCompact : styles.socialIconGap),
+          ];
           if (iconLibrary === 'material-community') {
             return (
               <MaterialCommunityIcons
@@ -200,19 +222,30 @@ export function Button({
           );
         };
 
-        const showLeftIcon = resolvedIconNode && iconPosition === 'left';
+        const socialLoadingInline = loading && variant === 'social';
+        const showLeftIcon = !socialLoadingInline && resolvedIconNode && iconPosition === 'left';
         const showRightIcon = resolvedIconNode && iconPosition === 'right';
-        const showLeftNamed = !showLeftIcon && iconName && iconPosition === 'left';
+        const showLeftNamed =
+          !socialLoadingInline && !showLeftIcon && iconName && iconPosition === 'left';
         const showRightNamed = !showRightIcon && iconName && iconPosition === 'right';
+        const socialIconGap = compact ? styles.socialIconGapCompact : styles.socialIconGap;
 
         const contentChildren = (
           <>
+            {socialLoadingInline ? (
+              <ActivityIndicator color={spinnerColor} size="small" style={socialIconGap} />
+            ) : null}
             {showLeftIcon ? <View style={styles.iconLeft}>{resolvedIconNode}</View> : null}
             {showLeftNamed ? renderIcon('left') : null}
             <AppText
               ellipsizeMode="tail"
               numberOfLines={1}
-              style={[styles.label, { color: resolvedTextColor }]}
+              style={[
+                styles.label,
+                variant === 'social' && styles.socialLabel,
+                variant === 'social' && compact && styles.socialLabelCompact,
+                { color: resolvedTextColor },
+              ]}
             >
               {title}
             </AppText>
@@ -230,7 +263,7 @@ export function Button({
               disabled && !loading && subduedWhenDisabled && (disabledFaceStyle ?? styles.busy),
             ]}
           >
-            {loading ? (
+            {loading && variant !== 'social' ? (
               <View
                 collapsable={false}
                 style={[styles.loadingShell, fullWidth && styles.loadingShellFullWidth]}
@@ -277,6 +310,26 @@ const styles = StyleSheet.create({
   },
   faceSquared: {
     borderRadius: 8,
+  },
+  /** Padding only — radius stays on `face` so every variant shares one corner. */
+  socialFace: {
+    paddingHorizontal: 18,
+    paddingVertical: 14,
+  },
+  socialFaceCompact: {
+    paddingHorizontal: 8,
+  },
+  socialLabel: {
+    letterSpacing: -0.2,
+  },
+  socialLabelCompact: {
+    fontSize: 14,
+  },
+  socialIconGap: {
+    marginRight: 10,
+  },
+  socialIconGapCompact: {
+    marginRight: 6,
   },
   faceBorder: {
     borderWidth: 1,
