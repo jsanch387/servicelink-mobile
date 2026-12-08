@@ -13,7 +13,11 @@ export function StripeTerminalAppProviderNative({ children }) {
   }, []);
 
   return (
-    <StripeTerminalProvider logLevel="warning" tokenProvider={tokenProvider}>
+    <StripeTerminalProvider
+      logLevel="warning"
+      tokenProvider={tokenProvider}
+      localeConfig={{ type: 'hardcoded', locale: 'en-US' }}
+    >
       {children}
     </StripeTerminalProvider>
   );
