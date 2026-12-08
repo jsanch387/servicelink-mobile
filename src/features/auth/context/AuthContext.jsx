@@ -12,6 +12,7 @@ import { Alert, AppState, Platform } from 'react-native';
 import { clearPendingBookingLinkNavigation } from '../../onboarding/constants/postOnboardingNavigation';
 import {
   completeAuthSessionFromUrl,
+  isStaleOAuthCallbackError,
   getSession,
   onAuthStateChange,
   resendSignupConfirmationEmail,
@@ -171,7 +172,10 @@ export function AuthProvider({ children }) {
     let busy = false;
 
     async function handleUrl(url) {
-      if (!url || cancelled || busy) {
+      if (!url || cancelled) {
+        return;
+      }
+      if (busy) {
         return;
       }
       if (lastAuthDeepLinkUrlRef.current === url) {
@@ -184,6 +188,9 @@ export function AuthProvider({ children }) {
           lastAuthDeepLinkUrlRef.current = url;
         }
         if (cancelled || !error) {
+          return;
+        }
+        if (isStaleOAuthCallbackError(error)) {
           return;
         }
         Alert.alert('Sign-in link', getAuthErrorMessage(error));

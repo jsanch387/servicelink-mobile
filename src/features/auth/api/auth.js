@@ -105,9 +105,62 @@ function parseOAuthUrlParams(url) {
   return out;
 }
 
-async function finishOAuthFromUrl(url) {
-  const params = parseOAuthUrlParams(url);
+/**
+ * Android `singleTask` delivers the auth callback twice (browser result and Linking).
+ * PKCE codes are single-use, so both paths must share one completion.
+ * The entry stays briefly after it settles so a late second delivery does not exchange again.
+ */
+const oauthExchangeInflight = new Map();
+const OAUTH_EXCHANGE_REUSE_MS = 10000;
 
+/**
+ * Set while `openAuthSessionAsync` is open. Android delivers the same callback
+ * to Linking at the same time; that path waits for this result and then uses
+ * the shared exchange instead of starting a second one.
+ * @type {Promise<{ type?: string, url?: string }> | null}
+ */
+let browserOAuthResultPromise = null;
+
+function oauthExchangeDedupeKey(params) {
+  if (params.code) {
+    return `code:${params.code}`;
+  }
+  if (params.token_hash) {
+    return `token_hash:${params.token_hash}`;
+  }
+  if (params.access_token) {
+    return `access_token:${params.access_token}`;
+  }
+  return null;
+}
+
+/** True when this callback is the second delivery of a code the first exchange already used. */
+export function isStaleOAuthCallbackError(error) {
+  if (!error) {
+    return false;
+  }
+  const code = String(error.code ?? '').toLowerCase();
+  const message = String(error.message ?? '').toLowerCase();
+  return (
+    code === 'flow_state_not_found' ||
+    code === 'flow_state_expired' ||
+    message.includes('flow state') ||
+    message.includes('code verifier')
+  );
+}
+
+async function clearStaleOAuthError(error) {
+  if (!isStaleOAuthCallbackError(error)) {
+    return error ?? null;
+  }
+  const { data } = await supabase.auth.getSession();
+  if (data?.session?.user) {
+    return null;
+  }
+  return error;
+}
+
+async function completeOAuthFromParams(params) {
   const oauthErr = params.error ?? params.error_code;
   if (oauthErr) {
     const desc = params.error_description;
@@ -141,6 +194,31 @@ async function finishOAuthFromUrl(url) {
   return { error: new Error('Sign in did not return a valid session.') };
 }
 
+async function finishOAuthFromUrl(url) {
+  const params = parseOAuthUrlParams(url);
+  const key = oauthExchangeDedupeKey(params);
+  if (!key) {
+    return completeOAuthFromParams(params);
+  }
+
+  const existing = oauthExchangeInflight.get(key);
+  if (existing) {
+    return existing;
+  }
+
+  // Register before any await so the Linking path and the browser result share this promise.
+  const pending = completeOAuthFromParams(params);
+  oauthExchangeInflight.set(key, pending);
+  pending.finally(() => {
+    setTimeout(() => {
+      if (oauthExchangeInflight.get(key) === pending) {
+        oauthExchangeInflight.delete(key);
+      }
+    }, OAUTH_EXCHANGE_REUSE_MS);
+  });
+  return pending;
+}
+
 /**
  * Completes email confirmation (or other Supabase redirects) on native when the app opens
  * {@link AUTH_SESSION_CALLBACK_URL}. No-ops for other URLs. Web uses `detectSessionInUrl` on the Supabase client.
@@ -155,9 +233,26 @@ export async function completeAuthSessionFromUrl(url) {
   if (!isAuthSessionDeepLink(url)) {
     return { error: null, handled: false };
   }
+  if (browserOAuthResultPromise) {
+    const browserResult = await browserOAuthResultPromise;
+    const params = parseOAuthUrlParams(url);
+    const browserCode = browserResult?.url ? parseOAuthUrlParams(browserResult.url).code : null;
+    if (
+      browserResult?.type === 'success' &&
+      browserCode &&
+      params.code &&
+      params.code === browserCode
+    ) {
+      return { error: null, handled: true };
+    }
+  }
   const result = await finishOAuthFromUrl(url);
   if (result?.error) {
-    return { error: result.error, handled: true };
+    const error = await clearStaleOAuthError(result.error);
+    if (!error) {
+      return { error: null, handled: true };
+    }
+    return { error, handled: true };
   }
   return { error: null, handled: true };
 }
@@ -202,18 +297,46 @@ export async function signInWithOAuthProvider(provider, providerLabel) {
     return { error: new Error(`Could not start ${providerLabel} sign-in.`), cancelled: false };
   }
 
-  const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  let resolveBrowserOAuthResult;
+  const browserOAuthResult = new Promise((resolve) => {
+    resolveBrowserOAuthResult = resolve;
+  });
+  browserOAuthResultPromise = browserOAuthResult;
+  let result;
+  try {
+    result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  } catch (error) {
+    resolveBrowserOAuthResult({ type: 'dismiss' });
+    if (browserOAuthResultPromise === browserOAuthResult) {
+      browserOAuthResultPromise = null;
+    }
+    throw error;
+  }
+  resolveBrowserOAuthResult(result);
+
+  const releaseBrowserResult = () => {
+    if (browserOAuthResultPromise === browserOAuthResult) {
+      browserOAuthResultPromise = null;
+    }
+  };
 
   if (result.type === 'cancel' || result.type === 'dismiss') {
+    releaseBrowserResult();
     return { error: null, cancelled: true };
   }
 
   if (result.type !== 'success' || !result.url) {
+    releaseBrowserResult();
     return { error: new Error(`${providerLabel} sign-in was not completed.`), cancelled: false };
   }
 
   const { error: sessionError } = await finishOAuthFromUrl(result.url);
-  return { error: sessionError, cancelled: false };
+  setTimeout(releaseBrowserResult, OAUTH_EXCHANGE_REUSE_MS);
+  if (sessionError) {
+    const error = await clearStaleOAuthError(sessionError);
+    return { error, cancelled: false };
+  }
+  return { error: null, cancelled: false };
 }
 
 export async function signInWithGoogleOAuth() {

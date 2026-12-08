@@ -24,6 +24,25 @@ export function createNoExistingServiceLinkAccountError() {
   return error;
 }
 
+/** Android only: the first profiles read can land before the session token is attached. */
+const ANDROID_PROFILE_LOOKUP_RETRY_MS = 600;
+
+function wait(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+function readProfileUserId(userId, accessToken) {
+  const query = supabase.from('profiles').select('user_id').eq('user_id', userId);
+  // The SIGNED_IN callback can run before getSession() sees the stored token.
+  // An anon read is an empty list, which looks like "no account" and signs the user out.
+  if (typeof accessToken === 'string' && accessToken) {
+    query.setHeader('Authorization', `Bearer ${accessToken}`);
+  }
+  return query.maybeSingle();
+}
+
 /**
  * Mobile login-only: require an existing `profiles` row (no auto-provision).
  *
@@ -36,19 +55,28 @@ async function assertExistingServiceLinkAccount(session) {
     return { ok: false, error: new Error('Missing user id') };
   }
 
-  const { data: existing, error: readError } = await supabase
-    .from('profiles')
-    .select('user_id')
-    .eq('user_id', userId)
-    .maybeSingle();
+  const accessToken = session?.access_token;
+  const { data: existing, error: readError } = await readProfileUserId(userId, accessToken);
 
   if (readError) {
     return { ok: false, error: new Error(readError.message ?? 'Could not read profile') };
   }
-  if (!existing?.user_id) {
-    return { ok: false, error: createNoExistingServiceLinkAccountError() };
+  if (existing?.user_id) {
+    return { ok: true };
   }
-  return { ok: true };
+
+  if (Platform.OS === 'android') {
+    await wait(ANDROID_PROFILE_LOOKUP_RETRY_MS);
+    const { data: retried, error: retryError } = await readProfileUserId(userId, accessToken);
+    if (retryError) {
+      return { ok: false, error: new Error(retryError.message ?? 'Could not read profile') };
+    }
+    if (retried?.user_id) {
+      return { ok: true };
+    }
+  }
+
+  return { ok: false, error: createNoExistingServiceLinkAccountError() };
 }
 
 /**
