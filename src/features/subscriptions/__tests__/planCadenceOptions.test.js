@@ -32,5 +32,60 @@ describe('plan cadence options', () => {
         { intervalUnit: 'month', intervalCount: 6, priceCents: 24000 },
       ],
     });
+    expect(
+      buildMembershipPlanWriteBody({
+        name: 'Exterior Wash',
+        visitDurationMinutes: 60,
+        offeredSchedules: [{ count: 1, interval: 'month', priceCents: 8900 }],
+      }).priceOptions,
+    ).toBeUndefined();
+  });
+
+  it('writes named prices and ignores the one-price list', () => {
+    expect(
+      buildMembershipPlanWriteBody({
+        name: 'Maintenance',
+        description: 'Choose a size.',
+        pricingMode: 'options',
+        visitDurationMinutes: 60,
+        offeredSchedules: [{ count: 1, interval: 'month', priceCents: 100 }],
+        priceOptions: [
+          {
+            id: '00000000-0000-4000-8000-000000000001',
+            name: 'Small car',
+            visitDurationMinutes: 60,
+            prices: [
+              { intervalUnit: 'week', intervalCount: 2, priceCents: 7000 },
+              { intervalUnit: 'month', intervalCount: 1, priceCents: 10000 },
+            ],
+          },
+          {
+            name: 'Truck',
+            visitDurationMinutes: 120,
+            prices: [{ intervalUnit: 'month', intervalCount: 1, priceCents: 15000 }],
+          },
+        ],
+      }),
+    ).toEqual({
+      name: 'Maintenance',
+      description: 'Choose a size.',
+      visitDurationMinutes: 60,
+      priceOptions: [
+        {
+          id: '00000000-0000-4000-8000-000000000001',
+          name: 'Small car',
+          visitDurationMinutes: 60,
+          prices: [
+            { intervalUnit: 'week', intervalCount: 2, priceCents: 7000 },
+            { intervalUnit: 'month', intervalCount: 1, priceCents: 10000 },
+          ],
+        },
+        {
+          name: 'Truck',
+          visitDurationMinutes: 120,
+          prices: [{ intervalUnit: 'month', intervalCount: 1, priceCents: 15000 }],
+        },
+      ],
+    });
   });
 });

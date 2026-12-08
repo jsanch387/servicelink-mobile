@@ -3,56 +3,23 @@ import { useMemo } from 'react';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  formatCadencePillLabel,
-  formatCustomCadenceLabel,
-  formatPlanPriceCents,
-  lowestSchedulePriceCents,
-  sortSchedules,
-} from '../constants/planCadence';
-
-function hubCadencePillLabel(schedule) {
-  if (schedule?.label) return schedule.label;
-  const count = Number(schedule?.count) || 1;
-  const interval = schedule?.interval;
-  if (interval === 'year' && count === 1) return 'Yearly';
-  const pill = formatCadencePillLabel(count, interval);
-  if (pill === 'Weekly' || pill === 'Biweekly' || pill === 'Monthly') return pill;
-  return formatCustomCadenceLabel(count, interval);
-}
-
-function priceSuffixForSchedule(schedule) {
-  if (!schedule) return '';
-  const count = Number(schedule.count) || 1;
-  if (schedule.interval === 'month' && count === 1) return '/mo';
-  if (schedule.interval === 'week' && count === 1) return '/wk';
-  if (schedule.interval === 'year' && count === 1) return '/yr';
-  return '';
-}
+import { collectPlanBillablePrices, planPriceSticker } from '../utils/planPriceDisplay';
 
 /**
- * Hub plan card — name + price, small cadence pills, members footer + chevron.
+ * Hub plan card — name, price sticker, subscriber count.
  * @param {object} props
  * @param {{
  *   id: string;
  *   name: string;
- *   offeredSchedules?: Array<{
- *     cadenceKey?: string;
- *     count?: number;
- *     interval?: string;
- *     priceCents?: number;
- *   }>;
+ *   offeredSchedules?: Array<{ priceCents?: number; count?: number; interval?: string }>;
+ *   priceOptions?: Array<{ prices?: Array<{ priceCents?: number }> }>;
  *   subscriberCount?: number;
  * }} props.plan
  * @param {() => void} [props.onPress]
  */
 export function SubscriptionPlanCard({ plan, onPress }) {
-  const { colors, isDark } = useTheme();
-  const schedules = useMemo(() => sortSchedules(plan?.offeredSchedules), [plan?.offeredSchedules]);
-  const lowestCents = lowestSchedulePriceCents(schedules);
-  const priceSchedule =
-    schedules.find((row) => Number(row.priceCents) === lowestCents) ?? schedules[0] ?? null;
-  const priceSuffix = priceSuffixForSchedule(priceSchedule);
+  const { colors } = useTheme();
+  const sticker = useMemo(() => planPriceSticker(collectPlanBillablePrices(plan)), [plan]);
   const subscriberCount = Number(plan?.subscriberCount);
   const subscriberLabel =
     Number.isFinite(subscriberCount) && subscriberCount > 0
@@ -79,15 +46,17 @@ export function SubscriptionPlanCard({ plan, onPress }) {
           gap: 12,
           justifyContent: 'space-between',
         },
+        nameCol: {
+          flex: 1,
+          minWidth: 0,
+        },
         name: {
           color: colors.text,
-          flex: 1,
           fontFamily: FONT_FAMILIES.semibold,
           fontSize: 17,
           fontWeight: '700',
           letterSpacing: -0.3,
           lineHeight: 22,
-          minWidth: 0,
         },
         priceRow: {
           alignItems: 'baseline',
@@ -108,24 +77,17 @@ export function SubscriptionPlanCard({ plan, onPress }) {
           fontSize: 12,
           fontWeight: '500',
         },
-        pillsRow: {
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: 6,
+        startingCol: {
+          alignItems: 'flex-end',
+          flexShrink: 0,
         },
-        pill: {
-          backgroundColor: isDark ? 'rgba(255,255,255,0.06)' : colors.shellElevated,
-          borderColor: isDark ? 'rgba(255,255,255,0.12)' : colors.border,
-          borderRadius: 999,
-          borderWidth: 1,
-          paddingHorizontal: 9,
-          paddingVertical: 4,
-        },
-        pillText: {
-          color: colors.textSecondary,
-          fontFamily: FONT_FAMILIES.semibold,
+        startingLabel: {
+          color: colors.textMuted,
+          fontFamily: FONT_FAMILIES.medium,
           fontSize: 11,
+          fontWeight: '500',
           letterSpacing: -0.05,
+          marginBottom: 2,
         },
         footer: {
           alignItems: 'center',
@@ -133,47 +95,48 @@ export function SubscriptionPlanCard({ plan, onPress }) {
           gap: 8,
           marginTop: 2,
         },
+        footerLabelCol: {
+          flex: 1,
+          minWidth: 0,
+        },
         footerLabel: {
           color: colors.textMuted,
-          flex: 1,
           fontFamily: FONT_FAMILIES.medium,
           fontSize: 13,
           fontWeight: '500',
           letterSpacing: -0.1,
-          minWidth: 0,
         },
       }),
-    [colors, isDark],
+    [colors],
   );
 
   const inner = (
     <SurfaceCard outlined padding="none" style={styles.card}>
       <View style={styles.topRow}>
-        <AppText numberOfLines={2} style={styles.name}>
-          {plan.name}
-        </AppText>
-        {lowestCents != null ? (
+        <View style={styles.nameCol}>
+          <AppText numberOfLines={2} style={styles.name}>
+            {plan.name}
+          </AppText>
+        </View>
+        {sticker?.prefix ? (
+          <View style={styles.startingCol}>
+            <AppText style={styles.startingLabel}>{sticker.prefix}</AppText>
+            <AppText style={styles.priceAmount}>{sticker.amount}</AppText>
+          </View>
+        ) : sticker ? (
           <View style={styles.priceRow}>
-            <AppText style={styles.priceAmount}>{formatPlanPriceCents(lowestCents)}</AppText>
-            {priceSuffix ? <AppText style={styles.priceSuffix}>{priceSuffix}</AppText> : null}
+            <AppText style={styles.priceAmount}>{sticker.amount}</AppText>
+            {sticker.suffix ? <AppText style={styles.priceSuffix}>{sticker.suffix}</AppText> : null}
           </View>
         ) : null}
       </View>
 
-      {schedules.length > 0 ? (
-        <View style={styles.pillsRow}>
-          {schedules.map((row) => (
-            <View key={row.cadenceKey} style={styles.pill}>
-              <AppText style={styles.pillText}>{hubCadencePillLabel(row)}</AppText>
-            </View>
-          ))}
-        </View>
-      ) : null}
-
       <View style={styles.footer}>
-        <AppText numberOfLines={1} style={styles.footerLabel}>
-          {subscriberLabel}
-        </AppText>
+        <View style={styles.footerLabelCol}>
+          <AppText numberOfLines={1} style={styles.footerLabel}>
+            {subscriberLabel}
+          </AppText>
+        </View>
         {onPress ? <Ionicons color={colors.textMuted} name="chevron-forward" size={18} /> : null}
       </View>
     </SurfaceCard>

@@ -27,8 +27,8 @@ export function useMembershipPlanWrites({ businessId }) {
     mutationFn: async (draft) => {
       const body = buildMembershipPlanWriteBody(draft, bid);
       if (!body.name) throw Object.assign(new Error('Name is required'), { httpStatus: 400 });
-      if (!body.cadenceOptions.length) {
-        throw Object.assign(new Error('Add at least one pricing option'), { httpStatus: 400 });
+      if (!(body.cadenceOptions?.length || body.priceOptions?.length)) {
+        throw Object.assign(new Error('Add at least one price'), { httpStatus: 400 });
       }
       const result = await createMembershipPlanViaApi(accessToken, body);
       if (!result.ok) {
@@ -47,8 +47,8 @@ export function useMembershipPlanWrites({ businessId }) {
     mutationFn: async ({ planId, draft }) => {
       const body = buildMembershipPlanWriteBody(draft, bid);
       if (!body.name) throw Object.assign(new Error('Name is required'), { httpStatus: 400 });
-      if (!body.cadenceOptions.length) {
-        throw Object.assign(new Error('Add at least one pricing option'), { httpStatus: 400 });
+      if (!(body.cadenceOptions?.length || body.priceOptions?.length)) {
+        throw Object.assign(new Error('Add at least one price'), { httpStatus: 400 });
       }
       const result = await updateMembershipPlanViaApi(accessToken, planId, body);
       if (!result.ok) {

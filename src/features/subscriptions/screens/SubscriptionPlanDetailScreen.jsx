@@ -1,5 +1,5 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo } from 'react';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { InlineCardError, SurfaceCard, useToast } from '../../../components/ui';
@@ -10,7 +10,6 @@ import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
 import { MEMBERSHIP_PLAN_DELETE_HAS_SUBSCRIBERS } from '../api/membershipPlanWrites';
 import { PlanDetailBody } from '../components/PlanDetailBody';
 import { SubscriptionPlanDetailSkeleton } from '../components/SubscriptionPlanDetailSkeleton';
-import { SubscriptionsCreatePlanSheet } from '../components/SubscriptionsCreatePlanSheet';
 import {
   SUBSCRIPTION_DELETE_ALERT_MESSAGE,
   SUBSCRIPTION_DELETE_ALERT_TITLE,
@@ -18,7 +17,6 @@ import {
   SUBSCRIPTION_DELETE_BLOCKED_TITLE,
   SUBSCRIPTION_DELETE_CONFIRM,
   SUBSCRIPTION_DELETE_SUCCESS,
-  SUBSCRIPTION_SAVE_SUCCESS,
   SUBSCRIPTIONS_TAB_CANCELED,
 } from '../constants';
 import { useMembershipPlan } from '../hooks/useMembershipCatalog';
@@ -44,8 +42,7 @@ export function SubscriptionPlanDetailScreen() {
     errorMessage,
   } = useMembershipPlan(planId);
   const plan = livePlan ?? routePlan;
-  const [editOpen, setEditOpen] = useState(false);
-  const { updatePlan, deletePlan, isUpdating, isDeleting } = useMembershipPlanWrites({
+  const { deletePlan, isDeleting } = useMembershipPlanWrites({
     businessId,
   });
 
@@ -59,26 +56,9 @@ export function SubscriptionPlanDetailScreen() {
   );
 
   const handleOpenEdit = useCallback(() => {
-    setEditOpen(true);
-  }, []);
-
-  const handleCloseEdit = useCallback(() => {
-    if (isUpdating) return;
-    setEditOpen(false);
-  }, [isUpdating]);
-
-  const handleSaveEdit = useCallback(
-    async (draft) => {
-      try {
-        await updatePlan({ planId, draft });
-        toast.success(SUBSCRIPTION_SAVE_SUCCESS);
-        setEditOpen(false);
-      } catch (e) {
-        toast.error(safeUserFacingMessage(e, { fallback: 'Could not save. Try again.' }));
-      }
-    },
-    [planId, toast, updatePlan],
-  );
+    if (!plan?.id) return;
+    navigation.navigate(ROUTES.SUBSCRIPTION_PLAN_FORM, { mode: 'edit', planId: plan.id });
+  }, [navigation, plan?.id]);
 
   const runDelete = useCallback(async () => {
     try {
@@ -221,15 +201,6 @@ export function SubscriptionPlanDetailScreen() {
           onOpenSubscribers={handleOpenSubscribers}
         />
       </ScrollView>
-
-      <SubscriptionsCreatePlanSheet
-        initialPlan={plan}
-        mode="edit"
-        submitting={isUpdating}
-        visible={editOpen}
-        onRequestClose={handleCloseEdit}
-        onSubmit={handleSaveEdit}
-      />
     </SafeAreaView>
   );
 }

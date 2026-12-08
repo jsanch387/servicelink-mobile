@@ -4,15 +4,10 @@ import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
 import {
-  formatCadencePillLabel,
-  formatCustomCadenceLabel,
-  formatPlanPriceCents,
-  sortSchedules,
-} from '../constants/planCadence';
-import {
   formatServiceDurationSelectLabel,
   minutesToServiceDurationHHmm,
 } from '../../../components/ui/durationTime';
+import { PlanDetailPrices } from './PlanDetailPrices';
 import { PlanSubscribersSummary } from './PlanSubscribersSummary';
 
 const DESCRIPTION_COLLAPSE_CHARS = 180;
@@ -62,16 +57,6 @@ function takeDescriptionBlocks(blocks, maxChars) {
   return out;
 }
 
-function cadenceLabel(schedule) {
-  if (schedule?.label) return schedule.label;
-  const count = Number(schedule?.count) || 1;
-  const interval = schedule?.interval;
-  if (interval === 'year' && count === 1) return 'Yearly';
-  const pill = formatCadencePillLabel(count, interval);
-  if (pill === 'Weekly' || pill === 'Biweekly' || pill === 'Monthly') return pill;
-  return formatCustomCadenceLabel(count, interval);
-}
-
 /**
  * Plan detail — name/edit, pricing, description, subscribers, delete.
  *
@@ -94,7 +79,9 @@ export function PlanDetailBody({
   deleting = false,
 }) {
   const { colors, isDark } = useTheme();
-  const schedules = useMemo(() => sortSchedules(plan?.offeredSchedules), [plan?.offeredSchedules]);
+  const namedOptions = Array.isArray(plan?.priceOptions)
+    ? plan.priceOptions.filter((option) => String(option?.name ?? '').trim())
+    : [];
   const durationMinutes = Math.max(0, Math.round(Number(plan?.visitDurationMinutes)) || 0);
   const durationLabel =
     durationMinutes > 0
@@ -169,52 +156,6 @@ export function PlanDetailBody({
         },
         iconBadgeEditPressed: {
           backgroundColor: isDark ? 'rgba(255,255,255,0.16)' : colors.buttonGhostPressed,
-        },
-        optionsList: {
-          marginVertical: -6,
-        },
-        priceRow: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          gap: 12,
-          paddingVertical: 10,
-          width: '100%',
-        },
-        priceIconCol: {
-          alignItems: 'center',
-          height: 22,
-          justifyContent: 'center',
-          width: 22,
-        },
-        priceCadenceCol: {
-          flex: 1,
-          minWidth: 0,
-        },
-        priceCadence: {
-          color: colors.text,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 16,
-          fontWeight: '500',
-          letterSpacing: -0.2,
-        },
-        priceAmount: {
-          color: colors.text,
-          flexShrink: 0,
-          fontFamily: FONT_FAMILIES.semibold,
-          fontSize: 16,
-          fontWeight: '700',
-          letterSpacing: -0.25,
-        },
-        divider: {
-          backgroundColor: colors.border,
-          height: StyleSheet.hairlineWidth,
-        },
-        empty: {
-          color: colors.textMuted,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 14,
-          fontWeight: '500',
-          lineHeight: 21,
         },
         descriptionStack: {
           gap: 6,
@@ -303,7 +244,15 @@ export function PlanDetailBody({
           <AppText numberOfLines={2} style={styles.name}>
             {plan?.name || 'Subscription'}
           </AppText>
-          {durationLabel ? <AppText style={styles.metaText}>{durationLabel}</AppText> : null}
+          {namedOptions.length > 0 ? (
+            <AppText style={styles.metaText}>
+              {namedOptions.length === 1
+                ? '1 price option'
+                : `${namedOptions.length} price options`}
+            </AppText>
+          ) : durationLabel ? (
+            <AppText style={styles.metaText}>{durationLabel}</AppText>
+          ) : null}
         </View>
         <View style={styles.heroActions}>
           <Pressable
@@ -331,30 +280,7 @@ export function PlanDetailBody({
       </SurfaceCard>
 
       <DetailsSectionCard title="Pricing">
-        {schedules.length === 0 ? (
-          <AppText style={styles.empty}>No pricing options yet.</AppText>
-        ) : (
-          <View style={styles.optionsList}>
-            {schedules.map((row, index) => (
-              <View key={row.id || row.cadenceKey || `${row.interval}-${row.count}-${index}`}>
-                {index > 0 ? <View style={styles.divider} /> : null}
-                <View style={styles.priceRow}>
-                  <View style={styles.priceIconCol}>
-                    <Ionicons color={colors.accentMuted} name="repeat-outline" size={18} />
-                  </View>
-                  <View style={styles.priceCadenceCol}>
-                    <AppText numberOfLines={1} style={styles.priceCadence}>
-                      {cadenceLabel(row)}
-                    </AppText>
-                  </View>
-                  <AppText style={styles.priceAmount}>
-                    {formatPlanPriceCents(row.priceCents)}
-                  </AppText>
-                </View>
-              </View>
-            ))}
-          </View>
-        )}
+        <PlanDetailPrices plan={plan} />
       </DetailsSectionCard>
 
       {description ? (

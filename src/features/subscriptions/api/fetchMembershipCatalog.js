@@ -9,7 +9,9 @@ const PLAN_SELECT =
   'id, business_id, name, description, is_published, is_popular, sort_order, visit_duration_minutes, deleted_at, created_at, updated_at';
 
 const PRICE_SELECT =
-  'id, plan_id, business_id, interval_unit, interval_count, price_cents, currency, is_default, created_at';
+  'id, plan_id, business_id, interval_unit, interval_count, price_cents, currency, is_default, price_option_id, created_at';
+
+const OPTION_SELECT = 'id, plan_id, business_id, name, visit_duration_minutes, sort_order';
 
 const MEMBERSHIP_SELECT =
   'id, business_id, plan_id, plan_price_id, customer_id, customer_name, customer_email, customer_phone, status, amount_cents, currency, interval_unit, interval_count, current_period_start, current_period_end, cancel_at_period_end, cancel_at, canceled_at, ended_at, last_invoice_status, payment_method_brand, payment_method_last4, notes, initial_booking_id, period_visit_booking_id, period_visit_period_start, created_at';
@@ -31,7 +33,7 @@ export async function fetchMembershipCatalog(businessId) {
     return { plans: [], subscribers: [], error: new Error('Missing business') };
   }
 
-  const [plansRes, pricesRes, membersRes] = await Promise.all([
+  const [plansRes, pricesRes, optionsRes, membersRes] = await Promise.all([
     supabase
       .from('membership_plans')
       .select(PLAN_SELECT)
@@ -40,6 +42,11 @@ export async function fetchMembershipCatalog(businessId) {
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: true }),
     supabase.from('membership_plan_prices').select(PRICE_SELECT).eq('business_id', bid),
+    supabase
+      .from('membership_plan_price_options')
+      .select(OPTION_SELECT)
+      .eq('business_id', bid)
+      .order('sort_order', { ascending: true }),
     supabase
       .from('customer_memberships')
       .select(MEMBERSHIP_SELECT)
@@ -53,12 +60,16 @@ export async function fetchMembershipCatalog(businessId) {
   if (pricesRes.error) {
     return { plans: [], subscribers: [], error: pricesRes.error };
   }
+  if (optionsRes.error) {
+    return { plans: [], subscribers: [], error: optionsRes.error };
+  }
   if (membersRes.error) {
     return { plans: [], subscribers: [], error: membersRes.error };
   }
 
   const livePlans = Array.isArray(plansRes.data) ? plansRes.data : [];
   const priceRows = Array.isArray(pricesRes.data) ? pricesRes.data : [];
+  const optionRows = Array.isArray(optionsRes.data) ? optionsRes.data : [];
   const memberRows = Array.isArray(membersRes.data) ? membersRes.data : [];
 
   /** Soft-deleted plans referenced by memberships (names + planRemoved for detail copy). */
@@ -144,12 +155,23 @@ export async function fetchMembershipCatalog(businessId) {
     pricesByPlan.set(planId, list);
   }
 
+  /** @type {Map<string, Record<string, unknown>[]>} */
+  const optionsByPlan = new Map();
+  for (const optionRow of optionRows) {
+    const planId = String(optionRow.plan_id ?? '');
+    if (!planId) continue;
+    const list = optionsByPlan.get(planId) ?? [];
+    list.push(optionRow);
+    optionsByPlan.set(planId, list);
+  }
+
   const plans = livePlans.map((planRow) => {
     const id = String(planRow.id);
     return mapMembershipPlan(
       planRow,
       pricesByPlan.get(id) ?? [],
       activeByPlan.get(id)?.length ?? 0,
+      optionsByPlan.get(id) ?? [],
     );
   });
 

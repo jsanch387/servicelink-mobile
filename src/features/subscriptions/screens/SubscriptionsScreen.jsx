@@ -27,7 +27,6 @@ import { useSubscription } from '../../subscription';
 import { AddSubscriptionFab } from '../components/AddSubscriptionFab';
 import { SubscriptionMemberCard } from '../components/SubscriptionMemberCard';
 import { SubscriptionPlanCard } from '../components/SubscriptionPlanCard';
-import { SubscriptionsCreatePlanSheet } from '../components/SubscriptionsCreatePlanSheet';
 import { SubscriptionsEmptyLearning } from '../components/SubscriptionsEmptyLearning';
 import { SubscriptionsEnablePaymentsGate } from '../components/SubscriptionsEnablePaymentsGate';
 import { SubscriptionsHubSkeleton } from '../components/SubscriptionsHubSkeleton';
@@ -42,7 +41,6 @@ import {
 } from '../constants';
 import { SUBSCRIPTIONS_MEMBERS_EMPTY_AFTER_SETUP } from '../constants/setupCopy';
 import { filterSubscribersByListTab, useMembershipCatalog } from '../hooks/useMembershipCatalog';
-import { useMembershipPlanWrites } from '../hooks/useMembershipPlanWrites';
 import { useSubscriptionsAccess } from '../hooks/useSubscriptionsAccess';
 import { mapSubscriptionListCard } from '../utils/subscriptionPresentation';
 
@@ -65,13 +63,9 @@ export function SubscriptionsScreen() {
   const payment = usePaymentDashboardRead();
   const catalog = useMembershipCatalog();
   const subscriptionsAccess = useSubscriptionsAccess();
-  const { createPlan, isCreating } = useMembershipPlanWrites({
-    businessId: catalog.businessId,
-  });
 
   const [hubTab, setHubTab] = useState(SUBSCRIPTIONS_HUB_PLANS);
   const [listTab, setListTab] = useState(SUBSCRIPTIONS_TAB_ACTIVE);
-  const [createSheetOpen, setCreateSheetOpen] = useState(false);
   const [connectSubmitting, setConnectSubmitting] = useState(false);
   const [enablePaymentsLoading, setEnablePaymentsLoading] = useState(false);
 
@@ -83,14 +77,6 @@ export function SubscriptionsScreen() {
 
   const requirementsMet =
     hasProAccess && payment.stripeConnectReady && payment.hasPaymentSettingsRow;
-
-  const handleCreateSubmit = useCallback(
-    async (draft) => {
-      await createPlan(draft);
-      setHubTab(SUBSCRIPTIONS_HUB_PLANS);
-    },
-    [createPlan],
-  );
 
   const onStripeConnectPress = useCallback(async () => {
     const token = session?.access_token ?? null;
@@ -433,18 +419,11 @@ export function SubscriptionsScreen() {
         </ScrollView>
 
         {showEmptyLearning || (showLiveHub && hubTab === SUBSCRIPTIONS_HUB_PLANS) ? (
-          <AddSubscriptionFab bottom={HOME_FAB_BOTTOM} onPress={() => setCreateSheetOpen(true)} />
+          <AddSubscriptionFab
+            bottom={HOME_FAB_BOTTOM}
+            onPress={() => navigation.navigate(ROUTES.SUBSCRIPTION_PLAN_FORM, { mode: 'create' })}
+          />
         ) : null}
-
-        <SubscriptionsCreatePlanSheet
-          submitting={isCreating}
-          visible={createSheetOpen}
-          onRequestClose={() => {
-            if (isCreating) return;
-            setCreateSheetOpen(false);
-          }}
-          onSubmit={handleCreateSubmit}
-        />
 
         <StripeConnectLaunchOverlay visible={connectSubmitting} />
       </View>

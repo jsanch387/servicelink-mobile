@@ -1,4 +1,4 @@
-import { cadenceKeyFromParts } from '../constants/planCadence';
+import { cadenceKeyFromParts, sortSchedules } from '../constants/planCadence';
 import {
   formatLastPaymentLabel,
   formatMembershipCadenceLabel,
@@ -40,20 +40,51 @@ export function mapPlanPriceRow(priceRow) {
     count,
     interval,
     label: formatMembershipCadenceLabel(count, interval),
+    priceOptionId: priceRow.price_option_id != null ? String(priceRow.price_option_id) : null,
   };
+}
+
+/**
+ * Named prices (Small car, Truck). One-price plans have none.
+ * @param {Record<string, unknown>[] | null | undefined} optionRows
+ * @param {ReturnType<typeof mapPlanPriceRow>[]} prices
+ */
+function mapNamedPriceOptions(optionRows, prices) {
+  const rows = Array.isArray(optionRows) ? optionRows : [];
+  return [...rows]
+    .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0))
+    .map((row) => {
+      const id = String(row.id ?? '');
+      return {
+        id,
+        name: String(row.name ?? '').trim(),
+        visitDurationMinutes: Math.max(0, Math.round(Number(row.visit_duration_minutes)) || 0),
+        sortOrder: Number(row.sort_order) || 0,
+        prices: sortSchedules(prices.filter((price) => price.priceOptionId === id)),
+      };
+    })
+    .filter((option) => option.id && option.name && option.prices.length > 0);
 }
 
 /**
  * @param {Record<string, unknown>} planRow
  * @param {ReturnType<typeof mapPlanPriceRow>[]} prices
  * @param {number} activeSubscriberCount
+ * @param {Record<string, unknown>[] | null | undefined} [optionRows]
  */
-export function mapMembershipPlan(planRow, prices, activeSubscriberCount) {
+export function mapMembershipPlan(planRow, prices, activeSubscriberCount, optionRows = []) {
   const sortedPrices = [...prices].sort((a, b) => {
     if (a.isDefault !== b.isDefault) return a.isDefault ? -1 : 1;
     return a.priceCents - b.priceCents;
   });
-  const defaultPrice = sortedPrices.find((p) => p.isDefault) ?? sortedPrices[0] ?? null;
+  const priceOptions = mapNamedPriceOptions(optionRows, sortedPrices);
+  const namedIds = new Set(
+    priceOptions.flatMap((option) => option.prices.map((price) => price.id)),
+  );
+  const onePrice = sortedPrices.filter((price) => !price.priceOptionId && !namedIds.has(price.id));
+  const billable =
+    priceOptions.length > 0 ? priceOptions.flatMap((option) => option.prices) : onePrice;
+  const lowest = [...billable].sort((a, b) => a.priceCents - b.priceCents)[0] ?? null;
 
   return {
     id: String(planRow.id ?? ''),
@@ -64,11 +95,12 @@ export function mapMembershipPlan(planRow, prices, activeSubscriberCount) {
     sortOrder: Number(planRow.sort_order) || 0,
     createdAt: String(planRow.created_at ?? ''),
     deletedAt: planRow.deleted_at != null ? String(planRow.deleted_at) : null,
-    /** Card / detail UI */
-    offeredSchedules: sortedPrices,
-    cadenceOptions: sortedPrices,
-    priceCents: defaultPrice?.priceCents ?? 0,
-    interval: defaultPrice?.interval ?? 'month',
+    /** Card / detail UI. Named plans keep every option price here for stickers. */
+    offeredSchedules: billable,
+    cadenceOptions: priceOptions.length > 0 ? [] : onePrice,
+    priceOptions,
+    priceCents: lowest?.priceCents ?? 0,
+    interval: lowest?.interval ?? 'month',
     subscriberCount: Math.max(0, Math.round(Number(activeSubscriberCount)) || 0),
     activeSubscriberCount: Math.max(0, Math.round(Number(activeSubscriberCount)) || 0),
   };
