@@ -8,7 +8,7 @@ import {
 import { priceOptionDraftIssue } from '../utils/planPriceOptionsDraft';
 
 describe('plan price display', () => {
-  it('uses the cadence suffix for one price and Starting at for several', () => {
+  it('uses the cadence suffix for one price and From for several', () => {
     expect(formatCadencePriceSuffix(1, 'week')).toBe('/wk');
     expect(formatCadencePriceSuffix(2, 'week')).toBe('/2wk');
     expect(formatCadencePriceSuffix(1, 'month')).toBe('/mo');
@@ -30,7 +30,7 @@ describe('plan price display', () => {
       ]),
     ).toEqual({
       multiple: true,
-      prefix: 'Starting at',
+      prefix: 'From',
       amount: '$70',
       suffix: '',
     });
@@ -67,7 +67,7 @@ describe('plan price display', () => {
     expect(named.priceOptions[0].prices[0].priceCents).toBe(7000);
     expect(named.priceOptions[1].visitDurationMinutes).toBe(120);
     expect(collectPlanBillablePrices(named)).toHaveLength(2);
-    expect(planPriceSticker(collectPlanBillablePrices(named)).prefix).toBe('Starting at');
+    expect(planPriceSticker(collectPlanBillablePrices(named)).prefix).toBe('From');
 
     const single = mapMembershipPlan(
       { id: 'plan-2', name: 'Wash', visit_duration_minutes: 60 },

@@ -24,7 +24,10 @@ const Tab = createBottomTabNavigator();
 
 /** Screens inside a tab stack where the bottom tab bar should be hidden. */
 const CUSTOMERS_TAB_BAR_HIDDEN_ROUTES = new Set([ROUTES.MAINTENANCE_INVITE]);
-const MORE_TAB_BAR_HIDDEN_ROUTES = new Set([ROUTES.SUBSCRIPTION_PLAN_FORM]);
+const MORE_TAB_BAR_HIDDEN_ROUTES = new Set([
+  ROUTES.SUBSCRIPTION_PLAN_FORM,
+  ROUTES.SUBSCRIPTION_PLAN_OPTION,
+]);
 
 function tabBarHiddenOptions(route, hiddenRoutes, fallbackName) {
   const routeName = getFocusedRouteNameFromRoute(route) ?? fallbackName;

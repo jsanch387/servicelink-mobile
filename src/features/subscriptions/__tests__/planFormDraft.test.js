@@ -1,8 +1,11 @@
 import { buildMembershipPlanWriteBody } from '../utils/buildMembershipPlanWriteBody';
 import {
   emptyPriceRow,
+  formatVisitLengthLabel,
   offersFromPriceRows,
   optionDraftToWrite,
+  optionPriceSummary,
+  optionSheetBlockReason,
   priceRowsFromSchedules,
   subscriptionFormBlockReason,
 } from '../utils/planFormDraft';
@@ -38,18 +41,28 @@ describe('subscription form draft', () => {
 
   it('says what is missing before the plan can be saved', () => {
     expect(subscriptionFormBlockReason({ name: '  ', pricingMode: 'single', priceRows: [] })).toBe(
-      'Name this subscription.',
+      'Add a name to continue.',
     );
     expect(
       subscriptionFormBlockReason({
         name: 'Wash',
+        description: ' ',
         pricingMode: 'single',
-        priceRows: [{ cadenceKey: 'monthly', priceText: '' }],
+        priceRows: [{ cadenceKey: 'monthly', priceText: '40' }],
       }),
-    ).toBe('Enter a price.');
+    ).toBe('Add a description to continue.');
     expect(
       subscriptionFormBlockReason({
         name: 'Wash',
+        description: 'Included each visit',
+        pricingMode: 'single',
+        priceRows: [{ cadenceKey: 'monthly', priceText: '' }],
+      }),
+    ).toBe('Add a price to continue.');
+    expect(
+      subscriptionFormBlockReason({
+        name: 'Wash',
+        description: 'Included each visit',
         pricingMode: 'single',
         priceRows: [{ cadenceKey: 'every_2_months', priceText: '40' }],
       }),
@@ -57,15 +70,17 @@ describe('subscription form draft', () => {
     expect(
       subscriptionFormBlockReason({
         name: 'Wash',
+        description: 'Included each visit',
         pricingMode: 'options',
         options: [
           { name: '', durationHHmm: '01:00', prices: [{ cadenceKey: 'monthly', priceText: '' }] },
         ],
       }),
-    ).toBe('Add a name and a price for each option.');
+    ).toBe('Add an option to continue.');
     expect(
       subscriptionFormBlockReason({
         name: 'Wash',
+        description: 'Included each visit',
         pricingMode: 'options',
         options: [
           {
@@ -80,6 +95,7 @@ describe('subscription form draft', () => {
     expect(
       subscriptionFormBlockReason({
         name: 'Wash',
+        description: 'Included each visit',
         pricingMode: 'options',
         options: [
           {
@@ -93,6 +109,7 @@ describe('subscription form draft', () => {
     expect(
       subscriptionFormBlockReason({
         name: 'Wash',
+        description: 'Included each visit',
         pricingMode: 'options',
         options: [
           {
@@ -152,6 +169,27 @@ describe('subscription form draft', () => {
     });
     expect(named.cadenceOptions).toBeUndefined();
     expect(named.visitDurationMinutes).toBe(60);
+    expect(formatVisitLengthLabel('01:00')).toBe('1 hr');
+    expect(formatVisitLengthLabel('01:30')).toBe('1.5 hrs');
+    expect(formatVisitLengthLabel('03:00')).toBe('3 hrs');
+    expect(optionPriceSummary([{ cadenceKey: 'monthly', priceText: '125' }])).toEqual({
+      prefix: null,
+      amount: '$125',
+      detail: 'Monthly',
+    });
+    expect(
+      optionPriceSummary([
+        { cadenceKey: 'every_2_weeks', priceText: '60' },
+        { cadenceKey: 'monthly', priceText: '100' },
+      ]),
+    ).toEqual({ prefix: 'From', amount: '$60', detail: '2 schedules' });
+    expect(
+      optionSheetBlockReason(
+        { key: 'a', name: 'Truck', prices: [{ cadenceKey: 'monthly', priceText: '80' }] },
+        [{ key: 'b', name: 'truck' }],
+      ),
+    ).toBe('Truck is already used.');
+
     expect(named.priceOptions).toEqual([
       {
         id: '00000000-0000-4000-8000-000000000001',

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import * as Haptics from 'expo-haptics';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -12,78 +13,88 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AppText,
-  AppTextInput,
+  BottomSheetModal,
   Button,
   InlineCardError,
   SurfaceCard,
   SurfaceTextField,
-  useToast,
+  WhiteSegmentedTabs,
 } from '../../../components/ui';
-import { serviceDurationHHmmToMinutes } from '../../../components/ui/durationTime';
 import { SCREEN_GUTTER } from '../../../constants/layout';
+import { ROUTES } from '../../../routes/routes';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
+import { PlanDurationPicker } from '../components/PlanDurationPicker';
+import { PlanOptionSummaryRow } from '../components/PlanOptionSummaryRow';
+import { PlanPriceLine } from '../components/PlanPriceLine';
+import { PlanSchedulePicker } from '../components/PlanSchedulePicker';
+import { PlanVisitLengthRow } from '../components/PlanVisitLengthRow';
 import { SubscriptionPlanDetailSkeleton } from '../components/SubscriptionPlanDetailSkeleton';
 import { SubscriptionsCreatePlanOutcome } from '../components/SubscriptionsCreatePlanOutcome';
-import { PlanPricingEditor } from '../components/PlanPricingEditor';
-import { SUBSCRIPTION_SAVE_SUCCESS } from '../constants';
+import { PLAN_CADENCE_PRESETS } from '../constants/planCadence';
 import { useMembershipPlan } from '../hooks/useMembershipCatalog';
-import { useMembershipPlanWrites } from '../hooks/useMembershipPlanWrites';
 import { useSubscriptionsAccess } from '../hooks/useSubscriptionsAccess';
 import { planSchedulesToEditorValue } from '../utils/planScheduleDraft';
 import { durationHHmmFromMinutes, priceOptionDraftsFromPlan } from '../utils/planPriceOptionsDraft';
 import {
   emptyOptionDraft,
   emptyPriceRow,
-  offersFromPriceRows,
-  optionDraftToWrite,
   optionDraftsToForm,
   priceRowsFromSchedules,
   subscriptionFormBlockReason,
 } from '../utils/planFormDraft';
 
-const DESCRIPTION_MAX_LENGTH = 1000;
-const DEFAULT_DURATION_HHMM = '01:00';
+const PRICING_MODES = [
+  { id: 'single', label: 'One price' },
+  { id: 'options', label: 'Multiple prices' },
+];
 
-function insertBulletPoint(text, maxLength) {
-  const current = String(text ?? '');
-  if (current.length >= maxLength) return current;
-  if (current.trim().length === 0) return '• ';
-  const needsLineBreak = !current.endsWith('\n');
-  return `${current}${needsLineBreak ? '\n' : ''}• `.slice(0, maxLength);
+function createPriceRow(takenKeys = [], cadenceKey) {
+  const row = emptyPriceRow(takenKeys);
+  return {
+    ...row,
+    cadenceKey: cadenceKey || row.cadenceKey,
+    priceText: '',
+    existing: false,
+  };
+}
+
+function blankOption() {
+  const option = emptyOptionDraft();
+  return {
+    ...option,
+    existing: false,
+    prices: [createPriceRow([], 'every_1_week')],
+  };
 }
 
 /**
  * Full-screen create or edit for a membership plan.
  * Route params: `{ mode?: 'create' | 'edit', planId?: string }`.
+ * This pass is local only. Create shows the success screen and does not save.
  */
 export function SubscriptionPlanFormScreen() {
   const navigation = useNavigation();
   const route = useRoute();
-  const toast = useToast();
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const { featureEnabled } = useSubscriptionsAccess();
   const isEdit = route.params?.mode === 'edit';
   const planId = String(route.params?.planId ?? '').trim();
+  const { plan, isPending, errorMessage } = useMembershipPlan(planId);
 
-  const { plan, businessId, isPending, errorMessage } = useMembershipPlan(planId);
-  const { createPlan, updatePlan, isUpdating } = useMembershipPlanWrites({ businessId });
-
-  const [phase, setPhase] = useState(
-    /** @type {'form' | 'pending' | 'success' | 'error'} */ ('form'),
-  );
-  const [submitError, setSubmitError] = useState(/** @type {string | null} */ (null));
+  const [phase, setPhase] = useState(/** @type {'form' | 'success'} */ ('form'));
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [durationHHmm, setDurationHHmm] = useState(DEFAULT_DURATION_HHMM);
+  const [durationHHmm, setDurationHHmm] = useState('01:00');
   const [pricingMode, setPricingMode] = useState(/** @type {'single' | 'options'} */ ('single'));
-  const [priceRows, setPriceRows] = useState(() => [emptyPriceRow()]);
-  const [options, setOptions] = useState(() => [emptyOptionDraft()]);
+  const [priceRows, setPriceRows] = useState(() => [createPriceRow([], 'every_1_week')]);
+  const [options, setOptions] = useState(/** @type {Array<object>} */ ([]));
+  const [durationSelection, setDurationSelection] = useState('01:00');
+  const [sheet, setSheet] = useState(
+    /** @type {null | 'duration' | { kind: 'schedule', rowKey: string }} */ (null),
+  );
   const seededFor = useRef('');
-  const allowLeave = useRef(false);
-  const isOutcome = !isEdit && phase !== 'form';
-  const busy = phase === 'pending' || isUpdating;
+  const seenOptionResult = useRef('');
 
   const styles = useMemo(
     () =>
@@ -97,7 +108,7 @@ export function SubscriptionPlanFormScreen() {
         },
         content: {
           flexGrow: 1,
-          gap: 22,
+          gap: 18,
           paddingBottom: 24,
           paddingHorizontal: SCREEN_GUTTER,
           paddingTop: 12,
@@ -111,77 +122,39 @@ export function SubscriptionPlanFormScreen() {
         fieldReset: {
           marginBottom: 0,
         },
-        descriptionLabelRow: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginBottom: 8,
-          minHeight: 22,
-        },
-        descriptionLabelCol: {
-          flex: 1,
-          minWidth: 0,
+        pricing: {
+          gap: 12,
         },
         sectionLabel: {
+          color: colors.textSecondary,
+          fontFamily: FONT_FAMILIES.semibold,
+          fontSize: 15,
+          fontWeight: '600',
+          letterSpacing: -0.2,
+        },
+        modeHelp: {
           color: colors.textMuted,
           fontFamily: FONT_FAMILIES.medium,
           fontSize: 14,
           fontWeight: '500',
+          letterSpacing: -0.1,
+          marginTop: -4,
         },
-        optional: {
-          color: colors.textMuted,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 13,
-          fontWeight: '500',
+        stack: {
+          gap: 10,
         },
-        descriptionCard: {
-          backgroundColor: colors.cardSurface,
-          borderColor: colors.border,
-          borderRadius: 16,
-          borderWidth: 1,
-          minHeight: 120,
-          paddingHorizontal: 14,
-          paddingVertical: 12,
+        priceCard: {
+          overflow: 'hidden',
         },
-        descriptionInput: {
-          color: colors.inputText ?? colors.text,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 16,
-          fontWeight: '500',
-          letterSpacing: -0.15,
-          lineHeight: 22,
-          minHeight: 96,
-          padding: 0,
-          textAlignVertical: 'top',
-          width: '100%',
-        },
-        descriptionToolbar: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginTop: 10,
-          paddingHorizontal: 2,
-        },
-        bulletButton: {
-          alignItems: 'center',
-          height: 44,
-          justifyContent: 'center',
-          width: 44,
-        },
-        charCount: {
-          fontSize: 12,
+        rowHairline: {
+          backgroundColor: colors.border,
+          height: StyleSheet.hairlineWidth,
+          marginLeft: 16,
         },
         footer: {
           gap: 8,
           paddingHorizontal: SCREEN_GUTTER,
-          paddingTop: 10,
-        },
-        hint: {
-          color: colors.textMuted,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 13,
-          fontWeight: '500',
-          lineHeight: 18,
+          paddingTop: 8,
         },
         missing: {
           paddingHorizontal: SCREEN_GUTTER,
@@ -195,95 +168,131 @@ export function SubscriptionPlanFormScreen() {
     if (!isEdit || !plan?.id || seededFor.current === plan.id) return;
     seededFor.current = plan.id;
     const named = priceOptionDraftsFromPlan(plan);
+    const source = planSchedulesToEditorValue(plan.offeredSchedules);
     setName(String(plan.name ?? ''));
     setDescription(String(plan.description ?? ''));
     setDurationHHmm(durationHHmmFromMinutes(plan.visitDurationMinutes));
     if (named.length > 0) {
       setPricingMode('options');
-      setOptions(optionDraftsToForm(named));
-      setPriceRows([emptyPriceRow()]);
+      setOptions(
+        optionDraftsToForm(named).map((option) => ({
+          ...option,
+          existing: true,
+          prices: option.prices.map((row) => ({ ...row, existing: true })),
+        })),
+      );
+      setPriceRows([createPriceRow([], 'every_1_week')]);
     } else {
       setPricingMode('single');
-      setPriceRows(priceRowsFromSchedules(planSchedulesToEditorValue(plan.offeredSchedules)));
-      setOptions([emptyOptionDraft()]);
+      setPriceRows(
+        priceRowsFromSchedules(source).map((row) => ({
+          ...row,
+          existing: source.length > 0,
+        })),
+      );
+      setOptions([]);
     }
   }, [isEdit, plan]);
 
+  useEffect(() => {
+    const result = route.params?.optionResult;
+    if (!result?.token || seenOptionResult.current === result.token) return;
+    seenOptionResult.current = result.token;
+    if (result.type === 'delete' && result.key) {
+      setOptions((list) => list.filter((option) => option.key !== result.key));
+    } else if (result.type === 'save' && result.option?.key) {
+      setOptions((list) => {
+        const exists = list.some((option) => option.key === result.option.key);
+        return exists
+          ? list.map((option) => (option.key === result.option.key ? result.option : option))
+          : [...list, result.option];
+      });
+    }
+    navigation.setParams({ optionResult: undefined });
+  }, [navigation, route.params?.optionResult]);
+
+  const selectMode = (next) => {
+    const modeNext = next === 'options' ? 'options' : 'single';
+    if (modeNext === pricingMode) return;
+    void Haptics.selectionAsync().catch(() => {});
+    setPricingMode(modeNext);
+  };
+
   const blockReason = subscriptionFormBlockReason({
     name,
+    description,
     pricingMode,
     priceRows,
     options,
   });
-  const showDescriptionCharCount = description.length >= DESCRIPTION_MAX_LENGTH;
+  const isDuration = sheet === 'duration';
+  const isSchedule = Boolean(sheet && typeof sheet === 'object');
+  const scheduleRow = isSchedule
+    ? (priceRows.find((row) => row.key === sheet.rowKey) ?? null)
+    : null;
+  const canRemoveSchedule = Boolean(scheduleRow) && !scheduleRow.existing && priceRows.length > 1;
+  const singleCanAdd = PLAN_CADENCE_PRESETS.some(
+    (preset) => !priceRows.some((row) => row.cadenceKey === preset.key),
+  );
 
-  const draftPayload = () => {
-    const writtenOptions = options.map((option) => optionDraftToWrite(option)).filter(Boolean);
-    const namedDuration =
-      writtenOptions[0]?.visitDurationMinutes ?? serviceDurationHHmmToMinutes(durationHHmm);
-    return {
-      name: String(name).trim(),
-      description: String(description).trim(),
-      visitDurationMinutes:
-        pricingMode === 'options' ? namedDuration : serviceDurationHHmmToMinutes(durationHHmm),
-      pricingMode,
-      offeredSchedules: pricingMode === 'single' ? offersFromPriceRows(priceRows) : [],
-      priceOptions: pricingMode === 'options' ? writtenOptions : [],
-      serviceName: '',
-    };
+  const openOption = (option, isNew) => {
+    navigation.navigate(ROUTES.SUBSCRIPTION_PLAN_OPTION, {
+      option,
+      isNew,
+      namePlaceholder: isNew && options.length > 0 ? 'SUV' : 'Sedan',
+      others: options
+        .filter((item) => item.key !== option.key)
+        .map((item) => ({ key: item.key, name: item.name })),
+    });
   };
 
-  const selectMode = (next) => {
-    const modeNext = next === 'options' ? 'options' : 'single';
-    setPricingMode(modeNext);
-    if (modeNext === 'options' && options.length === 0) {
-      setOptions([emptyOptionDraft()]);
-    }
+  const openDuration = () => {
+    setDurationSelection(durationHHmm || '01:00');
+    setSheet('duration');
   };
 
-  const handleSave = () => {
-    if (blockReason || busy) return;
+  const commitDuration = () => {
+    setDurationHHmm(durationSelection || '01:00');
+    setSheet(null);
+  };
+
+  const selectSchedule = (cadenceKey) => {
+    if (!sheet || typeof sheet !== 'object') return;
+    setPriceRows((rows) =>
+      rows.map((row) => (row.key === sheet.rowKey ? { ...row, cadenceKey } : row)),
+    );
+    setSheet(null);
+  };
+
+  const removeSchedule = () => {
+    if (!sheet || typeof sheet !== 'object') return;
+    setPriceRows((rows) => {
+      const target = rows.find((row) => row.key === sheet.rowKey);
+      if (!target || target.existing || rows.length < 2) return rows;
+      return rows.filter((row) => row.key !== sheet.rowKey);
+    });
+    setSheet(null);
+  };
+
+  const handlePrimary = () => {
+    if (blockReason) return;
+    void Haptics.selectionAsync().catch(() => {});
     if (isEdit) {
-      void updatePlan({ planId, draft: draftPayload() })
-        .then(() => {
-          allowLeave.current = true;
-          toast.success(SUBSCRIPTION_SAVE_SUCCESS);
-          navigation.goBack();
-        })
-        .catch((e) => {
-          toast.error(safeUserFacingMessage(e, { fallback: 'Could not save. Try again.' }));
-        });
+      navigation.goBack();
       return;
     }
-    setPhase('pending');
-    setSubmitError(null);
-    void Promise.resolve(createPlan(draftPayload()))
-      .then(() => {
-        setPhase('success');
-      })
-      .catch((e) => {
-        setSubmitError(
-          safeUserFacingMessage(e, { fallback: 'Could not create subscription. Try again.' }),
-        );
-        setPhase('error');
-      });
+    setPhase('success');
   };
 
   useLayoutEffect(() => {
     navigation.setOptions({
       title: isEdit ? 'Edit subscription' : 'New subscription',
-      gestureEnabled: !busy,
-      headerBackVisible: !busy,
     });
-  }, [busy, isEdit, navigation]);
+  }, [isEdit, navigation]);
 
-  useEffect(() => {
-    const sub = navigation.addListener('beforeRemove', (event) => {
-      if (allowLeave.current || !busy) return;
-      event.preventDefault();
-    });
-    return sub;
-  }, [busy, navigation]);
+  const sheetFooter = isDuration ? (
+    <Button fullWidth title="Done" variant="surfaceLight" onPress={commitDuration} />
+  ) : null;
 
   if (!featureEnabled) return null;
 
@@ -327,114 +336,193 @@ export function SubscriptionPlanFormScreen() {
 
   return (
     <View style={styles.root}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-        keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
-        style={styles.root}
-      >
-        {isOutcome ? (
-          <View style={styles.outcome}>
-            <SubscriptionsCreatePlanOutcome
-              errorMessage={submitError}
-              phase={phase}
-              onDone={() => {
-                allowLeave.current = true;
-                navigation.goBack();
-              }}
-              onRetry={() => {
-                setSubmitError(null);
-                setPhase('form');
-              }}
+      {phase === 'success' ? (
+        <View style={styles.outcome}>
+          <SubscriptionsCreatePlanOutcome
+            phase="success"
+            onDone={() => navigation.goBack()}
+            onRetry={() => setPhase('form')}
+          />
+        </View>
+      ) : (
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          keyboardVerticalOffset={Platform.OS === 'ios' ? 88 : 0}
+          style={styles.root}
+        >
+          <ScrollView
+            contentContainerStyle={styles.content}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+            style={styles.scroll}
+          >
+            <SurfaceTextField
+              autoCapitalize="words"
+              compact
+              containerStyle={styles.fieldReset}
+              label="Name"
+              value={name}
+              onChangeText={setName}
+            />
+            <SurfaceTextField
+              autoCapitalize="sentences"
+              compact
+              containerStyle={styles.fieldReset}
+              label="Description"
+              placeholder="What's included each visit"
+              value={description}
+              onChangeText={setDescription}
+            />
+
+            <View style={styles.pricing}>
+              <AppText style={styles.sectionLabel}>Pricing</AppText>
+              <WhiteSegmentedTabs
+                options={PRICING_MODES}
+                value={pricingMode}
+                onChange={selectMode}
+              />
+              <AppText style={styles.modeHelp}>
+                {pricingMode === 'options'
+                  ? 'Name each option and give it its own price.'
+                  : 'Everyone pays the same.'}
+              </AppText>
+
+              {pricingMode === 'single' ? (
+                <View style={styles.stack}>
+                  <SurfaceCard outlined padding="none" style={styles.priceCard}>
+                    <PlanVisitLengthRow embedded value={durationHHmm} onPress={openDuration} />
+                    {priceRows.map((row) => (
+                      <View key={row.key}>
+                        <View style={styles.rowHairline} />
+                        <PlanPriceLine
+                          embedded
+                          cadenceKey={row.cadenceKey}
+                          priceText={row.priceText}
+                          scheduleLocked={Boolean(row.existing)}
+                          onChangePrice={(priceText) =>
+                            setPriceRows((rows) =>
+                              rows.map((item) =>
+                                item.key === row.key ? { ...item, priceText } : item,
+                              ),
+                            )
+                          }
+                          onPressSchedule={() => setSheet({ kind: 'schedule', rowKey: row.key })}
+                        />
+                      </View>
+                    ))}
+                  </SurfaceCard>
+                  {singleCanAdd ? (
+                    <AddControl
+                      label="Add schedule"
+                      onPress={() =>
+                        setPriceRows((rows) => [
+                          ...rows,
+                          createPriceRow(rows.map((row) => row.cadenceKey)),
+                        ])
+                      }
+                    />
+                  ) : null}
+                </View>
+              ) : (
+                <View style={styles.stack}>
+                  {options.map((option) => (
+                    <PlanOptionSummaryRow
+                      key={option.key}
+                      option={option}
+                      onPress={() => openOption(option, false)}
+                    />
+                  ))}
+                  <AddControl label="Add option" onPress={() => openOption(blankOption(), true)} />
+                </View>
+              )}
+            </View>
+          </ScrollView>
+
+          <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
+            <Button
+              disabled={Boolean(blockReason)}
+              fullWidth
+              title={isEdit ? 'Save' : 'Create subscription'}
+              variant="surfaceLight"
+              onPress={handlePrimary}
             />
           </View>
-        ) : (
-          <>
-            <ScrollView
-              contentContainerStyle={styles.content}
-              keyboardShouldPersistTaps="handled"
-              showsVerticalScrollIndicator={false}
-              style={styles.scroll}
-            >
-              <SurfaceTextField
-                autoCapitalize="words"
-                compact
-                containerStyle={styles.fieldReset}
-                label="Name"
-                placeholder="Exterior Wash"
-                value={name}
-                onChangeText={setName}
-              />
+        </KeyboardAvoidingView>
+      )}
 
-              <View>
-                <View style={styles.descriptionLabelRow}>
-                  <View style={styles.descriptionLabelCol}>
-                    <AppText style={styles.sectionLabel}>Description</AppText>
-                  </View>
-                  <AppText style={styles.optional}>Optional</AppText>
-                </View>
-                <View style={styles.descriptionCard}>
-                  <AppTextInput
-                    maxLength={DESCRIPTION_MAX_LENGTH}
-                    multiline
-                    placeholder="What’s included each visit"
-                    placeholderTextColor={colors.placeholder}
-                    style={styles.descriptionInput}
-                    value={description}
-                    onChangeText={(text) =>
-                      setDescription(String(text ?? '').slice(0, DESCRIPTION_MAX_LENGTH))
-                    }
-                  />
-                </View>
-                <View style={styles.descriptionToolbar}>
-                  <Pressable
-                    accessibilityLabel="Insert bullet point"
-                    accessibilityRole="button"
-                    hitSlop={8}
-                    style={styles.bulletButton}
-                    onPress={() =>
-                      setDescription((current) =>
-                        insertBulletPoint(current, DESCRIPTION_MAX_LENGTH),
-                      )
-                    }
-                  >
-                    <Ionicons color={colors.textMuted} name="list-outline" size={18} />
-                  </Pressable>
-                  {showDescriptionCharCount ? (
-                    <AppText style={[styles.charCount, { color: colors.textMuted }]}>
-                      {description.length}/{DESCRIPTION_MAX_LENGTH}
-                    </AppText>
-                  ) : (
-                    <View />
-                  )}
-                </View>
-              </View>
-
-              <PlanPricingEditor
-                durationHHmm={durationHHmm}
-                mode={pricingMode}
-                options={options}
-                priceRows={priceRows}
-                onDurationChange={setDurationHHmm}
-                onModeChange={selectMode}
-                onOptionsChange={setOptions}
-                onPriceRowsChange={setPriceRows}
-              />
-            </ScrollView>
-
-            <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
-              {blockReason ? <AppText style={styles.hint}>{blockReason}</AppText> : null}
-              <Button
-                disabled={Boolean(blockReason) || busy}
-                fullWidth
-                loading={busy}
-                title={isEdit ? 'Save' : 'Create'}
-                variant="surfaceLight"
-                onPress={handleSave}
-              />
-            </View>
-          </>
-        )}
-      </KeyboardAvoidingView>
+      <BottomSheetModal
+        allowBackdropClose
+        fitContent
+        footer={sheetFooter}
+        pageSheet={false}
+        showCloseButton={false}
+        showHeaderDivider
+        stickyFooter={isDuration}
+        title={isDuration ? 'Visit length' : 'Schedule'}
+        visible={sheet != null}
+        onRequestClose={() => setSheet(null)}
+      >
+        {isDuration ? (
+          <PlanDurationPicker value={durationSelection} onChange={setDurationSelection} />
+        ) : null}
+        {isSchedule && scheduleRow ? (
+          <PlanSchedulePicker
+            canRemove={canRemoveSchedule}
+            selectedKey={scheduleRow.cadenceKey}
+            takenKeys={priceRows
+              .filter((row) => row.key !== scheduleRow.key)
+              .map((row) => row.cadenceKey)}
+            onRemove={removeSchedule}
+            onSelect={selectSchedule}
+          />
+        ) : null}
+      </BottomSheetModal>
     </View>
+  );
+}
+
+function AddControl({ label, onPress }) {
+  const { colors } = useTheme();
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        hit: {
+          alignSelf: 'flex-start',
+          justifyContent: 'center',
+          minHeight: 44,
+        },
+        face: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: 6,
+        },
+        label: {
+          color: colors.text,
+          fontFamily: FONT_FAMILIES.semibold,
+          fontSize: 15,
+          fontWeight: '600',
+          letterSpacing: -0.1,
+        },
+      }),
+    [colors],
+  );
+
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      style={styles.hit}
+      onPress={() => {
+        void Haptics.selectionAsync().catch(() => {});
+        onPress();
+      }}
+    >
+      {({ pressed }) => (
+        <View style={[styles.face, pressed && { opacity: 0.6 }]}>
+          <Ionicons color={colors.text} name="add" size={18} />
+          <AppText style={styles.label}>{label}</AppText>
+        </View>
+      )}
+    </Pressable>
   );
 }

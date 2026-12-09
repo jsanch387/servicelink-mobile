@@ -74,7 +74,7 @@ export function collectPlanBillablePrices(plan) {
 
 /**
  * Hub sticker. One price includes the cadence suffix. Several prices say
- * "Starting at" and the lowest amount, with no suffix.
+ * "From" and the lowest amount, with no suffix.
  * @param {Array<{ priceCents?: number; count?: number; intervalCount?: number; interval?: string; intervalUnit?: string }> | null | undefined} prices
  * @returns {{ multiple: boolean; prefix: string | null; amount: string; suffix: string } | null}
  */
@@ -92,7 +92,7 @@ export function planPriceSticker(prices) {
   const multiple = rows.length > 1;
   return {
     multiple,
-    prefix: multiple ? 'Starting at' : null,
+    prefix: multiple ? 'From' : null,
     amount: formatPlanPriceCents(lowest.priceCents),
     suffix: multiple ? '' : formatCadencePriceSuffix(lowest.count, lowest.interval),
   };

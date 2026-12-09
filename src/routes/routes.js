@@ -64,6 +64,8 @@ export const ROUTES = {
   SUBSCRIPTION_PLAN_DETAIL: 'SubscriptionPlanDetail',
   /** More stack — create or edit a membership plan. */
   SUBSCRIPTION_PLAN_FORM: 'SubscriptionPlanForm',
+  /** More stack — name, visit length, and prices for one plan option. */
+  SUBSCRIPTION_PLAN_OPTION: 'SubscriptionPlanOption',
   /** More stack — people subscribed to a single plan. */
   SUBSCRIPTION_PLAN_SUBSCRIBERS: 'SubscriptionPlanSubscribers',
   /** Root stack — build & send quote (hides tab bar; same pattern as CREATE_APPOINTMENT). */
@@ -149,6 +151,7 @@ export const PATHS = {
   SUBSCRIPTION_DETAIL: '/subscriptions/subscribers/:subscriptionId',
   SUBSCRIPTION_PLAN_DETAIL: '/subscriptions/plans/detail',
   SUBSCRIPTION_PLAN_FORM: '/subscriptions/plans/form',
+  SUBSCRIPTION_PLAN_OPTION: '/subscriptions/plans/option',
   SUBSCRIPTION_PLAN_SUBSCRIBERS: '/subscriptions/plans/subscribers',
   CREATE_QUOTE: '/quotes/create',
   CREATE_INVOICE: '/invoices/create',

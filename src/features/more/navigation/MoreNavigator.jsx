@@ -15,6 +15,7 @@ import {
   SubscriptionDetailScreen,
   SubscriptionPlanDetailScreen,
   SubscriptionPlanFormScreen,
+  SubscriptionPlanOptionScreen,
   SubscriptionPlanSubscribersScreen,
   SubscriptionsScreen,
 } from '../../subscriptions';
@@ -267,6 +268,15 @@ export function MoreNavigator() {
             name={ROUTES.SUBSCRIPTION_PLAN_FORM}
             options={{
               title: 'New subscription',
+              headerBackButtonDisplayMode: 'minimal',
+              headerBackTitleVisible: false,
+            }}
+          />
+          <Stack.Screen
+            component={SubscriptionPlanOptionScreen}
+            name={ROUTES.SUBSCRIPTION_PLAN_OPTION}
+            options={{
+              title: 'New option',
               headerBackButtonDisplayMode: 'minimal',
               headerBackTitleVisible: false,
             }}

@@ -1,9 +1,12 @@
+import { normalizeServiceDurationHHmm } from '../../../components/ui/durationTime';
 import {
   DEFAULT_PLAN_CADENCE_KEY,
   PLAN_CADENCE_PRESETS,
   cadenceKeyFromParts,
+  formatPlanPriceCents,
   getPlanCadenceOption,
 } from '../constants/planCadence';
+import { formatPlanScheduleLabel } from './planPriceDisplay';
 import { createLocalOptionKey, priceOptionDraftToWrite } from './planPriceOptionsDraft';
 
 const DEFAULT_DURATION_HHMM = '01:00';
@@ -158,7 +161,8 @@ function scheduleBlockReason(rows) {
  * @returns {string | null}
  */
 export function subscriptionFormBlockReason(draft) {
-  if (!String(draft?.name ?? '').trim()) return 'Name this subscription.';
+  if (!String(draft?.name ?? '').trim()) return 'Add a name to continue.';
+  if (!String(draft?.description ?? '').trim()) return 'Add a description to continue.';
 
   if (draft?.pricingMode === 'options') {
     const options = Array.isArray(draft.options) ? draft.options : [];
@@ -169,12 +173,12 @@ export function subscriptionFormBlockReason(draft) {
       if (!name && prices.length === 0 && !scheduleBlockReason(option?.prices)) continue;
       const scheduleReason = scheduleBlockReason(option?.prices);
       if (scheduleReason) return scheduleReason;
-      if (!name) return 'Name each option.';
+      if (!name) return 'Add a name to continue.';
       if (prices.length === 0) return `Add a price for ${name}.`;
     }
 
     const named = options.map((option) => optionDraftToWrite(option)).filter(Boolean);
-    if (named.length === 0) return 'Add a name and a price for each option.';
+    if (named.length === 0) return 'Add an option to continue.';
 
     const seen = new Set();
     for (const option of named) {
@@ -187,6 +191,64 @@ export function subscriptionFormBlockReason(draft) {
 
   const scheduleReason = scheduleBlockReason(draft?.priceRows);
   if (scheduleReason) return scheduleReason;
-  if (offersFromPriceRows(draft?.priceRows).length === 0) return 'Enter a price.';
+  if (offersFromPriceRows(draft?.priceRows).length === 0) return 'Add a price to continue.';
+  return null;
+}
+
+/**
+ * Short visit length for the plan form, e.g. "1 hr", "1.5 hrs".
+ * @param {string | null | undefined} hhmm
+ */
+export function formatVisitLengthLabel(hhmm) {
+  const normalized = normalizeServiceDurationHHmm(hhmm) || DEFAULT_DURATION_HHMM;
+  const [hours, minutes] = normalized.split(':');
+  const hour = parseInt(hours, 10) || 0;
+  if (minutes === '30') return hour === 0 ? '30 min' : `${hour}.5 hrs`;
+  return hour === 1 ? '1 hr' : `${hour} hrs`;
+}
+
+/**
+ * Right side of an option row. Several prices use "From" and the lowest amount.
+ * @param {Array<{ cadenceKey?: string, priceText?: string }> | null | undefined} rows
+ * @returns {{ prefix: string | null, amount: string, detail: string } | null}
+ */
+export function optionPriceSummary(rows) {
+  const priced = offersFromPriceRows(rows);
+  if (priced.length === 0) return null;
+  const lowest = priced.reduce((best, row) => (row.priceCents < best.priceCents ? row : best));
+  if (priced.length === 1) {
+    return {
+      prefix: null,
+      amount: formatPlanPriceCents(lowest.priceCents),
+      detail: formatPlanScheduleLabel(lowest.count, lowest.interval),
+    };
+  }
+  return {
+    prefix: 'From',
+    amount: formatPlanPriceCents(lowest.priceCents),
+    detail: `${priced.length} schedules`,
+  };
+}
+
+/**
+ * Why Done stays off on the option sheet.
+ * @param {object | null | undefined} option
+ * @param {Array<{ key?: string, name?: string }> | null | undefined} others
+ * @returns {string | null}
+ */
+export function optionSheetBlockReason(option, others) {
+  const name = String(option?.name ?? '').trim();
+  if (!name) return 'Add a name to continue.';
+  const scheduleReason = scheduleBlockReason(option?.prices);
+  if (scheduleReason) return scheduleReason;
+  const clash = (Array.isArray(others) ? others : []).some(
+    (row) =>
+      row?.key !== option?.key &&
+      String(row?.name ?? '')
+        .trim()
+        .toLowerCase() === name.toLowerCase(),
+  );
+  if (clash) return `${name} is already used.`;
+  if (offersFromPriceRows(option?.prices).length === 0) return 'Add a price to continue.';
   return null;
 }
