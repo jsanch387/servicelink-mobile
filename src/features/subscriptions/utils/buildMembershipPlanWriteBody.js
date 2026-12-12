@@ -78,3 +78,31 @@ export function buildMembershipPlanWriteBody(draft, businessId) {
     body
   );
 }
+
+/**
+ * Edit body for PATCH /api/memberships/plans/{planId}.
+ * Keeps existing option ids. The shop comes from the session.
+ * @param {Parameters<typeof buildMembershipPlanWriteBody>[0]} draft
+ */
+export function buildMembershipPlanEditBody(draft) {
+  const body = buildMembershipPlanWriteBody(draft);
+  delete body.businessId;
+  return body;
+}
+
+/**
+ * Create body for POST /api/memberships/plans.
+ * The server assigns option and price ids, and the shop comes from the session.
+ * @param {Parameters<typeof buildMembershipPlanWriteBody>[0]} draft
+ */
+export function buildMembershipPlanCreateBody(draft) {
+  const body = buildMembershipPlanEditBody(draft);
+  if (Array.isArray(body.priceOptions)) {
+    body.priceOptions = body.priceOptions.map((option) => {
+      const next = { ...option };
+      delete next.id;
+      return next;
+    });
+  }
+  return body;
+}

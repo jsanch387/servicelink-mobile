@@ -6,7 +6,6 @@ import {
   Button,
   DetailIconFieldRow,
   DetailsSectionCard,
-  MembershipMark,
   SurfaceCard,
 } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -65,13 +64,6 @@ export function SubscriptionDetailBody({
           flex: 1,
           minWidth: 0,
         },
-        heroNameRow: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          flexWrap: 'wrap',
-          gap: 2,
-          minWidth: 0,
-        },
         heroName: {
           color: colors.text,
           flexShrink: 1,
@@ -82,36 +74,46 @@ export function SubscriptionDetailBody({
           lineHeight: 28,
           minWidth: 0,
         },
-        heroPlanRow: {
+        planCard: {
+          overflow: 'hidden',
+        },
+        planRow: {
           alignItems: 'center',
           flexDirection: 'row',
-          gap: 10,
-          marginTop: 14,
+          gap: 12,
+          minHeight: 52,
+          paddingHorizontal: 16,
           width: '100%',
         },
-        heroPlanCol: {
-          flex: 1,
-          minWidth: 0,
+        planLabelCol: {
+          justifyContent: 'center',
+          width: 88,
         },
-        heroPlan: {
-          color: colors.textSecondary,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 13,
-          fontWeight: '500',
-          letterSpacing: -0.1,
-        },
-        heroCadence: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          flexShrink: 0,
-          gap: 5,
-        },
-        heroCadenceText: {
+        planLabel: {
           color: colors.textMuted,
           fontFamily: FONT_FAMILIES.medium,
-          fontSize: 13,
+          fontSize: 15,
           fontWeight: '500',
-          letterSpacing: -0.1,
+          letterSpacing: -0.2,
+        },
+        planValueCol: {
+          alignItems: 'flex-end',
+          flex: 1,
+          justifyContent: 'center',
+          minWidth: 0,
+        },
+        planValue: {
+          color: colors.text,
+          fontFamily: FONT_FAMILIES.semibold,
+          fontSize: 16,
+          fontWeight: '600',
+          letterSpacing: -0.2,
+          textAlign: 'right',
+        },
+        planHairline: {
+          backgroundColor: colors.border,
+          height: StyleSheet.hairlineWidth,
+          marginLeft: 16,
         },
         pill: {
           ...PILL_LAYOUT,
@@ -261,6 +263,14 @@ export function SubscriptionDetailBody({
       }`
     : null;
 
+  const planTitle = String(model.planTitle || model.planName || '').trim();
+  const priceOptionName = String(model.priceOptionName ?? '').trim();
+  const planRows = [
+    planTitle ? { key: 'plan', label: 'Plan', value: planTitle } : null,
+    priceOptionName ? { key: 'option', label: 'Option', value: priceOptionName } : null,
+    model.scheduleLabel ? { key: 'schedule', label: 'Schedule', value: model.scheduleLabel } : null,
+  ].filter(Boolean);
+
   const summaryStats = [
     { key: 'amount', label: 'Amount', value: model.amountShort, icon: 'cash-outline' },
     {
@@ -323,12 +333,9 @@ export function SubscriptionDetailBody({
       <SurfaceCard outlined padding="none" style={styles.heroCard}>
         <View style={styles.heroTop}>
           <View style={styles.heroNameCol}>
-            <View style={styles.heroNameRow}>
-              <AppText numberOfLines={2} style={styles.heroName}>
-                {model.customerName}
-              </AppText>
-              <MembershipMark size="md" />
-            </View>
+            <AppText numberOfLines={2} style={styles.heroName}>
+              {model.customerName}
+            </AppText>
           </View>
           <View
             style={[
@@ -344,18 +351,30 @@ export function SubscriptionDetailBody({
             </AppText>
           </View>
         </View>
-        <View style={styles.heroPlanRow}>
-          <View style={styles.heroPlanCol}>
-            <AppText numberOfLines={2} style={styles.heroPlan}>
-              {model.planName}
-            </AppText>
-          </View>
-          <View style={styles.heroCadence}>
-            <Ionicons color={colors.textMuted} name="repeat-outline" size={14} />
-            <AppText style={styles.heroCadenceText}>{model.scheduleLabel}</AppText>
-          </View>
-        </View>
       </SurfaceCard>
+
+      {planRows.length > 0 ? (
+        <View style={styles.billingSection}>
+          <AppText style={styles.sectionTitle}>Plan</AppText>
+          <SurfaceCard outlined padding="none" style={styles.planCard}>
+            {planRows.map((row, index) => (
+              <View key={row.key}>
+                {index > 0 ? <View style={styles.planHairline} /> : null}
+                <View style={styles.planRow}>
+                  <View style={styles.planLabelCol}>
+                    <AppText style={styles.planLabel}>{row.label}</AppText>
+                  </View>
+                  <View style={styles.planValueCol}>
+                    <AppText numberOfLines={2} style={styles.planValue}>
+                      {row.value}
+                    </AppText>
+                  </View>
+                </View>
+              </View>
+            ))}
+          </SurfaceCard>
+        </View>
+      ) : null}
 
       {showVisits ? (
         <DetailsSectionCard title="Visits">
@@ -396,7 +415,6 @@ export function SubscriptionDetailBody({
               <View style={styles.fieldBlock}>
                 <DetailIconFieldRow
                   accessibilityHint="Opens booking details"
-                  icon="navigate-outline"
                   label="Visit scheduled"
                   labelUppercase={false}
                   value={nextVisitValue ?? 'Scheduled'}

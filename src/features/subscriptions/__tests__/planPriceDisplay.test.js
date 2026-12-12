@@ -1,4 +1,8 @@
-import { mapMembershipPlan, mapPlanPriceRow } from '../utils/mapMembershipModels';
+import {
+  mapMembershipPlan,
+  mapMembershipSubscriber,
+  mapPlanPriceRow,
+} from '../utils/mapMembershipModels';
 import {
   collectPlanBillablePrices,
   formatCadencePriceSuffix,
@@ -6,6 +10,10 @@ import {
   planPriceSticker,
 } from '../utils/planPriceDisplay';
 import { priceOptionDraftIssue } from '../utils/planPriceOptionsDraft';
+import {
+  mapSubscriptionDetailModel,
+  mapSubscriptionListCard,
+} from '../utils/subscriptionPresentation';
 
 describe('plan price display', () => {
   it('uses the cadence suffix for one price and From for several', () => {
@@ -84,6 +92,47 @@ describe('plan price display', () => {
     expect(single.priceOptions).toEqual([]);
     expect(single.cadenceOptions).toHaveLength(1);
     expect(planPriceSticker(collectPlanBillablePrices(single)).suffix).toBe('/mo');
+  });
+
+  it('shows the chosen option and uses that visit length', () => {
+    const named = mapMembershipSubscriber({
+      row: {
+        id: 'mem-1',
+        plan_id: 'plan-1',
+        status: 'active',
+        amount_cents: 15000,
+        interval_unit: 'month',
+        interval_count: 1,
+      },
+      plan: { id: 'plan-1', name: 'Detail Club', visit_duration_minutes: 60 },
+      priceOption: { id: 'opt-truck', name: 'Truck', visit_duration_minutes: 120 },
+    });
+    expect(named.priceOptionName).toBe('Truck');
+    expect(named.visitDurationMinutes).toBe(120);
+    expect(named.cadenceLabel).toBe('Monthly');
+    expect(mapSubscriptionListCard(named).planName).toBe('Detail Club');
+    const detail = mapSubscriptionDetailModel(named);
+    expect(detail.planName).toBe('Detail Club · Truck');
+    expect(detail.planTitle).toBe('Detail Club');
+    expect(detail.priceOptionName).toBe('Truck');
+    expect(detail.scheduleLabel).toBe('Monthly');
+    expect(detail.visitDurationMinutes).toBe(120);
+
+    const single = mapMembershipSubscriber({
+      row: {
+        id: 'mem-2',
+        plan_id: 'plan-2',
+        status: 'active',
+        amount_cents: 8900,
+        interval_unit: 'month',
+        interval_count: 1,
+      },
+      plan: { id: 'plan-2', name: 'Exterior Wash', visit_duration_minutes: 60 },
+    });
+    expect(single.priceOptionName).toBe('');
+    expect(single.visitDurationMinutes).toBe(60);
+    expect(mapSubscriptionListCard(single).planName).toBe('Exterior Wash');
+    expect(mapSubscriptionDetailModel(single).visitDurationMinutes).toBe(60);
   });
 
   it('rejects a repeated option name', () => {

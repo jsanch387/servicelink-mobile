@@ -18,11 +18,13 @@ import {
   InlineCardError,
   SurfaceCard,
   SurfaceTextField,
-  WhiteSegmentedTabs,
+  useToast,
 } from '../../../components/ui';
+import { serviceDurationHHmmToMinutes } from '../../../components/ui/durationTime';
 import { SCREEN_GUTTER } from '../../../constants/layout';
 import { ROUTES } from '../../../routes/routes';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
+import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
 import { PlanDurationPicker } from '../components/PlanDurationPicker';
 import { PlanOptionSummaryRow } from '../components/PlanOptionSummaryRow';
 import { PlanPriceLine } from '../components/PlanPriceLine';
@@ -30,22 +32,34 @@ import { PlanSchedulePicker } from '../components/PlanSchedulePicker';
 import { PlanVisitLengthRow } from '../components/PlanVisitLengthRow';
 import { SubscriptionPlanDetailSkeleton } from '../components/SubscriptionPlanDetailSkeleton';
 import { SubscriptionsCreatePlanOutcome } from '../components/SubscriptionsCreatePlanOutcome';
+import { SUBSCRIPTION_SAVE_SUCCESS } from '../constants';
 import { PLAN_CADENCE_PRESETS } from '../constants/planCadence';
 import { useMembershipPlan } from '../hooks/useMembershipCatalog';
+import { useMembershipPlanWrites } from '../hooks/useMembershipPlanWrites';
 import { useSubscriptionsAccess } from '../hooks/useSubscriptionsAccess';
 import { planSchedulesToEditorValue } from '../utils/planScheduleDraft';
 import { durationHHmmFromMinutes, priceOptionDraftsFromPlan } from '../utils/planPriceOptionsDraft';
+import { previewPlanFromForm } from '../utils/previewPlanFromForm';
+import { isLocalPlanPreview, saveLocalPlanPreview } from '../state/localPlanPreviews';
 import {
   emptyOptionDraft,
   emptyPriceRow,
+  offersFromPriceRows,
+  optionDraftToWrite,
   optionDraftsToForm,
   priceRowsFromSchedules,
   subscriptionFormBlockReason,
 } from '../utils/planFormDraft';
 
-const PRICING_MODES = [
-  { id: 'single', label: 'One price' },
-  { id: 'options', label: 'Multiple prices' },
+const DESCRIPTION_MAX_LENGTH = 1000;
+
+const PRICING_CHOICES = [
+  { id: 'single', title: 'One price', detail: 'Everyone pays the same.' },
+  {
+    id: 'options',
+    title: 'Multiple prices',
+    detail: 'Each option has its own price.',
+  },
 ];
 
 function createPriceRow(takenKeys = [], cadenceKey) {
@@ -70,7 +84,7 @@ function blankOption() {
 /**
  * Full-screen create or edit for a membership plan.
  * Route params: `{ mode?: 'create' | 'edit', planId?: string }`.
- * This pass is local only. Create shows the success screen and does not save.
+ * Create and edit save through the membership plan API. A plan that only exists on this device stays local.
  */
 export function SubscriptionPlanFormScreen() {
   const navigation = useNavigation();
@@ -80,13 +94,17 @@ export function SubscriptionPlanFormScreen() {
   const { featureEnabled } = useSubscriptionsAccess();
   const isEdit = route.params?.mode === 'edit';
   const planId = String(route.params?.planId ?? '').trim();
-  const { plan, isPending, errorMessage } = useMembershipPlan(planId);
+  const toast = useToast();
+  const { plan, isPending, errorMessage, businessId } = useMembershipPlan(planId);
+  const { createPlan, updatePlan, isCreating, isUpdating } = useMembershipPlanWrites({
+    businessId,
+  });
 
   const [phase, setPhase] = useState(/** @type {'form' | 'success'} */ ('form'));
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [durationHHmm, setDurationHHmm] = useState('01:00');
-  const [pricingMode, setPricingMode] = useState(/** @type {'single' | 'options'} */ ('single'));
+  const [pricingMode, setPricingMode] = useState(/** @type {null | 'single' | 'options'} */ (null));
   const [priceRows, setPriceRows] = useState(() => [createPriceRow([], 'every_1_week')]);
   const [options, setOptions] = useState(/** @type {Array<object>} */ ([]));
   const [durationSelection, setDurationSelection] = useState('01:00');
@@ -122,23 +140,59 @@ export function SubscriptionPlanFormScreen() {
         fieldReset: {
           marginBottom: 0,
         },
+        descriptionInput: {
+          maxHeight: 180,
+          minHeight: 96,
+        },
+        descriptionToolbar: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          marginTop: 8,
+        },
+        bulletButton: {
+          alignItems: 'center',
+          height: 32,
+          justifyContent: 'center',
+          width: 32,
+        },
+        charCount: {
+          color: colors.textMuted,
+          fontSize: 12,
+        },
         pricing: {
-          gap: 12,
+          gap: 8,
+        },
+        sectionHead: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          minHeight: 22,
+          width: '100%',
+        },
+        sectionLabelCol: {
+          flex: 1,
+          justifyContent: 'center',
+          minWidth: 0,
         },
         sectionLabel: {
-          color: colors.textSecondary,
-          fontFamily: FONT_FAMILIES.semibold,
-          fontSize: 15,
-          fontWeight: '600',
-          letterSpacing: -0.2,
-        },
-        modeHelp: {
           color: colors.textMuted,
           fontFamily: FONT_FAMILIES.medium,
           fontSize: 14,
           fontWeight: '500',
           letterSpacing: -0.1,
-          marginTop: -4,
+        },
+        changeHit: {
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginLeft: 12,
+          minHeight: 32,
+        },
+        changeLabel: {
+          color: colors.text,
+          fontFamily: FONT_FAMILIES.semibold,
+          fontSize: 14,
+          fontWeight: '600',
+          letterSpacing: -0.1,
         },
         stack: {
           gap: 10,
@@ -199,8 +253,11 @@ export function SubscriptionPlanFormScreen() {
     if (!result?.token || seenOptionResult.current === result.token) return;
     seenOptionResult.current = result.token;
     if (result.type === 'delete' && result.key) {
-      setOptions((list) => list.filter((option) => option.key !== result.key));
+      const next = options.filter((option) => option.key !== result.key);
+      setOptions(next);
+      if (next.length === 0) setPricingMode(null);
     } else if (result.type === 'save' && result.option?.key) {
+      setPricingMode('options');
       setOptions((list) => {
         const exists = list.some((option) => option.key === result.option.key);
         return exists
@@ -209,13 +266,39 @@ export function SubscriptionPlanFormScreen() {
       });
     }
     navigation.setParams({ optionResult: undefined });
-  }, [navigation, route.params?.optionResult]);
+  }, [navigation, options, route.params?.optionResult]);
 
   const selectMode = (next) => {
-    const modeNext = next === 'options' ? 'options' : 'single';
-    if (modeNext === pricingMode) return;
     void Haptics.selectionAsync().catch(() => {});
-    setPricingMode(modeNext);
+    if (next === 'options') {
+      if (options.length > 0) {
+        setPricingMode('options');
+        return;
+      }
+      navigation.navigate(ROUTES.SUBSCRIPTION_PLAN_OPTION, {
+        option: blankOption(),
+        isNew: true,
+        namePlaceholder: 'Sedan',
+        others: [],
+      });
+      return;
+    }
+    setPricingMode('single');
+  };
+
+  const clearMode = () => {
+    void Haptics.selectionAsync().catch(() => {});
+    setPricingMode(null);
+  };
+
+  const insertBulletPoint = () => {
+    setDescription((current) => {
+      const text = String(current ?? '');
+      if (text.length >= DESCRIPTION_MAX_LENGTH) return text;
+      if (text.trim().length === 0) return '• ';
+      const needsLineBreak = !text.endsWith('\n');
+      return `${text}${needsLineBreak ? '\n' : ''}• `.slice(0, DESCRIPTION_MAX_LENGTH);
+    });
   };
 
   const blockReason = subscriptionFormBlockReason({
@@ -274,14 +357,62 @@ export function SubscriptionPlanFormScreen() {
     setSheet(null);
   };
 
-  const handlePrimary = () => {
-    if (blockReason) return;
+  const writeDraft = () => {
+    const minutes = serviceDurationHHmmToMinutes(durationHHmm);
+    return {
+      name,
+      description,
+      visitDurationMinutes: minutes > 0 ? minutes : 60,
+      pricingMode,
+      offeredSchedules: pricingMode === 'single' ? offersFromPriceRows(priceRows) : [],
+      priceOptions:
+        pricingMode === 'options' ? options.map(optionDraftToWrite).filter(Boolean) : [],
+    };
+  };
+
+  const handlePrimary = async () => {
+    if (blockReason || isCreating || isUpdating) return;
     void Haptics.selectionAsync().catch(() => {});
     if (isEdit) {
-      navigation.goBack();
+      if (isLocalPlanPreview(planId)) {
+        saveLocalPlanPreview(
+          previewPlanFromForm({
+            id: planId,
+            name,
+            description,
+            durationHHmm,
+            pricingMode,
+            priceRows,
+            options,
+          }),
+        );
+        navigation.goBack();
+        return;
+      }
+      try {
+        await updatePlan({ planId, draft: writeDraft() });
+        toast.success(SUBSCRIPTION_SAVE_SUCCESS);
+        navigation.goBack();
+      } catch (error) {
+        toast.error(
+          safeUserFacingMessage(error, {
+            fallback: 'Could not save this subscription. Try again.',
+          }),
+        );
+      }
       return;
     }
-    setPhase('success');
+
+    try {
+      await createPlan(writeDraft());
+      setPhase('success');
+    } catch (error) {
+      toast.error(
+        safeUserFacingMessage(error, {
+          fallback: 'Could not create this subscription. Try again.',
+        }),
+      );
+    }
   };
 
   useLayoutEffect(() => {
@@ -364,28 +495,69 @@ export function SubscriptionPlanFormScreen() {
               value={name}
               onChangeText={setName}
             />
-            <SurfaceTextField
-              autoCapitalize="sentences"
-              compact
-              containerStyle={styles.fieldReset}
-              label="Description"
-              placeholder="What's included each visit"
-              value={description}
-              onChangeText={setDescription}
-            />
+            <View>
+              <SurfaceTextField
+                autoCapitalize="sentences"
+                compact
+                containerStyle={styles.fieldReset}
+                label="Description"
+                maxLength={DESCRIPTION_MAX_LENGTH}
+                multiline
+                placeholder="What's included each visit"
+                style={styles.descriptionInput}
+                textAlignVertical="top"
+                value={description}
+                onChangeText={(text) =>
+                  setDescription(String(text ?? '').slice(0, DESCRIPTION_MAX_LENGTH))
+                }
+              />
+              <View style={styles.descriptionToolbar}>
+                <Pressable
+                  accessibilityLabel="Insert bullet point"
+                  accessibilityRole="button"
+                  hitSlop={8}
+                  onPress={insertBulletPoint}
+                >
+                  <View style={styles.bulletButton}>
+                    <Ionicons color={colors.textMuted} name="list-outline" size={18} />
+                  </View>
+                </Pressable>
+                {description.length >= DESCRIPTION_MAX_LENGTH - 40 ? (
+                  <AppText style={styles.charCount}>
+                    {description.length}/{DESCRIPTION_MAX_LENGTH}
+                  </AppText>
+                ) : (
+                  <View />
+                )}
+              </View>
+            </View>
 
             <View style={styles.pricing}>
-              <AppText style={styles.sectionLabel}>Pricing</AppText>
-              <WhiteSegmentedTabs
-                options={PRICING_MODES}
-                value={pricingMode}
-                onChange={selectMode}
-              />
-              <AppText style={styles.modeHelp}>
-                {pricingMode === 'options'
-                  ? 'Name each option and give it its own price.'
-                  : 'Everyone pays the same.'}
-              </AppText>
+              <View style={styles.sectionHead}>
+                <View style={styles.sectionLabelCol}>
+                  <AppText style={styles.sectionLabel}>Price options</AppText>
+                </View>
+                {!isEdit && pricingMode ? (
+                  <Pressable
+                    accessibilityLabel="Change price options"
+                    accessibilityRole="button"
+                    hitSlop={8}
+                    onPress={clearMode}
+                  >
+                    {({ pressed }) => (
+                      <View style={[styles.changeHit, pressed && { opacity: 0.6 }]}>
+                        <AppText style={styles.changeLabel}>Change</AppText>
+                      </View>
+                    )}
+                  </Pressable>
+                ) : null}
+              </View>
+
+              {!pricingMode || (pricingMode === 'options' && options.length === 0) ? (
+                !isEdit ? (
+                  <PricingChoice onSelect={selectMode} />
+                ) : null
+              ) : null}
 
               {pricingMode === 'single' ? (
                 <View style={styles.stack}>
@@ -423,7 +595,9 @@ export function SubscriptionPlanFormScreen() {
                     />
                   ) : null}
                 </View>
-              ) : (
+              ) : null}
+
+              {pricingMode === 'options' && options.length > 0 ? (
                 <View style={styles.stack}>
                   {options.map((option) => (
                     <PlanOptionSummaryRow
@@ -434,17 +608,20 @@ export function SubscriptionPlanFormScreen() {
                   ))}
                   <AddControl label="Add option" onPress={() => openOption(blankOption(), true)} />
                 </View>
-              )}
+              ) : null}
             </View>
           </ScrollView>
 
           <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]}>
             <Button
-              disabled={Boolean(blockReason)}
+              disabled={Boolean(blockReason) || isCreating || isUpdating}
               fullWidth
+              loading={isCreating || isUpdating}
               title={isEdit ? 'Save' : 'Create subscription'}
               variant="surfaceLight"
-              onPress={handlePrimary}
+              onPress={() => {
+                void handlePrimary();
+              }}
             />
           </View>
         </KeyboardAvoidingView>
@@ -455,7 +632,7 @@ export function SubscriptionPlanFormScreen() {
         fitContent
         footer={sheetFooter}
         pageSheet={false}
-        showCloseButton={false}
+        showCloseButton
         showHeaderDivider
         stickyFooter={isDuration}
         title={isDuration ? 'Visit length' : 'Schedule'}
@@ -478,6 +655,88 @@ export function SubscriptionPlanFormScreen() {
         ) : null}
       </BottomSheetModal>
     </View>
+  );
+}
+
+function PricingChoice({ onSelect }) {
+  const { colors } = useTheme();
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        row: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          minHeight: 64,
+          paddingHorizontal: 16,
+          paddingVertical: 12,
+          width: '100%',
+        },
+        pressed: {
+          backgroundColor: colors.buttonGhostPressed,
+        },
+        copy: {
+          flex: 1,
+          gap: 2,
+          justifyContent: 'center',
+          minWidth: 0,
+        },
+        title: {
+          color: colors.text,
+          fontFamily: FONT_FAMILIES.semibold,
+          fontSize: 16,
+          fontWeight: '600',
+          letterSpacing: -0.2,
+        },
+        detail: {
+          color: colors.textMuted,
+          fontFamily: FONT_FAMILIES.medium,
+          fontSize: 14,
+          fontWeight: '500',
+          letterSpacing: -0.1,
+        },
+        chevron: {
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginLeft: 8,
+          width: 22,
+        },
+        hairline: {
+          backgroundColor: colors.border,
+          height: StyleSheet.hairlineWidth,
+          marginLeft: 16,
+        },
+        card: {
+          overflow: 'hidden',
+        },
+      }),
+    [colors],
+  );
+
+  return (
+    <SurfaceCard outlined padding="none" style={styles.card}>
+      {PRICING_CHOICES.map((choice, index) => (
+        <View key={choice.id}>
+          {index > 0 ? <View style={styles.hairline} /> : null}
+          <Pressable
+            accessibilityLabel={choice.title}
+            accessibilityRole="button"
+            onPress={() => onSelect(choice.id)}
+          >
+            {({ pressed }) => (
+              <View style={[styles.row, pressed && styles.pressed]}>
+                <View style={styles.copy}>
+                  <AppText style={styles.title}>{choice.title}</AppText>
+                  <AppText style={styles.detail}>{choice.detail}</AppText>
+                </View>
+                <View style={styles.chevron}>
+                  <Ionicons color={colors.textMuted} name="chevron-forward" size={18} />
+                </View>
+              </View>
+            )}
+          </Pressable>
+        </View>
+      ))}
+    </SurfaceCard>
   );
 }
 

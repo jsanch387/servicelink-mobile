@@ -306,7 +306,7 @@ export async function deleteMembershipPlanViaApi(accessToken, planId, opts = {})
     accessToken,
     method: 'DELETE',
     path: `/api/memberships/plans/${id}`,
-    body: businessId ? { businessId } : {},
+    body: businessId ? { businessId } : null,
   });
   if (!result.ok) return result;
   return {

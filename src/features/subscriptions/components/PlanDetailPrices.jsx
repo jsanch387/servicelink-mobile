@@ -1,19 +1,16 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { AppText } from '../../../components/ui';
-import {
-  formatServiceDurationSelectLabel,
-  minutesToServiceDurationHHmm,
-} from '../../../components/ui/durationTime';
+import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
 import { formatPlanPriceCents, sortSchedules } from '../constants/planCadence';
-import { formatCadencePriceSuffix, formatPlanScheduleLabel } from '../utils/planPriceDisplay';
+import { formatVisitLengthLabel } from '../utils/planFormDraft';
+import { durationHHmmFromMinutes } from '../utils/planPriceOptionsDraft';
+import { formatPlanScheduleLabel } from '../utils/planPriceDisplay';
 
-function durationLabel(minutes) {
+function visitLabel(minutes) {
   const mins = Math.max(0, Math.round(Number(minutes)) || 0);
   if (mins <= 0) return '';
-  return formatServiceDurationSelectLabel(minutesToServiceDurationHHmm(mins));
+  return formatVisitLengthLabel(durationHHmmFromMinutes(mins));
 }
 
 function scheduleCount(row) {
@@ -25,8 +22,7 @@ function scheduleInterval(row) {
 }
 
 /**
- * Pricing block on plan detail. Named options are grouped. A one-price plan
- * lists each schedule with its cadence suffix.
+ * Read-only prices. One price is a single card. Each named option is its own card.
  *
  * @param {{ plan: object }} props
  */
@@ -39,37 +35,36 @@ export function PlanDetailPrices({ plan }) {
     () => sortSchedules(plan?.offeredSchedules ?? plan?.cadenceOptions),
     [plan?.cadenceOptions, plan?.offeredSchedules],
   );
+  const onePriceLength = named.length > 0 ? '' : visitLabel(plan?.visitDurationMinutes);
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        empty: {
-          color: colors.textMuted,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 14,
-          fontWeight: '500',
-          lineHeight: 21,
+        stack: {
+          gap: 10,
         },
-        group: {
-          paddingTop: 4,
+        card: {
+          overflow: 'hidden',
         },
-        groupGap: {
-          marginTop: 8,
-          paddingTop: 12,
-        },
-        groupRule: {
-          backgroundColor: colors.border,
-          height: StyleSheet.hairlineWidth,
-          marginBottom: 12,
-        },
-        optionHeader: {
+        row: {
           alignItems: 'center',
           flexDirection: 'row',
+          gap: 12,
+          minHeight: 52,
+          paddingHorizontal: 16,
           width: '100%',
         },
-        optionNameCol: {
+        labelCol: {
           flex: 1,
+          justifyContent: 'center',
           minWidth: 0,
+        },
+        label: {
+          color: colors.text,
+          fontFamily: FONT_FAMILIES.medium,
+          fontSize: 16,
+          fontWeight: '500',
+          letterSpacing: -0.2,
         },
         optionName: {
           color: colors.text,
@@ -78,63 +73,36 @@ export function PlanDetailPrices({ plan }) {
           fontWeight: '600',
           letterSpacing: -0.2,
         },
-        optionDurationCol: {
+        valueCol: {
+          alignItems: 'flex-end',
           flexShrink: 0,
-          marginLeft: 12,
-        },
-        optionDuration: {
-          color: colors.textMuted,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 13,
-          fontWeight: '500',
-        },
-        priceRow: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          gap: 12,
-          paddingVertical: 10,
-          width: '100%',
-        },
-        priceIconCol: {
-          alignItems: 'center',
-          height: 22,
           justifyContent: 'center',
-          width: 22,
+          maxWidth: '46%',
         },
-        priceCadenceCol: {
-          flex: 1,
-          minWidth: 0,
-        },
-        priceCadence: {
-          color: colors.text,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 16,
-          fontWeight: '500',
-          letterSpacing: -0.2,
-        },
-        amountWrap: {
-          alignItems: 'baseline',
-          flexDirection: 'row',
-          flexShrink: 0,
-        },
-        priceAmount: {
+        value: {
           color: colors.text,
           fontFamily: FONT_FAMILIES.semibold,
           fontSize: 16,
-          fontWeight: '700',
-          letterSpacing: -0.25,
+          fontWeight: '600',
+          letterSpacing: -0.2,
         },
-        priceSuffix: {
+        muted: {
           color: colors.textMuted,
           fontFamily: FONT_FAMILIES.medium,
-          fontSize: 13,
+          fontSize: 14,
           fontWeight: '500',
-          marginLeft: 2,
         },
-        rowRule: {
+        hairline: {
           backgroundColor: colors.border,
           height: StyleSheet.hairlineWidth,
-          marginLeft: 34,
+          marginLeft: 16,
+        },
+        empty: {
+          color: colors.textMuted,
+          fontFamily: FONT_FAMILIES.medium,
+          fontSize: 15,
+          fontWeight: '500',
+          lineHeight: 21,
         },
       }),
     [colors],
@@ -143,22 +111,19 @@ export function PlanDetailPrices({ plan }) {
   const renderPrice = (row, index) => {
     const count = scheduleCount(row);
     const interval = scheduleInterval(row);
-    const suffix = named.length > 0 ? '' : formatCadencePriceSuffix(count, interval);
     return (
       <View key={row.id || row.cadenceKey || `${interval}-${count}-${index}`}>
-        {index > 0 ? <View style={styles.rowRule} /> : null}
-        <View style={styles.priceRow}>
-          <View style={styles.priceIconCol}>
-            <Ionicons color={colors.accentMuted} name="repeat-outline" size={18} />
-          </View>
-          <View style={styles.priceCadenceCol}>
-            <AppText numberOfLines={1} style={styles.priceCadence}>
+        {index > 0 ? <View style={styles.hairline} /> : null}
+        <View style={styles.row}>
+          <View style={styles.labelCol}>
+            <AppText numberOfLines={1} style={styles.label}>
               {formatPlanScheduleLabel(count, interval)}
             </AppText>
           </View>
-          <View style={styles.amountWrap}>
-            <AppText style={styles.priceAmount}>{formatPlanPriceCents(row.priceCents)}</AppText>
-            {suffix ? <AppText style={styles.priceSuffix}>{suffix}</AppText> : null}
+          <View style={styles.valueCol}>
+            <AppText numberOfLines={1} style={styles.value}>
+              {formatPlanPriceCents(row.priceCents)}
+            </AppText>
           </View>
         </View>
       </View>
@@ -167,39 +132,55 @@ export function PlanDetailPrices({ plan }) {
 
   if (named.length > 0) {
     return (
-      <View>
-        {named.map((option, index) => {
+      <View style={styles.stack}>
+        {named.map((option) => {
           const prices = sortSchedules(option.prices);
-          const length = durationLabel(option.visitDurationMinutes);
+          const length = visitLabel(option.visitDurationMinutes);
           return (
-            <View
-              key={option.id || option.name}
-              style={index === 0 ? styles.group : styles.groupGap}
-            >
-              {index > 0 ? <View style={styles.groupRule} /> : null}
-              <View style={styles.optionHeader}>
-                <View style={styles.optionNameCol}>
+            <SurfaceCard key={option.id || option.name} outlined padding="none" style={styles.card}>
+              <View style={styles.row}>
+                <View style={styles.labelCol}>
                   <AppText numberOfLines={1} style={styles.optionName}>
                     {option.name}
                   </AppText>
                 </View>
                 {length ? (
-                  <View style={styles.optionDurationCol}>
-                    <AppText style={styles.optionDuration}>{length}</AppText>
+                  <View style={styles.valueCol}>
+                    <AppText numberOfLines={1} style={styles.muted}>
+                      {length}
+                    </AppText>
                   </View>
                 ) : null}
               </View>
+              {prices.length > 0 ? <View style={styles.hairline} /> : null}
               {prices.map(renderPrice)}
-            </View>
+            </SurfaceCard>
           );
         })}
       </View>
     );
   }
 
-  if (schedules.length === 0) {
+  if (schedules.length === 0 && !onePriceLength) {
     return <AppText style={styles.empty}>No prices yet.</AppText>;
   }
 
-  return <View>{schedules.map(renderPrice)}</View>;
+  return (
+    <SurfaceCard outlined padding="none" style={styles.card}>
+      {onePriceLength ? (
+        <View style={styles.row}>
+          <View style={styles.labelCol}>
+            <AppText style={styles.label}>Visit length</AppText>
+          </View>
+          <View style={styles.valueCol}>
+            <AppText numberOfLines={1} style={styles.value}>
+              {onePriceLength}
+            </AppText>
+          </View>
+        </View>
+      ) : null}
+      {onePriceLength && schedules.length > 0 ? <View style={styles.hairline} /> : null}
+      {schedules.map(renderPrice)}
+    </SurfaceCard>
+  );
 }

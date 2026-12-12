@@ -398,7 +398,6 @@ export function SubscriptionsScreen() {
                       {hubMembers.map((card) => (
                         <SubscriptionMemberCard
                           key={card.id}
-                          cadenceLabel={card.cadenceLabel}
                           customerName={card.customerName}
                           planName={card.planName}
                           statusLabel={card.statusLabel}

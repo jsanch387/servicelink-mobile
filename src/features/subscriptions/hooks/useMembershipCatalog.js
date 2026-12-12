@@ -6,6 +6,7 @@ import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
 import { fetchMembershipCatalog } from '../api/fetchMembershipCatalog';
 import { membershipCatalogQueryKey } from '../queryKeys';
 import { SUBSCRIPTIONS_TAB_ACTIVE, SUBSCRIPTIONS_TAB_CANCELED } from '../constants';
+import { useLocalPlanPreviews } from '../state/localPlanPreviews';
 import { useSubscriptionsAccess } from './useSubscriptionsAccess';
 
 /**
@@ -47,7 +48,13 @@ export function useMembershipCatalog() {
     gcTime: 15 * 60 * 1000,
   });
 
-  const plans = catalogQ.data?.plans ?? [];
+  const localPlans = useLocalPlanPreviews();
+  const plans = useMemo(() => {
+    const remote = catalogQ.data?.plans ?? [];
+    const remoteIds = new Set(remote.map((row) => row.id));
+    const extras = localPlans.filter((row) => !remoteIds.has(row.id));
+    return extras.length > 0 ? [...extras, ...remote] : remote;
+  }, [catalogQ.data?.plans, localPlans]);
   const subscribers = catalogQ.data?.subscribers ?? [];
 
   return {

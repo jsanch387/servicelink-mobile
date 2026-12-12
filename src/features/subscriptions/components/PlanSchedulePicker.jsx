@@ -44,17 +44,11 @@ export function PlanSchedulePicker({ selectedKey, takenKeys, canRemove, onSelect
         },
         row: {
           alignItems: 'center',
-          borderColor: 'transparent',
-          borderRadius: 14,
-          borderWidth: 1,
           flexDirection: 'row',
           gap: 12,
-          minHeight: 56,
-          paddingHorizontal: 14,
+          minHeight: 52,
+          paddingHorizontal: 4,
           width: '100%',
-        },
-        rowSelected: {
-          borderColor: colors.text,
         },
         rowTaken: {
           opacity: 0.45,
@@ -117,7 +111,6 @@ export function PlanSchedulePicker({ selectedKey, takenKeys, canRemove, onSelect
               <View
                 style={[
                   styles.row,
-                  selected && styles.rowSelected,
                   unavailable && styles.rowTaken,
                   pressed && !unavailable && { opacity: 0.72 },
                 ]}

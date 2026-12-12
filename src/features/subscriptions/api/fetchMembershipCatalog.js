@@ -124,14 +124,31 @@ export async function fetchMembershipCatalog(businessId) {
     }
   }
 
+  /** @type {Map<string, Record<string, unknown>>} */
+  const priceById = new Map();
+  for (const priceRow of priceRows) {
+    const id = String(priceRow.id ?? '');
+    if (id) priceById.set(id, priceRow);
+  }
+  /** @type {Map<string, Record<string, unknown>>} */
+  const optionById = new Map();
+  for (const optionRow of optionRows) {
+    const id = String(optionRow.id ?? '');
+    if (id) optionById.set(id, optionRow);
+  }
+
   const subscribers = memberRows.map((row) => {
     const planId = row.plan_id != null ? String(row.plan_id) : '';
     const bookingId =
       row.period_visit_booking_id != null ? String(row.period_visit_booking_id) : '';
+    const priceId = row.plan_price_id != null ? String(row.plan_price_id) : '';
+    const price = priceId ? priceById.get(priceId) : null;
+    const optionId = price?.price_option_id != null ? String(price.price_option_id) : '';
     return mapMembershipSubscriber({
       row,
       plan: planId ? (planById.get(planId) ?? null) : null,
       booking: bookingId ? (bookingById.get(bookingId) ?? null) : null,
+      priceOption: optionId ? (optionById.get(optionId) ?? null) : null,
     });
   });
 

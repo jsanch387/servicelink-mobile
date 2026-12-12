@@ -233,7 +233,7 @@ export function SubscriptionPlanOptionScreen() {
           ) : null
         }
         pageSheet={false}
-        showCloseButton={false}
+        showCloseButton
         showHeaderDivider
         stickyFooter={sheet === 'duration'}
         title={sheet === 'duration' ? 'Visit length' : 'Schedule'}

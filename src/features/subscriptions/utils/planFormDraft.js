@@ -155,6 +155,14 @@ function scheduleBlockReason(rows) {
   return null;
 }
 
+/** Why a one-price editor cannot be finished. Null when it has a real price. */
+export function singlePriceBlockReason(priceRows) {
+  const scheduleReason = scheduleBlockReason(priceRows);
+  if (scheduleReason) return scheduleReason;
+  if (offersFromPriceRows(priceRows).length === 0) return 'Add a price to continue.';
+  return null;
+}
+
 /**
  * Why the save button stays off. Null when the form can be saved.
  * @param {{ name?: string, pricingMode?: string, priceRows?: unknown[], options?: unknown[] }} draft
@@ -163,6 +171,9 @@ function scheduleBlockReason(rows) {
 export function subscriptionFormBlockReason(draft) {
   if (!String(draft?.name ?? '').trim()) return 'Add a name to continue.';
   if (!String(draft?.description ?? '').trim()) return 'Add a description to continue.';
+  if (draft?.pricingMode !== 'single' && draft?.pricingMode !== 'options') {
+    return 'Choose how customers pay.';
+  }
 
   if (draft?.pricingMode === 'options') {
     const options = Array.isArray(draft.options) ? draft.options : [];
@@ -189,10 +200,7 @@ export function subscriptionFormBlockReason(draft) {
     return null;
   }
 
-  const scheduleReason = scheduleBlockReason(draft?.priceRows);
-  if (scheduleReason) return scheduleReason;
-  if (offersFromPriceRows(draft?.priceRows).length === 0) return 'Add a price to continue.';
-  return null;
+  return singlePriceBlockReason(draft?.priceRows);
 }
 
 /**

@@ -55,6 +55,13 @@ describe('subscription form draft', () => {
       subscriptionFormBlockReason({
         name: 'Wash',
         description: 'Included each visit',
+        priceRows: [{ cadenceKey: 'monthly', priceText: '40' }],
+      }),
+    ).toBe('Choose how customers pay.');
+    expect(
+      subscriptionFormBlockReason({
+        name: 'Wash',
+        description: 'Included each visit',
         pricingMode: 'single',
         priceRows: [{ cadenceKey: 'monthly', priceText: '' }],
       }),

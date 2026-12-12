@@ -48,6 +48,18 @@ export function subscriptionStatusLabel(status, pillLabel) {
 }
 
 /**
+ * Plan name, plus the named price when the customer picked one.
+ * @param {string | null | undefined} planName
+ * @param {string | null | undefined} priceOptionName
+ */
+export function subscriberPlanLabel(planName, priceOptionName) {
+  const plan = String(planName ?? '').trim();
+  const option = String(priceOptionName ?? '').trim();
+  if (plan && option) return `${plan} · ${option}`;
+  return plan || option;
+}
+
+/**
  * List card model for subscribers hub / plan subscribers.
  * @param {object} row — mapped MobileSubscriber
  */
@@ -97,7 +109,7 @@ export function mapSubscriptionListCard(row) {
     id: row.id,
     customerName: row.customerName,
     email: row.customerEmail || row.email || '',
-    planName: row.planName,
+    planName: String(row.planName ?? '').trim(),
     cadenceLabel: cadenceOnly,
     scheduleAmount,
     statusLabel: pillLabel,
@@ -143,6 +155,9 @@ export function mapSubscriptionDetailModel(row) {
   const scheduleLabel =
     row.cadenceLabel ||
     formatMembershipCadenceLabel(row.intervalCount, row.intervalUnit || row.interval);
+  const planTitle = String(row.planName ?? '').trim();
+  const priceOptionName = String(row.priceOptionName ?? '').trim();
+  const planLabel = subscriberPlanLabel(planTitle, priceOptionName);
   const amountShort = formatPlanPriceCents(row.amountCents ?? row.priceCents);
   const pillLabel = row.pillLabel || subscriptionStatusLabel(status);
   const pillTone = row.pillTone || status;
@@ -166,11 +181,13 @@ export function mapSubscriptionDetailModel(row) {
     customerEmail: row.customerEmail || row.email || '',
     customerPhone: row.customerPhone || row.phone || '',
     planId: row.planId,
-    planName: row.planName,
+    planName: planLabel,
+    planTitle,
+    priceOptionName,
     planRemoved: Boolean(row.planRemoved),
-    serviceName: row.serviceName || row.planName,
+    serviceName: subscriberPlanLabel(row.serviceName || row.planName, row.priceOptionName),
     scheduleLabel,
-    planSubtitle: `${row.planName} · ${scheduleLabel}`,
+    planSubtitle: `${planLabel} · ${scheduleLabel}`,
     priceFormatted: formatPlanPrice(
       row.amountCents ?? row.priceCents,
       row.intervalUnit || row.interval,

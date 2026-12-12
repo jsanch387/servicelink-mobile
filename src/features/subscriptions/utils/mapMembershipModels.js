@@ -111,14 +111,24 @@ export function mapMembershipPlan(planRow, prices, activeSubscriberCount, option
  * @param {Record<string, unknown>} args.row
  * @param {Record<string, unknown> | null} [args.plan]
  * @param {Record<string, unknown> | null} [args.booking]
+ * @param {Record<string, unknown> | null} [args.priceOption] Named price the membership is pinned to.
  */
-export function mapMembershipSubscriber({ row, plan = null, booking = null }) {
+export function mapMembershipSubscriber({ row, plan = null, booking = null, priceOption = null }) {
   const status = mapOwnerSubscriberStatus(row.status);
   const cancelScheduled = isMembershipCancelScheduled(row);
   const planDeleted = plan?.deleted_at != null;
   const planRemoved = !row.plan_id || !plan || planDeleted;
   // Keep history on Canceled even after soft-delete; don't suffix "(removed)" on list labels.
   const planName = String(plan?.name ?? '').trim() || 'Subscription';
+  const priceOptionName = String(priceOption?.name ?? '').trim();
+  const optionMinutes = Math.round(Number(priceOption?.visit_duration_minutes));
+  const planMinutes = Math.round(Number(plan?.visit_duration_minutes));
+  const visitDurationMinutes =
+    Number.isFinite(optionMinutes) && optionMinutes > 0
+      ? optionMinutes
+      : Number.isFinite(planMinutes) && planMinutes > 0
+        ? planMinutes
+        : undefined;
 
   const intervalUnit = String(row.interval_unit ?? 'month')
     .trim()
@@ -184,10 +194,9 @@ export function mapMembershipSubscriber({ row, plan = null, booking = null }) {
     phone: String(row.customer_phone ?? '').trim() || undefined,
     planId: row.plan_id != null ? String(row.plan_id) : '',
     planName,
+    priceOptionName,
     planRemoved,
-    visitDurationMinutes: plan?.visit_duration_minutes
-      ? Math.round(Number(plan.visit_duration_minutes)) || undefined
-      : undefined,
+    visitDurationMinutes,
     cadenceLabel: formatMembershipCadenceLabel(intervalCount, unit),
     intervalUnit: /** @type {CadenceUnit} */ (unit),
     intervalCount,
