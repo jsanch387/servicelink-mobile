@@ -10,8 +10,6 @@ import {
   SettingsNavRow,
   SettingsSection,
 } from '../../../components/ui';
-import { useAuth } from '../../auth';
-import { canSeeAssistant } from '../../assistant/constants/assistantFeatureFlags';
 import { resetAppUpdatesForDev } from '../../appUpdates';
 import { clearTapToPayEducationSeen } from '../../tap-to-pay/native/presentTapToPayEducation';
 import { resetNextUpCoachTipsForDev } from '../../home/dev/resetNextUpCoachTipsForDev';
@@ -29,11 +27,9 @@ import { useTeamMembers } from '../../team';
 export function MoreScreen() {
   const { colors } = useTheme();
   const navigation = useNavigation();
-  const { user } = useAuth();
   const tabBarHeight = useBottomTabBarHeight();
   const subscriptionsAccess = useSubscriptionsAccess();
   const { canSeeOffice, canManageBilling, canManagePayments, canManageTeam } = useShopAccess();
-  const showAssistant = canSeeOffice && canSeeAssistant(user?.email);
   const invoicesAccess = useInvoiceAccess();
   const showInvoices = invoicesAccess.canSeeInvoices;
   const team = useTeamMembers();
@@ -91,7 +87,7 @@ export function MoreScreen() {
       >
         <AppText style={styles.screenTitle}>More</AppText>
         <SettingsSection first title="Business">
-          {showAssistant ? (
+          {canSeeOffice ? (
             <SettingsNavRow
               icon="robot-outline"
               iconLibrary="material-community"

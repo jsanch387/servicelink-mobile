@@ -14,6 +14,8 @@ export function AssistantReplyText({ text }) {
   const styles = useMemo(
     () =>
       StyleSheet.create({
+        beforeHeading: { marginTop: 24 },
+        afterHeading: { marginTop: 8 },
         block: { marginTop: 12 },
         body: {
           color: colors.text,
@@ -21,13 +23,26 @@ export function AssistantReplyText({ text }) {
           letterSpacing: -0.2,
           lineHeight: 22,
         },
+        heading: {
+          color: colors.text,
+          fontSize: 18,
+          fontWeight: '600',
+          letterSpacing: -0.3,
+          lineHeight: 24,
+        },
         strong: { fontWeight: '700' },
+        list: { gap: 8 },
         listRow: {
           alignItems: 'flex-start',
           flexDirection: 'row',
-          marginTop: 6,
+          width: '100%',
         },
-        markerCol: { width: 22 },
+        markerCol: { width: 26 },
+        marker: {
+          color: colors.textMuted,
+          fontSize: 16,
+          lineHeight: 22,
+        },
         itemCol: { flex: 1, minWidth: 0 },
       }),
     [colors],
@@ -38,22 +53,28 @@ export function AssistantReplyText({ text }) {
   return (
     <View accessibilityLabel="Assistant reply">
       {blocks.map((block, index) => (
-        <View key={`${block.type}-${index}`} style={index > 0 ? styles.block : null}>
+        <View key={`${block.type}-${index}`} style={blockSpacer(styles, blocks, index)}>
           {block.type === 'bullets' || block.type === 'numbered' ? (
-            block.items.map((item, itemIndex) => (
-              <View key={`${index}-${itemIndex}`} style={styles.listRow}>
-                <View style={styles.markerCol}>
-                  <AppText style={styles.body}>
-                    {block.type === 'numbered' ? `${itemIndex + 1}.` : '•'}
-                  </AppText>
+            <View style={styles.list}>
+              {block.items.map((item, itemIndex) => (
+                <View key={`${index}-${itemIndex}`} style={styles.listRow}>
+                  <View style={styles.markerCol}>
+                    <AppText style={styles.marker}>
+                      {block.type === 'numbered' ? `${itemIndex + 1}.` : '•'}
+                    </AppText>
+                  </View>
+                  <View style={styles.itemCol}>
+                    <InlineText styles={styles} text={item} />
+                  </View>
                 </View>
-                <View style={styles.itemCol}>
-                  <InlineText styles={styles} text={item} />
-                </View>
-              </View>
-            ))
+              ))}
+            </View>
           ) : (
-            <InlineText strong={block.type === 'heading'} styles={styles} text={block.text} />
+            <InlineText
+              styles={styles}
+              text={block.text}
+              tone={block.type === 'heading' ? 'heading' : 'body'}
+            />
           )}
         </View>
       ))}
@@ -61,14 +82,27 @@ export function AssistantReplyText({ text }) {
   );
 }
 
-function InlineText({ text, styles, strong = false }) {
+/**
+ * @param {{ beforeHeading: object; afterHeading: object; block: object }} styles
+ * @param {Array<{ type: string }>} blocks
+ * @param {number} index
+ */
+function blockSpacer(styles, blocks, index) {
+  if (index === 0) return null;
+  if (blocks[index].type === 'heading') return styles.beforeHeading;
+  if (blocks[index - 1].type === 'heading') return styles.afterHeading;
+  return styles.block;
+}
+
+function InlineText({ text, styles, tone = 'body' }) {
   const parts = parseAssistantInline(text);
+  const base = tone === 'heading' ? styles.heading : styles.body;
   return (
-    <AppText style={styles.body}>
+    <AppText style={base}>
       {parts.map((part, index) => (
         <AppText
           key={`${part.type}-${index}`}
-          style={[styles.body, (strong || part.type === 'strong') && styles.strong]}
+          style={[base, (tone === 'heading' || part.type === 'strong') && styles.strong]}
         >
           {part.text}
         </AppText>

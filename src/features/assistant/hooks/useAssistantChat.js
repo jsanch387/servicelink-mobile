@@ -27,7 +27,12 @@ export function useAssistantChat() {
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const send = useCallback(
-    async (raw) => {
+    /**
+     * @param {string} raw
+     * @param {{ onAccepted?: () => void }} [options]
+     * `onAccepted` runs once the message is on the thread, before the reply request finishes.
+     */
+    async (raw, options) => {
       const text = String(raw ?? '').trim();
       if (!text || busy || limitReached) return false;
       if (isOwnerProfileLoaded && !hasProAccess) {
@@ -46,6 +51,7 @@ export function useAssistantChat() {
       setStartedAt((current) => current ?? new Date());
       setErrorMessage('');
       setBusy(true);
+      options?.onAccepted?.();
 
       const controller = new AbortController();
       abortRef.current?.abort();

@@ -4,8 +4,12 @@ import { ASSISTANT_CHAT_PROMPTS } from '../constants/assistantCopy';
 import { useAssistantChatUsage } from '../hooks/useAssistantChatUsage';
 import { AssistantChatScreen } from '../screens/AssistantChatScreen';
 
-const mockSend = jest.fn(() => Promise.resolve(true));
+const mockSend = jest.fn((_text, options) => {
+  options?.onAccepted?.();
+  return Promise.resolve(true);
+});
 const mockRefetchUsage = jest.fn(() => Promise.resolve());
+const mockSpendQuestion = jest.fn();
 
 jest.mock('@react-navigation/elements', () => ({
   useHeaderHeight: () => 88,
@@ -35,11 +39,17 @@ const questionsLeft = {
 
 describe('AssistantChatScreen', () => {
   beforeEach(() => {
-    mockSend.mockClear();
+    mockSend.mockReset();
+    mockSend.mockImplementation((_text, options) => {
+      options?.onAccepted?.();
+      return Promise.resolve(true);
+    });
     mockRefetchUsage.mockClear();
+    mockSpendQuestion.mockClear();
     useAssistantChatUsage.mockReturnValue({
       chat: questionsLeft,
       refetch: (...args) => mockRefetchUsage(...args),
+      spendQuestion: (...args) => mockSpendQuestion(...args),
     });
   });
 
@@ -59,16 +69,60 @@ describe('AssistantChatScreen', () => {
 
     fireEvent.press(screen.getByText(ASSISTANT_CHAT_PROMPTS[0]));
 
-    expect(mockSend).toHaveBeenCalledWith(ASSISTANT_CHAT_PROMPTS[0]);
+    expect(mockSend).toHaveBeenCalledWith(
+      ASSISTANT_CHAT_PROMPTS[0],
+      expect.objectContaining({ onAccepted: expect.any(Function) }),
+    );
+    expect(mockSpendQuestion).toHaveBeenCalledTimes(1);
     await waitFor(() => {
       expect(mockRefetchUsage).toHaveBeenCalled();
     });
+  });
+
+  it('clears the composer and spends a question before the reply finishes', async () => {
+    /** @type {(value: boolean) => void} */
+    let finishSend = () => {};
+    mockSend.mockImplementation((_text, options) => {
+      options?.onAccepted?.();
+      return new Promise((resolve) => {
+        finishSend = resolve;
+      });
+    });
+
+    renderWithProviders(<AssistantChatScreen />);
+    fireEvent.changeText(screen.getByLabelText('Message'), 'What should I charge?');
+    fireEvent.press(screen.getByLabelText('Send'));
+
+    expect(screen.getByLabelText('Message').props.value).toBe('');
+    expect(mockSpendQuestion).toHaveBeenCalledTimes(1);
+    expect(mockRefetchUsage).not.toHaveBeenCalled();
+
+    finishSend(true);
+    await waitFor(() => {
+      expect(mockRefetchUsage).toHaveBeenCalled();
+    });
+  });
+
+  it('leaves the draft when the send is rejected', async () => {
+    mockSend.mockResolvedValue(false);
+
+    renderWithProviders(<AssistantChatScreen />);
+    fireEvent.changeText(screen.getByLabelText('Message'), 'What should I charge?');
+    fireEvent.press(screen.getByLabelText('Send'));
+
+    await waitFor(() => {
+      expect(mockSend).toHaveBeenCalled();
+    });
+    expect(screen.getByLabelText('Message').props.value).toBe('What should I charge?');
+    expect(mockSpendQuestion).not.toHaveBeenCalled();
+    expect(mockRefetchUsage).not.toHaveBeenCalled();
   });
 
   it('keeps the field inactive when no questions are left', () => {
     useAssistantChatUsage.mockReturnValue({
       chat: { yearMonth: '2026-12', used: 30, limit: 30, remaining: 0 },
       refetch: mockRefetchUsage,
+      spendQuestion: mockSpendQuestion,
     });
 
     renderWithProviders(<AssistantChatScreen />);

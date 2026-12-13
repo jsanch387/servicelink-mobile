@@ -51,6 +51,7 @@ export function AssistantChatScreen() {
   const headerHeight = useHeaderHeight();
   const toast = useToast();
   const inputRef = useRef(null);
+  const sendLock = useRef(false);
   const toldLimit = useRef(false);
   const [draft, setDraft] = useState('');
   const [contentHeight, setContentHeight] = useState(LINE_HEIGHT);
@@ -61,7 +62,7 @@ export function AssistantChatScreen() {
   const [inputFocused, setInputFocused] = useState(false);
   const scrollRef = useRef(null);
   const { messages, startedAt, busy, errorMessage, limitReached, send } = useAssistantChat();
-  const { chat, refetch: refetchUsage } = useAssistantChatUsage();
+  const { chat, refetch: refetchUsage, spendQuestion } = useAssistantChatUsage();
   const questionsLeft = Number(chat?.remaining);
   const atQuestionLimit = limitReached || (Number.isFinite(questionsLeft) && questionsLeft <= 0);
   const canSend = draft.trim().length > 0 && !busy && !atQuestionLimit;
@@ -268,13 +269,30 @@ export function AssistantChatScreen() {
 
   const ask = (raw) => {
     const next = String(raw ?? '').trim();
-    if (!next || busy || atQuestionLimit) return;
-    void send(next).then((started) => {
-      if (!started) return;
-      setDraft('');
-      setContentHeight(LINE_HEIGHT);
-      void refetchUsage();
-    });
+    if (!next || busy || atQuestionLimit || sendLock.current) return;
+    sendLock.current = true;
+    const fromComposer = next === draft.trim();
+    let accepted = false;
+    void send(next, {
+      onAccepted: () => {
+        accepted = true;
+        if (fromComposer) {
+          setDraft('');
+          setContentHeight(LINE_HEIGHT);
+          inputRef.current?.clear?.();
+        }
+        spendQuestion();
+      },
+    })
+      .then((started) => {
+        if (accepted || started) void refetchUsage();
+      })
+      .catch(() => {
+        if (accepted) void refetchUsage();
+      })
+      .finally(() => {
+        sendLock.current = false;
+      });
   };
 
   const onChangeText = (text) => {

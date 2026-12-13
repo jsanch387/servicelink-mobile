@@ -4,6 +4,7 @@ import { useCallback } from 'react';
 import { getSession } from '../../auth';
 import { fetchAssistantUsage } from '../api/fetchAssistantUsage';
 import { ASSISTANT_USAGE_QUERY_KEY } from '../queryKeys';
+import { spendChatQuestionUsage } from '../utils/spendChatQuestionUsage';
 
 /** Ask question meter from `GET /api/assistant/usage` `chat`. */
 export function useAssistantChatUsage() {
@@ -33,8 +34,17 @@ export function useAssistantChatUsage() {
     gcTime: 15 * 60 * 1000,
   });
 
+  const spendQuestion = useCallback(() => {
+    void queryClient.cancelQueries({ queryKey: ASSISTANT_USAGE_QUERY_KEY });
+    queryClient.setQueryData(ASSISTANT_USAGE_QUERY_KEY, (current) => {
+      if (!current || typeof current !== 'object') return current;
+      return spendChatQuestionUsage(current);
+    });
+  }, [queryClient]);
+
   return {
     chat: query.data ?? null,
     refetch: query.refetch,
+    spendQuestion,
   };
 }
