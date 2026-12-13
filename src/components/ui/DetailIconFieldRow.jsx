@@ -9,7 +9,7 @@ import { FONT_FAMILIES, useTheme } from '../../theme';
  * Pass `onPress` to make the row tappable (chevron on the right).
  *
  * @param {{
- *   icon: import('@expo/vector-icons').IconProps['name'];
+ *   icon?: import('@expo/vector-icons').IconProps['name'];
  *   label: string;
  *   value?: string;
  *   valueNode?: import('react').ReactNode;
@@ -21,7 +21,7 @@ import { FONT_FAMILIES, useTheme } from '../../theme';
  * }} props
  */
 export function DetailIconFieldRow({
-  icon,
+  icon = null,
   label,
   value = '',
   valueNode = null,
@@ -85,9 +85,11 @@ export function DetailIconFieldRow({
 
   const content = (
     <View style={styles.row}>
-      <View style={styles.iconWrap}>
-        <Ionicons color={iconColor ?? colors.accentMuted} name={icon} size={19} />
-      </View>
+      {icon ? (
+        <View style={styles.iconWrap}>
+          <Ionicons color={iconColor ?? colors.accentMuted} name={icon} size={19} />
+        </View>
+      ) : null}
       <View style={styles.textCol}>
         <AppText style={styles.label}>{label}</AppText>
         {valueNode ?? <AppText style={styles.value}>{value}</AppText>}

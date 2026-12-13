@@ -7,7 +7,10 @@ import {
   updateMembershipPlanViaApi,
 } from '../api/membershipPlanWrites';
 import { membershipCatalogQueryKey } from '../queryKeys';
-import { buildMembershipPlanWriteBody } from '../utils/buildMembershipPlanWriteBody';
+import {
+  buildMembershipPlanCreateBody,
+  buildMembershipPlanEditBody,
+} from '../utils/buildMembershipPlanWriteBody';
 
 /**
  * Create / edit / delete membership plans via web API (Stripe sync).
@@ -25,10 +28,10 @@ export function useMembershipPlanWrites({ businessId }) {
 
   const createMutation = useMutation({
     mutationFn: async (draft) => {
-      const body = buildMembershipPlanWriteBody(draft, bid);
+      const body = buildMembershipPlanCreateBody(draft);
       if (!body.name) throw Object.assign(new Error('Name is required'), { httpStatus: 400 });
-      if (!body.cadenceOptions.length) {
-        throw Object.assign(new Error('Add at least one pricing option'), { httpStatus: 400 });
+      if (!(body.cadenceOptions?.length || body.priceOptions?.length)) {
+        throw Object.assign(new Error('Add at least one price'), { httpStatus: 400 });
       }
       const result = await createMembershipPlanViaApi(accessToken, body);
       if (!result.ok) {
@@ -45,10 +48,10 @@ export function useMembershipPlanWrites({ businessId }) {
 
   const updateMutation = useMutation({
     mutationFn: async ({ planId, draft }) => {
-      const body = buildMembershipPlanWriteBody(draft, bid);
+      const body = buildMembershipPlanEditBody(draft);
       if (!body.name) throw Object.assign(new Error('Name is required'), { httpStatus: 400 });
-      if (!body.cadenceOptions.length) {
-        throw Object.assign(new Error('Add at least one pricing option'), { httpStatus: 400 });
+      if (!(body.cadenceOptions?.length || body.priceOptions?.length)) {
+        throw Object.assign(new Error('Add at least one price'), { httpStatus: 400 });
       }
       const result = await updateMembershipPlanViaApi(accessToken, planId, body);
       if (!result.ok) {
@@ -65,7 +68,7 @@ export function useMembershipPlanWrites({ businessId }) {
 
   const deleteMutation = useMutation({
     mutationFn: async (planId) => {
-      const result = await deleteMembershipPlanViaApi(accessToken, planId, { businessId: bid });
+      const result = await deleteMembershipPlanViaApi(accessToken, planId);
       if (!result.ok) {
         throw Object.assign(result.error, {
           httpStatus: result.httpStatus,

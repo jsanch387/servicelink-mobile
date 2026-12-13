@@ -1,35 +1,26 @@
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBox, SurfaceCard } from '../../../components/ui';
 
-function SectionSkeleton({ titleWidth = '28%', rows = 2 }) {
+function PriceCardSkeleton({ rows = 2 }) {
   return (
-    <View style={styles.section}>
-      <SkeletonBox borderRadius={6} height={15} pulse width={titleWidth} />
-      <SurfaceCard padding="none" style={styles.sectionCard}>
-        {Array.from({ length: rows }).map((_, index) => (
-          <View key={index}>
-            {index > 0 ? <View style={styles.divider} /> : null}
-            <View style={styles.row}>
-              <SkeletonBox borderRadius={9} height={18} pulse width={18} />
-              <View style={styles.rowText}>
-                <SkeletonBox
-                  borderRadius={7}
-                  height={15}
-                  pulse
-                  width={index % 2 === 0 ? '48%' : '36%'}
-                />
-              </View>
-              <SkeletonBox borderRadius={7} height={15} pulse width={56} />
+    <SurfaceCard padding="none" style={styles.card}>
+      {Array.from({ length: rows }).map((_, index) => (
+        <View key={index}>
+          {index > 0 ? <View style={styles.hairline} /> : null}
+          <View style={styles.row}>
+            <View style={styles.rowText}>
+              <SkeletonBox borderRadius={7} height={16} pulse width={index === 0 ? '42%' : '34%'} />
             </View>
+            <SkeletonBox borderRadius={7} height={16} pulse width={52} />
           </View>
-        ))}
-      </SurfaceCard>
-    </View>
+        </View>
+      ))}
+    </SurfaceCard>
   );
 }
 
 /**
- * Plan detail loading placeholder — hero + pricing/description/subscribers.
+ * Plan detail loading placeholder.
  */
 export function SubscriptionPlanDetailSkeleton() {
   return (
@@ -39,31 +30,20 @@ export function SubscriptionPlanDetailSkeleton() {
       accessible
       style={styles.column}
     >
-      <SurfaceCard outlined padding="none" style={styles.hero}>
-        <View style={styles.heroText}>
-          <SkeletonBox borderRadius={8} height={24} pulse width="68%" />
-          <SkeletonBox borderRadius={8} height={15} pulse style={{ marginTop: 10 }} width="28%" />
-        </View>
-        <SkeletonBox borderRadius={999} height={36} pulse width={36} />
-      </SurfaceCard>
-
-      <SectionSkeleton rows={2} titleWidth="22%" />
-      <SectionSkeleton rows={1} titleWidth="30%" />
-
-      <View style={styles.section}>
-        <SkeletonBox borderRadius={6} height={15} pulse width="30%" />
-        <SurfaceCard padding="none" style={styles.sectionCard}>
-          <View style={styles.row}>
-            <SkeletonBox borderRadius={9} height={18} pulse width={18} />
-            <View style={styles.rowText}>
-              <SkeletonBox borderRadius={7} height={15} pulse width="55%" />
-            </View>
-            <SkeletonBox borderRadius={6} height={16} pulse width={16} />
-          </View>
-        </SurfaceCard>
+      <View style={styles.headerText}>
+        <SkeletonBox borderRadius={8} height={28} pulse width="62%" />
+        <SkeletonBox borderRadius={7} height={16} pulse style={styles.desc} width="88%" />
       </View>
 
-      <SkeletonBox borderRadius={14} height={52} pulse style={styles.deleteBtn} width="100%" />
+      <View style={styles.section}>
+        <SkeletonBox borderRadius={6} height={14} pulse width={96} />
+        <PriceCardSkeleton />
+      </View>
+
+      <View style={styles.section}>
+        <SkeletonBox borderRadius={6} height={14} pulse width={88} />
+        <PriceCardSkeleton rows={1} />
+      </View>
     </View>
   );
 }
@@ -71,45 +51,37 @@ export function SubscriptionPlanDetailSkeleton() {
 const styles = StyleSheet.create({
   column: {
     flexGrow: 1,
-    gap: 22,
+    gap: 28,
   },
-  hero: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    gap: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-  },
-  heroText: {
-    flex: 1,
+  headerText: {
     minWidth: 0,
+    width: '100%',
+  },
+  desc: {
+    marginTop: 12,
   },
   section: {
     gap: 8,
   },
-  sectionCard: {
+  card: {
     marginBottom: 0,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
+    overflow: 'hidden',
   },
-  divider: {
-    backgroundColor: 'rgba(128,128,128,0.15)',
+  hairline: {
+    backgroundColor: 'rgba(128,128,128,0.28)',
     height: StyleSheet.hairlineWidth,
-    marginLeft: 30,
+    marginLeft: 16,
   },
   row: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 12,
-    paddingVertical: 12,
+    minHeight: 52,
+    paddingHorizontal: 16,
     width: '100%',
   },
   rowText: {
     flex: 1,
     minWidth: 0,
-  },
-  deleteBtn: {
-    marginTop: 'auto',
-    paddingTop: 28,
   },
 });

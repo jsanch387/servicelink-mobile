@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { AppText, DetailsSectionCard } from '../../../components/ui';
+import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
 
 /**
- * Plan subscribers entry — empty message, or a single row into the list.
+ * Who is on this plan. Opens the subscriber list when anyone is on it.
  *
  * @param {object} props
  * @param {number} [props.activeCount]
@@ -17,50 +17,58 @@ export function PlanSubscribersSummary({ activeCount = 0, canceledCount = 0, onP
   const active = Math.max(0, Math.round(Number(activeCount)) || 0);
   const canceled = Math.max(0, Math.round(Number(canceledCount)) || 0);
   const isEmpty = active === 0 && canceled === 0;
+  const detail = isEmpty
+    ? 'No subscribers yet'
+    : [active > 0 ? `${active} active` : null, canceled > 0 ? `${canceled} canceled` : null]
+        .filter(Boolean)
+        .join(', ');
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
-        empty: {
+        label: {
           color: colors.textMuted,
           fontFamily: FONT_FAMILIES.medium,
-          fontSize: 15,
+          fontSize: 14,
           fontWeight: '500',
-          letterSpacing: -0.15,
-          lineHeight: 21,
+          letterSpacing: -0.1,
+          marginBottom: 8,
         },
-        /**
-         * Row layout on inner View — Pressable often ignores flexDirection: 'row'.
-         */
+        card: {
+          overflow: 'hidden',
+        },
         row: {
           alignItems: 'center',
           flexDirection: 'row',
           gap: 12,
-          marginVertical: -4,
-          minHeight: 36,
+          minHeight: 52,
+          paddingHorizontal: 16,
           width: '100%',
         },
-        iconCol: {
-          alignItems: 'center',
-          height: 22,
-          justifyContent: 'center',
-          width: 22,
+        pressed: {
+          backgroundColor: colors.buttonGhostPressed,
         },
-        labelCol: {
+        copy: {
           flex: 1,
           justifyContent: 'center',
           minWidth: 0,
         },
-        label: {
+        title: {
           color: colors.text,
           fontFamily: FONT_FAMILIES.medium,
           fontSize: 16,
           fontWeight: '500',
           letterSpacing: -0.2,
         },
-        chevronCol: {
+        quiet: {
+          color: colors.textMuted,
+          fontFamily: FONT_FAMILIES.medium,
+          fontSize: 16,
+          fontWeight: '500',
+          letterSpacing: -0.2,
+        },
+        chevron: {
           alignItems: 'center',
-          height: 22,
           justifyContent: 'center',
           width: 22,
         },
@@ -69,33 +77,37 @@ export function PlanSubscribersSummary({ activeCount = 0, canceledCount = 0, onP
   );
 
   return (
-    <DetailsSectionCard title="Subscribers">
-      {isEmpty ? (
-        <AppText style={styles.empty}>No subscribers yet</AppText>
-      ) : (
-        <Pressable
-          accessibilityHint="Opens everyone on this subscription"
-          accessibilityLabel="View subscribers"
-          accessibilityRole="button"
-          onPress={onPress}
-        >
-          {({ pressed }) => (
-            <View style={[styles.row, pressed && { opacity: 0.75 }]}>
-              <View style={styles.iconCol}>
-                <Ionicons color={colors.accentMuted} name="people-outline" size={20} />
-              </View>
-              <View style={styles.labelCol}>
-                <AppText numberOfLines={1} style={styles.label}>
-                  View subscribers
-                </AppText>
-              </View>
-              <View style={styles.chevronCol}>
-                <Ionicons color={colors.textMuted} name="chevron-forward" size={18} />
-              </View>
+    <View>
+      <AppText style={styles.label}>Subscribers</AppText>
+      <SurfaceCard outlined padding="none" style={styles.card}>
+        {isEmpty ? (
+          <View style={styles.row}>
+            <View style={styles.copy}>
+              <AppText style={styles.quiet}>{detail}</AppText>
             </View>
-          )}
-        </Pressable>
-      )}
-    </DetailsSectionCard>
+          </View>
+        ) : (
+          <Pressable
+            accessibilityHint="Opens everyone on this subscription"
+            accessibilityLabel={`Subscribers, ${detail}`}
+            accessibilityRole="button"
+            onPress={onPress}
+          >
+            {({ pressed }) => (
+              <View style={[styles.row, pressed && styles.pressed]}>
+                <View style={styles.copy}>
+                  <AppText numberOfLines={1} style={styles.title}>
+                    {detail}
+                  </AppText>
+                </View>
+                <View style={styles.chevron}>
+                  <Ionicons color={colors.textMuted} name="chevron-forward" size={18} />
+                </View>
+              </View>
+            )}
+          </Pressable>
+        )}
+      </SurfaceCard>
+    </View>
   );
 }

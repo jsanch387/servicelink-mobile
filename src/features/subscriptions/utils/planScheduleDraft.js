@@ -10,7 +10,7 @@ function priceTextFromCents(cents) {
 }
 
 /**
- * Map live plan schedules into PlanScheduleField draft rows.
+ * Map live plan schedules into price rows the plan form can edit.
  * @param {unknown} offered
  */
 export function planSchedulesToEditorValue(offered) {

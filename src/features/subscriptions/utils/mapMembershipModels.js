@@ -1,4 +1,4 @@
-import { cadenceKeyFromParts } from '../constants/planCadence';
+import { cadenceKeyFromParts, sortSchedules } from '../constants/planCadence';
 import {
   formatLastPaymentLabel,
   formatMembershipCadenceLabel,
@@ -40,20 +40,51 @@ export function mapPlanPriceRow(priceRow) {
     count,
     interval,
     label: formatMembershipCadenceLabel(count, interval),
+    priceOptionId: priceRow.price_option_id != null ? String(priceRow.price_option_id) : null,
   };
+}
+
+/**
+ * Named prices (Small car, Truck). One-price plans have none.
+ * @param {Record<string, unknown>[] | null | undefined} optionRows
+ * @param {ReturnType<typeof mapPlanPriceRow>[]} prices
+ */
+function mapNamedPriceOptions(optionRows, prices) {
+  const rows = Array.isArray(optionRows) ? optionRows : [];
+  return [...rows]
+    .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0))
+    .map((row) => {
+      const id = String(row.id ?? '');
+      return {
+        id,
+        name: String(row.name ?? '').trim(),
+        visitDurationMinutes: Math.max(0, Math.round(Number(row.visit_duration_minutes)) || 0),
+        sortOrder: Number(row.sort_order) || 0,
+        prices: sortSchedules(prices.filter((price) => price.priceOptionId === id)),
+      };
+    })
+    .filter((option) => option.id && option.name && option.prices.length > 0);
 }
 
 /**
  * @param {Record<string, unknown>} planRow
  * @param {ReturnType<typeof mapPlanPriceRow>[]} prices
  * @param {number} activeSubscriberCount
+ * @param {Record<string, unknown>[] | null | undefined} [optionRows]
  */
-export function mapMembershipPlan(planRow, prices, activeSubscriberCount) {
+export function mapMembershipPlan(planRow, prices, activeSubscriberCount, optionRows = []) {
   const sortedPrices = [...prices].sort((a, b) => {
     if (a.isDefault !== b.isDefault) return a.isDefault ? -1 : 1;
     return a.priceCents - b.priceCents;
   });
-  const defaultPrice = sortedPrices.find((p) => p.isDefault) ?? sortedPrices[0] ?? null;
+  const priceOptions = mapNamedPriceOptions(optionRows, sortedPrices);
+  const namedIds = new Set(
+    priceOptions.flatMap((option) => option.prices.map((price) => price.id)),
+  );
+  const onePrice = sortedPrices.filter((price) => !price.priceOptionId && !namedIds.has(price.id));
+  const billable =
+    priceOptions.length > 0 ? priceOptions.flatMap((option) => option.prices) : onePrice;
+  const lowest = [...billable].sort((a, b) => a.priceCents - b.priceCents)[0] ?? null;
 
   return {
     id: String(planRow.id ?? ''),
@@ -64,11 +95,12 @@ export function mapMembershipPlan(planRow, prices, activeSubscriberCount) {
     sortOrder: Number(planRow.sort_order) || 0,
     createdAt: String(planRow.created_at ?? ''),
     deletedAt: planRow.deleted_at != null ? String(planRow.deleted_at) : null,
-    /** Card / detail UI */
-    offeredSchedules: sortedPrices,
-    cadenceOptions: sortedPrices,
-    priceCents: defaultPrice?.priceCents ?? 0,
-    interval: defaultPrice?.interval ?? 'month',
+    /** Card / detail UI. Named plans keep every option price here for stickers. */
+    offeredSchedules: billable,
+    cadenceOptions: priceOptions.length > 0 ? [] : onePrice,
+    priceOptions,
+    priceCents: lowest?.priceCents ?? 0,
+    interval: lowest?.interval ?? 'month',
     subscriberCount: Math.max(0, Math.round(Number(activeSubscriberCount)) || 0),
     activeSubscriberCount: Math.max(0, Math.round(Number(activeSubscriberCount)) || 0),
   };
@@ -79,14 +111,24 @@ export function mapMembershipPlan(planRow, prices, activeSubscriberCount) {
  * @param {Record<string, unknown>} args.row
  * @param {Record<string, unknown> | null} [args.plan]
  * @param {Record<string, unknown> | null} [args.booking]
+ * @param {Record<string, unknown> | null} [args.priceOption] Named price the membership is pinned to.
  */
-export function mapMembershipSubscriber({ row, plan = null, booking = null }) {
+export function mapMembershipSubscriber({ row, plan = null, booking = null, priceOption = null }) {
   const status = mapOwnerSubscriberStatus(row.status);
   const cancelScheduled = isMembershipCancelScheduled(row);
   const planDeleted = plan?.deleted_at != null;
   const planRemoved = !row.plan_id || !plan || planDeleted;
   // Keep history on Canceled even after soft-delete; don't suffix "(removed)" on list labels.
   const planName = String(plan?.name ?? '').trim() || 'Subscription';
+  const priceOptionName = String(priceOption?.name ?? '').trim();
+  const optionMinutes = Math.round(Number(priceOption?.visit_duration_minutes));
+  const planMinutes = Math.round(Number(plan?.visit_duration_minutes));
+  const visitDurationMinutes =
+    Number.isFinite(optionMinutes) && optionMinutes > 0
+      ? optionMinutes
+      : Number.isFinite(planMinutes) && planMinutes > 0
+        ? planMinutes
+        : undefined;
 
   const intervalUnit = String(row.interval_unit ?? 'month')
     .trim()
@@ -152,10 +194,9 @@ export function mapMembershipSubscriber({ row, plan = null, booking = null }) {
     phone: String(row.customer_phone ?? '').trim() || undefined,
     planId: row.plan_id != null ? String(row.plan_id) : '',
     planName,
+    priceOptionName,
     planRemoved,
-    visitDurationMinutes: plan?.visit_duration_minutes
-      ? Math.round(Number(plan.visit_duration_minutes)) || undefined
-      : undefined,
+    visitDurationMinutes,
     cadenceLabel: formatMembershipCadenceLabel(intervalCount, unit),
     intervalUnit: /** @type {CadenceUnit} */ (unit),
     intervalCount,

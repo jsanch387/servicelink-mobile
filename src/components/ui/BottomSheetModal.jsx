@@ -120,6 +120,7 @@ function useSheetKeyboardInset(visible) {
  * @param {boolean} [props.fitContent]
  * @param {boolean} [props.stickyFooter]
  * @param {boolean} [props.liftFooterWithKeyboard] — when false, sticky footer stays put while typing; scroll content still pads so focused fields stay visible
+ * @param {import('react').ReactNode} [props.headerRight] — trailing control in the title row, such as a delete icon
  * @param {boolean} [props.showCloseButton] — default true for native page sheets / tall overlay sheets
  * @param {boolean} [props.centerContent] — vertically center children in the scroll area
  * @param {boolean} [props.showHeaderDivider] — title underline rule; default true
@@ -142,6 +143,7 @@ export function BottomSheetModal({
   fitContent = false,
   stickyFooter = false,
   liftFooterWithKeyboard = true,
+  headerRight = null,
   showCloseButton,
   centerContent = false,
   showHeaderDivider = true,
@@ -160,6 +162,7 @@ export function BottomSheetModal({
         allowBackdropClose={allowBackdropClose}
         centerContent={centerContent}
         footer={footer}
+        headerRight={headerRight}
         liftFooterWithKeyboard={liftFooterWithKeyboard}
         showCloseButton={showClose}
         showHeaderDivider={showHeaderDivider}
@@ -182,6 +185,7 @@ export function BottomSheetModal({
       centerContent={centerContent}
       fitContent={fitContent}
       footer={footer}
+      headerRight={headerRight}
       liftFooterWithKeyboard={liftFooterWithKeyboard}
       sheetHeightPercent={sheetHeightPercent}
       showCloseButton={showClose}
@@ -210,6 +214,7 @@ function NativePageSheetModal({
   children,
   footer,
   stickyFooter,
+  headerRight = null,
   liftFooterWithKeyboard = true,
   showCloseButton,
   showHeaderDivider = true,
@@ -251,6 +256,7 @@ function NativePageSheetModal({
     >
       <View style={styles.nativeRoot}>
         <SheetHeader
+          headerRight={headerRight}
           showCloseButton={showCloseButton}
           showHeaderDivider={showHeaderDivider}
           styles={styles}
@@ -316,6 +322,7 @@ function OverlayBottomSheetModal({
   sheetHeightPercent,
   fitContent,
   stickyFooter,
+  headerRight = null,
   liftFooterWithKeyboard = true,
   showCloseButton,
   showHeaderDivider = true,
@@ -416,6 +423,7 @@ function OverlayBottomSheetModal({
 
   const headerBlock = (
     <SheetHeader
+      headerRight={headerRight}
       showCloseButton={showCloseButton}
       showHeaderDivider={showHeaderDivider}
       styles={styles}
@@ -570,6 +578,7 @@ function OverlayBottomSheetModal({
 function SheetHeader({
   title,
   subtitle,
+  headerRight = null,
   showCloseButton,
   showHeaderDivider = true,
   onRequestClose,
@@ -595,6 +604,7 @@ function SheetHeader({
           ) : (
             <View style={styles.titleSpacer} />
           )}
+          {headerRight ? <View style={styles.headerSide}>{headerRight}</View> : null}
           {showCloseButton ? <SheetCloseButton onPress={onRequestClose} /> : null}
         </View>
       ) : null}
@@ -713,6 +723,12 @@ function createSharedSheetStyles(colors, insets, { nativePageSheet }) {
     },
     titleSpacer: {
       flex: 1,
+    },
+    headerSide: {
+      alignItems: 'center',
+      height: 44,
+      justifyContent: 'center',
+      width: 44,
     },
     sheetScroll: {
       flex: 1,

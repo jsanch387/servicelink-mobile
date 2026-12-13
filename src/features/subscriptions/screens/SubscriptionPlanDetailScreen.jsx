@@ -1,6 +1,7 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
-import { Alert, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useLayoutEffect, useMemo } from 'react';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { InlineCardError, SurfaceCard, useToast } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
@@ -10,7 +11,6 @@ import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
 import { MEMBERSHIP_PLAN_DELETE_HAS_SUBSCRIBERS } from '../api/membershipPlanWrites';
 import { PlanDetailBody } from '../components/PlanDetailBody';
 import { SubscriptionPlanDetailSkeleton } from '../components/SubscriptionPlanDetailSkeleton';
-import { SubscriptionsCreatePlanSheet } from '../components/SubscriptionsCreatePlanSheet';
 import {
   SUBSCRIPTION_DELETE_ALERT_MESSAGE,
   SUBSCRIPTION_DELETE_ALERT_TITLE,
@@ -18,12 +18,12 @@ import {
   SUBSCRIPTION_DELETE_BLOCKED_TITLE,
   SUBSCRIPTION_DELETE_CONFIRM,
   SUBSCRIPTION_DELETE_SUCCESS,
-  SUBSCRIPTION_SAVE_SUCCESS,
   SUBSCRIPTIONS_TAB_CANCELED,
 } from '../constants';
 import { useMembershipPlan } from '../hooks/useMembershipCatalog';
 import { useMembershipPlanWrites } from '../hooks/useMembershipPlanWrites';
 import { useSubscriptionsAccess } from '../hooks/useSubscriptionsAccess';
+import { isLocalPlanPreview, removeLocalPlanPreview } from '../state/localPlanPreviews';
 
 /**
  * Owner plan detail — read view + edit/delete via web membership plan API.
@@ -44,8 +44,7 @@ export function SubscriptionPlanDetailScreen() {
     errorMessage,
   } = useMembershipPlan(planId);
   const plan = livePlan ?? routePlan;
-  const [editOpen, setEditOpen] = useState(false);
-  const { updatePlan, deletePlan, isUpdating, isDeleting } = useMembershipPlanWrites({
+  const { deletePlan, isDeleting } = useMembershipPlanWrites({
     businessId,
   });
 
@@ -59,28 +58,16 @@ export function SubscriptionPlanDetailScreen() {
   );
 
   const handleOpenEdit = useCallback(() => {
-    setEditOpen(true);
-  }, []);
-
-  const handleCloseEdit = useCallback(() => {
-    if (isUpdating) return;
-    setEditOpen(false);
-  }, [isUpdating]);
-
-  const handleSaveEdit = useCallback(
-    async (draft) => {
-      try {
-        await updatePlan({ planId, draft });
-        toast.success(SUBSCRIPTION_SAVE_SUCCESS);
-        setEditOpen(false);
-      } catch (e) {
-        toast.error(safeUserFacingMessage(e, { fallback: 'Could not save. Try again.' }));
-      }
-    },
-    [planId, toast, updatePlan],
-  );
+    if (!plan?.id) return;
+    navigation.navigate(ROUTES.SUBSCRIPTION_PLAN_FORM, { mode: 'edit', planId: plan.id });
+  }, [navigation, plan?.id]);
 
   const runDelete = useCallback(async () => {
+    if (isLocalPlanPreview(planId)) {
+      removeLocalPlanPreview(planId);
+      navigation.goBack();
+      return;
+    }
     try {
       await deletePlan(planId);
       toast.success(SUBSCRIPTION_DELETE_SUCCESS);
@@ -126,14 +113,6 @@ export function SubscriptionPlanDetailScreen() {
     });
   }, [activeSubscriberCount, canceledSubscriberCount, navigation, plan]);
 
-  useLayoutEffect(() => {
-    navigation.setOptions({
-      title: 'Subscription details',
-      headerLeft: undefined,
-      headerRight: undefined,
-    });
-  }, [navigation]);
-
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -153,9 +132,35 @@ export function SubscriptionPlanDetailScreen() {
         loadingWrap: {
           paddingTop: 0,
         },
+        headerAction: {
+          alignItems: 'center',
+          height: 44,
+          justifyContent: 'center',
+          width: 44,
+        },
       }),
     [colors],
   );
+
+  useLayoutEffect(() => {
+    navigation.setOptions({
+      title: 'Subscription details',
+      headerLeft: undefined,
+      headerRight: plan?.id
+        ? () => (
+            <Pressable
+              accessibilityLabel="Edit subscription"
+              accessibilityRole="button"
+              hitSlop={8}
+              style={styles.headerAction}
+              onPress={handleOpenEdit}
+            >
+              <Ionicons color={colors.text} name="create-outline" size={22} />
+            </Pressable>
+          )
+        : undefined,
+    });
+  }, [colors.text, handleOpenEdit, navigation, plan?.id, styles.headerAction]);
 
   if (!featureEnabled) {
     return null;
@@ -217,19 +222,9 @@ export function SubscriptionPlanDetailScreen() {
           deleting={isDeleting}
           plan={plan}
           onDelete={handleDelete}
-          onEdit={handleOpenEdit}
           onOpenSubscribers={handleOpenSubscribers}
         />
       </ScrollView>
-
-      <SubscriptionsCreatePlanSheet
-        initialPlan={plan}
-        mode="edit"
-        submitting={isUpdating}
-        visible={editOpen}
-        onRequestClose={handleCloseEdit}
-        onSubmit={handleSaveEdit}
-      />
     </SafeAreaView>
   );
 }

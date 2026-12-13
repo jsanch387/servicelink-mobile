@@ -14,11 +14,10 @@ const PILL_LAYOUT = {
 };
 
 /**
- * Subscriber row — name + status; cadence under name; plan + chevron on bottom row.
+ * Subscriber row — who they are, and which subscription. Schedule stays on the detail screen.
  *
  * @param {object} props
  * @param {string} props.customerName
- * @param {string} [props.cadenceLabel]
  * @param {string} [props.planName]
  * @param {string} props.statusLabel
  * @param {string} [props.statusRaw]
@@ -26,7 +25,6 @@ const PILL_LAYOUT = {
  */
 export function SubscriptionMemberCard({
   customerName,
-  cadenceLabel = '',
   planName = '',
   statusLabel,
   statusRaw = '',
@@ -39,7 +37,6 @@ export function SubscriptionMemberCard({
     [colors, isDark, statusRaw],
   );
 
-  const cadenceTrim = String(cadenceLabel ?? '').trim();
   const planTrim = String(planName ?? '').trim();
 
   const styles = useMemo(
@@ -71,14 +68,6 @@ export function SubscriptionMemberCard({
           fontFamily: FONT_FAMILIES.semibold,
           fontSize: 16,
           letterSpacing: -0.2,
-        },
-        cadence: {
-          color: colors.textMuted,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 12,
-          fontWeight: '500',
-          letterSpacing: -0.1,
-          marginTop: 3,
         },
         statusPill: {
           ...PILL_LAYOUT,
@@ -136,12 +125,6 @@ export function SubscriptionMemberCard({
           <AppText style={[styles.statusText, { color: pillTheme.color }]}>{statusLabel}</AppText>
         </View>
       </View>
-
-      {cadenceTrim ? (
-        <AppText numberOfLines={1} style={styles.cadence}>
-          {cadenceTrim}
-        </AppText>
-      ) : null}
 
       <View style={styles.bottomRow}>
         <View style={styles.planCol}>
