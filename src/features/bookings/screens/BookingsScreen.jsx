@@ -12,6 +12,7 @@ import {
 } from '../../../components/ui';
 import { useTheme } from '../../../theme';
 import { localYyyyMmDd } from '../../home/utils/bookingStart';
+import { AssignedToMeToggle } from '../components/AssignedToMeToggle';
 import { BookingCard } from '../components/BookingCard';
 import { BookingCardSkeleton } from '../components/BookingCardSkeleton';
 import { BookingsCalendarView } from '../components/BookingsCalendarView';
@@ -31,6 +32,7 @@ import {
   BOOKINGS_VIEW_CALENDAR,
   BOOKINGS_VIEW_LIST,
 } from '../constants';
+import { useBookingAssignees } from '../assignee/hooks/useBookingAssignees';
 import { useBookingsCalendarCounts } from '../hooks/useBookingsCalendarCounts';
 import { useBookingsFreeTierUsage } from '../hooks/useBookingsFreeTierUsage';
 import { useBookingsList } from '../hooks/useBookingsList';
@@ -69,12 +71,18 @@ export function BookingsScreen() {
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
   const [refreshing, setRefreshing] = useState(false);
+  const [assignedToMe, setAssignedToMe] = useState(false);
+
+  const { canReadAllBookings, canSeeOwnerHome } = useShopAccess();
+  const roster = useBookingAssignees();
+  const showAssignedToMe = Boolean(canReadAllBookings && roster.hasActiveHire);
+  const assignedToMeActive = showAssignedToMe && assignedToMe;
 
   const list = useBookingsList({
     listEnabled: viewMode === BOOKINGS_VIEW_LIST,
+    assignedToMe: assignedToMeActive,
   });
   const { hasProAccess, isOwnerProfileLoaded } = useSubscription();
-  const { canSeeOwnerHome } = useShopAccess();
   const showFreeTierUsage =
     canSeeOwnerHome &&
     isOwnerProfileLoaded &&
@@ -110,6 +118,7 @@ export function BookingsScreen() {
 
   const calendarDay = useBookingsPlannerDay(
     calendarAgendaEnabled || calendarDayTab ? anchorDateStr : null,
+    { assignedToMe: assignedToMeActive },
   );
 
   const calendarRangeKeys = useMemo(() => {
@@ -134,6 +143,7 @@ export function BookingsScreen() {
     rangeStart: calendarRangeKeys?.start,
     rangeEnd: calendarRangeKeys?.end,
     enabled: calendarCountsEnabled,
+    assignedToMe: assignedToMeActive,
   });
 
   const calendarDayError =
@@ -219,6 +229,10 @@ export function BookingsScreen() {
           /** Safe area only — day planner uses full width (times + grid). */
           paddingLeft: insets.left,
           paddingRight: insets.right,
+          paddingTop: 12,
+        },
+        assignedToMeWrap: {
+          paddingHorizontal: BOOKINGS_LIST_SCREEN_PADDING,
           paddingTop: 12,
         },
         usageStripWrap: {
@@ -416,6 +430,12 @@ export function BookingsScreen() {
     <SafeAreaView edges={['top']} style={styles.root}>
       {viewMode === BOOKINGS_VIEW_LIST ? (
         <BookingsListTabs onChange={list.setListFilter} value={list.listFilter} />
+      ) : null}
+
+      {showAssignedToMe ? (
+        <View style={styles.assignedToMeWrap}>
+          <AssignedToMeToggle selected={assignedToMe} onChange={setAssignedToMe} />
+        </View>
       ) : null}
 
       {freeTierUsageStrip}

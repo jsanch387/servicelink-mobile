@@ -4,6 +4,8 @@ describe('rolePermissions', () => {
   it('keeps booking writes off a member', () => {
     const permissions = permissionsForRole('member');
     expect(can({ isOwner: false, permissions }, 'bookings.run')).toBe(true);
+    expect(can({ isOwner: false, permissions }, 'bookings.readAll')).toBe(false);
+    expect(can({ isOwner: false, permissions }, 'bookings.assign')).toBe(false);
     expect(can({ isOwner: false, permissions }, 'bookings.write')).toBe(false);
     expect(can({ isOwner: false, permissions }, 'bookings.delete')).toBe(false);
     expect(can({ isOwner: false, permissions }, 'customers.read')).toBe(false);
@@ -11,6 +13,8 @@ describe('rolePermissions', () => {
 
   it('gives a coordinator calendar writes and not the office', () => {
     const permissions = permissionsForRole('coordinator');
+    expect(can({ isOwner: false, permissions }, 'bookings.readAll')).toBe(true);
+    expect(can({ isOwner: false, permissions }, 'bookings.assign')).toBe(true);
     expect(can({ isOwner: false, permissions }, 'bookings.write')).toBe(true);
     expect(can({ isOwner: false, permissions }, 'bookings.delete')).toBe(true);
     expect(can({ isOwner: false, permissions }, 'customers.read')).toBe(false);

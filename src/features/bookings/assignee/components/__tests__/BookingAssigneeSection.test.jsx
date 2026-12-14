@@ -129,6 +129,41 @@ describe('BookingAssigneeSection', () => {
     expect(screen.getByLabelText('Sam Rivera, sam@shop.com')).toBeTruthy();
   });
 
+  it('shows the signed-in person on their job without a picker', () => {
+    mockAssignees.labelFor = () => null;
+    renderWithProviders(
+      <BookingAssigneeSection
+        assignedUserId="mem-1"
+        bookingId="book-1"
+        bookingStatus="confirmed"
+        canChangeAssignee={false}
+        layout="meta"
+        selfName="Jordan Lee"
+        selfUserId="mem-1"
+      />,
+    );
+    expect(screen.getByText('Assigned to')).toBeTruthy();
+    expect(screen.getByText('Jordan Lee')).toBeTruthy();
+    expect(screen.queryByText('Member')).toBeNull();
+    expect(screen.queryByLabelText('Change assignee')).toBeNull();
+  });
+
+  it('does not open the picker without permission to assign', () => {
+    renderWithProviders(
+      <BookingAssigneeSection
+        assignedUserId="mem-1"
+        bookingId="book-1"
+        bookingStatus="confirmed"
+        canChangeAssignee={false}
+        layout="meta"
+      />,
+    );
+    expect(screen.getByText('Assigned to')).toBeTruthy();
+    expect(screen.queryByLabelText('Change assignee')).toBeNull();
+    fireEvent.press(screen.getByLabelText('Assigned to Sam Rivera'));
+    expectAssigneeSheetClosed();
+  });
+
   it('hides the section for a solo shop with no assignee', () => {
     mockAssignees.canAssign = false;
     mockAssignees.labelFor = () => null;

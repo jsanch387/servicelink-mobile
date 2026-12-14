@@ -1,7 +1,16 @@
-/** Capability keys. Screens check these, not `role === 'member'`. */
+/**
+ * Capability keys. Screens check these, not `role === 'member'`.
+ * Omitted invite role is Member: assigned jobs only, and run those jobs.
+ */
 const MEMBER_PERMISSIONS = ['dashboard.read', 'bookings.read', 'bookings.run'];
 
-const COORDINATOR_PERMISSIONS = [...MEMBER_PERMISSIONS, 'bookings.write', 'bookings.delete'];
+const COORDINATOR_PERMISSIONS = [
+  ...MEMBER_PERMISSIONS,
+  'bookings.readAll',
+  'bookings.assign',
+  'bookings.write',
+  'bookings.delete',
+];
 
 /** Calendar actions, plus the office. Payments, billing, team, and account delete stay off. */
 const MANAGER_PERMISSIONS = [

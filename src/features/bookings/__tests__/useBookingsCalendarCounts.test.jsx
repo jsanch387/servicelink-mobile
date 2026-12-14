@@ -24,6 +24,7 @@ jest.mock('../../auth', () => ({
 
 jest.mock('../../home/api/homeDashboard', () => ({
   fetchBusinessProfileForUser: jest.fn(),
+  fetchBusinessMembershipForUser: jest.fn(async () => ({ data: null, error: null })),
 }));
 
 jest.mock('../api/bookings', () => ({
@@ -79,6 +80,7 @@ describe('useBookingsCalendarCounts', () => {
       'biz-1',
       '2026-05-01',
       '2026-05-31',
+      { assignedUserId: null, includeUnassigned: false },
     );
     expect(result.current.bookingCountByDateKey).toEqual({ '2026-05-20': 2 });
   });

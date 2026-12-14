@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { DetailsLeadRow, DetailsSectionCard, ValueNavRow } from '../../../../components/ui';
 import { useBookingAssignees } from '../hooks/useBookingAssignees';
 import { usePatchBookingAssignee } from '../hooks/usePatchBookingAssignee';
+import { resolveAssigneeDetailsLabel } from '../utils/resolveAssigneeDetailsLabel';
 import { BookingAssigneePickerSheet } from './BookingAssigneePickerSheet';
 
 /**
@@ -12,6 +13,9 @@ import { BookingAssigneePickerSheet } from './BookingAssigneePickerSheet';
  *   embedded?: boolean;
  *   layout?: 'section' | 'meta';
  *   showDividerBelow?: boolean;
+ *   canChangeAssignee?: boolean;
+ *   selfUserId?: string | null;
+ *   selfName?: string | null;
  * }} props
  */
 export function BookingAssigneeSection({
@@ -21,6 +25,9 @@ export function BookingAssigneeSection({
   embedded = false,
   layout = 'section',
   showDividerBelow = true,
+  canChangeAssignee = true,
+  selfUserId = null,
+  selfName = null,
 }) {
   const assignees = useBookingAssignees();
   const patch = usePatchBookingAssignee(bookingId);
@@ -36,9 +43,18 @@ export function BookingAssigneeSection({
     statusLower === 'complete' ||
     statusLower === 'cancelled' ||
     statusLower === 'canceled';
-  const canPick = Boolean(bookingId) && !isLocked && (layout === 'meta' || assignees.canAssign);
+  const canPick =
+    Boolean(bookingId) &&
+    !isLocked &&
+    canChangeAssignee &&
+    (layout === 'meta' || assignees.canAssign);
   const assignedLabel = assignees.labelFor(assignedUserId);
-  const label = assignees.labelFor(selectedUserId) || 'Unassigned';
+  const label = resolveAssigneeDetailsLabel({
+    assignedUserId: selectedUserId,
+    rosterLabel: assignees.labelFor(selectedUserId),
+    selfUserId,
+    selfName,
+  });
 
   const row = useMemo(
     () => (

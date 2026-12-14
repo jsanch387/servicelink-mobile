@@ -25,12 +25,14 @@ export function useShopAccess() {
   const shopReady = shopQuery.isFetched && !(shopQuery.isFetching && !shopQuery.data?.id);
   const membershipRole =
     membershipQuery.data?.status === 'active' ? membershipQuery.data.role : null;
+  const membershipReady = !userId || membershipQuery.isFetched;
 
   return useMemo(
     () => ({
       ...resolveShopCapabilities(shopQuery.data, userId, { shopReady, membershipRole }),
       isShopLoading: !shopReady,
+      membershipReady,
     }),
-    [membershipRole, shopQuery.data, shopReady, userId],
+    [membershipReady, membershipRole, shopQuery.data, shopReady, userId],
   );
 }

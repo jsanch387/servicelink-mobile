@@ -5,6 +5,8 @@ import { useAuth } from '../../auth';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
 import { shopProfileQueryOptions } from '../../shop/shopProfileQueryOptions';
 import { fetchBookingsCountsForCalendarRange } from '../api/bookings';
+import { useBookingListScope } from './useBookingListScope';
+import { bookingListScopeKey } from '../utils/bookingListScope';
 import { BOOKINGS_QUERY_ROOT, bookingsCalendarCountsQueryKey } from '../queryKeys';
 import { bookingCountsFromScheduledRows } from '../utils/calendarBookingsIndex';
 import { shouldRetryBookingsQuery } from '../utils/queryRetryPolicy';
@@ -12,13 +14,20 @@ import { shouldRetryBookingsQuery } from '../utils/queryRetryPolicy';
 /**
  * Lightweight per-day counts for month/week calendar markers (not full booking rows).
  */
-export function useBookingsCalendarCounts({ rangeStart, rangeEnd, enabled = true }) {
+export function useBookingsCalendarCounts({
+  rangeStart,
+  rangeEnd,
+  enabled = true,
+  assignedToMe = false,
+}) {
   const { user } = useAuth();
   const userId = user?.id;
   const queryClient = useQueryClient();
   const startKey = rangeStart == null || rangeStart === '' ? '' : String(rangeStart);
   const endKey = rangeEnd == null || rangeEnd === '' ? '' : String(rangeEnd);
   const rangeReady = Boolean(startKey && endKey);
+  const scope = useBookingListScope(assignedToMe);
+  const scopeKey = bookingListScopeKey(scope);
 
   useFocusEffect(
     useCallback(() => {
@@ -40,20 +49,26 @@ export function useBookingsCalendarCounts({ rangeStart, rangeEnd, enabled = true
   const businessId = business?.id;
   const hasBusinessRow = Boolean(businessId);
 
+  const countsQueryEnabled = enabled && hasBusinessRow && rangeReady && scope.canQuery;
+
   const countsQ = useQuery({
-    queryKey: bookingsCalendarCountsQueryKey(businessId, startKey, endKey),
+    queryKey: bookingsCalendarCountsQueryKey(businessId, startKey, endKey, scopeKey),
     queryFn: async () => {
       const { data, error } = await fetchBookingsCountsForCalendarRange(
         businessId,
         startKey,
         endKey,
+        {
+          assignedUserId: scope.assignedUserId,
+          includeUnassigned: scope.includeUnassigned,
+        },
       );
       if (error) {
         throw new Error(error.message ?? 'Could not load calendar');
       }
       return data ?? [];
     },
-    enabled: enabled && hasBusinessRow && rangeReady,
+    enabled: countsQueryEnabled,
     placeholderData: keepPreviousData,
     staleTime: 5 * 60 * 1000,
     gcTime: 30 * 60 * 1000,
@@ -73,9 +88,11 @@ export function useBookingsCalendarCounts({ rangeStart, rangeEnd, enabled = true
     ? (countsQ.error?.message ?? 'Could not load calendar')
     : null;
 
+  const scopePending = Boolean(userId) && enabled && rangeReady && !scope.scopeReady;
   const isLoading =
+    scopePending ||
     (Boolean(userId) && (businessQ.isPending || (businessQ.isFetching && !hasBusinessRow))) ||
-    (hasBusinessRow && rangeReady && countsQ.isPending);
+    (countsQueryEnabled && countsQ.isPending);
 
   const refetch = useCallback(async () => {
     await queryClient.refetchQueries({ queryKey: BOOKINGS_QUERY_ROOT });

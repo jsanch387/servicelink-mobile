@@ -147,15 +147,19 @@ export async function fetchPastConfirmedBookingsForBusiness(businessId) {
  *
  * @param {string} businessId
  * @param {string} yyyyMmDd - local calendar date `YYYY-MM-DD`
+ * @param {{ assignedUserId?: string | null; includeUnassigned?: boolean }} [options]
  * @returns {Promise<{ data: BookingRow[] | null, error: Error | null }>}
  */
-export async function fetchBookingsForPlannerDay(businessId, yyyyMmDd) {
-  const { data, error } = await supabase
-    .from('bookings')
-    .select(PLANNER_BOOKING_SELECT)
-    .eq('business_id', businessId)
-    .eq('scheduled_date', yyyyMmDd)
-    .order('start_time', { ascending: true });
+export async function fetchBookingsForPlannerDay(businessId, yyyyMmDd, options = {}) {
+  const { data, error } = await applyAssignedUserFilter(
+    supabase
+      .from('bookings')
+      .select(PLANNER_BOOKING_SELECT)
+      .eq('business_id', businessId)
+      .eq('scheduled_date', yyyyMmDd),
+    options.assignedUserId,
+    { includeUnassigned: options.includeUnassigned },
+  ).order('start_time', { ascending: true });
 
   return { data, error };
 }
@@ -166,15 +170,25 @@ export async function fetchBookingsForPlannerDay(businessId, yyyyMmDd) {
  * @param {string} businessId
  * @param {string} startYyyyMmDd
  * @param {string} endYyyyMmDd
+ * @param {{ assignedUserId?: string | null; includeUnassigned?: boolean }} [options]
  * @returns {Promise<{ data: Pick<BookingRow, 'scheduled_date' | 'status'>[] | null, error: Error | null }>}
  */
-export async function fetchBookingsCountsForCalendarRange(businessId, startYyyyMmDd, endYyyyMmDd) {
-  const { data, error } = await supabase
-    .from('bookings')
-    .select(CALENDAR_COUNTS_SELECT)
-    .eq('business_id', businessId)
-    .gte('scheduled_date', startYyyyMmDd)
-    .lte('scheduled_date', endYyyyMmDd);
+export async function fetchBookingsCountsForCalendarRange(
+  businessId,
+  startYyyyMmDd,
+  endYyyyMmDd,
+  options = {},
+) {
+  const { data, error } = await applyAssignedUserFilter(
+    supabase
+      .from('bookings')
+      .select(CALENDAR_COUNTS_SELECT)
+      .eq('business_id', businessId)
+      .gte('scheduled_date', startYyyyMmDd)
+      .lte('scheduled_date', endYyyyMmDd),
+    options.assignedUserId,
+    { includeUnassigned: options.includeUnassigned },
+  );
 
   return { data, error };
 }
@@ -186,17 +200,33 @@ export async function fetchBookingsCountsForCalendarRange(businessId, startYyyyM
  * @param {'upcoming' | 'past' | 'cancelled'} filter
  * @param {string} startYyyyMmDd
  * @param {string} endYyyyMmDd
+ * @param {{ assignedUserId?: string | null; includeUnassigned?: boolean }} [options]
  * @returns {Promise<{ data: BookingRow[] | null, error: Error | null }>}
  */
-export async function fetchBookingsForListWindow(businessId, filter, startYyyyMmDd, endYyyyMmDd) {
+export async function fetchBookingsForListWindow(
+  businessId,
+  filter,
+  startYyyyMmDd,
+  endYyyyMmDd,
+  options = {},
+) {
+  const scope = {
+    assignedUserId: options.assignedUserId,
+    includeUnassigned: options.includeUnassigned,
+  };
+
   if (filter === 'upcoming') {
-    const { data, error } = await supabase
-      .from('bookings')
-      .select(BOOKING_LIST_SELECT)
-      .eq('business_id', businessId)
-      .in('status', ['confirmed', 'requested'])
-      .gte('scheduled_date', startYyyyMmDd)
-      .lte('scheduled_date', endYyyyMmDd)
+    const { data, error } = await applyAssignedUserFilter(
+      supabase
+        .from('bookings')
+        .select(BOOKING_LIST_SELECT)
+        .eq('business_id', businessId)
+        .in('status', ['confirmed', 'requested'])
+        .gte('scheduled_date', startYyyyMmDd)
+        .lte('scheduled_date', endYyyyMmDd),
+      scope.assignedUserId,
+      { includeUnassigned: scope.includeUnassigned },
+    )
       .order('scheduled_date', { ascending: true })
       .order('start_time', { ascending: true });
 
@@ -204,13 +234,17 @@ export async function fetchBookingsForListWindow(businessId, filter, startYyyyMm
   }
 
   if (filter === 'past') {
-    const { data, error } = await supabase
-      .from('bookings')
-      .select(BOOKING_LIST_SELECT)
-      .eq('business_id', businessId)
-      .in('status', PAST_LIST_STATUSES)
-      .gte('scheduled_date', startYyyyMmDd)
-      .lte('scheduled_date', endYyyyMmDd)
+    const { data, error } = await applyAssignedUserFilter(
+      supabase
+        .from('bookings')
+        .select(BOOKING_LIST_SELECT)
+        .eq('business_id', businessId)
+        .in('status', PAST_LIST_STATUSES)
+        .gte('scheduled_date', startYyyyMmDd)
+        .lte('scheduled_date', endYyyyMmDd),
+      scope.assignedUserId,
+      { includeUnassigned: scope.includeUnassigned },
+    )
       .order('scheduled_date', { ascending: false })
       .order('start_time', { ascending: false });
 
@@ -218,13 +252,17 @@ export async function fetchBookingsForListWindow(businessId, filter, startYyyyMm
   }
 
   if (filter === 'cancelled') {
-    const { data, error } = await supabase
-      .from('bookings')
-      .select(BOOKING_LIST_SELECT)
-      .eq('business_id', businessId)
-      .in('status', ['cancelled', 'canceled'])
-      .gte('scheduled_date', startYyyyMmDd)
-      .lte('scheduled_date', endYyyyMmDd)
+    const { data, error } = await applyAssignedUserFilter(
+      supabase
+        .from('bookings')
+        .select(BOOKING_LIST_SELECT)
+        .eq('business_id', businessId)
+        .in('status', ['cancelled', 'canceled'])
+        .gte('scheduled_date', startYyyyMmDd)
+        .lte('scheduled_date', endYyyyMmDd),
+      scope.assignedUserId,
+      { includeUnassigned: scope.includeUnassigned },
+    )
       .order('scheduled_date', { ascending: false })
       .order('start_time', { ascending: false });
 
@@ -263,14 +301,19 @@ export function filterPastConfirmedRows(rows, nowMs) {
  * Cancelled rows, most recently scheduled first (for quick glance at latest changes).
  *
  * @param {string} businessId
+ * @param {{ assignedUserId?: string | null; includeUnassigned?: boolean }} [options]
  * @returns {Promise<{ data: BookingRow[] | null, error: Error | null }>}
  */
-export async function fetchCancelledBookingsForBusiness(businessId) {
-  const { data, error } = await supabase
-    .from('bookings')
-    .select(BOOKING_LIST_SELECT)
-    .eq('business_id', businessId)
-    .in('status', ['cancelled', 'canceled'])
+export async function fetchCancelledBookingsForBusiness(businessId, options = {}) {
+  const { data, error } = await applyAssignedUserFilter(
+    supabase
+      .from('bookings')
+      .select(BOOKING_LIST_SELECT)
+      .eq('business_id', businessId)
+      .in('status', ['cancelled', 'canceled']),
+    options.assignedUserId,
+    { includeUnassigned: options.includeUnassigned },
+  )
     .order('scheduled_date', { ascending: false })
     .order('start_time', { ascending: false });
 

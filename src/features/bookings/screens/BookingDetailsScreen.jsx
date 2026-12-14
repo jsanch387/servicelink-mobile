@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
+import { useAuth } from '../../auth';
 import { AppText, Button, InlineCardError, SurfaceCard, useToast } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
 import { ROUTES } from '../../../routes/routes';
@@ -26,6 +27,8 @@ import { BookingJobsSummarySection } from '../booking-details/components/Booking
 import { BookingLocationCard } from '../booking-details/components/BookingLocationCard';
 import { BookingAssigneeSection } from '../assignee/components/BookingAssigneeSection';
 import { readAssignedUserId } from '../assignee/utils/readAssignedUserId';
+import { canRunAssignedBooking } from '../utils/bookingListScope';
+import { readSignedInPersonName } from '../assignee/utils/resolveAssigneeDetailsLabel';
 import { useBookingActions } from '../booking-details/hooks/useBookingActions';
 import { isAppointmentRequestExpiredError } from '../api/patchApproveAvailabilityBooking';
 import { useBookingActionsMovedTip } from '../booking-details/hooks/useBookingActionsMovedTip';
@@ -41,6 +44,7 @@ import { useMembershipVisitForBooking } from '../../subscriptions/hooks/useMembe
 export function BookingDetailsScreen({ route }) {
   const { colors } = useTheme();
   const navigation = useNavigation();
+  const { user } = useAuth();
   const toast = useToast();
   const bookingId = route?.params?.bookingId;
   const [actionsSheetOpen, setActionsSheetOpen] = useState(false);
@@ -51,7 +55,14 @@ export function BookingDetailsScreen({ route }) {
   const detailsQuery = useBookingDetails(bookingId);
   const notesSave = useUpdateBookingNotes(bookingId, detailsQuery.booking?.business_id);
   const bookingActions = useBookingActions(bookingId);
-  const { canDeleteBookings, canWriteBookings } = useShopAccess();
+  const {
+    canAssignBookings,
+    canDeleteBookings,
+    canReadAllBookings,
+    canRunBookings,
+    canSeeOffice,
+    canWriteBookings,
+  } = useShopAccess();
   const smsAccess = useCustomerSmsAccess();
   const details = useMemo(
     () => buildBookingDetailsModel(detailsQuery.booking),
@@ -96,10 +107,21 @@ export function BookingDetailsScreen({ route }) {
     [details.status, detailsQuery.booking?.scheduled_date],
   );
   const isAppointmentRequest = requestState.kind !== 'none';
+  const canRunThisJob = canRunAssignedBooking({
+    canRunBookings,
+    canReadAllBookings,
+    userId: user?.id,
+    assignedUserId: readAssignedUserId(detailsQuery.booking),
+  });
   const showJobStatusAction =
-    smsAccess.canUseSms && !isCompletedStatus && !isCancelledStatus && !isAppointmentRequest;
+    canRunThisJob &&
+    smsAccess.canUseSms &&
+    !isCompletedStatus &&
+    !isCancelledStatus &&
+    !isAppointmentRequest;
   const bookingIsOpen = !isCancelledStatus && !isCompletedStatus;
-  const showCompleteAction = bookingIsOpen && !isAppointmentRequest;
+  const showCompleteAction = canRunThisJob && bookingIsOpen && !isAppointmentRequest;
+  const showRequestActions = canWriteBookings && isAppointmentRequest;
   const showActionsMenu =
     !detailsQuery.isLoading &&
     !detailsQuery.errorMessage &&
@@ -487,7 +509,7 @@ export function BookingDetailsScreen({ route }) {
         ref={scrollRef}
         contentContainerStyle={[
           styles.content,
-          (showCompleteAction || isAppointmentRequest) && styles.contentWithDock,
+          (showCompleteAction || showRequestActions) && styles.contentWithDock,
         ]}
         refreshControl={detailsRefreshControl}
         showsVerticalScrollIndicator={false}
@@ -535,7 +557,7 @@ export function BookingDetailsScreen({ route }) {
 
             <BookingCustomerCard
               customer={details.customer}
-              onOpenCustomer={details.customer.id ? handleOpenCustomer : undefined}
+              onOpenCustomer={canSeeOffice && details.customer.id ? handleOpenCustomer : undefined}
             />
 
             <BookingDetailsMetaSection
@@ -545,7 +567,10 @@ export function BookingDetailsScreen({ route }) {
                   assignedUserId={readAssignedUserId(detailsQuery.booking)}
                   bookingId={bookingId}
                   bookingStatus={details.status}
+                  canChangeAssignee={canAssignBookings}
                   layout="meta"
+                  selfName={readSignedInPersonName(user)}
+                  selfUserId={user?.id}
                 />
               }
               notes={notesDisplay}
@@ -570,7 +595,7 @@ export function BookingDetailsScreen({ route }) {
           />
         </View>
       ) : null}
-      {isAppointmentRequest && !detailsQuery.isLoading && !detailsQuery.errorMessage ? (
+      {showRequestActions && !detailsQuery.isLoading && !detailsQuery.errorMessage ? (
         <View style={styles.completeBar}>
           {requestState.kind === 'pending' ? (
             <View style={styles.requestActions}>

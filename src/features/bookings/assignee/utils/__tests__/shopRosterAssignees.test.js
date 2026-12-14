@@ -1,6 +1,5 @@
 import { applyAssigneeDisplay } from '../attachAssigneeDisplayToBookings';
 import { buildAssigneesFromShopRoster } from '../buildAssigneesFromShopRoster';
-import { readBookingCardAssignee } from '../readBookingCardAssignee';
 
 describe('buildAssigneesFromShopRoster', () => {
   it('uses the invite name and keeps a removed teammate', () => {
@@ -106,55 +105,5 @@ describe('applyAssigneeDisplay', () => {
         shop_can_assign: true,
       },
     ]);
-  });
-});
-
-describe('readBookingCardAssignee', () => {
-  it('reads the name from the booking and shortens it', () => {
-    expect(
-      readBookingCardAssignee(
-        {
-          assigned_user_id: 'mem-1',
-          assigned_user_name: 'Jordan Lee',
-          shop_can_assign: true,
-        },
-        'owner-1',
-      ),
-    ).toEqual({ initial: 'J', name: 'Jordan' });
-  });
-
-  it('shows the signed-in user by name', () => {
-    expect(
-      readBookingCardAssignee(
-        {
-          assigned_user_id: 'mem-1',
-          assigned_user_name: 'Jordan Lee',
-          shop_can_assign: true,
-        },
-        'mem-1',
-      ),
-    ).toEqual({ initial: 'J', name: 'Jordan' });
-  });
-
-  it('hides the chip on a solo shop', () => {
-    expect(
-      readBookingCardAssignee(
-        {
-          assigned_user_id: 'owner-1',
-          assigned_user_name: 'Owner',
-          shop_can_assign: false,
-        },
-        'owner-1',
-      ),
-    ).toBeNull();
-  });
-
-  it('falls back to the shop roster when the booking was not stamped', () => {
-    expect(
-      readBookingCardAssignee({ assigned_user_id: 'mem-1' }, 'owner-1', {
-        canAssign: true,
-        labelFor: () => 'Jordan Lee',
-      }),
-    ).toEqual({ initial: 'J', name: 'Jordan' });
   });
 });

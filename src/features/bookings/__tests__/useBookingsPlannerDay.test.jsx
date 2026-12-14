@@ -24,6 +24,7 @@ jest.mock('../../auth', () => ({
 
 jest.mock('../../home/api/homeDashboard', () => ({
   fetchBusinessProfileForUser: jest.fn(),
+  fetchBusinessMembershipForUser: jest.fn(async () => ({ data: null, error: null })),
 }));
 
 jest.mock('../api/bookings', () => ({
@@ -64,7 +65,10 @@ describe('useBookingsPlannerDay', () => {
       expect(result.current.isLoading).toBe(false);
     });
 
-    expect(bookingsApi.fetchBookingsForPlannerDay).toHaveBeenCalledWith('biz-1', '2026-05-21');
+    expect(bookingsApi.fetchBookingsForPlannerDay).toHaveBeenCalledWith('biz-1', '2026-05-21', {
+      assignedUserId: null,
+      includeUnassigned: false,
+    });
     expect(result.current.bookings).toHaveLength(1);
     expect(result.current.isDayPending).toBe(false);
   });
