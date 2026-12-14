@@ -38,6 +38,7 @@ export function directoryFromAssignees(assignees) {
  * @param {{
  *   accessToken?: string | null;
  *   userId?: string | null;
+ *   loadRoster?: boolean;
  *   rows?: object[] | null;
  * }} input
  */
@@ -45,7 +46,7 @@ export async function stampBookingsWithAssigneeQuery(queryClient, input) {
   const rows = input?.rows ?? [];
   const accessToken = input?.accessToken;
   const userId = input?.userId;
-  if (!rows.length || !queryClient || !accessToken || !userId) {
+  if (input?.loadRoster === false || !rows.length || !queryClient || !accessToken || !userId) {
     return rows;
   }
   try {

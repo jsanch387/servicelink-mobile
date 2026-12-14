@@ -4,12 +4,12 @@ export const ASSIGNABLE_TEAM_ROLES = ['member', 'coordinator', 'manager'];
 export const TEAM_ROLE_COPY = {
   member: {
     label: 'Member',
-    description:
-      'Sees every appointment. Can run the job, take payment, and change who is assigned.',
+    description: 'Sees appointments assigned to them. Can run those jobs and take payment.',
   },
   coordinator: {
     label: 'Coordinator',
-    description: 'Same as Member, plus adding, rescheduling, canceling, and deleting appointments.',
+    description:
+      'Sees every appointment. Can assign them, and add, reschedule, cancel, and delete.',
   },
   manager: {
     label: 'Manager',

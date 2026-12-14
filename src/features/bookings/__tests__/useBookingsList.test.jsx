@@ -25,6 +25,7 @@ jest.mock('../../auth', () => ({
 
 jest.mock('../../home/api/homeDashboard', () => ({
   fetchBusinessProfileForUser: jest.fn(),
+  fetchBusinessMembershipForUser: jest.fn(async () => ({ data: null, error: null })),
 }));
 
 jest.mock('../api/bookings', () => {
@@ -54,6 +55,7 @@ describe('useBookingsList', () => {
       data: { id: 'biz-1' },
       error: null,
     });
+    homeApi.fetchBusinessMembershipForUser.mockResolvedValue({ data: null, error: null });
     bookingsApi.fetchConfirmedBookingsFromToday.mockResolvedValue({
       data: [],
       error: null,
@@ -172,6 +174,30 @@ describe('useBookingsList', () => {
     await waitFor(() => {
       expect(bookingsApi.fetchCancelledBookingsForBusiness).toHaveBeenCalledTimes(1);
       expect(result.current.hasNextPage).toBe(false);
+    });
+  });
+
+  it('loads only appointments assigned to a member', async () => {
+    mockedUseAuth.mockReturnValue({ user: { id: 'member-1' }, session: null });
+    homeApi.fetchBusinessProfileForUser.mockResolvedValue({
+      data: { id: 'biz-1', profile_id: 'owner-1' },
+      error: null,
+    });
+    homeApi.fetchBusinessMembershipForUser.mockResolvedValue({
+      data: { business_id: 'biz-1', status: 'active', role: 'member' },
+      error: null,
+    });
+
+    const { result } = renderHook(() => useBookingsList(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    expect(bookingsApi.fetchConfirmedBookingsFromToday).toHaveBeenCalledWith('biz-1', {
+      statuses: ['confirmed', 'requested'],
+      assignedUserId: 'member-1',
+      includeUnassigned: false,
     });
   });
 

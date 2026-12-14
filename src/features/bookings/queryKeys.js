@@ -4,32 +4,41 @@ export const BOOKINGS_QUERY_ROOT = ['bookings'];
 /**
  * @param {string | undefined} businessId
  * @param {string} filter - `upcoming` | `past` | `cancelled`
+ * @param {string} [scopeKey] `all` or `mine:<user id>`
  */
-export function bookingsListQueryKey(businessId, filter) {
-  return [...BOOKINGS_QUERY_ROOT, 'list', filter, businessId ?? 'none'];
+export function bookingsListQueryKey(businessId, filter, scopeKey = 'all') {
+  return [...BOOKINGS_QUERY_ROOT, 'list', filter, businessId ?? 'none', scopeKey];
 }
 
 /**
  * @param {string | undefined} businessId
  * @param {string} startYyyyMmDd
  * @param {string} endYyyyMmDd
+ * @param {string} [scopeKey] `all` or `mine:<user id>`
  */
-export function bookingsCalendarCountsQueryKey(businessId, startYyyyMmDd, endYyyyMmDd) {
+export function bookingsCalendarCountsQueryKey(
+  businessId,
+  startYyyyMmDd,
+  endYyyyMmDd,
+  scopeKey = 'all',
+) {
   return [
     ...BOOKINGS_QUERY_ROOT,
     'calendarCounts',
     businessId ?? 'none',
     startYyyyMmDd,
     endYyyyMmDd,
+    scopeKey,
   ];
 }
 
 /**
  * @param {string | undefined} businessId
  * @param {string} yyyyMmDd
+ * @param {string} [scopeKey] `all` or `mine:<user id>`
  */
-export function bookingsPlannerDayQueryKey(businessId, yyyyMmDd) {
-  return [...BOOKINGS_QUERY_ROOT, 'plannerDay', businessId ?? 'none', yyyyMmDd];
+export function bookingsPlannerDayQueryKey(businessId, yyyyMmDd, scopeKey = 'all') {
+  return [...BOOKINGS_QUERY_ROOT, 'plannerDay', businessId ?? 'none', yyyyMmDd, scopeKey];
 }
 
 /**

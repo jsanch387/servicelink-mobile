@@ -28,6 +28,7 @@ jest.mock('../api/homeDashboard', () => {
   return {
     ...actual,
     fetchBusinessProfileForUser: jest.fn(),
+    fetchBusinessMembershipForUser: jest.fn(),
     fetchConfirmedBookingsFromToday: jest.fn(),
   };
 });
@@ -57,6 +58,7 @@ describe('useHomeDashboard', () => {
       data: { id: 'biz-1', business_slug: 'acme' },
       error: null,
     });
+    homeApi.fetchBusinessMembershipForUser.mockResolvedValue({ data: null, error: null });
     homeApi.fetchConfirmedBookingsFromToday.mockResolvedValue({ data: [], error: null });
     restOfTodayApi.fetchBookingsForTodayTimeline.mockResolvedValue({
       data: [],
@@ -306,11 +308,39 @@ describe('useHomeDashboard', () => {
     expect(restOfTodayApi.fetchBookingsForTodayTimeline).toHaveBeenCalledWith(
       'biz-1',
       localYyyyMmDd(),
-      { assignedUserId: 'member-1' },
+      { assignedUserId: 'member-1', includeUnassigned: false },
     );
   });
 
-  it('loads the owner’s jobs plus unassigned on Next Up, and the full shop day for earnings', async () => {
+  it('loads the whole shop for a coordinator', async () => {
+    mockedUseAuth.mockReturnValue({ user: { id: 'coord-1' } });
+    homeApi.fetchBusinessProfileForUser.mockResolvedValue({
+      data: { id: 'biz-1', profile_id: 'owner-1', business_slug: 'acme' },
+      error: null,
+    });
+    homeApi.fetchBusinessMembershipForUser.mockResolvedValue({
+      data: { business_id: 'biz-1', status: 'active', role: 'coordinator' },
+      error: null,
+    });
+
+    const { result } = renderHook(() => useHomeDashboard(), { wrapper });
+
+    await waitFor(() => {
+      expect(result.current.isLoading).toBe(false);
+    });
+
+    expect(homeApi.fetchConfirmedBookingsFromToday).toHaveBeenCalledWith('biz-1', {
+      assignedUserId: null,
+      includeUnassigned: false,
+    });
+    expect(restOfTodayApi.fetchBookingsForTodayTimeline).toHaveBeenCalledWith(
+      'biz-1',
+      localYyyyMmDd(),
+      { assignedUserId: null, includeUnassigned: false },
+    );
+  });
+
+  it('loads the whole shop on Next Up and the full shop day for earnings', async () => {
     homeApi.fetchBusinessProfileForUser.mockResolvedValue({
       data: { id: 'biz-1', profile_id: 'user-1', business_slug: 'acme' },
       error: null,
@@ -323,13 +353,13 @@ describe('useHomeDashboard', () => {
     });
 
     expect(homeApi.fetchConfirmedBookingsFromToday).toHaveBeenCalledWith('biz-1', {
-      assignedUserId: 'user-1',
-      includeUnassigned: true,
+      assignedUserId: null,
+      includeUnassigned: false,
     });
     expect(restOfTodayApi.fetchBookingsForTodayTimeline).toHaveBeenCalledWith(
       'biz-1',
       localYyyyMmDd(),
-      {},
+      { assignedUserId: null, includeUnassigned: false },
     );
   });
 

@@ -3,7 +3,8 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useCallback } from 'react';
 import { useAuth } from '../../auth';
 import { shopProfileQueryOptions } from '../../shop/shopProfileQueryOptions';
-import { resolveShopCapabilities } from '../../shop/utils/resolveShopCapabilities';
+import { useBookingListScope } from '../../bookings/hooks/useBookingListScope';
+import { bookingListScopeKey } from '../../bookings/utils/bookingListScope';
 import { fetchConfirmedBookingsFromToday, pickHomeSpotlight } from '../api/homeDashboard';
 import {
   HOME_QUERY_KEY,
@@ -41,22 +42,16 @@ export function useHomeDashboard() {
   const business = businessQ.data ?? null;
   const businessId = business?.id;
   const hasBusinessRow = Boolean(businessId);
-  const { isMember } = resolveShopCapabilities(business, userId);
-  const assignedUserId = userId ?? null;
-  const includeUnassigned = Boolean(assignedUserId) && !isMember;
-  const homeAssigneeKey = isMember
-    ? (assignedUserId ?? 'none')
-    : `mine-or-open:${assignedUserId ?? 'none'}`;
-  const todayAssigneeKey = isMember
-    ? (assignedUserId ?? 'none')
-    : `shop:${assignedUserId ?? 'none'}`;
+  const scope = useBookingListScope(false);
+  const scopeKey = bookingListScopeKey(scope);
+  const homeQueryEnabled = hasBusinessRow && scope.canQuery;
 
   const bookingsQ = useQuery({
-    queryKey: homeBookingsUpcomingQueryKey(businessId, homeAssigneeKey),
+    queryKey: homeBookingsUpcomingQueryKey(businessId, scopeKey),
     queryFn: async () => {
       const { data: rows, error } = await fetchConfirmedBookingsFromToday(businessId, {
-        assignedUserId,
-        includeUnassigned,
+        assignedUserId: scope.assignedUserId,
+        includeUnassigned: scope.includeUnassigned,
       });
       if (error) {
         throw new Error(error.message ?? 'Could not load bookings');
@@ -79,23 +74,22 @@ export function useHomeDashboard() {
         spotlightMode: pick.spotlightMode,
       };
     },
-    enabled: hasBusinessRow,
+    enabled: homeQueryEnabled,
     staleTime: 45 * 1000,
     gcTime: 15 * 60 * 1000,
   });
 
   const todayBookingsQ = useQuery({
-    queryKey: homeBookingsTodayQueryKey(businessId, localYyyyMmDd(), todayAssigneeKey),
+    queryKey: homeBookingsTodayQueryKey(businessId, localYyyyMmDd(), scopeKey),
     queryFn: async ({ queryKey }) => {
       const calendarDay = queryKey.at(-1);
       if (typeof calendarDay !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(calendarDay)) {
         throw new Error('Home today bookings query key missing YYYY-MM-DD');
       }
-      const { data: rows, error } = await fetchBookingsForTodayTimeline(
-        businessId,
-        calendarDay,
-        isMember ? { assignedUserId } : {},
-      );
+      const { data: rows, error } = await fetchBookingsForTodayTimeline(businessId, calendarDay, {
+        assignedUserId: scope.assignedUserId,
+        includeUnassigned: scope.includeUnassigned,
+      });
       if (error) {
         throw new Error(error.message ?? 'Could not load today bookings');
       }
@@ -105,7 +99,7 @@ export function useHomeDashboard() {
         earnings: computeTodaysEarnings(filtered),
       };
     },
-    enabled: hasBusinessRow,
+    enabled: homeQueryEnabled,
     staleTime: 45 * 1000,
     gcTime: 15 * 60 * 1000,
   });
@@ -134,9 +128,10 @@ export function useHomeDashboard() {
 
   const isPendingBusiness =
     Boolean(userId) && (businessQ.isPending || (businessQ.isFetching && !hasBusinessRow));
-  const isPendingBookings = hasBusinessRow && bookingsQ.isPending;
-  const isPendingTodayBookings = hasBusinessRow && todayBookingsQ.isPending;
-  const isLoading = isPendingBusiness || isPendingBookings;
+  const isPendingBookings = homeQueryEnabled && bookingsQ.isPending;
+  const isPendingTodayBookings = homeQueryEnabled && todayBookingsQ.isPending;
+  const scopePending = Boolean(userId) && !scope.scopeReady;
+  const isLoading = isPendingBusiness || scopePending || isPendingBookings;
   const isFetching = businessQ.isFetching || bookingsQ.isFetching || todayBookingsQ.isFetching;
 
   const refetch = useCallback(() => {

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useAuth } from '../../../auth';
+import { useShopAccess } from '../../../shop';
 import { bookingAssigneesQueryKey } from '../../queryKeys';
 import { fetchBookingAssignees } from '../api/fetchBookingAssignees';
 import {
@@ -11,8 +12,10 @@ import {
 
 export function useBookingAssignees() {
   const { user, session } = useAuth();
+  const { canAssignBookings, canReadAllBookings } = useShopAccess();
   const userId = user?.id;
   const accessToken = session?.access_token;
+  const canLoadRoster = Boolean(canAssignBookings || canReadAllBookings);
 
   const query = useQuery({
     queryKey: bookingAssigneesQueryKey(userId),
@@ -26,16 +29,18 @@ export function useBookingAssignees() {
       });
       return result.assignees ?? [];
     },
-    enabled: Boolean(userId && accessToken),
+    enabled: Boolean(userId && accessToken && canLoadRoster),
     staleTime: 60 * 1000,
     gcTime: 15 * 60 * 1000,
   });
 
   return useMemo(() => {
     const assignees = query.data ?? [];
+    const hasTeam = canShowAssigneeControl(assignees);
     return {
       assignees,
-      canAssign: canShowAssigneeControl(assignees),
+      canAssign: hasTeam,
+      hasActiveHire: hasTeam,
       pickerOptions: buildAssignablePickerOptions(assignees),
       labelFor: (assignedUserId) => resolveAssigneeLabel(assignedUserId, assignees),
       isLoading: query.isLoading,

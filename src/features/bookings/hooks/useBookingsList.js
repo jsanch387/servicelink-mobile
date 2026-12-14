@@ -18,6 +18,8 @@ import {
   BOOKINGS_FILTER_PAST,
   BOOKINGS_FILTER_UPCOMING,
 } from '../constants';
+import { useBookingListScope } from './useBookingListScope';
+import { bookingListScopeKey } from '../utils/bookingListScope';
 import { BOOKINGS_QUERY_ROOT, bookingsListQueryKey } from '../queryKeys';
 import {
   getInitialPastListPageParam,
@@ -45,10 +47,10 @@ function mergePastListPages(pages, nowMs) {
 /**
  * Upcoming + Canceled: full list. Past: month windows with optional load more.
  *
- * @param {{ listEnabled?: boolean }} [options]
+ * @param {{ listEnabled?: boolean; assignedToMe?: boolean }} [options]
  */
 export function useBookingsList(options = {}) {
-  const { listEnabled = true } = options;
+  const { listEnabled = true, assignedToMe = false } = options;
   const { user, session } = useAuth();
   const userId = user?.id;
   const accessToken = session?.access_token;
@@ -76,14 +78,22 @@ export function useBookingsList(options = {}) {
   const business = businessQ.data ?? null;
   const businessId = business?.id;
   const hasBusinessRow = Boolean(businessId);
+  const scope = useBookingListScope(assignedToMe);
+  const scopeKey = bookingListScopeKey(scope);
+  const listQueryEnabled = hasBusinessRow && listEnabled && scope.canQuery;
 
   const fullListQ = useQuery({
-    queryKey: bookingsListQueryKey(businessId, listFilter),
+    queryKey: bookingsListQueryKey(businessId, listFilter, scopeKey),
     queryFn: async () => {
       const nowMs = Date.now();
+      const assigneeScope = {
+        assignedUserId: scope.assignedUserId,
+        includeUnassigned: scope.includeUnassigned,
+      };
       if (listFilter === BOOKINGS_FILTER_UPCOMING) {
         const { data, error } = await fetchConfirmedBookingsFromToday(businessId, {
           statuses: ['confirmed', 'requested'],
+          ...assigneeScope,
         });
         if (error) {
           throw new Error(error.message ?? 'Could not load bookings');
@@ -91,23 +101,25 @@ export function useBookingsList(options = {}) {
         return stampBookingsWithAssigneeQuery(queryClient, {
           accessToken,
           userId,
+          loadRoster: scope.canReadAllBookings || scope.canAssignBookings,
           rows: partitionUpcomingBookings(data ?? [], nowMs).upcoming,
         });
       }
       if (listFilter === BOOKINGS_FILTER_CANCELLED) {
-        const { data, error } = await fetchCancelledBookingsForBusiness(businessId);
+        const { data, error } = await fetchCancelledBookingsForBusiness(businessId, assigneeScope);
         if (error) {
           throw new Error(error.message ?? 'Could not load bookings');
         }
         return stampBookingsWithAssigneeQuery(queryClient, {
           accessToken,
           userId,
+          loadRoster: scope.canReadAllBookings || scope.canAssignBookings,
           rows: sortCancelledBookingsForList(data ?? []),
         });
       }
       return [];
     },
-    enabled: hasBusinessRow && listEnabled && !isPastFilter,
+    enabled: listQueryEnabled && !isPastFilter,
     staleTime: 45 * 1000,
     gcTime: 15 * 60 * 1000,
     retry: shouldRetryBookingsQuery,
@@ -115,7 +127,7 @@ export function useBookingsList(options = {}) {
   });
 
   const pastListQ = useInfiniteQuery({
-    queryKey: bookingsListQueryKey(businessId, BOOKINGS_FILTER_PAST),
+    queryKey: bookingsListQueryKey(businessId, BOOKINGS_FILTER_PAST, scopeKey),
     initialPageParam: getInitialPastListPageParam(),
     queryFn: async ({ pageParam }) => {
       const windows = listMonthWindowsFromPageParam(pageParam);
@@ -127,6 +139,10 @@ export function useBookingsList(options = {}) {
           BOOKINGS_FILTER_PAST,
           window.start,
           window.end,
+          {
+            assignedUserId: scope.assignedUserId,
+            includeUnassigned: scope.includeUnassigned,
+          },
         );
         if (error) {
           throw new Error(error.message ?? 'Could not load bookings');
@@ -140,12 +156,13 @@ export function useBookingsList(options = {}) {
         bookings: await stampBookingsWithAssigneeQuery(queryClient, {
           accessToken,
           userId,
+          loadRoster: scope.canReadAllBookings || scope.canAssignBookings,
           rows: allRows,
         }),
       };
     },
     getNextPageParam: (lastPage) => getNextListMonthWindow(BOOKINGS_FILTER_PAST, lastPage.window),
-    enabled: hasBusinessRow && listEnabled && isPastFilter,
+    enabled: listQueryEnabled && isPastFilter,
     staleTime: 45 * 1000,
     gcTime: 15 * 60 * 1000,
     retry: shouldRetryBookingsQuery,
@@ -232,8 +249,9 @@ export function useBookingsList(options = {}) {
   const isPendingBusiness =
     Boolean(userId) && (businessQ.isPending || (businessQ.isFetching && !hasBusinessRow));
   const isPendingList =
-    hasBusinessRow && listEnabled && (isPastFilter ? pastListQ.isPending : fullListQ.isPending);
-  const isLoading = isPendingBusiness || isPendingList || isBackfillingPast;
+    listQueryEnabled && (isPastFilter ? pastListQ.isPending : fullListQ.isPending);
+  const scopePending = Boolean(userId) && listEnabled && !scope.scopeReady;
+  const isLoading = isPendingBusiness || scopePending || isPendingList || isBackfillingPast;
 
   const refetch = useCallback(async () => {
     await queryClient.refetchQueries({ queryKey: BOOKINGS_QUERY_ROOT });
