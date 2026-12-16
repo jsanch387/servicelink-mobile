@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet } from 'react-native';
 import { useTheme } from '../../../theme';
 import { useBookingLinkPublicReviews } from '../hooks/useBookingLinkPublicReviews';
@@ -49,6 +49,7 @@ export function BookingLinkPreview({
 }) {
   const { colors } = useTheme();
   const [pullRefreshing, setPullRefreshing] = useState(false);
+  const galleryScrollRef = useRef(null);
   const reviewsState = useBookingLinkPublicReviews(businessId, Boolean(businessId));
   const headerAverageRating =
     reviewsState.summary.totalCount > 0 ? reviewsState.summary.averageRating : null;
@@ -92,8 +93,12 @@ export function BookingLinkPreview({
           tintColor={colors.accent}
         />
       }
+      scrollEventThrottle={64}
       showsVerticalScrollIndicator={false}
       style={styles.root}
+      onScroll={() => {
+        galleryScrollRef.current?.();
+      }}
     >
       {marqueeSale ? <PublicActiveSaleMarqueeBanner sale={marqueeSale} /> : null}
       <BookingProfileHeader
@@ -118,7 +123,9 @@ export function BookingLinkPreview({
           services={services}
         />
       ) : null}
-      {activeTab === BOOKING_LINK_TAB_GALLERY ? <GalleryTabContent images={galleryImages} /> : null}
+      {activeTab === BOOKING_LINK_TAB_GALLERY ? (
+        <GalleryTabContent images={galleryImages} scrollHandlerRef={galleryScrollRef} />
+      ) : null}
       {activeTab === BOOKING_LINK_TAB_BIO ? (
         <BioTabContent bio={bio} businessType={businessType} />
       ) : null}

@@ -2,12 +2,15 @@ import { sanitizeBusinessSpecialties } from '../../../constants/businessSpecialt
 import { canonicalizeBusinessType } from '../../../constants/businessTypes';
 import { supabase } from '../../../lib/supabase';
 import { normalizePhoneForDatabase } from '../../../utils/phone';
+import { prepareBookingImageForUpload } from '../utils/prepareBookingImage';
 import { buildServiceArea, normalizeBusinessZip } from '../utils/serviceArea';
 import {
   BUSINESS_IMAGES_BUCKET,
   isBusinessPortfolioStoragePath,
   normalizeStoredBusinessImagePath,
 } from '../utils/storagePath';
+
+const STORAGE_CACHE_CONTROL = '31536000';
 
 const MEDIA_BUCKET = BUSINESS_IMAGES_BUCKET;
 
@@ -114,7 +117,7 @@ export async function saveOwnerBookingLink(input) {
     logoImageUri
       ? replaceBusinessImage({
           businessId,
-          imageUri: logoImageUri,
+          image: logoImageUri,
           kind: 'logo',
           previousPathHint: previousLogoPath,
         })
@@ -122,7 +125,7 @@ export async function saveOwnerBookingLink(input) {
     coverImageUri
       ? replaceBusinessImage({
           businessId,
-          imageUri: coverImageUri,
+          image: coverImageUri,
           kind: 'banner',
           previousPathHint: previousBannerPath,
         })
@@ -190,6 +193,13 @@ export async function saveOwnerBookingLink(input) {
     ]);
     throw new Error(updateError.message ?? 'Could not save profile');
   }
+
+  await Promise.all([
+    logoResult?.previousPath ? safeDeleteStorageObject(logoResult.previousPath) : Promise.resolve(),
+    bannerResult?.previousPath
+      ? safeDeleteStorageObject(bannerResult.previousPath)
+      : Promise.resolve(),
+  ]);
 
   if (gallery) {
     try {
@@ -283,18 +293,29 @@ async function reconcileGalleryImagesStrict({ businessId, finalOrderedPaths }) {
  * @param {string[]} uris
  * @returns {Promise<string[]>} storage paths in order
  */
-async function uploadPortfolioBatch(businessId, uris) {
+async function uploadPortfolioBatch(businessId, images) {
+  const prepared = [];
+  for (const image of images) {
+    const result = await prepareBookingImageForUpload({
+      ...pickedImageFields(image),
+      kind: 'portfolio',
+    });
+    if (!result.success) {
+      throw new Error(result.error);
+    }
+    prepared.push(result);
+  }
+
   const uploaded = [];
   try {
-    for (const uri of uris) {
-      const ext = inferImageExtension(uri);
-      const storagePath = `businesses/${businessId}/portfolio/${makeFileId()}.${ext}`;
-      const fileData = await loadImageArrayBuffer(uri);
-      const contentType = getImageContentType(ext);
+    for (const image of prepared) {
+      const storagePath = `businesses/${businessId}/portfolio/${makeFileId()}.${image.extension}`;
+      const fileData = await loadImageArrayBuffer(image.uri);
       const { error: uploadError } = await supabase.storage
         .from(MEDIA_BUCKET)
         .upload(storagePath, fileData, {
-          contentType,
+          cacheControl: STORAGE_CACHE_CONTROL,
+          contentType: image.mimeType,
           upsert: false,
         });
       if (uploadError) {
@@ -311,7 +332,7 @@ async function uploadPortfolioBatch(businessId, uris) {
   }
 }
 
-async function replaceBusinessImage({ businessId, imageUri, kind, previousPathHint }) {
+async function replaceBusinessImage({ businessId, image, kind, previousPathHint }) {
   const { data: currentRow, error: currentRowError } = await supabase
     .from('business_profiles')
     .select(kind === 'logo' ? 'logo_path' : 'banner_path')
@@ -321,29 +342,45 @@ async function replaceBusinessImage({ businessId, imageUri, kind, previousPathHi
     throw new Error(currentRowError.message ?? `Could not read current ${kind} image`);
   }
 
-  const dbPath = kind === 'logo' ? currentRow?.logo_path : currentRow?.banner_path;
-  const oldPath = normalizeStoredBusinessImagePath(dbPath ?? previousPathHint);
-  if (oldPath) {
-    await safeDeleteStorageObject(oldPath);
+  const prepared = await prepareBookingImageForUpload({
+    ...pickedImageFields(image),
+    kind,
+  });
+  if (!prepared.success) {
+    throw new Error(prepared.error);
   }
 
-  const ext = inferImageExtension(imageUri);
-  const storagePath = `businesses/${businessId}/${kind}/${makeFileId()}.${ext}`;
-  const fileData = await loadImageArrayBuffer(imageUri);
-  const contentType = getImageContentType(ext);
+  const dbPath = kind === 'logo' ? currentRow?.logo_path : currentRow?.banner_path;
+  const previousPath = normalizeStoredBusinessImagePath(dbPath ?? previousPathHint);
+  const storagePath = `businesses/${businessId}/${kind}/${makeFileId()}.${prepared.extension}`;
+  const fileData = await loadImageArrayBuffer(prepared.uri);
 
   const { error: uploadError } = await supabase.storage
     .from(MEDIA_BUCKET)
     .upload(storagePath, fileData, {
-      contentType,
+      cacheControl: STORAGE_CACHE_CONTROL,
+      contentType: prepared.mimeType,
       upsert: false,
     });
   if (uploadError) {
     throw new Error(uploadError.message ?? `Could not upload ${kind} image`);
   }
 
-  const { data } = supabase.storage.from(MEDIA_BUCKET).getPublicUrl(storagePath);
-  return { publicUrl: data?.publicUrl ?? null, storagePath };
+  return { storagePath, previousPath };
+}
+
+/**
+ * @param {string | { uri?: string, mimeType?: string, fileSize?: number, width?: number, height?: number }} image
+ */
+function pickedImageFields(image) {
+  if (typeof image === 'string') return { uri: image };
+  return {
+    uri: image?.uri,
+    mimeType: image?.mimeType,
+    fileSize: image?.fileSize,
+    width: image?.width,
+    height: image?.height,
+  };
 }
 
 async function loadImageArrayBuffer(uri) {
@@ -366,28 +403,4 @@ async function safeDeleteStorageObject(path) {
 
 function makeFileId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
-function inferImageExtension(uri) {
-  const match = String(uri ?? '')
-    .toLowerCase()
-    .match(/\.([a-z0-9]+)(?:\?|$)/);
-  const ext = match?.[1] || 'jpg';
-  if (ext === 'jpeg') return 'jpg';
-  if (ext === 'heic') return 'jpg';
-  if (ext === 'png' || ext === 'webp' || ext === 'gif' || ext === 'jpg') return ext;
-  return 'jpg';
-}
-
-function getImageContentType(ext) {
-  switch (ext) {
-    case 'png':
-      return 'image/png';
-    case 'webp':
-      return 'image/webp';
-    case 'gif':
-      return 'image/gif';
-    default:
-      return 'image/jpeg';
-  }
 }

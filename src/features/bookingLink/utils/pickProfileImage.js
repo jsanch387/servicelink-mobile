@@ -1,13 +1,38 @@
 import * as ImagePicker from 'expo-image-picker';
 import { ActionSheetIOS, Alert, Platform } from 'react-native';
-
-/** Wide hero, close to profile cover (16 / 8.2). */
-const COVER_CROP_ASPECT = [80, 41];
-const SQUARE_CROP_ASPECT = [1, 1];
+import {
+  FILE_TOO_LARGE_ERROR,
+  MAX_UPLOAD_BYTES,
+  UNSUPPORTED_IMAGE_ERROR,
+  detectStoredImageMime,
+} from './prepareBookingImagePlan';
 
 const IOS_OPTIONS = ['Cancel', 'Choose a photo', 'Take a new photo'];
 
-async function pickFromLibrary(aspect) {
+/**
+ * @param {ImagePicker.ImagePickerAsset | undefined} asset
+ */
+function acceptPickedAsset(asset) {
+  if (!asset?.uri) return null;
+  const mimeType = detectStoredImageMime(asset.mimeType, asset.fileName || asset.uri);
+  if (!mimeType) {
+    Alert.alert('Photo', UNSUPPORTED_IMAGE_ERROR);
+    return null;
+  }
+  if (typeof asset.fileSize === 'number' && asset.fileSize > MAX_UPLOAD_BYTES) {
+    Alert.alert('Photo', FILE_TOO_LARGE_ERROR);
+    return null;
+  }
+  return {
+    uri: asset.uri,
+    mimeType,
+    fileSize: asset.fileSize,
+    width: asset.width,
+    height: asset.height,
+  };
+}
+
+async function pickFromLibrary() {
   // Android uses the system photo picker, which does not need READ_MEDIA_IMAGES.
   if (Platform.OS === 'ios') {
     const { status, canAskAgain } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -23,17 +48,16 @@ async function pickFromLibrary(aspect) {
   }
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
-    allowsEditing: true,
-    aspect,
-    quality: 0.88,
+    allowsEditing: false,
+    quality: 1,
+    preferredAssetRepresentationMode:
+      ImagePicker.UIImagePickerPreferredAssetRepresentationMode.Compatible,
   });
-  if (result.canceled) {
-    return null;
-  }
-  return result.assets[0]?.uri ?? null;
+  if (result.canceled) return null;
+  return acceptPickedAsset(result.assets[0]);
 }
 
-async function pickFromCamera(aspect) {
+async function pickFromCamera() {
   const { status, canAskAgain } = await ImagePicker.requestCameraPermissionsAsync();
   if (status !== 'granted') {
     Alert.alert(
@@ -45,22 +69,19 @@ async function pickFromCamera(aspect) {
     return null;
   }
   const result = await ImagePicker.launchCameraAsync({
-    allowsEditing: true,
-    aspect,
-    quality: 0.88,
+    allowsEditing: false,
+    quality: 1,
   });
-  if (result.canceled) {
-    return null;
-  }
-  return result.assets[0]?.uri ?? null;
+  if (result.canceled) return null;
+  return acceptPickedAsset(result.assets[0]);
 }
 
 /**
- * @param {{ aspect: [number, number], title: string, message: string }} config
- * @returns {Promise<string | null>}
+ * @param {{ title: string, message: string }} config
+ * @returns {Promise<{ uri: string, mimeType: string, fileSize?: number, width?: number, height?: number } | null>}
  */
-export function pickProfileImageUri(config) {
-  const { aspect, message, title } = config;
+export function pickProfileImage(config) {
+  const { message, title } = config;
 
   if (Platform.OS === 'ios') {
     return new Promise((resolve) => {
@@ -74,11 +95,11 @@ export function pickProfileImageUri(config) {
         },
         async (buttonIndex) => {
           if (buttonIndex === 1) {
-            resolve(await pickFromLibrary(aspect));
+            resolve(await pickFromLibrary());
             return;
           }
           if (buttonIndex === 2) {
-            resolve(await pickFromCamera(aspect));
+            resolve(await pickFromCamera());
             return;
           }
           resolve(null);
@@ -91,11 +112,11 @@ export function pickProfileImageUri(config) {
     Alert.alert(title, message, [
       {
         text: 'Choose a photo',
-        onPress: () => void pickFromLibrary(aspect).then(resolve),
+        onPress: () => void pickFromLibrary().then(resolve),
       },
       {
         text: 'Take a new photo',
-        onPress: () => void pickFromCamera(aspect).then(resolve),
+        onPress: () => void pickFromCamera().then(resolve),
       },
       {
         style: 'cancel',
@@ -107,25 +128,23 @@ export function pickProfileImageUri(config) {
 }
 
 export function pickCoverPhotoUri() {
-  return pickProfileImageUri({
-    aspect: COVER_CROP_ASPECT,
-    message: `Pick something welcoming—your cover is the first impression when someone opens your link.`,
+  return pickProfileImage({
+    message:
+      'Pick something welcoming. Your cover is the first impression when someone opens your link.',
     title: 'Cover photo',
   });
 }
 
 export function pickLogoPhotoUri() {
-  return pickProfileImageUri({
-    aspect: SQUARE_CROP_ASPECT,
-    message: 'A clear, square-friendly mark works best next to your name.',
+  return pickProfileImage({
+    message: 'A clear mark works best next to your name.',
     title: 'Business logo',
   });
 }
 
 export function pickGalleryPhotoUri() {
-  return pickProfileImageUri({
-    aspect: SQUARE_CROP_ASPECT,
-    message: 'Add a strong photo of your work—it will show in your public gallery.',
+  return pickProfileImage({
+    message: 'Add a strong photo of your work. It will show in your gallery.',
     title: 'Gallery photo',
   });
 }

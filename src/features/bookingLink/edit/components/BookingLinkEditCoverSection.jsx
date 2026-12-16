@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../../components/ui';
+import { BookingImage } from '../../components/BookingImage';
 
 export function BookingLinkEditCoverSection({
   styles,
@@ -25,7 +26,12 @@ export function BookingLinkEditCoverSection({
           ]}
         >
           {coverDisplayUri ? (
-            <Image resizeMode="cover" source={{ uri: coverDisplayUri }} style={styles.coverImage} />
+            <BookingImage
+              resizeMode="cover"
+              source={coverDisplayUri}
+              style={styles.coverImage}
+              variant="cover"
+            />
           ) : (
             <View style={[styles.coverImage, styles.coverFallback]}>
               <Ionicons name="image-outline" size={38} color={colors.textMuted} />

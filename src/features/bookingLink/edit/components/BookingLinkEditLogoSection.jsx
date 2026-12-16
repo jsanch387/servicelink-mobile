@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image, Pressable, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../../components/ui';
+import { BookingImage } from '../../components/BookingImage';
 
 export function BookingLinkEditLogoSection({ styles, colors, logoDisplayUri, onLogoPhotoPress }) {
   return (
@@ -22,7 +23,12 @@ export function BookingLinkEditLogoSection({ styles, colors, logoDisplayUri, onL
           <View style={styles.logoCardRow}>
             <View style={styles.logoPreviewWrap}>
               {logoDisplayUri ? (
-                <Image source={{ uri: logoDisplayUri }} style={styles.logoPreviewImage} />
+                <BookingImage
+                  resizeMode="cover"
+                  source={logoDisplayUri}
+                  style={styles.logoPreviewImage}
+                  variant="logo"
+                />
               ) : (
                 <Ionicons name="business-outline" size={24} color={colors.textMuted} />
               )}

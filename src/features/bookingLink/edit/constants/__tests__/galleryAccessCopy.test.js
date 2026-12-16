@@ -21,8 +21,8 @@ describe('bookingLinkGalleryAccessCopy', () => {
 });
 
 describe('gallery image limits', () => {
-  it('free tier is 4 and expanded access is 8', () => {
+  it('free tier is 4 and expanded access is 15', () => {
     expect(BOOKING_LINK_GALLERY_MAX_IMAGES_FREE).toBe(4);
-    expect(BOOKING_LINK_GALLERY_MAX_IMAGES_PRO).toBe(8);
+    expect(BOOKING_LINK_GALLERY_MAX_IMAGES_PRO).toBe(15);
   });
 });

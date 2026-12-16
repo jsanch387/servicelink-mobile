@@ -216,8 +216,8 @@ export function useBookingLinkEditController({
     setSpecialtiesInput(sanitizeBusinessSpecialties(next));
   }, []);
 
-  const coverDisplayUri = localCoverUri ?? coverImageUrl ?? null;
-  const logoDisplayUri = localLogoUri ?? logoUrl ?? null;
+  const coverDisplayUri = localCoverUri?.uri ?? coverImageUrl ?? null;
+  const logoDisplayUri = localLogoUri?.uri ?? logoUrl ?? null;
 
   const triggerImageHaptic = useCallback(async () => {
     try {
@@ -228,16 +228,16 @@ export function useBookingLinkEditController({
   }, []);
 
   const onCoverPhotoPress = useCallback(async () => {
-    const uri = await pickCoverPhotoUri();
-    if (!uri) return;
-    setLocalCoverUri(uri);
+    const picked = await pickCoverPhotoUri();
+    if (!picked) return;
+    setLocalCoverUri(picked);
     await triggerImageHaptic();
   }, [triggerImageHaptic]);
 
   const onLogoPhotoPress = useCallback(async () => {
-    const uri = await pickLogoPhotoUri();
-    if (!uri) return;
-    setLocalLogoUri(uri);
+    const picked = await pickLogoPhotoUri();
+    if (!picked) return;
+    setLocalLogoUri(picked);
     await triggerImageHaptic();
   }, [triggerImageHaptic]);
 
@@ -277,14 +277,21 @@ export function useBookingLinkEditController({
       }
       return;
     }
-    const uri = await pickGalleryPhotoUri();
-    if (!uri) return;
+    const picked = await pickGalleryPhotoUri();
+    if (!picked) return;
     setLocalGalleryUris((prev) => {
       const nextCount = visiblePortfolioImages.length + prev.length;
       if (nextCount >= galleryMaxImages) return prev;
       return [
         ...prev,
-        { id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`, uri },
+        {
+          id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+          uri: picked.uri,
+          mimeType: picked.mimeType,
+          fileSize: picked.fileSize,
+          width: picked.width,
+          height: picked.height,
+        },
       ];
     });
     await triggerImageHaptic();
@@ -886,7 +893,7 @@ export function useBookingLinkEditController({
                 existingOrderedStoragePaths: visiblePortfolioImages
                   .map((img) => portfolioRowStoragePath(img, businessId))
                   .filter(Boolean),
-                newLocalUrisOrdered: localGalleryUris.map((item) => item.uri),
+                newLocalUrisOrdered: localGalleryUris,
               }
             : undefined;
 

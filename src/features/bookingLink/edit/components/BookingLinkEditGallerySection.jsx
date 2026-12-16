@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image, Linking, Pressable, View } from 'react-native';
 import { AppText, DashedBorderFrame } from '../../../../components/ui';
+import { BookingImage } from '../../components/BookingImage';
 import { getWebAccountAdminUrl } from '../../../../lib/webAppOrigin';
 import { portfolioImageKey } from '../../utils/portfolio';
 import { bookingLinkGalleryAccessCopy } from '../constants/galleryAccessCopy';
@@ -105,7 +106,12 @@ export function BookingLinkEditGallerySection({
                 key={portfolioImageKey(image)}
                 style={[styles.portfolioTileWrap, galleryTileStyle]}
               >
-                <Image source={{ uri: image.preview_url }} style={styles.portfolioTileImage} />
+                <BookingImage
+                  resizeMode="cover"
+                  source={image.preview_url}
+                  style={styles.portfolioTileImage}
+                  variant="thumb"
+                />
                 <Pressable
                   accessibilityHint="Removes this image from your gallery"
                   accessibilityLabel="Remove photo"
