@@ -10,9 +10,9 @@ Internal TestFlight-only steps are in [deploy-testflight.md](./deploy-testflight
 
 |                           |                                                                                                                                                                                                   |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Marketing version**     | **1.0.14** (`expo.version`, shown as ServiceLink v1.0.14)                                                                                                                                         |
-| **Runtime version**       | **1.0.14** (OTA updates only install on this binary)                                                                                                                                              |
-| **Previous store line**   | 1.0.13                                                                                                                                                                                            |
+| **Marketing version**     | **1.0.15** (`expo.version`, shown as ServiceLink v1.0.15)                                                                                                                                         |
+| **Runtime version**       | **1.0.15** (OTA updates only install on this binary)                                                                                                                                              |
+| **Previous store line**   | 1.0.14                                                                                                                                                                                            |
 | **iOS bundle id**         | `com.jsanchdev.servicelinkmobile`                                                                                                                                                                 |
 | **iOS build number**      | Managed on EAS (`autoIncrement`). Local seed in `Info.plist` is `50`. Next build will be **53** (51 and 52 were consumed by attempts that never queued).                                          |
 | **App Store Connect app** | [6768877250](https://appstoreconnect.apple.com/apps/6768877250)                                                                                                                                   |
@@ -24,7 +24,7 @@ Internal TestFlight-only steps are in [deploy-testflight.md](./deploy-testflight
 | **Production channel**    | `production`                                                                                                                                                                                      |
 | **Profile**               | `production` in `eas.json`                                                                                                                                                                        |
 
-This 1.0.14 cut is the job timer (iOS Live Activity and Android ongoing notification), booking details polish, and the Assistant beta row.
+This 1.0.15 cut is the booking-link image work: new photos are shrunk before upload, and the gallery, cover, and logo use the smaller display sizes. 1.0.14 stays the previous store line.
 
 **1.0.14 status (Dec 4, 2026)**
 
@@ -117,13 +117,13 @@ iOS uses App Store Connect app `6768877250` (`eas.json` → `submit.production.i
 
 ## After it is approved
 
-OTA updates for this binary must use runtime **1.0.14**:
+OTA updates for this binary must use runtime **1.0.15**:
 
 ```bash
 npm run eas:update:production -- --message "What changed"
 ```
 
-A later marketing version (1.0.15) needs a new store build. It will not receive 1.0.14 updates.
+A later marketing version needs a new store build. It will not receive 1.0.15 updates.
 
 ---
 
