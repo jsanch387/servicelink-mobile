@@ -69,6 +69,7 @@ import {
   useTapToPayConnectReadiness,
   navigateToPaymentsSetup,
   TAP_TO_PAY_SETUP_ACCESSIBILITY_HINT,
+  TAP_TO_PAY_MEMBER_NOT_READY_ACCESSIBILITY_HINT,
   TAP_TO_PAY_COLLECT_ACCESSIBILITY_HINT,
   TAP_TO_PAY_CHECKOUT_BUTTON_LABEL,
 } from '../../../tap-to-pay';
@@ -597,7 +598,9 @@ function CompleteVisitDesignBody({
                   ? 'Add a customer email or phone below to use Tap to Pay'
                   : canUseTapToPay
                     ? TAP_TO_PAY_COLLECT_ACCESSIBILITY_HINT
-                    : TAP_TO_PAY_SETUP_ACCESSIBILITY_HINT
+                    : isTeamMember
+                      ? TAP_TO_PAY_MEMBER_NOT_READY_ACCESSIBILITY_HINT
+                      : TAP_TO_PAY_SETUP_ACCESSIBILITY_HINT
               }
               disabled={tapToPayConnectLoading || tapToPayNeedsReceiptContact}
               fullWidth

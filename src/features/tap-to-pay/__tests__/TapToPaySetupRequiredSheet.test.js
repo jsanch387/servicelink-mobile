@@ -2,9 +2,9 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { renderWithProviders } from '../../home/__tests__/testUtils';
 import { TapToPaySetupRequiredSheet } from '../components/TapToPaySetupRequiredSheet';
 import {
-  TAP_TO_PAY_MEMBER_COMING_SOON_CTA,
-  TAP_TO_PAY_MEMBER_COMING_SOON_HINT,
-  TAP_TO_PAY_MEMBER_COMING_SOON_TITLE,
+  TAP_TO_PAY_MEMBER_NOT_READY_CTA,
+  TAP_TO_PAY_MEMBER_NOT_READY_HINT,
+  TAP_TO_PAY_MEMBER_NOT_READY_TITLE,
   TAP_TO_PAY_NOT_SET_UP_TITLE,
   TAP_TO_PAY_SETUP_PAYMENTS_CTA_LABEL,
 } from '../constants/tapToPayConnectCopy';
@@ -26,7 +26,7 @@ describe('TapToPaySetupRequiredSheet', () => {
     expect(onSetupPress).toHaveBeenCalledTimes(1);
   });
 
-  it('shows a coming-soon note for team members instead of payment setup', () => {
+  it('tells team members the shop owner finishes setup, without a payments button', () => {
     const onSetupPress = jest.fn();
     const onRequestClose = jest.fn();
     renderWithProviders(
@@ -38,11 +38,11 @@ describe('TapToPaySetupRequiredSheet', () => {
       />,
     );
 
-    expect(screen.getByText(TAP_TO_PAY_MEMBER_COMING_SOON_TITLE)).toBeTruthy();
-    expect(screen.getByText(TAP_TO_PAY_MEMBER_COMING_SOON_HINT)).toBeTruthy();
+    expect(screen.getByText(TAP_TO_PAY_MEMBER_NOT_READY_TITLE)).toBeTruthy();
+    expect(screen.getByText(TAP_TO_PAY_MEMBER_NOT_READY_HINT)).toBeTruthy();
     expect(screen.queryByText(TAP_TO_PAY_SETUP_PAYMENTS_CTA_LABEL)).toBeNull();
 
-    fireEvent.press(screen.getByRole('button', { name: TAP_TO_PAY_MEMBER_COMING_SOON_CTA }));
+    fireEvent.press(screen.getByRole('button', { name: TAP_TO_PAY_MEMBER_NOT_READY_CTA }));
     expect(onRequestClose).toHaveBeenCalledTimes(1);
     expect(onSetupPress).not.toHaveBeenCalled();
   });

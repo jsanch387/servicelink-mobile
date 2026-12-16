@@ -13,16 +13,23 @@ export const TAP_TO_PAY_GET_STARTED_LABEL = TAP_TO_PAY_SETUP_PAYMENTS_CTA_LABEL;
 
 export const TAP_TO_PAY_SETUP_DISMISS_LABEL = 'Not now';
 
-/** Team member — shop Tap to Pay is not available on their login yet. */
-export const TAP_TO_PAY_MEMBER_COMING_SOON_TITLE = 'Tap to Pay for team members coming soon';
+/**
+ * Team member when the shop cannot take Tap to Pay yet.
+ * They collect on the shop account once it is ready, and never open payment setup.
+ */
+export const TAP_TO_PAY_MEMBER_NOT_READY_TITLE = 'Payments not set up';
 
-export const TAP_TO_PAY_MEMBER_COMING_SOON_HINT =
-  "We're working on letting teammates collect with the shop's Tap to Pay. For now, mark the visit as paid.";
+export const TAP_TO_PAY_MEMBER_NOT_READY_HINT =
+  'The shop owner needs to finish payment setup before you can collect with Tap to Pay. Mark as paid is still available.';
 
-export const TAP_TO_PAY_MEMBER_COMING_SOON_CTA = 'Got it';
+export const TAP_TO_PAY_MEMBER_NOT_READY_CTA = 'Got it';
 
 /** Accessibility hint when Connect is not ready. */
 export const TAP_TO_PAY_SETUP_ACCESSIBILITY_HINT = 'Opens payments setup to enable Tap to Pay';
+
+/** Accessibility hint for a teammate when the shop cannot take Tap to Pay yet. */
+export const TAP_TO_PAY_MEMBER_NOT_READY_ACCESSIBILITY_HINT =
+  'Tap to Pay is waiting on the shop owner to finish payment setup';
 
 /** Accessibility hint when Connect is ready. */
 export const TAP_TO_PAY_COLLECT_ACCESSIBILITY_HINT =

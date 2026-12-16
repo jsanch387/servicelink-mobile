@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useStripeTerminal } from '@stripe/stripe-terminal-react-native';
 import { useAuth } from '../../auth';
+import { useShopAccess } from '../../shop/hooks/useShopAccess';
 import { fetchTapToPayWarmupConnectionToken } from '../api/fetchTapToPayWarmupConnectionToken';
 import {
   TAP_TO_PAY_USE_TERMINAL_SDK,
@@ -23,6 +24,7 @@ function resolveWarmupBlockReason({
   platformSupported,
   useTerminalSdk,
   accessToken,
+  isOwner,
   isConnectReady,
   terminalLocationId,
   stripeAccountId,
@@ -35,6 +37,9 @@ function resolveWarmupBlockReason({
   }
   if (!accessToken) {
     return 'no_session';
+  }
+  if (!isOwner) {
+    return 'member_uses_booking_token';
   }
   if (!isConnectReady) {
     return 'stripe_connect_not_ready';
@@ -55,6 +60,7 @@ function resolveWarmupBlockReason({
  */
 export function useTapToPayWarmup() {
   const { session } = useAuth();
+  const { isOwner } = useShopAccess();
   const accessToken = session?.access_token ?? null;
   const { isConnectReady, isLoading, merchantDisplayName, terminalLocationId, stripeAccountId } =
     useTapToPayConnectReadiness();
@@ -65,6 +71,7 @@ export function useTapToPayWarmup() {
   const prepareInFlightRef = useRef(false);
 
   const canWarm =
+    isOwner &&
     isTapToPayPlatformSupported() &&
     TAP_TO_PAY_USE_TERMINAL_SDK &&
     Boolean(accessToken) &&
@@ -173,17 +180,22 @@ export function useTapToPayWarmup() {
     }
 
     if (!canWarm) {
-      logTapToPayDebug('warmup.gated', {
-        blockReason: resolveWarmupBlockReason({
-          platformSupported: isTapToPayPlatformSupported(),
-          useTerminalSdk: TAP_TO_PAY_USE_TERMINAL_SDK,
-          accessToken,
-          isConnectReady,
-          terminalLocationId,
-          stripeAccountId,
-        }),
-        note: 'silent prepare runs after gates pass and merchant enabled flag is set',
+      const blockReason = resolveWarmupBlockReason({
+        platformSupported: isTapToPayPlatformSupported(),
+        useTerminalSdk: TAP_TO_PAY_USE_TERMINAL_SDK,
+        accessToken,
+        isOwner,
+        isConnectReady,
+        terminalLocationId,
+        stripeAccountId,
       });
+      // Teammates collect with the booking token. Skipping merchant warm-up is expected.
+      if (blockReason !== 'member_uses_booking_token') {
+        logTapToPayDebug('warmup.gated', {
+          blockReason,
+          note: 'silent prepare runs after gates pass and merchant enabled flag is set',
+        });
+      }
       return;
     }
 
@@ -193,6 +205,7 @@ export function useTapToPayWarmup() {
     canWarm,
     isConnectReady,
     isLoading,
+    isOwner,
     runSilentPrepare,
     stripeAccountId,
     terminalLocationId,
