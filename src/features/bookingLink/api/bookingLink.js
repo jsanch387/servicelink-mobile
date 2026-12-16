@@ -144,7 +144,7 @@ export async function fetchBusinessImagesForOwnerProfile(businessId) {
     .from('business_images')
     .select('*')
     .eq('business_id', businessId)
-    .order('created_at', { ascending: true });
+    .order('position', { ascending: true });
 }
 
 export async function fetchBusinessImagesForPublicProfile(businessId) {
@@ -236,7 +236,7 @@ export async function fetchCompletePublicBusinessProfileBySlug(slug) {
   };
 }
 
-export async function normalizeMobileBusinessProfile({
+export function normalizeMobileBusinessProfile({
   businessProfileRow,
   ownerProfileRow,
   servicesRows,
@@ -244,16 +244,13 @@ export async function normalizeMobileBusinessProfile({
   imagesRows,
 }) {
   const hasPro = hasProAccessFromProfile(ownerProfileRow);
-  const cacheVersion = Date.now();
-  const logoUrl = getMediaPublicUrl(businessProfileRow?.logo_path, cacheVersion);
-  const bannerUrl = getMediaPublicUrl(businessProfileRow?.banner_path, cacheVersion);
+  const logoUrl = getMediaPublicUrl(businessProfileRow?.logo_path);
+  const bannerUrl = getMediaPublicUrl(businessProfileRow?.banner_path);
 
-  const images = await Promise.all(
-    (imagesRows ?? []).map(async (row) => ({
-      ...row,
-      preview_url: getMediaPublicUrl(row?.storage_path, cacheVersion),
-    })),
-  );
+  const images = (imagesRows ?? []).map((row) => ({
+    ...row,
+    preview_url: getMediaPublicUrl(row?.storage_path),
+  }));
 
   return {
     id: String(businessProfileRow?.id ?? ''),
@@ -305,14 +302,14 @@ export function ownerHasProAccess(ownerProfileRow) {
   return hasProAccessFromProfile(ownerProfileRow);
 }
 
-function getMediaPublicUrl(storagePath, cacheVersion) {
+function getMediaPublicUrl(storagePath) {
   const raw = cleanTextOrNull(storagePath);
   if (!raw) return null;
 
   const path = normalizeStoragePath(raw, MEDIA_BUCKET_NAME);
   if (!path) return null;
   const { data } = supabase.storage.from(MEDIA_BUCKET_NAME).getPublicUrl(path);
-  return data?.publicUrl ? appendVersion(data.publicUrl, cacheVersion) : null;
+  return data?.publicUrl ?? null;
 }
 
 function normalizeStoragePath(value, bucketName) {
@@ -330,11 +327,6 @@ function normalizeStoragePath(value, bucketName) {
   }
 
   return path;
-}
-
-function appendVersion(url, version) {
-  const separator = url.includes('?') ? '&' : '?';
-  return `${url}${separator}v=${version}`;
 }
 
 function cleanTextOrNull(value) {

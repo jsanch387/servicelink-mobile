@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
-import { Image, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SkeletonBox } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
 import { phoneForSmsUri } from '../../../../utils/phone';
 import { REVIEW_STAR_COLOR } from '../../../reviews/constants';
 import { bookingLinkProfileBusinessNameStyle } from '../../../../utils/serviceCardTypography';
-import { getCoverDisplayUrl } from '../../utils/coverDisplayUrl';
+import { BookingImage } from '../../components/BookingImage';
 import { socialMediaFromDb, socialMediaPublicUrl } from '../../utils/socialMedia';
 import { resolveBookingProfileCtaVisibility } from '../utils/profileCtaVisibility';
 import { BookingLinkRequestQuoteOwnerHintSheet } from './BookingLinkRequestQuoteOwnerHintSheet';
@@ -95,11 +95,16 @@ export function BookingProfileHeader({
 }) {
   const { colors } = useTheme();
   const [quoteOwnerHintVisible, setQuoteOwnerHintVisible] = useState(false);
-  const [coverSrc, setCoverSrc] = useState(() => getCoverDisplayUrl(coverImageUrl));
+  const [coverUnavailable, setCoverUnavailable] = useState(false);
+  const [logoUnavailable, setLogoUnavailable] = useState(false);
 
   useEffect(() => {
-    setCoverSrc(getCoverDisplayUrl(coverImageUrl));
+    setCoverUnavailable(false);
   }, [coverImageUrl]);
+
+  useEffect(() => {
+    setLogoUnavailable(false);
+  }, [logoUrl]);
 
   const { showContact, showRequestQuote, showCtaRow } = useMemo(
     () =>
@@ -358,18 +363,13 @@ export function BookingProfileHeader({
         onRequestClose={() => setQuoteOwnerHintVisible(false)}
       />
       <View style={styles.heroImage}>
-        {coverSrc ? (
-          <Image
+        {coverImageUrl && !coverUnavailable ? (
+          <BookingImage
             resizeMode="cover"
-            source={{ uri: coverSrc }}
+            source={coverImageUrl}
             style={styles.heroPhoto}
-            onError={() => {
-              if (coverImageUrl && coverSrc !== coverImageUrl) {
-                setCoverSrc(coverImageUrl);
-                return;
-              }
-              setCoverSrc(null);
-            }}
+            variant="cover"
+            onUnavailable={() => setCoverUnavailable(true)}
           />
         ) : (
           <View style={[StyleSheet.absoluteFill, styles.heroPhotoFallback]}>
@@ -388,8 +388,14 @@ export function BookingProfileHeader({
         <View style={styles.logoWrap}>
           <View style={styles.logoFrame}>
             <View style={styles.logo}>
-              {logoUrl ? (
-                <Image source={{ uri: logoUrl }} style={styles.logoImage} />
+              {logoUrl && !logoUnavailable ? (
+                <BookingImage
+                  resizeMode="cover"
+                  source={logoUrl}
+                  style={styles.logoImage}
+                  variant="logo"
+                  onUnavailable={() => setLogoUnavailable(true)}
+                />
               ) : (
                 <Ionicons name="business-outline" size={30} color={colors.textMuted} />
               )}

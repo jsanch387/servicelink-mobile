@@ -56,7 +56,7 @@ Implementation: `src/features/more/utils/subscriptionPresentation.js`.
 
 | Area                    | Free (typical)    | Pro            | Primary code                                       |
 | ----------------------- | ----------------- | -------------- | -------------------------------------------------- |
-| Booking link gallery    | 4 images          | 8              | `galleryLayout.js`                                 |
+| Booking link gallery    | 4 images          | 15             | `galleryLayout.js`                                 |
 | Services                | 5 max             | No app cap     | `ServicesScreen`, `freeTierLimits.js`              |
 | Bookings                | 5 cap             | No strip       | `bookings/constants.js`, Home / Bookings           |
 | Quote requests toggle   | Locked + web link | Full           | `QuotesScreen`, `quotesAccessCopy.js`              |
