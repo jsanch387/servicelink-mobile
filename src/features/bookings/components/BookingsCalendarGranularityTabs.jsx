@@ -12,8 +12,22 @@ const SEGMENT_RADIUS = SEGMENT_HEIGHT / 2;
 const ACTIVE_FG = '#000000';
 const ACTIVE_BG = '#ffffff';
 
-/** Day · Week · Month — compact version of the translucent list/calendar toggle. */
-export function BookingsCalendarGranularityTabs({ value, onChange }) {
+/**
+ * Compact pill toggle. Calendar uses Day · Week · Month. The list uses the same control
+ * for Upcoming · Past · Canceled.
+ *
+ * @param {object} props
+ * @param {string} props.value
+ * @param {(id: string) => void} props.onChange
+ * @param {{ id: string, label: string }[]} [props.options]
+ * @param {(option: { id: string, label: string }) => string} [props.accessibilityLabelFor]
+ */
+export function BookingsCalendarGranularityTabs({
+  value,
+  onChange,
+  options = BOOKINGS_CALENDAR_GRANULARITY_OPTIONS,
+  accessibilityLabelFor = (option) => `${option.label} calendar view`,
+}) {
   const { colors, isDark } = useTheme();
 
   const styles = useMemo(
@@ -79,13 +93,13 @@ export function BookingsCalendarGranularityTabs({ value, onChange }) {
   return (
     <View accessibilityRole="tablist" style={styles.wrap}>
       <View style={styles.track}>
-        {BOOKINGS_CALENDAR_GRANULARITY_OPTIONS.map((opt) => {
+        {options.map((opt) => {
           const selected = opt.id === value;
           return (
             <View key={opt.id} style={styles.segmentSlot}>
               {selected ? <View pointerEvents="none" style={styles.selectedFill} /> : null}
               <Pressable
-                accessibilityLabel={`${opt.label} calendar view`}
+                accessibilityLabel={accessibilityLabelFor(opt)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
                 android_ripple={{ color: 'transparent' }}

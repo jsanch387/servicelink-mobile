@@ -1,6 +1,7 @@
 import { HOME_QUERY_KEY } from '../../../home/queryKeys';
 import { MAINTENANCE_QUERY_ROOT } from '../../../maintenance/queryKeys';
 import { MEMBERSHIPS_QUERY_ROOT } from '../../../subscriptions/queryKeys';
+import { requestPhoneCalendarRefresh } from '../../phone-calendar/phoneCalendarSyncScheduler';
 import { BOOKINGS_QUERY_ROOT, bookingsDetailsQueryKey } from '../../queryKeys';
 
 /**
@@ -11,6 +12,7 @@ import { BOOKINGS_QUERY_ROOT, bookingsDetailsQueryKey } from '../../queryKeys';
  * @param {string} bookingId
  */
 export function invalidateBookingCachesAfterMutation(queryClient, bookingId) {
+  requestPhoneCalendarRefresh();
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: bookingsDetailsQueryKey(bookingId) }),
     queryClient.invalidateQueries({ queryKey: BOOKINGS_QUERY_ROOT }),
