@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { SuccessMoment } from '../../../../components/ui';
 
 /**
@@ -6,14 +7,15 @@ import { SuccessMoment } from '../../../../components/ui';
  * @param {string | number} [props.replayKey]
  */
 export function AppointmentConfirmedStep({ replayKey = 'default' }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.root} testID="create-appt-confirmed">
       <SuccessMoment
-        body="It's on your calendar."
+        body={t('bookings.create.itsOnYourCalendar')}
         centered
-        iconAccessibilityLabel="Appointment confirmed"
+        iconAccessibilityLabel={t('bookings.create.appointmentConfirmed')}
         replayKey={replayKey}
-        title="Appointment confirmed"
+        title={t('bookings.create.appointmentConfirmed')}
         variant="inline"
       />
     </View>

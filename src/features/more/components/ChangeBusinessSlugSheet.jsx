@@ -126,13 +126,11 @@ export function ChangeBusinessSlugSheet({
     <BottomSheetModal
       footer={footer}
       sheetHeightPercent={92}
-      title="Change your link"
+      title={t('account.changeYourLink')}
       visible={visible}
       onRequestClose={onRequestClose}
     >
-      <AppText style={styles.helperLine}>
-        Your old URL will stop working. Choose a new one, then save.
-      </AppText>
+      <AppText style={styles.helperLine}>{t('account.oldUrlStops')}</AppText>
       <View style={styles.slugCard}>
         <View style={styles.hostRow}>
           <AppText style={styles.hostText}>{`${BOOKING_LINK_HOST}/`}</AppText>
@@ -142,7 +140,7 @@ export function ChangeBusinessSlugSheet({
             autoCapitalize="none"
             autoCorrect={false}
             maxLength={MAX_BUSINESS_SLUG_LEN}
-            placeholder="your-business-name"
+            placeholder={t('account.slugPlaceholder')}
             placeholderTextColor={colors.placeholder}
             returnKeyType="done"
             style={[inputTextStyle, styles.slugInput]}

@@ -39,6 +39,14 @@ jest.mock('expo-localization', () => ({
 
 require('./src/i18n/i18n');
 
+afterEach(async () => {
+  const { i18n } = require('./src/i18n/i18n');
+  const { APP_LANGUAGE_EN } = require('./src/i18n/constants');
+  if (i18n.language !== APP_LANGUAGE_EN) {
+    await i18n.changeLanguage(APP_LANGUAGE_EN);
+  }
+});
+
 jest.mock('./src/theme/loadAppFonts', () => ({
   useLoadAppFonts: () => [true],
 }));

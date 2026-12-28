@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -120,6 +121,7 @@ export function ReviewStep({
   taxCents = 0,
   taxRateBps = null,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [swipeTipVisible, setSwipeTipVisible] = useState(false);
 
@@ -209,19 +211,24 @@ export function ReviewStep({
 
   function confirmRemoveJob(job, index, closeSwipe) {
     if (!onRemoveJob || !job?.localId) return;
-    const name = String(job.serviceName ?? '').trim() || `Job ${index + 1}`;
-    Alert.alert('Remove from visit?', `Remove ${name} from this visit?`, [
-      {
-        text: 'Cancel',
-        style: 'cancel',
-        onPress: () => closeSwipe?.(),
-      },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: () => onRemoveJob(job.localId),
-      },
-    ]);
+    const name =
+      String(job.serviceName ?? '').trim() || t('bookings.create.jobN', { n: index + 1 });
+    Alert.alert(
+      t('bookings.create.removeFromVisitTitle'),
+      t('bookings.create.removeFromVisitBody', { name }),
+      [
+        {
+          text: t('common.cancel'),
+          style: 'cancel',
+          onPress: () => closeSwipe?.(),
+        },
+        {
+          text: t('common.remove'),
+          style: 'destructive',
+          onPress: () => onRemoveJob(job.localId),
+        },
+      ],
+    );
   }
 
   const scheduleDateDisplay = useMemo(() => {
@@ -537,7 +544,7 @@ export function ReviewStep({
     <>
       <View style={styles.reviewRoot}>
         <View style={styles.section}>
-          <AppText style={styles.sectionTitle}>Summary</AppText>
+          <AppText style={styles.sectionTitle}>{t('bookings.create.summary')}</AppText>
           <View style={styles.jobsStack}>
             {jobs.map((job, index) => {
               const addonRows = job.addonRows ?? [];
@@ -547,7 +554,9 @@ export function ReviewStep({
               return (
                 <SwipeToDeleteRow
                   key={jobKey}
-                  accessibilityLabel={`Remove ${job.serviceName || 'job'}`}
+                  accessibilityLabel={t('bookings.create.removeName', {
+                    name: job.serviceName || t('bookings.edit.job'),
+                  })}
                   enabled={Boolean(canRemoveJobs && job.localId)}
                   onDeletePress={({ close }) => confirmRemoveJob(job, index, close)}
                 >
@@ -613,7 +622,7 @@ export function ReviewStep({
                     <View style={styles.breakdownRow}>
                       <View style={styles.breakdownLabelCol}>
                         <AppText numberOfLines={1} style={styles.breakdownLabel}>
-                          Job price
+                          {t('bookings.create.jobPrice')}
                         </AppText>
                       </View>
                       <View style={styles.breakdownValueCol}>
@@ -637,7 +646,9 @@ export function ReviewStep({
                   </>
                 ) : null}
                 <View style={styles.totalRow}>
-                  <AppText style={styles.totalLabel}>{multiJob ? 'Visit total' : 'Total'}</AppText>
+                  <AppText style={styles.totalLabel}>
+                    {multiJob ? t('bookings.create.visitTotal') : t('bookings.total')}
+                  </AppText>
                   <AppText style={styles.totalValue}>
                     {showTaxLine
                       ? formatUsdFromCents(priceAfterDiscountCents + taxCents, { forceCents: true })
@@ -646,7 +657,9 @@ export function ReviewStep({
                 </View>
                 {isMembershipVisit ? (
                   <View style={styles.membershipTotalHintRow}>
-                    <AppText style={styles.membershipTotalHint}>Subscription appointment</AppText>
+                    <AppText style={styles.membershipTotalHint}>
+                      {t('bookings.subscriptionAppointment')}
+                    </AppText>
                     <MembershipMark />
                   </View>
                 ) : null}
@@ -681,7 +694,9 @@ export function ReviewStep({
                     ) : null}
                   </View>
                   <AppText numberOfLines={1} style={styles.saleOptInLabel}>
-                    {`Apply ${availableSaleDiscount.discountLabel || availableSaleDiscount.lineLabel}`}
+                    {t('bookings.create.applySale', {
+                      label: availableSaleDiscount.discountLabel || availableSaleDiscount.lineLabel,
+                    })}
                   </AppText>
                 </Pressable>
               ) : null}
@@ -694,12 +709,12 @@ export function ReviewStep({
         */}
 
         {showScheduleSection ? (
-          <DetailsSectionCard bodyPadding="roomy" title="Schedule">
+          <DetailsSectionCard bodyPadding="roomy" title={t('bookings.create.schedule')}>
             <View style={styles.scheduleFieldsStack}>
               {scheduleDateDisplay ? (
                 <DetailIconFieldRow
                   icon="calendar-outline"
-                  label="Date"
+                  label={t('bookings.create.date')}
                   labelUppercase={false}
                   value={scheduleDateDisplay}
                 />
@@ -707,14 +722,14 @@ export function ReviewStep({
               {scheduleTimeDisplay ? (
                 <DetailIconFieldRow
                   icon="time-outline"
-                  label="Time"
+                  label={t('bookings.create.time')}
                   labelUppercase={false}
                   value={scheduleTimeDisplay}
                 />
               ) : null}
               <DetailIconFieldRow
                 icon="hourglass-outline"
-                label="Duration"
+                label={t('bookings.create.duration')}
                 labelUppercase={false}
                 value={durationDisplay}
               />
@@ -723,11 +738,16 @@ export function ReviewStep({
         ) : null}
 
         {showCustomerSection ? (
-          <InfoSection bodyPadding="roomy" rowGap={14} rows={customerRows} title="Customer" />
+          <InfoSection
+            bodyPadding="roomy"
+            rowGap={14}
+            rows={customerRows}
+            title={t('common.customer')}
+          />
         ) : null}
 
         {showAddressSection ? (
-          <DetailsSectionCard bodyPadding="roomy" title="Service address">
+          <DetailsSectionCard bodyPadding="roomy" title={t('bookings.create.serviceAddress')}>
             <View style={styles.addressRow}>
               <View style={styles.activityIconWrap}>
                 <Ionicons color={colors.accentMuted} name="location-outline" size={21} />
@@ -740,7 +760,7 @@ export function ReviewStep({
         ) : null}
 
         {!multiJob && fallbackVehicleLine ? (
-          <DetailsSectionCard bodyPadding="roomy" title="Vehicle">
+          <DetailsSectionCard bodyPadding="roomy" title={t('bookings.create.vehicle')}>
             <View style={styles.vehicleRow}>
               <View style={styles.activityIconWrap}>
                 <Ionicons color={colors.accentMuted} name="car-sport" size={21} />
@@ -752,7 +772,7 @@ export function ReviewStep({
           </DetailsSectionCard>
         ) : null}
 
-        <DetailsSectionCard bodyPadding="roomy" title="Notes">
+        <DetailsSectionCard bodyPadding="roomy" title={t('bookings.create.notes')}>
           <View style={styles.notesStack}>
             <AppText
               style={[
@@ -760,7 +780,7 @@ export function ReviewStep({
                 !notesTrimmed && { color: colors.textMuted, fontStyle: 'italic' },
               ]}
             >
-              {notesTrimmed || 'None'}
+              {notesTrimmed || t('bookings.create.none')}
             </AppText>
           </View>
         </DetailsSectionCard>

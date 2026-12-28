@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -59,6 +60,7 @@ export const OnboardingServicesStep = forwardRef(function OnboardingServicesStep
   { services, onServicesChange, suggestedName = '' },
   ref,
 ) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [name, setName] = useState(() => String(suggestedName ?? '').trim());
   const [price, setPrice] = useState('');
@@ -177,16 +179,16 @@ export const OnboardingServicesStep = forwardRef(function OnboardingServicesStep
             <SurfaceTextField
               autoCapitalize="words"
               containerStyle={styles.flush}
-              label="Service name"
+              label={t('onboarding.serviceName')}
               maxLength={MAX_ONBOARDING_SERVICE_NAME_LENGTH}
-              placeholder="e.g. Full detail"
+              placeholder={t('onboarding.serviceNamePlaceholder')}
               value={name}
               onChangeText={setName}
             />
             <SurfaceTextField
               containerStyle={styles.flush}
               keyboardType="decimal-pad"
-              label="Price"
+              label={t('onboarding.price')}
               maxLength={MAX_ONBOARDING_SERVICE_PRICE_INPUT_LENGTH + 1}
               placeholder="$0"
               value={price ? `$${price}` : ''}
@@ -195,8 +197,8 @@ export const OnboardingServicesStep = forwardRef(function OnboardingServicesStep
             <DurationSelectField
               compact
               containerStyle={styles.flush}
-              label="Duration"
-              placeholder="How long does it take?"
+              label={t('onboarding.duration')}
+              placeholder={t('onboarding.howLong')}
               value={durationHHmm}
               onValueChange={setDurationHHmm}
             />
@@ -204,7 +206,9 @@ export const OnboardingServicesStep = forwardRef(function OnboardingServicesStep
         </SurfaceCard>
       ) : (
         <SurfaceCard style={styles.listCard}>
-          <AppText style={styles.listTitle}>Your services ({services.length})</AppText>
+          <AppText style={styles.listTitle}>
+            {t('onboarding.yourServices', { count: services.length })}
+          </AppText>
           {services.map((s, index) => (
             <View key={s.id} style={[styles.row, index === services.length - 1 && styles.rowLast]}>
               <View style={styles.rowMain}>
@@ -214,7 +218,7 @@ export const OnboardingServicesStep = forwardRef(function OnboardingServicesStep
                 <AppText style={styles.rowMeta}>{formatRowMeta(s)}</AppText>
               </View>
               <Pressable
-                accessibilityLabel="Remove service"
+                accessibilityLabel={t('onboarding.removeService')}
                 accessibilityRole="button"
                 style={styles.delHit}
                 onPress={() => handleRemove(s.id)}

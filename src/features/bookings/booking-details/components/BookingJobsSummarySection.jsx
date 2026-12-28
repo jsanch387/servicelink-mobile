@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Divider, MembershipMark, SurfaceCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -45,13 +46,14 @@ export function BookingJobsSummarySection({
   payment = null,
   sharedVehicle = '',
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const list = Array.isArray(jobs) ? jobs : [];
   const footer = bookingPaymentFooter(payment);
   const collected = formattedPrice?.collected ?? [];
   const showSubtotal = Boolean(formattedPrice?.showSubtotal);
   const hasDeposit = collected.length > 0;
-  const amountLabel = hasDeposit ? 'Balance' : 'Total';
+  const amountLabel = hasDeposit ? t('bookings.balance') : t('bookings.total');
   const amountValue = formattedPrice?.balance || formattedPrice?.total || '—';
   const sharedVehicleLine = String(sharedVehicle ?? '').trim();
 
@@ -275,7 +277,9 @@ export function BookingJobsSummarySection({
                   <View
                     accessibilityLabel={
                       isMembershipVisit
-                        ? `${job.serviceName || 'Service'}, subscription visit`
+                        ? t('bookings.subscriptionVisit', {
+                            name: job.serviceName || t('common.service'),
+                          })
                         : undefined
                     }
                     style={styles.serviceNameRow}

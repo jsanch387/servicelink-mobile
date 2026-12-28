@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { AppText } from '../../../../components/ui';
@@ -19,13 +20,10 @@ const ACTION_WIDTH = 88;
  *   accessibilityLabel?: string;
  * }} props
  */
-export function SwipeToDeleteRow({
-  enabled = true,
-  onDeletePress,
-  children,
-  accessibilityLabel = 'Remove',
-}) {
+export function SwipeToDeleteRow({ enabled = true, onDeletePress, children, accessibilityLabel }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const removeLabel = accessibilityLabel ?? t('common.remove');
   const removeColor = colors.danger ?? '#f87171';
   const [rowHeight, setRowHeight] = useState(0);
   const swipeableRef = useRef(null);
@@ -49,7 +47,7 @@ export function SwipeToDeleteRow({
   const renderRightActions = useCallback(
     () => (
       <View
-        accessibilityLabel={accessibilityLabel}
+        accessibilityLabel={removeLabel}
         accessibilityRole="button"
         style={[
           styles.actionSlot,
@@ -57,10 +55,10 @@ export function SwipeToDeleteRow({
         ]}
       >
         <Ionicons color={removeColor} name="trash-outline" size={22} />
-        <AppText style={[styles.removeLabel, { color: removeColor }]}>Remove</AppText>
+        <AppText style={[styles.removeLabel, { color: removeColor }]}>{t('common.remove')}</AppText>
       </View>
     ),
-    [accessibilityLabel, removeColor, rowHeight],
+    [removeLabel, removeColor, rowHeight, t],
   );
 
   if (!enabled) {

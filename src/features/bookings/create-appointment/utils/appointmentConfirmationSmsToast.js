@@ -1,19 +1,17 @@
+import { i18n } from '../../../../i18n';
 import { isValidEmailFormat } from '../../../../utils/email';
 import { CUSTOMER_SMS_TOASTS_ENABLED } from '../../../sms/constants/customerSmsHold';
 import { SMS_SKIP_REASON_NOT_ELIGIBLE } from '../../../sms/constants/smsMessageTypes';
 import { bookingCustomerPhoneDigits } from './ownerBookingFieldFormats';
 
-const CUSTOMER_NOTIFIED_TOAST = 'Your customer was notified';
-
-/** Only reachable when SMS was the customer's one channel — no email to fall back on. */
-const SMS_SKIP_TOAST = {
-  no_phone: 'Couldn’t notify your customer — no phone on file.',
-  invalid_number: 'Couldn’t notify your customer — invalid phone number.',
-  not_configured: 'Appointment saved. Texting isn’t set up yet.',
-  sms_opt_out: 'Couldn’t notify your customer — they opted out of texts.',
-  carrier_opt_out: 'Couldn’t notify your customer — they opted out of texts (STOP).',
-  error: 'Couldn’t notify your customer.',
-  duplicate: 'Your customer was already notified.',
+const SMS_SKIP_TOAST_KEYS = {
+  no_phone: 'bookings.create.couldNotNotifyNoPhone',
+  invalid_number: 'bookings.create.couldNotNotifyInvalidPhone',
+  not_configured: 'bookings.create.savedSmsNotSetup',
+  sms_opt_out: 'bookings.create.couldNotNotifyOptOut',
+  carrier_opt_out: 'bookings.create.couldNotNotifyStop',
+  error: 'bookings.create.couldNotNotify',
+  duplicate: 'bookings.create.alreadyNotified',
 };
 
 /**
@@ -29,10 +27,8 @@ function hasCustomerEmail(email) {
  * @returns {string}
  */
 function smsSkipToastMessage(reason) {
-  if (reason && SMS_SKIP_TOAST[reason]) {
-    return SMS_SKIP_TOAST[reason];
-  }
-  return SMS_SKIP_TOAST.error;
+  const key = (reason && SMS_SKIP_TOAST_KEYS[reason]) || SMS_SKIP_TOAST_KEYS.error;
+  return i18n.t(key);
 }
 
 /**
@@ -70,7 +66,7 @@ export function showAppointmentConfirmationSmsToast(
   // An email on file is the server's baseline confirmation, so the customer hears
   // from us whatever happens with SMS.
   if (hasEmail) {
-    toast.success(CUSTOMER_NOTIFIED_TOAST);
+    toast.success(i18n.t('bookings.create.customerNotified'));
     return;
   }
 
@@ -84,7 +80,7 @@ export function showAppointmentConfirmationSmsToast(
   }
 
   if (serverSms.sent === true) {
-    toast.success(CUSTOMER_NOTIFIED_TOAST);
+    toast.success(i18n.t('bookings.create.customerNotified'));
     return;
   }
 

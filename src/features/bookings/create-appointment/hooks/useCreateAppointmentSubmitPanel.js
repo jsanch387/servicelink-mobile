@@ -1,8 +1,9 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback, useState } from 'react';
+import { i18n } from '../../../../i18n';
 import { isValidEmailFormat } from '../../../../utils/email';
 import { safeUserFacingMessage } from '../../../../utils/safeUserFacingMessage';
-import { CREATE_APPOINTMENT_STEP, CREATE_APPOINTMENT_SUBMIT_ERROR_FALLBACK } from '../constants';
+import { CREATE_APPOINTMENT_STEP } from '../constants';
 
 /**
  * Review-step submit panel: loading state, error outcome, and error haptic.
@@ -40,7 +41,7 @@ export function useCreateAppointmentSubmitPanel({
   const handleMutationError = useCallback((error) => {
     void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
     setSubmitError(
-      safeUserFacingMessage(error, { fallback: CREATE_APPOINTMENT_SUBMIT_ERROR_FALLBACK }),
+      safeUserFacingMessage(error, { fallback: i18n.t('bookings.create.submitError') }),
     );
   }, []);
 

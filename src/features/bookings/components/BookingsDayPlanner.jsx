@@ -1,7 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText, Button, InlineCardError, PeriodNav, SurfaceCard } from '../../../components/ui';
+import { appDateLocale } from '../../../i18n';
 import { useTheme } from '../../../theme';
 import { localYyyyMmDd } from '../../home/utils/bookingStart';
 import { BOOKINGS_LIST_SCREEN_PADDING } from '../constants';
@@ -58,6 +60,7 @@ export function BookingsDayPlanner({
   showNowLine = true,
   onBookingPress,
 }) {
+  const { t, i18n } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const todayStr = useMemo(() => localYyyyMmDd(), []);
@@ -66,13 +69,13 @@ export function BookingsDayPlanner({
 
   const title = useMemo(
     () =>
-      plannerDate.toLocaleDateString(undefined, {
+      plannerDate.toLocaleDateString(appDateLocale(i18n.language), {
         weekday: 'long',
         month: 'short',
         day: 'numeric',
         year: 'numeric',
       }),
-    [plannerDate],
+    [i18n.language, plannerDate],
   );
 
   const layout = useMemo(() => layoutPlannerDay(bookings), [bookings]);
@@ -333,7 +336,7 @@ export function BookingsDayPlanner({
   if (!hasBusiness && !isLoading) {
     return (
       <View style={[styles.root, styles.scrollContentEmpty]}>
-        <BookingsEmptyState iconName="business-outline" title="No business profile" />
+        <BookingsEmptyState iconName="business-outline" title={t('bookings.noBusinessProfile')} />
       </View>
     );
   }
@@ -356,8 +359,8 @@ export function BookingsDayPlanner({
     >
       <PeriodNav
         label={title}
-        nextLabel="Next day"
-        previousLabel="Previous day"
+        nextLabel={t('bookings.nextDay')}
+        previousLabel={t('bookings.previousDay')}
         style={styles.periodNav}
         onNext={() => onShiftDay(1)}
         onPrevious={() => onShiftDay(-1)}
@@ -381,11 +384,11 @@ export function BookingsDayPlanner({
       {businessError || dayError ? (
         <View style={styles.errorRetryWrap}>
           <Button
-            accessibilityHint="Attempts to load the planner again"
-            accessibilityLabel="Try again"
+            accessibilityHint={t('bookings.attemptsLoadPlanner')}
+            accessibilityLabel={t('common.tryAgain')}
             fullWidth
             loading={retryLoading}
-            title="Try again"
+            title={t('common.tryAgain')}
             variant="secondary"
             onPress={() => onRetryRefetch?.()}
           />
@@ -397,7 +400,7 @@ export function BookingsDayPlanner({
           <BookingsDayPlannerSkeleton />
         </View>
       ) : showEmptyDay ? (
-        <BookingsEmptyState compact title="Nothing scheduled" />
+        <BookingsEmptyState compact title={t('bookings.nothingScheduled')} />
       ) : showTimeline ? (
         <View style={styles.timelineRow}>
           <View style={styles.timeGutter}>
@@ -508,7 +511,7 @@ export function BookingsDayPlanner({
               return (
                 <Pressable
                   key={b.booking.id}
-                  accessibilityHint={onBookingPress ? 'Opens booking details' : undefined}
+                  accessibilityHint={onBookingPress ? t('bookings.opensBookingDetails') : undefined}
                   accessibilityLabel={a11yLabel}
                   accessibilityRole="button"
                   disabled={!onBookingPress}

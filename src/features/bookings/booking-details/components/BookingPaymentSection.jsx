@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -25,6 +26,7 @@ function splitPrice(detail) {
  * @param {object} props.payment — output of {@link buildBookingPaymentSection}
  */
 export function BookingPaymentSection({ payment }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -85,7 +87,7 @@ export function BookingPaymentSection({ payment }) {
   const price = splitPrice(payment.detail);
 
   return (
-    <DetailsSectionCard title="Payment">
+    <DetailsSectionCard title={t('bookings.create.payment')}>
       <View accessibilityLabel={payment.accessibilityLabel || status} style={styles.row}>
         <View style={styles.labelCol}>
           <AppText numberOfLines={1} style={styles.label}>

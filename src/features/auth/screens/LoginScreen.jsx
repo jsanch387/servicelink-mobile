@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -22,16 +23,11 @@ import { useTheme } from '../../../theme';
 import { useAuth } from '..';
 import { AuthBrandLogo } from '../components/AuthBrandLogo';
 import { getAuthFormSharedStyles } from '../authFormStyles';
-import {
-  LOGIN_SCREEN_APP_REVIEW_NOTE,
-  LOGIN_SCREEN_NO_ACCOUNT_NOTE,
-  LOGIN_SCREEN_SUBTITLE,
-  LOGIN_SCREEN_TITLE,
-} from '../constants/existingAccountOnlyCopy';
 import { isAppReviewLoginEmail } from '../utils/appReviewLogin';
 
 export function LoginScreen() {
   const navigation = useNavigation();
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { sendLoginCode, signInWithPassword, signInWithGoogle, signInWithApple } = useAuth();
   const [email, setEmail] = useState('');
@@ -114,12 +110,12 @@ export function LoginScreen() {
     Keyboard.dismiss();
     clearFormErrors();
     if (!trimmedEmail) {
-      setFormError('Enter your email.');
+      setFormError(t('auth.enterEmail'));
       return;
     }
     if (useAppReviewPasswordLogin) {
       if (!password) {
-        setFormError('Enter your password.');
+        setFormError(t('auth.enterPassword'));
         return;
       }
       setSubmitting(true);
@@ -202,7 +198,7 @@ export function LoginScreen() {
                       accessibilityRole="header"
                       style={[styles.title, styles.authHeadingTitle, styles.welcomeTitle]}
                     >
-                      {LOGIN_SCREEN_TITLE}
+                      {t('auth.welcome')}
                     </AppText>
                     <AppText
                       style={[
@@ -212,7 +208,7 @@ export function LoginScreen() {
                         styles.welcomeSubtitle,
                       ]}
                     >
-                      {LOGIN_SCREEN_SUBTITLE}
+                      {t('auth.loginSubtitle')}
                     </AppText>
                   </View>
                 </View>
@@ -227,7 +223,7 @@ export function LoginScreen() {
                       errorHint={useAppReviewPasswordLogin ? undefined : formErrorHint || undefined}
                       errorText={useAppReviewPasswordLogin ? undefined : formError || undefined}
                       keyboardType="email-address"
-                      label="Email"
+                      label={t('common.email')}
                       onChangeText={(v) => {
                         setEmail(v);
                         if (formError) {
@@ -252,7 +248,7 @@ export function LoginScreen() {
                     />
                     {useAppReviewPasswordLogin ? (
                       <AppText accessibilityRole="text" style={styles.appReviewNote}>
-                        {LOGIN_SCREEN_APP_REVIEW_NOTE}
+                        {t('auth.appReviewNote')}
                       </AppText>
                     ) : null}
                     {useAppReviewPasswordLogin ? (
@@ -262,7 +258,7 @@ export function LoginScreen() {
                         autoCorrect={false}
                         blurOnSubmit
                         errorText={formError || undefined}
-                        label="Password"
+                        label={t('common.password')}
                         onChangeText={(v) => {
                           setPassword(v);
                           if (formError) {
@@ -270,7 +266,7 @@ export function LoginScreen() {
                           }
                         }}
                         onSubmitEditing={() => void handleSendCode()}
-                        placeholder="Your password"
+                        placeholder={t('auth.passwordPlaceholder')}
                         ref={passwordFieldRef}
                         returnKeyType="go"
                         showPasswordToggle
@@ -280,18 +276,20 @@ export function LoginScreen() {
                       />
                     ) : null}
                     <Button
-                      accessibilityLabel={useAppReviewPasswordLogin ? 'Sign in' : 'Send login code'}
+                      accessibilityLabel={
+                        useAppReviewPasswordLogin ? t('auth.signIn') : t('auth.sendLoginCode')
+                      }
                       disabled={socialDisabled}
                       fullWidth
                       loading={submitting}
                       onPress={handleSendCode}
                       testID="login-submit"
-                      title={useAppReviewPasswordLogin ? 'Sign in' : 'Send login code'}
+                      title={useAppReviewPasswordLogin ? t('auth.signIn') : t('auth.sendLoginCode')}
                     />
 
                     <View style={styles.divider}>
                       <View style={[styles.dividerLine, styles.dividerLineFill]} />
-                      <AppText style={styles.dividerText}>or</AppText>
+                      <AppText style={styles.dividerText}>{t('common.or')}</AppText>
                       <View style={[styles.dividerLine, styles.dividerLineFill]} />
                     </View>
 
@@ -324,7 +322,7 @@ export function LoginScreen() {
                 </View>
 
                 <AppText accessibilityRole="text" style={styles.noAccountNote}>
-                  {LOGIN_SCREEN_NO_ACCOUNT_NOTE}
+                  {t('auth.noAccountNote')}
                 </AppText>
               </View>
             </Pressable>

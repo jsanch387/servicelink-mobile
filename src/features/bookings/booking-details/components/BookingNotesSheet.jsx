@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -33,6 +34,7 @@ export function BookingNotesSheet({
   onRequestClose,
   onSave,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const stored = String(notes ?? '').trim();
   const [draft, setDraft] = useState(stored);
@@ -99,7 +101,7 @@ export function BookingNotesSheet({
           <Button
             disabled={saving}
             fullWidth
-            title="Cancel"
+            title={t('common.cancel')}
             variant="secondary"
             onPress={cancelEdit}
           />
@@ -109,7 +111,7 @@ export function BookingNotesSheet({
             disabled={saving || unchanged}
             fullWidth
             loading={saving}
-            title="Save"
+            title={t('common.save')}
             onPress={save}
           />
         </View>
@@ -119,12 +121,17 @@ export function BookingNotesSheet({
         disabled={saving || unchanged}
         fullWidth
         loading={saving}
-        title="Save"
+        title={t('common.save')}
         onPress={save}
       />
     )
   ) : (
-    <Button fullWidth title="Edit" variant="secondary" onPress={() => setEditing(true)} />
+    <Button
+      fullWidth
+      title={t('common.edit')}
+      variant="secondary"
+      onPress={() => setEditing(true)}
+    />
   );
 
   return (
@@ -133,7 +140,7 @@ export function BookingNotesSheet({
       footer={footer ? <View style={styles.footer}>{footer}</View> : null}
       showCloseButton={!saving}
       stickyFooter
-      title="Notes"
+      title={t('bookings.create.notes')}
       visible={visible}
       onRequestClose={saving ? () => {} : onRequestClose}
     >
@@ -149,14 +156,14 @@ export function BookingNotesSheet({
           compact
           maxLength={BOOKING_NOTES_MAX_LENGTH}
           multiline
-          placeholder="Add notes for this visit."
+          placeholder={t('bookings.addNotesForVisit')}
           style={styles.input}
           value={draft}
           onChangeText={setDraft}
         />
       ) : (
         <AppText selectable style={styles.body}>
-          {stored || 'No notes for this visit.'}
+          {stored || t('bookings.noNotesForVisit')}
         </AppText>
       )}
     </BottomSheetModal>

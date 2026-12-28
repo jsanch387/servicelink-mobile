@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -14,6 +15,7 @@ const ACTIVE_BG = '#ffffff';
 
 /** Day · Week · Month — compact version of the translucent list/calendar toggle. */
 export function BookingsCalendarGranularityTabs({ value, onChange }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const styles = useMemo(
@@ -81,11 +83,12 @@ export function BookingsCalendarGranularityTabs({ value, onChange }) {
       <View style={styles.track}>
         {BOOKINGS_CALENDAR_GRANULARITY_OPTIONS.map((opt) => {
           const selected = opt.id === value;
+          const label = t(opt.labelKey);
           return (
             <View key={opt.id} style={styles.segmentSlot}>
               {selected ? <View pointerEvents="none" style={styles.selectedFill} /> : null}
               <Pressable
-                accessibilityLabel={`${opt.label} calendar view`}
+                accessibilityLabel={t('bookings.calendarA11y', { label })}
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
                 android_ripple={{ color: 'transparent' }}
@@ -94,7 +97,7 @@ export function BookingsCalendarGranularityTabs({ value, onChange }) {
                 {({ pressed }) => (
                   <View style={[styles.segment, pressed && { opacity: 0.88 }]}>
                     <AppText numberOfLines={1} style={[styles.label, selected && styles.labelOn]}>
-                      {opt.label}
+                      {label}
                     </AppText>
                   </View>
                 )}

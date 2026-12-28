@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -17,6 +18,7 @@ import { fireLightImpactHaptic } from '../../../utils/feedbackHaptics';
  */
 export function SkipWorkNotifyConfirmModal({ visible, onRequestClose, onConfirmSkip }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   const styles = useMemo(
     () =>
@@ -74,9 +76,9 @@ export function SkipWorkNotifyConfirmModal({ visible, onRequestClose, onConfirmS
           <View style={styles.row}>
             <View style={styles.rowGrow}>
               <Button
-                accessibilityLabel="Cancel"
+                accessibilityLabel={t('common.cancel')}
                 fullWidth
-                title="Cancel"
+                title={t('common.cancel')}
                 variant="secondary"
                 onPress={onRequestClose}
               />
@@ -84,9 +86,9 @@ export function SkipWorkNotifyConfirmModal({ visible, onRequestClose, onConfirmS
             <View style={styles.rowGrow}>
               <Button
                 accessibilityHint="Continues without texting the customer"
-                accessibilityLabel="Continue"
+                accessibilityLabel={t('common.continue')}
                 fullWidth
-                title="Continue"
+                title={t('common.continue')}
                 variant="primary"
                 onPress={() => {
                   fireLightImpactHaptic();
@@ -99,7 +101,7 @@ export function SkipWorkNotifyConfirmModal({ visible, onRequestClose, onConfirmS
       }
       showCloseButton
       showHeaderDivider
-      title="Skip texting?"
+      title={t('home.skipTextingTitle')}
       visible={visible}
       onRequestClose={onRequestClose}
     >
@@ -113,7 +115,7 @@ export function SkipWorkNotifyConfirmModal({ visible, onRequestClose, onConfirmS
             size={28}
           />
         </View>
-        <AppText style={styles.body}>Continue without telling your customer you’re done.</AppText>
+        <AppText style={styles.body}>{t('home.skipTextingDoneBody')}</AppText>
       </View>
     </BottomSheetModal>
   );

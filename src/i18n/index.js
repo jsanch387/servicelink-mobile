@@ -11,3 +11,4 @@ export { i18n } from './i18n';
 export { loadStoredAppLanguage, saveAppLanguage } from './languageStorage';
 export { isAppLanguage, languageFromDeviceLocales, resolveAppLanguage } from './resolveAppLanguage';
 export { useAppLanguage } from './useAppLanguage';
+export { appDateLocale } from './appDateLocale';

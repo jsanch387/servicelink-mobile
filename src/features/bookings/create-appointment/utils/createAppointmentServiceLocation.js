@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import {
   BOOKING_SERVICE_TYPE_BOTH,
   BOOKING_SERVICE_TYPE_MOBILE,
@@ -10,13 +11,25 @@ export const CREATE_APPOINTMENT_LOCATION_SHOP = BOOKING_SERVICE_TYPE_SHOP;
 export const CREATE_APPOINTMENT_LOCATION_OPTIONS = [
   {
     key: CREATE_APPOINTMENT_LOCATION_MOBILE,
-    title: 'Mobile service',
-    subtitle: 'You go to the customer.',
+    titleKey: 'bookings.create.mobileService',
+    subtitleKey: 'bookings.create.mobileServiceBody',
+    get title() {
+      return i18n.t('bookings.create.mobileService');
+    },
+    get subtitle() {
+      return i18n.t('bookings.create.mobileServiceBody');
+    },
   },
   {
     key: CREATE_APPOINTMENT_LOCATION_SHOP,
-    title: 'At your shop',
-    subtitle: 'The customer comes to you.',
+    titleKey: 'bookings.create.atYourShop',
+    subtitleKey: 'bookings.create.atYourShopBody',
+    get title() {
+      return i18n.t('bookings.create.atYourShop');
+    },
+    get subtitle() {
+      return i18n.t('bookings.create.atYourShopBody');
+    },
   },
 ];
 
@@ -78,16 +91,16 @@ export function isCreateAppointmentAddressStepSkipped(appointmentLocationType) {
 /** @param {'mobile' | 'shop' | null | undefined} appointmentLocationType */
 export function getCreateAppointmentAddressStepCopy(appointmentLocationType) {
   return {
-    title: 'Service address',
-    subtitle: 'Where will you perform this mobile service?',
+    title: i18n.t('bookings.create.serviceAddress'),
+    subtitle: i18n.t('bookings.create.serviceAddressBody'),
   };
 }
 
 /** @param {'mobile' | 'shop' | null | undefined} appointmentLocationType */
 export function getCreateAppointmentReviewAddressTitle(appointmentLocationType) {
   return appointmentLocationType === CREATE_APPOINTMENT_LOCATION_SHOP
-    ? 'Shop address'
-    : 'Service address';
+    ? i18n.t('bookings.create.shopAddress')
+    : i18n.t('bookings.create.serviceAddress');
 }
 
 /**

@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import {
   assertStripeCheckoutOriginAllowed,
   resolveStripeMobileCheckoutOrigin,
@@ -72,7 +73,7 @@ export async function completeOnboardingV2(accessToken, options = {}) {
     return {
       error: new Error('Not signed in'),
       httpStatus: 0,
-      userMessage: 'Please sign in again to continue.',
+      userMessage: i18n.t('onboarding.pleaseSignInAgain'),
     };
   }
   try {

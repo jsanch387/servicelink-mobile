@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /**
  * Day planner + list UI: map raw booking status to a stable visual kind.
  *
@@ -28,12 +30,12 @@ export function getBookingStatusVisualKind(status) {
 export function getBookingStatusLabel(status) {
   switch (getBookingStatusVisualKind(status)) {
     case 'cancelled':
-      return 'Canceled';
+      return i18n.t('bookings.statusCanceled');
     case 'completed':
-      return 'Completed';
+      return i18n.t('bookings.statusCompleted');
     case 'requested':
-      return 'Requested';
+      return i18n.t('bookings.statusRequested');
     default:
-      return 'Upcoming';
+      return i18n.t('bookings.statusUpcoming');
   }
 }

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { i18n } from '../../../../i18n';
 import { safeUserFacingMessage } from '../../../../utils/safeUserFacingMessage';
 import { updateBookingNotes } from '../api/updateBookingNotes';
 import { invalidateBookingCachesAfterMutation } from '../utils/invalidateBookingCachesAfterMutation';
@@ -17,7 +18,7 @@ export function useUpdateBookingNotes(bookingId, businessId) {
     mutationFn: async (notes) => {
       const result = await updateBookingNotes(id, notes, scopedBusinessId || undefined);
       if (!result.ok) {
-        throw result.error ?? new Error('Could not save notes.');
+        throw result.error ?? new Error(i18n.t('bookings.couldNotSaveNotes'));
       }
       return result;
     },
@@ -31,7 +32,7 @@ export function useUpdateBookingNotes(bookingId, businessId) {
     saveNotes: mutation.mutateAsync,
     isSaving: mutation.isPending,
     saveError: mutation.isError
-      ? safeUserFacingMessage(mutation.error, { fallback: 'Could not save notes.' })
+      ? safeUserFacingMessage(mutation.error, { fallback: i18n.t('bookings.couldNotSaveNotes') })
       : null,
     resetSaveError: mutation.reset,
   };

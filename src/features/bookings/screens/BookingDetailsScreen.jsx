@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
@@ -42,6 +43,7 @@ import { useCustomerSmsAccess } from '../../sms/hooks/useCustomerSmsAccess';
 import { useMembershipVisitForBooking } from '../../subscriptions/hooks/useMembershipVisitForBooking';
 
 export function BookingDetailsScreen({ route }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const { user } = useAuth();
@@ -77,12 +79,12 @@ export function BookingDetailsScreen({ route }) {
     if (!payment?.visible || !membershipVisit.isMembershipVisit) return payment;
     return {
       ...payment,
-      status: 'Subscription appointment',
+      status: t('bookings.subscriptionAppointment'),
       detail: null,
       showMembershipMark: true,
-      accessibilityLabel: 'Subscription appointment. No payment due for this visit.',
+      accessibilityLabel: t('bookings.subscriptionNoPayment'),
     };
-  }, [details.payment, membershipVisit.isMembershipVisit]);
+  }, [details.payment, membershipVisit.isMembershipVisit, t]);
   const markCompleteFlow = useMarkBookingCompleteFlow(bookingId, {
     booking: detailsQuery.booking
       ? {
@@ -171,9 +173,9 @@ export function BookingDetailsScreen({ route }) {
       return;
     }
     void openMapsToAddress(details.location.address, {
-      noAddressMessage: 'Add an address on this booking to get directions.',
+      noAddressMessage: t('bookings.addAddressForDirections'),
     });
-  }, [details.location.address, details.location.hasAddress]);
+  }, [details.location.address, details.location.hasAddress, t]);
   const handleOpenCustomer = useCallback(() => {
     const customerId = details.customer.id;
     if (!customerId) return;
@@ -211,12 +213,12 @@ export function BookingDetailsScreen({ route }) {
           throw error;
         }
         Alert.alert(
-          'Could not mark completed',
-          safeUserFacingMessage(error, { fallback: 'Please try again.' }),
+          t('bookings.couldNotMarkCompleted'),
+          safeUserFacingMessage(error, { fallback: t('bookings.pleaseTryAgain') }),
         );
       }
     },
-    [markCompleteFlow],
+    [markCompleteFlow, t],
   );
   const handleOpenNotes = useCallback(() => {
     if (!bookingId) {
@@ -277,17 +279,17 @@ export function BookingDetailsScreen({ route }) {
     }
     try {
       await bookingActions.approveBooking();
-      toast.success('Appointment confirmed');
+      toast.success(t('bookings.appointmentConfirmed'));
     } catch (error) {
       if (isAppointmentRequestExpiredError(error)) {
         return;
       }
       Alert.alert(
-        'Could not approve appointment',
-        safeUserFacingMessage(error, { fallback: 'Please try again.' }),
+        t('bookings.couldNotApprove'),
+        safeUserFacingMessage(error, { fallback: t('bookings.pleaseTryAgain') }),
       );
     }
-  }, [bookingActions, bookingId, requestState.kind, toast]);
+  }, [bookingActions, bookingId, requestState.kind, t, toast]);
 
   const handleDenyBooking = useCallback(() => {
     if (
@@ -298,60 +300,52 @@ export function BookingDetailsScreen({ route }) {
     ) {
       return;
     }
-    Alert.alert(
-      'Deny request?',
-      'The customer will be told this time was not confirmed, and the slot will open back up.',
-      [
-        { text: 'Keep', style: 'cancel' },
-        {
-          text: 'Deny request',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await bookingActions.denyBooking();
-              toast.success('Request denied');
-            } catch (error) {
-              if (isAppointmentRequestExpiredError(error)) {
-                return;
-              }
-              Alert.alert(
-                'Could not deny request',
-                safeUserFacingMessage(error, { fallback: 'Please try again.' }),
-              );
+    Alert.alert(t('bookings.denyRequestTitle'), t('bookings.denyRequestBody'), [
+      { text: t('common.keep'), style: 'cancel' },
+      {
+        text: t('bookings.denyRequest'),
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await bookingActions.denyBooking();
+            toast.success(t('bookings.requestDenied'));
+          } catch (error) {
+            if (isAppointmentRequestExpiredError(error)) {
+              return;
             }
-          },
+            Alert.alert(
+              t('bookings.couldNotDeny'),
+              safeUserFacingMessage(error, { fallback: t('bookings.pleaseTryAgain') }),
+            );
+          }
         },
-      ],
-    );
-  }, [bookingActions, bookingId, requestState.kind, toast]);
+      },
+    ]);
+  }, [bookingActions, bookingId, requestState.kind, t, toast]);
 
   const handleCancelBooking = useCallback(() => {
     if (isCancelledStatus || isCompletedStatus || !bookingId) {
       return;
     }
-    Alert.alert(
-      'Cancel this appointment?',
-      'The customer will be notified by email if one is on file.',
-      [
-        { text: 'Keep appointment', style: 'cancel' },
-        {
-          text: 'Cancel appointment',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await bookingActions.cancelBooking();
-              toast.success('Appointment canceled');
-            } catch (error) {
-              Alert.alert(
-                'Could not cancel appointment',
-                safeUserFacingMessage(error, { fallback: 'Please try again.' }),
-              );
-            }
-          },
+    Alert.alert(t('bookings.cancelAppointmentTitle'), t('bookings.cancelAppointmentBody'), [
+      { text: t('bookings.keepAppointment'), style: 'cancel' },
+      {
+        text: t('bookings.cancelAppointment'),
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await bookingActions.cancelBooking();
+            toast.success(t('bookings.appointmentCanceled'));
+          } catch (error) {
+            Alert.alert(
+              t('bookings.couldNotCancel'),
+              safeUserFacingMessage(error, { fallback: t('bookings.pleaseTryAgain') }),
+            );
+          }
         },
-      ],
-    );
-  }, [bookingActions, bookingId, isCancelledStatus, isCompletedStatus, toast]);
+      },
+    ]);
+  }, [bookingActions, bookingId, isCancelledStatus, isCompletedStatus, t, toast]);
 
   const actionsBusy =
     bookingActions.isApprovingBooking ||
@@ -364,29 +358,25 @@ export function BookingDetailsScreen({ route }) {
     if (!bookingId || actionsBusy) {
       return;
     }
-    Alert.alert(
-      'Delete this appointment?',
-      "It will be removed from your calendar. This can't be undone.",
-      [
-        { text: 'Not now', style: 'cancel' },
-        {
-          text: 'Delete',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await bookingActions.deleteBooking();
-              navigation.goBack();
-            } catch (error) {
-              Alert.alert(
-                'Could not delete booking',
-                safeUserFacingMessage(error, { fallback: 'Please try again.' }),
-              );
-            }
-          },
+    Alert.alert(t('bookings.deleteAppointmentTitle'), t('bookings.deleteAppointmentBody'), [
+      { text: t('common.notNow'), style: 'cancel' },
+      {
+        text: t('common.delete'),
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await bookingActions.deleteBooking();
+            navigation.goBack();
+          } catch (error) {
+            Alert.alert(
+              t('bookings.couldNotDelete'),
+              safeUserFacingMessage(error, { fallback: t('bookings.pleaseTryAgain') }),
+            );
+          }
         },
-      ],
-    );
-  }, [actionsBusy, bookingActions, bookingId, navigation]);
+      },
+    ]);
+  }, [actionsBusy, bookingActions, bookingId, navigation, t]);
 
   const styles = useMemo(
     () =>
@@ -522,12 +512,12 @@ export function BookingDetailsScreen({ route }) {
             <SurfaceCard>
               <InlineCardError message={detailsQuery.errorMessage} />
               <Button
-                accessibilityHint="Attempts to load this booking again"
-                accessibilityLabel="Try again"
+                accessibilityHint={t('bookings.attemptsLoadBooking')}
+                accessibilityLabel={t('common.tryAgain')}
                 fullWidth
                 loading={Boolean(detailsQuery.isFetching && !detailsQuery.isLoading)}
                 style={styles.errorRetry}
-                title="Try again"
+                title={t('common.tryAgain')}
                 variant="secondary"
                 onPress={() => void detailsQuery.refetch()}
               />
@@ -584,13 +574,13 @@ export function BookingDetailsScreen({ route }) {
       {showCompleteAction && !detailsQuery.isLoading && !detailsQuery.errorMessage ? (
         <View style={styles.completeBar}>
           <Button
-            accessibilityHint="Review this visit before marking it complete"
-            accessibilityLabel="Mark complete"
+            accessibilityHint={t('bookings.reviewBeforeComplete')}
+            accessibilityLabel={t('bookings.markComplete')}
             disabled={actionsBusy || !bookingId}
             fullWidth
             iconName="checkmark"
             loading={markCompleteFlow.isConfirming}
-            title="Mark complete"
+            title={t('bookings.markComplete')}
             onPress={handleMarkCompleted}
           />
         </View>
@@ -601,22 +591,22 @@ export function BookingDetailsScreen({ route }) {
             <View style={styles.requestActions}>
               <View style={styles.requestActionCell}>
                 <Button
-                  accessibilityLabel="Deny"
+                  accessibilityLabel={t('bookings.deny')}
                   disabled={bookingActions.isApprovingBooking || !bookingId}
                   fullWidth
                   loading={bookingActions.isDenyingBooking}
-                  title="Deny"
+                  title={t('bookings.deny')}
                   variant="danger"
                   onPress={handleDenyBooking}
                 />
               </View>
               <View style={styles.requestActionCell}>
                 <Button
-                  accessibilityLabel="Approve"
+                  accessibilityLabel={t('bookings.approve')}
                   disabled={bookingActions.isDenyingBooking || !bookingId}
                   fullWidth
                   loading={bookingActions.isApprovingBooking}
-                  title="Approve"
+                  title={t('bookings.approve')}
                   onPress={() => {
                     void handleApproveBooking();
                   }}

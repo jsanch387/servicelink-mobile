@@ -3,6 +3,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppShellGlow, AppText, SkeletonBox } from '../../../components/ui';
@@ -35,6 +36,7 @@ import {
   resolveNextUpWorkingPhase,
 } from '../utils/resolveNextUpCardActions';
 import { normalizeBusinessSlug } from '../utils/bookingLink';
+import { appDateLocale } from '../../../i18n';
 import { useTheme } from '../../../theme';
 import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
 import { SCREEN_GUTTER } from '../../../constants/layout';
@@ -54,6 +56,7 @@ import { useShopAccess } from '../../shop';
 
 export function HomeScreen() {
   const { colors, isDark } = useTheme();
+  const { t, i18n } = useTranslation();
   const navigation = useNavigation();
   const queryClient = useQueryClient();
   const { unreadCount } = useNotificationUnreadCount();
@@ -93,18 +96,18 @@ export function HomeScreen() {
   const businessDisplayName = useMemo(() => {
     const rawName = dashboard.business?.business_name?.trim();
     if (!rawName) {
-      return 'Your business';
+      return t('home.yourBusiness');
     }
     return rawName;
-  }, [dashboard.business?.business_name]);
+  }, [dashboard.business?.business_name, t]);
   const dashboardDate = useMemo(
     () =>
-      new Intl.DateTimeFormat('en-US', {
+      new Intl.DateTimeFormat(appDateLocale(i18n.language), {
         weekday: 'long',
         month: 'short',
         day: 'numeric',
       }).format(new Date()),
-    [],
+    [i18n.language],
   );
 
   const linkViews = useLinkViewsAnalytics(dashboard.business?.id, {
@@ -353,7 +356,7 @@ export function HomeScreen() {
     typeof resolvedFreeBookingUsed === 'number' &&
     !freeTierUsage.isLoading;
   const hasUnreadNotifications = unreadCount > 0;
-  const notificationsA11yLabel = hasUnreadNotifications ? 'Notifications, unread' : 'Notifications';
+  const notificationsA11yLabel = t('nav.notifications');
 
   const warnFreePlanBookingLimitIfNeeded = useCallback(() => {
     const atFreeLimit =
@@ -448,8 +451,9 @@ export function HomeScreen() {
   }, [dashboard.nextBooking, lifecycleDesignPreview.isActive, lifecycleDesignPreview.workingPhase]);
 
   const nextUpSectionTitle = useMemo(() => {
+    void i18n.language;
     if (!useNextUpLifecycle) {
-      return 'Next Up';
+      return t('home.nextUp');
     }
     return resolveNextUpSectionTitle(nextUpActionMode, {
       finished:
@@ -457,7 +461,14 @@ export function HomeScreen() {
         nextUpWorkingPhase === 'ready' &&
         Boolean(effectiveNextBooking),
     });
-  }, [effectiveNextBooking, nextUpActionMode, nextUpWorkingPhase, useNextUpLifecycle]);
+  }, [
+    effectiveNextBooking,
+    i18n.language,
+    nextUpActionMode,
+    nextUpWorkingPhase,
+    t,
+    useNextUpLifecycle,
+  ]);
 
   const nextUpMarkCompleteEnabled =
     useNextUpLifecycle &&
@@ -471,12 +482,12 @@ export function HomeScreen() {
         await markCompleteFlow.confirmComplete(checkout);
       } catch (error) {
         Alert.alert(
-          'Could not mark complete',
-          safeUserFacingMessage(error, { fallback: 'Please try again.' }),
+          t('home.couldNotMarkComplete'),
+          safeUserFacingMessage(error, { fallback: t('home.pleaseTryAgain') }),
         );
       }
     },
-    [markCompleteFlow],
+    [markCompleteFlow, t],
   );
 
   return (
@@ -560,7 +571,7 @@ export function HomeScreen() {
             </AppText>
           </View>
           <Pressable
-            accessibilityHint="Opens your notifications"
+            accessibilityHint={t('home.opensNotifications')}
             accessibilityLabel={notificationsA11yLabel}
             accessibilityRole="button"
             style={styles.bellButton}
@@ -689,7 +700,7 @@ export function HomeScreen() {
         {canSeeOwnerHome && (showTodaysEarnings || showTodaysEarningsSkeleton) ? (
           <>
             <AppText style={[styles.sectionLabel, styles.secondarySectionLabel]}>
-              Today&apos;s earnings
+              {t('home.todaysEarnings')}
             </AppText>
             <TodaysPotentialCard
               collectedCents={dashboard.todaysEarnings.collectedCents}
@@ -702,7 +713,7 @@ export function HomeScreen() {
         {showTodayTimelineSection ? (
           <>
             <AppText style={[styles.sectionLabel, styles.secondarySectionLabel]}>
-              Today&apos;s timeline
+              {t('home.todaysTimeline')}
             </AppText>
             <RestOfTodayCard
               error={homeErrors.restOfTodayError}
@@ -715,7 +726,7 @@ export function HomeScreen() {
         {canSeeOwnerHome ? (
           <>
             <AppText style={[styles.sectionLabel, styles.secondarySectionLabel]}>
-              Link visits
+              {t('home.linkVisits')}
             </AppText>
             <LinkStatsSection
               businessError={homeErrors.linkBusinessError}

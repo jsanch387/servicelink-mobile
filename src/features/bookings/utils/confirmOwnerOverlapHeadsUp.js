@@ -1,4 +1,5 @@
 import { Alert } from 'react-native';
+import { i18n } from '../../../i18n';
 
 /**
  * Heads-up only. Continue still saves.
@@ -13,8 +14,8 @@ export function confirmOwnerOverlapHeadsUp(message) {
   }
   return new Promise((resolve) => {
     Alert.alert(copy, undefined, [
-      { text: 'Cancel', style: 'cancel', onPress: () => resolve(false) },
-      { text: 'Continue', onPress: () => resolve(true) },
+      { text: i18n.t('common.cancel'), style: 'cancel', onPress: () => resolve(false) },
+      { text: i18n.t('common.continue'), onPress: () => resolve(true) },
     ]);
   });
 }

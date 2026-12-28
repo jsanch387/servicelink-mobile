@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { SettingsNavRow, SettingsSection } from '../../../../components/ui';
 
 /**
@@ -17,18 +18,19 @@ export function CustomerDetailActionsSection({
   onViewSubscription = null,
   removeLoading = false,
 }) {
+  const { t } = useTranslation();
   return (
-    <SettingsSection first={first} title="Actions">
+    <SettingsSection first={first} title={t('customers.actions')}>
       <SettingsNavRow
         disabled={removeLoading}
         icon="calendar-outline"
-        label="Create appointment"
+        label={t('customers.createAppointment')}
         onPress={onCreateAppointment}
       />
       <SettingsNavRow
         disabled={removeLoading}
         icon="chatbubble-ellipses-outline"
-        label="Send a text"
+        label={t('customers.sendAText')}
         showDividerBelow={Boolean(onViewSubscription)}
         onPress={onSendText}
       />
@@ -36,7 +38,7 @@ export function CustomerDetailActionsSection({
         <SettingsNavRow
           disabled={removeLoading}
           icon="layers-outline"
-          label="Subscription"
+          label={t('customers.subscription')}
           showDividerBelow={false}
           onPress={onViewSubscription}
         />

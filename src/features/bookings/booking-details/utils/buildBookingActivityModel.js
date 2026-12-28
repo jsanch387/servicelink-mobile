@@ -1,3 +1,4 @@
+import { appDateLocale, i18n } from '../../../../i18n';
 import {
   BOOKING_ACTIVITY_EVENT_DEFS,
   BOOKING_ACTIVITY_SMS_FAILED_STATUSES,
@@ -49,8 +50,9 @@ export function formatActivityWhen(iso) {
   if (Number.isNaN(date.getTime())) {
     return '';
   }
-  const day = date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  const time = date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const locale = appDateLocale(i18n.language);
+  const day = date.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+  const time = date.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
   return `${day} · ${time}`;
 }
 
@@ -63,21 +65,21 @@ export function formatActivityStatusLine(outcome, when, extra = {}) {
   const whenPart = when ? ` · ${when}` : '';
   if (outcome === 'failed') {
     if (extra.optedOut) {
-      return `Didn't send · they opted out${whenPart}`;
+      return `${i18n.t('bookings.activityDidntSendOptOut')}${whenPart}`;
     }
-    return `Didn't send${whenPart}`;
+    return `${i18n.t('bookings.activityDidntSend')}${whenPart}`;
   }
   if (outcome === 'sending') {
-    return `Sending${whenPart}`;
+    return `${i18n.t('bookings.activitySending')}${whenPart}`;
   }
-  return `Sent${whenPart}`;
+  return `${i18n.t('bookings.activitySent')}${whenPart}`;
 }
 
 /**
  * @param {import('../constants/bookingActivityEvents').BookingActivityChannel} channel
  */
 export function formatActivityChannelLabel(channel) {
-  return channel === 'email' ? 'Email' : 'Text';
+  return channel === 'email' ? i18n.t('common.email') : i18n.t('bookings.activityText');
 }
 
 /**

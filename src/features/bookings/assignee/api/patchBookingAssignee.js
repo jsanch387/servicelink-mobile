@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../../lib/stripeMobileCheckoutOrigin';
 
@@ -92,20 +93,20 @@ export async function patchBookingAssignee(accessToken, bookingId, assignedUserI
 function mapAssigneeHttpError(httpStatus) {
   switch (httpStatus) {
     case 400:
-      return 'Could not assign this appointment.';
+      return i18n.t('bookings.couldNotAssign');
     case 401:
-      return 'Sign in again to assign this appointment.';
+      return i18n.t('bookings.signInAgainToAssign');
     case 403:
-      return 'You do not have access to assign this appointment.';
+      return i18n.t('bookings.noAccessToAssign');
     case 404:
-      return 'Appointment not found.';
+      return i18n.t('bookings.appointmentNotFound');
     case 409:
-      return 'This appointment can no longer be assigned.';
+      return i18n.t('bookings.canNoLongerAssign');
     case 500:
-      return 'Something went wrong on the server. Try again in a moment.';
+      return i18n.t('bookings.serverTryAgain');
     case 0:
-      return 'Network error. Check your connection and try again.';
+      return i18n.t('bookings.networkTryAgain');
     default:
-      return `Couldn’t assign the appointment (${httpStatus}).`;
+      return i18n.t('bookings.couldntAssignStatus', { status: httpStatus });
   }
 }

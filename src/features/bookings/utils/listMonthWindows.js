@@ -1,4 +1,5 @@
 import { toLocalYyyyMmDd } from '../../../components/ui/calendarDateKey';
+import { appDateLocale, i18n } from '../../../i18n';
 import { localYyyyMmDd } from '../../home/utils/bookingStart';
 import { BOOKINGS_FILTER_PAST, BOOKINGS_FILTER_UPCOMING } from '../constants';
 
@@ -145,9 +146,12 @@ export function getNextListMonthWindow(filter, lastWindow) {
  */
 export function formatListMonthWindowLabel(window) {
   const d = parseWindowStart(window);
-  if (!d) return 'more';
+  if (!d) return i18n.t('bookings.more');
   const date = new Date(d.year, d.month, 1);
-  return date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  return date.toLocaleDateString(appDateLocale(i18n.language), {
+    month: 'long',
+    year: 'numeric',
+  });
 }
 
 /**
@@ -159,10 +163,7 @@ export function getLoadMoreLabel(filter, nextWindow) {
     return '';
   }
   const label = formatListMonthWindowLabel(nextWindow);
-  if (filter === BOOKINGS_FILTER_UPCOMING) {
-    return `Load ${label}`;
-  }
-  return `Load ${label}`;
+  return i18n.t('bookings.loadMonth', { month: label });
 }
 
 /** @deprecated Use {@link getLoadMoreLabel} */

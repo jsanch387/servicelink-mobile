@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { parseJobDetailsFromBooking } from '../../booking-details/utils/parseJobDetailsFromBooking';
 import { formatUsdFromNumber } from '../../create-appointment/utils/priceLabelMath';
 import { createEmptyVehicleForm } from '../constants';
@@ -184,7 +185,7 @@ export function mapBookingJobsForEdit(booking) {
         localId: String(job.id || `edit-job-${index}`),
         selectedServiceId: serviceId,
         isCustomJob: custom,
-        serviceName: job.serviceName || 'Service',
+        serviceName: job.serviceName || i18n.t('common.service'),
         selectedPricingOption: {
           id: job.pricingOption ? `label:${job.pricingOption}` : undefined,
           label: job.pricingOption || 'Standard',
@@ -218,7 +219,7 @@ export function mapBookingJobsForEdit(booking) {
       localId: 'legacy-job-0',
       selectedServiceId: serviceId,
       isCustomJob: !serviceId,
-      serviceName: String(booking.service_name ?? '').trim() || 'Service',
+      serviceName: String(booking.service_name ?? '').trim() || i18n.t('common.service'),
       selectedPricingOption: {
         label: 'Standard',
         priceCents,
@@ -259,8 +260,8 @@ export function isMultiJobEdit(jobs) {
  */
 export function formatEditJobsHubSummary(jobs) {
   const list = Array.isArray(jobs) ? jobs : [];
-  if (list.length === 0) return 'No jobs';
-  return String(list[0]?.serviceName ?? '').trim() || 'Job';
+  if (list.length === 0) return i18n.t('bookings.edit.noJobs');
+  return String(list[0]?.serviceName ?? '').trim() || i18n.t('bookings.edit.job');
 }
 
 /**
@@ -270,7 +271,7 @@ export function formatEditJobsHubSummary(jobs) {
  */
 export function formatEditJobsHubMoreLabel(jobs) {
   const extra = Math.max(0, (Array.isArray(jobs) ? jobs.length : 0) - 1);
-  return extra > 0 ? `+${extra} more` : '';
+  return extra > 0 ? i18n.t('bookings.edit.plusMore', { count: extra }) : '';
 }
 
 /**

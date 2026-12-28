@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import {
   isWorkHandoffDone,
   JOB_STATUS,
@@ -31,16 +32,16 @@ export function resolveNextUpCardActionMode(jobStatus) {
  *
  * @param {NextUpCardActionMode} actionMode
  * @param {{ finished?: boolean }} [options]
- * @returns {'Next Up' | 'In progress' | 'Done'}
+ * @returns {string}
  */
 export function resolveNextUpSectionTitle(actionMode, options = {}) {
   if (actionMode === 'working' && options.finished) {
-    return 'Done';
+    return i18n.t('home.sectionDone');
   }
   if (actionMode === 'working') {
-    return 'In progress';
+    return i18n.t('home.inProgress');
   }
-  return 'Next Up';
+  return i18n.t('home.nextUp');
 }
 
 /**

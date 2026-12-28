@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -15,6 +16,7 @@ const BUTTON_SIZE = 48;
  * @param {() => void} [props.onOpenMaps]
  */
 export function BookingLocationCard({ location, onOpenMaps }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const street = String(location?.primary || location?.address || '').trim();
   const locality = String(location?.secondary ?? '').trim();
@@ -69,7 +71,7 @@ export function BookingLocationCard({ location, onOpenMaps }) {
   if (!street) return null;
 
   return (
-    <DetailsSectionCard flush cardStyle={styles.card} title="Location">
+    <DetailsSectionCard flush cardStyle={styles.card} title={t('bookings.location')}>
       <View style={styles.body}>
         <View style={styles.textCol}>
           <AppText style={styles.street}>{street}</AppText>
@@ -77,8 +79,10 @@ export function BookingLocationCard({ location, onOpenMaps }) {
         </View>
         {typeof onOpenMaps === 'function' ? (
           <Pressable
-            accessibilityHint="Opens this address in Maps"
-            accessibilityLabel={label ? `Directions to ${label}` : 'Get directions'}
+            accessibilityHint={t('bookings.opensAddressInMaps')}
+            accessibilityLabel={
+              label ? t('bookings.directionsTo', { label }) : t('bookings.getDirections')
+            }
             accessibilityRole="button"
             onPress={onOpenMaps}
           >

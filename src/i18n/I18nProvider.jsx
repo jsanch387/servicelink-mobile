@@ -1,19 +1,19 @@
 import { useEffect } from 'react';
 import { I18nextProvider } from 'react-i18next';
-import { APP_LANGUAGE_SWITCH_ENABLED } from './constants';
+import { APP_DEFAULT_LANGUAGE, APP_LANGUAGE_SWITCH_ENABLED } from './constants';
 import { i18n } from './i18n';
 import { loadStoredAppLanguage } from './languageStorage';
-import { resolveAppLanguage } from './resolveAppLanguage';
+import { isAppLanguage, resolveAppLanguage } from './resolveAppLanguage';
 
 /**
  * Hydrates the persisted language when switching is enabled.
- * Until then the catalog stays on English so unfinished Spanish never leaks.
+ * A language chosen before storage load finishes is not overwritten.
  */
 export function I18nProvider({ children }) {
   useEffect(() => {
     if (!APP_LANGUAGE_SWITCH_ENABLED) {
-      if (i18n.language !== 'en') {
-        void i18n.changeLanguage('en');
+      if (i18n.language !== APP_DEFAULT_LANGUAGE) {
+        void i18n.changeLanguage(APP_DEFAULT_LANGUAGE);
       }
       return;
     }
@@ -21,7 +21,16 @@ export function I18nProvider({ children }) {
     let cancelled = false;
     void loadStoredAppLanguage().then((storedLanguage) => {
       if (cancelled) return;
-      const next = resolveAppLanguage({ storedLanguage, switchEnabled: true });
+      if (isAppLanguage(storedLanguage)) {
+        if (storedLanguage !== i18n.language) {
+          void i18n.changeLanguage(storedLanguage);
+        }
+        return;
+      }
+      if (i18n.language !== APP_DEFAULT_LANGUAGE) {
+        return;
+      }
+      const next = resolveAppLanguage({ storedLanguage: null, switchEnabled: true });
       if (next !== i18n.language) {
         void i18n.changeLanguage(next);
       }

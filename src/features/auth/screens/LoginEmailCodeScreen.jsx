@@ -1,5 +1,6 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -17,15 +18,12 @@ import { ROUTES } from '../../../routes/routes';
 import { useTheme, FONT_FAMILIES } from '../../../theme';
 import { useAuth } from '..';
 import { getAuthFormSharedStyles } from '../authFormStyles';
-import {
-  LOGIN_CODE_DIGIT_COUNT,
-  LOGIN_CODE_SCREEN_TITLE,
-  LOGIN_CODE_SPAM_HINT,
-} from '../constants/existingAccountOnlyCopy';
+import { LOGIN_CODE_DIGIT_COUNT } from '../constants/existingAccountOnlyCopy';
 
 export function LoginEmailCodeScreen() {
   const navigation = useNavigation();
   const route = useRoute();
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { sendLoginCode, verifyLoginCode } = useAuth();
   const email = typeof route.params?.email === 'string' ? route.params.email.trim() : '';
@@ -179,11 +177,11 @@ export function LoginEmailCodeScreen() {
     setResendOk(false);
     const trimmedCode = code.replace(/\s/g, '');
     if (!trimmedCode) {
-      setFormError(`Enter the ${LOGIN_CODE_DIGIT_COUNT}-digit code from your email.`);
+      setFormError(t('auth.enterSixDigits'));
       return;
     }
     if (trimmedCode.length < LOGIN_CODE_DIGIT_COUNT) {
-      setFormError(`Enter all ${LOGIN_CODE_DIGIT_COUNT} digits from your email.`);
+      setFormError(t('auth.enterAllSixDigits'));
       return;
     }
     setVerifying(true);
@@ -225,7 +223,7 @@ export function LoginEmailCodeScreen() {
         >
           <View style={styles.topBar}>
             <Pressable
-              accessibilityLabel="Back to login"
+              accessibilityLabel={t('auth.backToLogin')}
               accessibilityRole="button"
               hitSlop={8}
               onPress={goBackToLogin}
@@ -255,9 +253,9 @@ export function LoginEmailCodeScreen() {
                     accessibilityRole="header"
                     style={[styles.title, styles.authHeadingTitle, styles.codeTitle]}
                   >
-                    {LOGIN_CODE_SCREEN_TITLE}
+                    {t('auth.enterLoginCode')}
                   </AppText>
-                  <AppText style={styles.sentLine}>We sent a code to your email.</AppText>
+                  <AppText style={styles.sentLine}>{t('auth.weSentACode')}</AppText>
                 </View>
 
                 <View style={styles.codeWrap}>
@@ -307,7 +305,7 @@ export function LoginEmailCodeScreen() {
                     textContentType="oneTimeCode"
                     value={code}
                     {...iosKeyboardDoneAccessoryInputProps()}
-                    accessibilityLabel="Login code"
+                    accessibilityLabel={t('auth.loginCodeA11y')}
                   />
                 </View>
 
@@ -318,27 +316,27 @@ export function LoginEmailCodeScreen() {
                 ) : null}
 
                 <Button
-                  accessibilityLabel="Verify login code"
+                  accessibilityLabel={t('auth.verifyLoginCode')}
                   fullWidth
                   loading={verifying}
                   onPress={handleVerify}
-                  title="Sign in"
+                  title={t('auth.signIn')}
                 />
 
                 <View style={styles.notes}>
                   <Pressable
-                    accessibilityLabel="Resend login code"
+                    accessibilityLabel={t('auth.resendLoginCode')}
                     accessibilityRole="button"
                     disabled={resending}
                     hitSlop={8}
                     onPress={() => void handleResend()}
                   >
                     <AppText style={styles.resendLink}>
-                      {resending ? 'Sending…' : 'Resend code'}
+                      {resending ? t('common.sending') : t('auth.resendCode')}
                     </AppText>
                   </Pressable>
                   <AppText style={resendOk ? styles.feedbackOk : styles.footnote}>
-                    {resendOk ? 'New code sent.' : LOGIN_CODE_SPAM_HINT}
+                    {resendOk ? t('auth.newCodeSent') : t('auth.spamHint')}
                   </AppText>
                 </View>
               </View>

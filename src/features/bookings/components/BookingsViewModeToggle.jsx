@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -26,6 +27,7 @@ const ACTIVE_BG = '#ffffff';
  * }} props
  */
 export function BookingsViewModeToggle({ mode, onChange }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const styles = useMemo(
@@ -121,7 +123,7 @@ export function BookingsViewModeToggle({ mode, onChange }) {
     <View accessibilityRole="tablist" style={styles.track}>
       <View style={styles.segmentClip}>
         <Pressable
-          accessibilityLabel="List view"
+          accessibilityLabel={t('bookings.listView')}
           accessibilityRole="tab"
           accessibilityState={{ selected: listActive }}
           android_ripple={{ color: rippleList, borderless: false, foreground: true }}
@@ -132,14 +134,16 @@ export function BookingsViewModeToggle({ mode, onChange }) {
           <View style={[styles.segmentSurface, listActive && styles.segmentSurfaceActive]}>
             <View style={styles.segmentRow}>
               <Ionicons color={listActive ? ACTIVE_FG : inactiveIconColor} name="list" size={18} />
-              <AppText style={[styles.label, listActive && styles.labelActive]}>List</AppText>
+              <AppText style={[styles.label, listActive && styles.labelActive]}>
+                {t('bookings.list')}
+              </AppText>
             </View>
           </View>
         </Pressable>
       </View>
       <View style={styles.segmentClip}>
         <Pressable
-          accessibilityLabel="Calendar view"
+          accessibilityLabel={t('bookings.calendarView')}
           accessibilityRole="tab"
           accessibilityState={{ selected: calendarActive }}
           android_ripple={{ color: rippleCalendar, borderless: false, foreground: true }}
@@ -155,7 +159,7 @@ export function BookingsViewModeToggle({ mode, onChange }) {
                 size={18}
               />
               <AppText style={[styles.label, calendarActive && styles.labelActive]}>
-                Calendar
+                {t('bookings.calendar')}
               </AppText>
             </View>
           </View>

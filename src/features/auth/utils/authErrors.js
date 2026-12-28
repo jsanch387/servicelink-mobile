@@ -1,12 +1,10 @@
+import { i18n } from '../../../i18n';
 import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
-import {
-  LOGIN_CODE_SENT_MESSAGE,
-  NO_EXISTING_SERVICELINK_ACCOUNT_CODE,
-  NO_EXISTING_SERVICELINK_ACCOUNT_HINT,
-  NO_EXISTING_SERVICELINK_ACCOUNT_TITLE,
-} from '../constants/existingAccountOnlyCopy';
+import { NO_EXISTING_SERVICELINK_ACCOUNT_CODE } from '../constants/existingAccountOnlyCopy';
 
-const AUTH_FALLBACK = 'Something went wrong. Try again.';
+function authFallback() {
+  return i18n.t('auth.fallbackError');
+}
 
 function isNoExistingAccountError(error) {
   if (error == null) {
@@ -43,48 +41,48 @@ function isNoExistingAccountMessage(message) {
  */
 export function getAuthErrorMessage(error) {
   if (error == null) {
-    return AUTH_FALLBACK;
+    return authFallback();
   }
   if (typeof error === 'string') {
     if (isNoExistingAccountMessage(error)) {
-      return NO_EXISTING_SERVICELINK_ACCOUNT_TITLE;
+      return i18n.t('auth.noAccountTitle');
     }
-    return safeUserFacingMessage(error, { fallback: AUTH_FALLBACK });
+    return safeUserFacingMessage(error, { fallback: authFallback() });
   }
 
   if (isNoExistingAccountError(error)) {
-    return NO_EXISTING_SERVICELINK_ACCOUNT_TITLE;
+    return i18n.t('auth.noAccountTitle');
   }
 
   const msg = error.message?.trim();
   if (msg) {
     const lower = msg.toLowerCase();
     if (lower.includes('email not confirmed')) {
-      return 'Confirm your email first, then sign in.';
+      return i18n.t('auth.confirmEmailFirst');
     }
     if (lower.includes('token has expired') || lower.includes('otp_expired')) {
-      return 'That code expired. Request a new one.';
+      return i18n.t('auth.codeExpired');
     }
     if (
       lower.includes('invalid') &&
       (lower.includes('token') || lower.includes('otp') || lower.includes('code'))
     ) {
-      return 'That code is incorrect. Check your email and try again.';
+      return i18n.t('auth.codeIncorrect');
     }
-    return safeUserFacingMessage(msg, { fallback: AUTH_FALLBACK });
+    return safeUserFacingMessage(msg, { fallback: authFallback() });
   }
-  return AUTH_FALLBACK;
+  return authFallback();
 }
 
 /** Muted second line for no-account errors (login field). */
 export function getAuthErrorHint(error) {
   if (isNoExistingAccountError(error)) {
-    return NO_EXISTING_SERVICELINK_ACCOUNT_HINT;
+    return i18n.t('auth.noAccountHint');
   }
   return null;
 }
 
 /** Shown after send-code succeeds (avoids email enumeration). */
 export function getLoginCodeSentMessage() {
-  return LOGIN_CODE_SENT_MESSAGE;
+  return i18n.t('auth.codeSent');
 }

@@ -1,3 +1,5 @@
+import { appDateLocale, i18n } from '../../../../i18n';
+
 /**
  * Short visit headline for booking details: "Wed, Sep 23" and "9:00 – 10:00 AM".
  * Clock text is built from local hours so the range does not depend on locale AM/PM placement.
@@ -8,11 +10,11 @@
  */
 export function formatHeadlineDate(ms, nowMs = Date.now()) {
   if (!Number.isFinite(ms)) {
-    return 'Date not set';
+    return i18n.t('bookings.dateNotSet');
   }
   const start = new Date(ms);
   const includeYear = start.getFullYear() !== new Date(nowMs).getFullYear();
-  return start.toLocaleDateString(undefined, {
+  return start.toLocaleDateString(appDateLocale(i18n.language), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',

@@ -1,3 +1,5 @@
+import { i18n } from '../../i18n';
+
 /** @typedef {'upcoming' | 'past' | 'cancelled'} BookingsListFilter */
 
 /** @type {BookingsListFilter} */
@@ -10,9 +12,9 @@ export const BOOKINGS_FILTER_PAST = 'past';
 export const BOOKINGS_FILTER_CANCELLED = 'cancelled';
 
 export const BOOKINGS_FILTER_OPTIONS = [
-  { id: BOOKINGS_FILTER_UPCOMING, label: 'Upcoming' },
-  { id: BOOKINGS_FILTER_PAST, label: 'Past' },
-  { id: BOOKINGS_FILTER_CANCELLED, label: 'Canceled' },
+  { id: BOOKINGS_FILTER_UPCOMING, labelKey: 'bookings.filterUpcoming' },
+  { id: BOOKINGS_FILTER_PAST, labelKey: 'bookings.filterPast' },
+  { id: BOOKINGS_FILTER_CANCELLED, labelKey: 'bookings.filterCanceled' },
 ];
 
 /** Horizontal inset for list mode (tabs + scroll content); cards span this width. */
@@ -31,8 +33,8 @@ export const FREE_TIER_BOOKINGS_LIMIT = 5;
  */
 export function freeTierBookingsLimitCopy(limit = FREE_TIER_BOOKINGS_LIMIT) {
   return {
-    alertTitle: 'Booking limit reached',
-    alertMessage: `You've used all ${limit} appointments on your current access. To create more, sign in on the ServiceLink website with the same email you use in this app.`,
+    alertTitle: i18n.t('bookings.limitReachedTitle'),
+    alertMessage: i18n.t('bookings.limitReachedBody', { limit }),
   };
 }
 
@@ -59,9 +61,9 @@ export const BOOKINGS_CALENDAR_WEEK = 'week';
 export const BOOKINGS_CALENDAR_MONTH = 'month';
 
 export const BOOKINGS_CALENDAR_GRANULARITY_OPTIONS = [
-  { id: BOOKINGS_CALENDAR_DAY, label: 'Day' },
-  { id: BOOKINGS_CALENDAR_WEEK, label: 'Week' },
-  { id: BOOKINGS_CALENDAR_MONTH, label: 'Month' },
+  { id: BOOKINGS_CALENDAR_DAY, labelKey: 'bookings.calendarDay' },
+  { id: BOOKINGS_CALENDAR_WEEK, labelKey: 'bookings.calendarWeek' },
+  { id: BOOKINGS_CALENDAR_MONTH, labelKey: 'bookings.calendarMonth' },
 ];
 
 /** Default calendar tab when opening Bookings (day timeline). */

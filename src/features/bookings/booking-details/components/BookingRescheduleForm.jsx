@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +16,7 @@ import {
   toLocalYyyyMmDd,
 } from '../../../../components/ui/calendarDateKey';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
+import { appDateLocale, i18n } from '../../../../i18n';
 import { useTheme } from '../../../../theme';
 import { safeUserFacingMessage } from '../../../../utils/safeUserFacingMessage';
 import { BOOKING_CALENDAR_MAX_DAYS_AHEAD } from '../../../availability/booking';
@@ -34,9 +36,9 @@ function initialDateFromStartMs(initialStartMs) {
 
 function formatDateForDisplay(date) {
   if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
-    return 'Select date';
+    return i18n.t('bookings.selectDate');
   }
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(appDateLocale(i18n.language), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -135,6 +137,7 @@ export function BookingRescheduleForm({
   bookingId = null,
   onDone,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [dateValue, setDateValue] = useState(() => initialDateFromStartMs(initialStartMs));
@@ -261,9 +264,7 @@ export function BookingRescheduleForm({
       setSavedTime(nextTime);
       setShowSuccessState(true);
     } catch (error) {
-      setSubmitError(
-        safeUserFacingMessage(error, { fallback: 'Could not reschedule this appointment.' }),
-      );
+      setSubmitError(safeUserFacingMessage(error, { fallback: t('bookings.couldNotReschedule') }));
     } finally {
       submitLockRef.current = false;
     }
@@ -310,18 +311,18 @@ export function BookingRescheduleForm({
       }
     }
     Alert.alert(
-      'Reschedule this appointment?',
-      `${dateLabel} at ${timeValue}. The customer will be notified if we have their contact info.`,
+      t('bookings.rescheduleConfirm'),
+      t('bookings.rescheduleConfirmBody', { date: dateLabel, time: timeValue }),
       [
         {
-          text: 'Not now',
+          text: t('common.notNow'),
           style: 'cancel',
           onPress: () => {
             confirmOpenRef.current = false;
           },
         },
         {
-          text: 'Reschedule',
+          text: t('bookings.reschedule'),
           onPress: () => {
             confirmOpenRef.current = false;
             void sendReschedule(scheduledDate, startTime);
@@ -342,15 +343,17 @@ export function BookingRescheduleForm({
         {showSuccessState ? (
           <View style={styles.successWrap}>
             <Ionicons color="#22c55e" name="checkmark-circle" size={34} />
-            <AppText style={styles.successTitle}>Rescheduled</AppText>
+            <AppText style={styles.successTitle}>{t('bookings.rescheduled')}</AppText>
             <AppText style={styles.successBody}>
-              Your booking was moved to {formatServerDateLabel(savedDate, dateLabel)} at{' '}
-              {savedTime || timeValue}.
+              {t('bookings.rescheduledBody', {
+                date: formatServerDateLabel(savedDate, dateLabel),
+                time: savedTime || timeValue,
+              })}
             </AppText>
           </View>
         ) : (
           <>
-            <AppText style={styles.subtitle}>Choose a new date and time</AppText>
+            <AppText style={styles.subtitle}>{t('bookings.chooseNewDateTime')}</AppText>
             <MonthCalendar
               maxDate={calendarBounds.maxDate}
               minDate={calendarBounds.minDate}
@@ -359,10 +362,10 @@ export function BookingRescheduleForm({
               onSelectDateKey={handleSelectDateKey}
             />
             <View style={styles.field}>
-              <AppText style={styles.fieldLabel}>Time</AppText>
+              <AppText style={styles.fieldLabel}>{t('bookings.create.time')}</AppText>
               <TimeSelectField
-                placeholder="Select time"
-                title="New time"
+                placeholder={t('bookings.selectTime')}
+                title={t('bookings.newTime')}
                 value={timeValue}
                 onValueChange={handleTimeChange}
               />
@@ -377,12 +380,12 @@ export function BookingRescheduleForm({
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>
         {showSuccessState ? (
-          <Button fullWidth title="Done" variant="primary" onPress={onDone} />
+          <Button fullWidth title={t('common.done')} variant="primary" onPress={onDone} />
         ) : (
           <Button
             fullWidth
             loading={isSubmitting}
-            title="Update"
+            title={t('bookings.update')}
             variant="primary"
             onPress={handleUpdateReschedule}
           />

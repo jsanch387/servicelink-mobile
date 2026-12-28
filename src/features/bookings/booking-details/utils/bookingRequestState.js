@@ -1,6 +1,8 @@
-export const BOOKING_REQUEST_PENDING_COPY = 'This customer asked for this time.';
+import { i18n } from '../../../../i18n';
 
-export const BOOKING_REQUEST_EXPIRED_COPY = 'This request expired. The date has passed.';
+export const BOOKING_REQUEST_PENDING_COPY = i18n.t('bookings.customerAskedForTime');
+
+export const BOOKING_REQUEST_EXPIRED_COPY = i18n.t('bookings.requestExpired');
 
 /**
  * Device-local calendar day as YYYY-MM-DD.
@@ -32,10 +34,10 @@ export function bookingRequestState({ status, scheduledDate, today } = {}) {
   const datePassed = /^\d{4}-\d{2}-\d{2}$/.test(date) && date < todayKey;
 
   if (normalized === 'expired' || (normalized === 'requested' && datePassed)) {
-    return { kind: 'expired', message: BOOKING_REQUEST_EXPIRED_COPY };
+    return { kind: 'expired', message: i18n.t('bookings.requestExpired') };
   }
   if (normalized === 'requested') {
-    return { kind: 'pending', message: BOOKING_REQUEST_PENDING_COPY };
+    return { kind: 'pending', message: i18n.t('bookings.customerAskedForTime') };
   }
   return { kind: 'none', message: '' };
 }

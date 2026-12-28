@@ -1,7 +1,22 @@
+import { i18n } from '../../../i18n';
 import { formatPhoneForDisplay } from '../../../utils/phone';
 
 /** Step copy for the create-appointment wizard (UI only). */
 export const CREATE_APPOINTMENT_CUSTOM_JOB_ID = '__custom_job__';
+
+function createStepMeta(key, titleKey, subtitleKey) {
+  return {
+    key,
+    titleKey,
+    subtitleKey,
+    get title() {
+      return titleKey ? i18n.t(titleKey) : '';
+    },
+    get subtitle() {
+      return subtitleKey ? i18n.t(subtitleKey) : '';
+    },
+  };
+}
 
 /**
  * Optimized visit flow:
@@ -9,51 +24,15 @@ export const CREATE_APPOINTMENT_CUSTOM_JOB_ID = '__custom_job__';
  * (optional “add another job” loops) → schedule → review
  */
 export const CREATE_APPOINTMENT_STEP_META = [
-  {
-    key: 'service',
-    title: "What's the job?",
-    subtitle: 'Your services, or a custom job.',
-  },
-  {
-    key: 'pricing',
-    title: 'Pricing',
-    subtitle: 'Choose a price tier for this service.',
-  },
-  {
-    key: 'addons',
-    title: 'Add-ons',
-    subtitle: 'Add extras if the customer wants them — or skip.',
-  },
-  {
-    key: 'location',
-    title: 'Mobile or shop',
-    subtitle: 'Choose where this appointment happens.',
-  },
-  {
-    key: 'address',
-    title: 'Where is the service?',
-    subtitle: 'Search for the address, then confirm the details.',
-  },
-  {
-    key: 'vehicle',
-    title: "What's the vehicle?",
-    subtitle: 'Add vehicle details — or leave blank.',
-  },
-  {
-    key: 'schedule',
-    title: 'Date and time',
-    subtitle: 'Choose the date and start time for this visit.',
-  },
-  {
-    key: 'customer',
-    title: "Who's it for?",
-    subtitle: 'Enter who this appointment is for.',
-  },
-  {
-    key: 'review',
-    title: '',
-    subtitle: '',
-  },
+  createStepMeta('service', 'bookings.create.jobTitle', 'bookings.create.jobSubtitle'),
+  createStepMeta('pricing', 'bookings.create.pricingTitle', 'bookings.create.pricingSubtitle'),
+  createStepMeta('addons', 'bookings.create.addonsTitle', 'bookings.create.addonsSubtitle'),
+  createStepMeta('location', 'bookings.create.locationTitle', 'bookings.create.locationSubtitle'),
+  createStepMeta('address', 'bookings.create.addressTitle', 'bookings.create.addressSubtitle'),
+  createStepMeta('vehicle', 'bookings.create.vehicleTitle', 'bookings.create.vehicleSubtitle'),
+  createStepMeta('schedule', 'bookings.create.scheduleTitle', 'bookings.create.scheduleSubtitle'),
+  createStepMeta('customer', 'bookings.create.customerTitle', 'bookings.create.customerSubtitle'),
+  createStepMeta('review', '', ''),
 ];
 
 /** 0-based indices — keep in sync with {@link CREATE_APPOINTMENT_STEP_META} order. */
@@ -77,9 +56,9 @@ export const CREATE_APPOINTMENT_LAST_STEP = CREATE_APPOINTMENT_STEP_COUNT - 1;
 export const CREATE_APPOINTMENT_MAX_JOBS = 4;
 
 /** Returning-customer saved assets (vehicles now; pets later). */
-export const PAST_ASSETS_CTA = 'Choose from past vehicles';
-export const PAST_ASSETS_CHANGE = 'Change';
-export const PAST_ASSETS_SHEET_TITLE = 'Past vehicles';
+export const PAST_ASSETS_CTA = i18n.t('bookings.create.chooseFromPastVehicles');
+export const PAST_ASSETS_CHANGE = i18n.t('bookings.create.change');
+export const PAST_ASSETS_SHEET_TITLE = i18n.t('bookings.create.pastVehicles');
 
 /** Pricing and add-ons steps use their own in-card headings. */
 const STEPS_WITHOUT_MAIN_TITLE = new Set([
@@ -96,7 +75,7 @@ export function createAppointmentStepShowsMainTitle(step) {
 }
 
 /** Fallback copy when booking creation fails and the server returns no safe message. */
-export const CREATE_APPOINTMENT_SUBMIT_ERROR_FALLBACK = 'Could not create booking. Try again.';
+export const CREATE_APPOINTMENT_SUBMIT_ERROR_FALLBACK = i18n.t('bookings.create.submitError');
 
 export function createEmptyCustomerForm() {
   return { fullName: '', email: '', phone: '' };

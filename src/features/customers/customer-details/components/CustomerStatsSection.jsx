@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -159,6 +160,7 @@ export function CustomerStatsSection({
   totalVisitsLabel,
 }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -191,7 +193,7 @@ export function CustomerStatsSection({
     );
   }, [lastVisitAtIso, lastVisitLabel]);
 
-  const lastVisitValue = hasLastVisit ? lastVisitLabel : 'No visits';
+  const lastVisitValue = hasLastVisit ? lastVisitLabel : t('customers.noVisits');
 
   const lastVisitDaysAgo = useMemo(() => {
     if (!hasLastVisit) {
@@ -217,12 +219,12 @@ export function CustomerStatsSection({
 
   return (
     <View style={styles.section}>
-      <AppText style={styles.title}>Activity</AppText>
+      <AppText style={styles.title}>{t('customers.activity')}</AppText>
       <View style={styles.cardsRow}>
-        <AtAGlanceMetricCard caption="Visits" value={totalVisitsLabel} />
-        <AtAGlanceMetricCard caption="Total spend" value={totalSpendLabel} />
+        <AtAGlanceMetricCard caption={t('customers.visits')} value={totalVisitsLabel} />
+        <AtAGlanceMetricCard caption={t('customers.totalSpend')} value={totalSpendLabel} />
         <AtAGlanceMetricCard
-          caption="Last visit"
+          caption={t('customers.lastVisit')}
           shrinkValue
           subtitle={lastVisitDaysAgo}
           value={lastVisitValue}

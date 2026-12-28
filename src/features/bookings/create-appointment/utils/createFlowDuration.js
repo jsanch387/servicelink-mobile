@@ -1,3 +1,5 @@
+import { i18n } from '../../../../i18n';
+
 function pick(row, keys) {
   for (const key of keys) {
     if (row?.[key] != null) {
@@ -57,7 +59,7 @@ function formatHourLabel(hours) {
 export function formatBookingDurationMinutes(minutesValue) {
   const minutes = Number(minutesValue);
   if (!Number.isFinite(minutes) || minutes <= 0) {
-    return 'Duration not set';
+    return i18n.t('bookings.durationNotSet');
   }
   const hrs = Math.floor(minutes / 60);
   const mins = minutes % 60;

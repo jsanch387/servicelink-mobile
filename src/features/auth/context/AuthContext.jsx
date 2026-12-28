@@ -28,6 +28,7 @@ import {
 import { ensureUserProfileRow } from '../api/ensureUserProfile';
 import { NO_EXISTING_SERVICELINK_ACCOUNT_CODE } from '../constants/existingAccountOnlyCopy';
 import { queryClient } from '../../../lib/queryClient';
+import { i18n } from '../../../i18n';
 import { getAuthErrorMessage, getAuthErrorHint } from '../utils/authErrors';
 import { tryE2eDevLogin } from '../utils/e2eDevLogin';
 import { posthog } from '../../../lib/posthog';
@@ -57,7 +58,7 @@ function notifyExistingAccountOnlyFailure(error) {
   if (Platform.OS === 'web') {
     return;
   }
-  Alert.alert('Sign in', getAuthErrorMessage(error));
+  Alert.alert(i18n.t('auth.signInAlert'), getAuthErrorMessage(error));
 }
 
 export function AuthProvider({ children }) {
@@ -193,7 +194,7 @@ export function AuthProvider({ children }) {
         if (isStaleOAuthCallbackError(error)) {
           return;
         }
-        Alert.alert('Sign-in link', getAuthErrorMessage(error));
+        Alert.alert(i18n.t('auth.signInLink'), getAuthErrorMessage(error));
       } finally {
         busy = false;
       }

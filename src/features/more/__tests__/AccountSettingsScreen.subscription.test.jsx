@@ -109,6 +109,8 @@ describe('AccountSettingsScreen App Store compliance', () => {
     renderWithProviders(<AccountSettingsScreen />);
 
     expect(screen.getByText('owner@example.com')).toBeTruthy();
+    expect(screen.getByText('Language')).toBeTruthy();
+    expect(screen.getByText('English')).toBeTruthy();
     expect(screen.getByText('Booking link')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Log out' })).toBeTruthy();
     expect(screen.queryByText('Delete your account')).toBeNull();

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -22,14 +23,15 @@ const FIELD_SHELL = { marginBottom: 0 };
  *   customer profile (see `CustomerDetailsScreen` "Create appointment" action)
  */
 export function CustomerStep({ customer, isReturningCustomer = false, onChangeCustomer }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const emailTrim = String(customer.email ?? '').trim();
   const emailError = useMemo(() => {
     if (!emailTrim) return undefined;
-    if (!isValidEmailFormat(emailTrim)) return 'Enter a valid email address.';
+    if (!isValidEmailFormat(emailTrim)) return t('bookings.create.enterValidEmail');
     return undefined;
-  }, [emailTrim]);
+  }, [emailTrim, t]);
 
   const styles = useMemo(
     () =>
@@ -78,7 +80,7 @@ export function CustomerStep({ customer, isReturningCustomer = false, onChangeCu
           <View style={styles.returningBanner}>
             <Ionicons color={colors.accent} name="repeat-outline" size={15} />
             <AppText style={styles.returningBannerText}>
-              Pre-filled from this customer&apos;s profile
+              {t('bookings.create.prefilledFromProfile')}
             </AppText>
           </View>
         ) : null}
@@ -86,7 +88,7 @@ export function CustomerStep({ customer, isReturningCustomer = false, onChangeCu
           autoCapitalize="words"
           compact
           containerStyle={FIELD_SHELL}
-          label={<RequiredFieldLabel compact text="Full name" />}
+          label={<RequiredFieldLabel compact text={t('bookings.create.fullName')} />}
           maxLength={120}
           placeholder="Jordan Lee"
           testID="create-appt-customer-name"
@@ -96,7 +98,7 @@ export function CustomerStep({ customer, isReturningCustomer = false, onChangeCu
         <SurfacePhoneField
           compact
           containerStyle={FIELD_SHELL}
-          label={<RequiredFieldLabel compact text="Phone" />}
+          label={<RequiredFieldLabel compact text={t('bookings.create.phone')} />}
           placeholder="(555) 234-5678"
           prefixText="+1"
           testID="create-appt-customer-phone"
@@ -108,7 +110,7 @@ export function CustomerStep({ customer, isReturningCustomer = false, onChangeCu
             compact
             containerStyle={FIELD_SHELL}
             errorText={emailError}
-            label="Email (optional)"
+            label={t('bookings.create.emailOptional')}
             leftIcon="mail-outline"
             placeholder="jordan@email.com"
             value={customer.email}
@@ -117,7 +119,7 @@ export function CustomerStep({ customer, isReturningCustomer = false, onChangeCu
           {!emailTrim ? (
             <View style={styles.infoRow}>
               <Ionicons color={colors.placeholder} name="information-circle-outline" size={14} />
-              <AppText style={styles.footnote}>We&apos;ll email a confirmation too.</AppText>
+              <AppText style={styles.footnote}>{t('bookings.create.emailConfirmNote')}</AppText>
             </View>
           ) : null}
         </View>

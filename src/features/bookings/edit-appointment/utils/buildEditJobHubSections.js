@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { CREATE_APPOINTMENT_STEP } from '../../create-appointment/constants';
 import { formatEditJobAddonsHubSummary, truncateHubSummary } from './buildEditHubSections';
 
@@ -7,7 +8,7 @@ function vehicleSummary(vehicle) {
     String(vehicle?.make ?? '').trim(),
     String(vehicle?.model ?? '').trim(),
   ].filter(Boolean);
-  return parts.join(' ').trim() || 'Not set';
+  return parts.join(' ').trim() || i18n.t('bookings.edit.notSet');
 }
 
 /**
@@ -35,7 +36,9 @@ export function buildEditJobHubSections({
   selectedAddonRows = [],
 }) {
   const serviceName =
-    String(selectedService?.name ?? '').trim() || String(jobTitle ?? '').trim() || 'Not selected';
+    String(selectedService?.name ?? '').trim() ||
+    String(jobTitle ?? '').trim() ||
+    i18n.t('bookings.edit.notSelected');
   const serviceSummary = truncateHubSummary(serviceName);
   const hasCatalogService = Boolean(String(selectedServiceId ?? '').trim());
 
@@ -45,7 +48,7 @@ export function buildEditJobHubSections({
   if (isCustomJob) {
     sections.push({
       id: 'job-service',
-      title: 'Custom job',
+      title: i18n.t('bookings.create.customJob'),
       summary: serviceSummary,
       icon: 'briefcase-outline',
       step: CREATE_APPOINTMENT_STEP.PRICING,
@@ -54,7 +57,7 @@ export function buildEditJobHubSections({
   } else {
     sections.push({
       id: 'job-service',
-      title: pricingSkipped ? 'Service' : 'Service & pricing',
+      title: pricingSkipped ? i18n.t('common.service') : i18n.t('bookings.edit.serviceAndPricing'),
       summary: serviceSummary,
       icon: 'briefcase-outline',
       // Re-open pricing when tiers exist so owners can change option without re-picking service.
@@ -69,7 +72,7 @@ export function buildEditJobHubSections({
   if (showAddonsSection && !isCustomJob) {
     sections.push({
       id: 'job-addons',
-      title: 'Add-ons',
+      title: i18n.t('bookings.create.addonsTitle'),
       summary: truncateHubSummary(formatEditJobAddonsHubSummary(selectedAddonRows)),
       icon: 'add-circle-outline',
       step: CREATE_APPOINTMENT_STEP.ADDONS,
@@ -79,7 +82,7 @@ export function buildEditJobHubSections({
 
   sections.push({
     id: 'job-vehicle',
-    title: 'Vehicle',
+    title: i18n.t('bookings.create.vehicle'),
     summary: truncateHubSummary(vehicleSummary(vehicle)),
     icon: 'car-sport-outline',
     step: CREATE_APPOINTMENT_STEP.VEHICLE,

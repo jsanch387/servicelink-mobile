@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { getSession } from '../../auth/api/auth';
 import {
   assertStripeCheckoutOriginAllowed,
@@ -35,19 +36,18 @@ export function phoneDigitsForOnboarding(raw) {
 async function postOnboarding(path, body) {
   const origin = resolveStripeMobileCheckoutOrigin();
   if (!origin) {
-    return { ok: false, message: 'The setup server is not configured.' };
+    return { ok: false, message: i18n.t('onboarding.setupServerMissing') };
   }
   try {
     assertStripeCheckoutOriginAllowed(origin);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : 'Invalid server.';
-    return { ok: false, message };
+  } catch {
+    return { ok: false, message: i18n.t('onboarding.invalidServer') };
   }
 
   const { data } = await getSession();
   const accessToken = data?.session?.access_token;
   if (!accessToken) {
-    return { ok: false, message: 'Please sign in again to continue.' };
+    return { ok: false, message: i18n.t('onboarding.pleaseSignInAgain') };
   }
 
   let response;
@@ -62,7 +62,7 @@ async function postOnboarding(path, body) {
       body: JSON.stringify(body),
     });
   } catch {
-    return { ok: false, message: "Couldn't reach the server. Try again." };
+    return { ok: false, message: i18n.t('onboarding.couldNotReachServer') };
   }
 
   let payload = {};
@@ -76,7 +76,7 @@ async function postOnboarding(path, body) {
     const message =
       typeof payload?.error === 'string' && payload.error.trim()
         ? payload.error.trim()
-        : "Couldn't save that. Try again.";
+        : i18n.t('onboarding.couldNotSave');
     return { ok: false, message };
   }
 
@@ -109,7 +109,7 @@ export async function saveOnboardingIndustry({ industry, trades }) {
 export async function finishOnboardingSetup({ businessName, slug, phone, industry, trades }) {
   const digits = phoneDigitsForOnboarding(phone);
   if (digits.length !== 0 && digits.length !== 10) {
-    return { ok: false, message: 'Enter a 10-digit phone number, or leave it blank.' };
+    return { ok: false, message: i18n.t('onboarding.phoneHint') };
   }
 
   const result = await postOnboarding('/api/onboarding-v3/finish', {

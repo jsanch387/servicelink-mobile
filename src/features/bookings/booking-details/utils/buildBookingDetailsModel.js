@@ -1,3 +1,4 @@
+import { appDateLocale, i18n } from '../../../../i18n';
 import { formatTaxLineLabel } from '../../../payments/utils/taxRateModel';
 import { resolveBookingTaxCents } from '../../utils/resolveBookingPaymentTotals';
 import { parseBookingStartLocalMs } from '../../../home/utils/bookingStart';
@@ -17,7 +18,7 @@ import {
 
 function formatMoney(amount) {
   const safe = Number.isFinite(amount) ? amount : 0;
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(appDateLocale(i18n.language), {
     style: 'currency',
     currency: 'USD',
     maximumFractionDigits: 2,
@@ -35,13 +36,13 @@ function formatMoneyFromCents(cents, currencyLower = 'usd') {
       .trim()
       .toUpperCase() || 'USD';
   try {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(appDateLocale(i18n.language), {
       style: 'currency',
       currency: code,
       maximumFractionDigits: 2,
     }).format(safe / 100);
   } catch {
-    return new Intl.NumberFormat(undefined, {
+    return new Intl.NumberFormat(appDateLocale(i18n.language), {
       style: 'currency',
       currency: 'USD',
       maximumFractionDigits: 2,
@@ -61,7 +62,7 @@ function formatHourLabel(hours) {
 function formatDuration(minutesValue) {
   const minutes = Number(minutesValue);
   if (!Number.isFinite(minutes) || minutes <= 0) {
-    return 'Duration not set';
+    return i18n.t('bookings.durationNotSet');
   }
   const hrs = Math.floor(minutes / 60);
   const mins = minutes % 60;
@@ -188,14 +189,18 @@ function buildCollectedLines({
   if (online > 0) {
     lines.push({
       id: 'paid-online',
-      label: session <= 0 && partial ? 'Deposit paid' : 'Paid online',
+      label:
+        session <= 0 && partial ? i18n.t('bookings.depositPaid') : i18n.t('bookings.paidOnline'),
       value: `-${formatMoney(online / 100)}`,
     });
   }
   if (session > 0) {
     lines.push({
       id: 'paid-session',
-      label: online <= 0 && partial ? 'Deposit paid' : getSessionPaymentMethodLabel(sessionMethod),
+      label:
+        online <= 0 && partial
+          ? i18n.t('bookings.depositPaid')
+          : getSessionPaymentMethodLabel(sessionMethod),
       value: `-${formatMoney(session / 100)}`,
     });
   }
@@ -344,9 +349,9 @@ export function buildBookingPaymentSection(paymentRaw, bookingStatus, jobStatus)
       return {
         visible: true,
         variant: 'paid_full',
-        status: 'Paid online',
+        status: i18n.t('bookings.paidOnline'),
         detail: fmt(paid),
-        accessibilityLabel: `Paid online. ${fmt(paid)}.`,
+        accessibilityLabel: i18n.t('bookings.paidOnlineAmount', { amount: fmt(paid) }),
       };
     }
   }
@@ -360,10 +365,10 @@ export function buildBookingPaymentSection(paymentRaw, bookingStatus, jobStatus)
     return {
       visible: true,
       variant: 'membership',
-      status: 'Subscription appointment',
+      status: i18n.t('bookings.subscriptionAppointment'),
       detail: null,
       showMembershipMark: true,
-      accessibilityLabel: 'Subscription appointment. No payment due for this visit.',
+      accessibilityLabel: i18n.t('bookings.subscriptionNoPayment'),
     };
   }
 
@@ -387,40 +392,44 @@ export function buildBookingPaymentSection(paymentRaw, bookingStatus, jobStatus)
       return {
         visible: true,
         variant: 'paid_full',
-        status: 'Paid',
-        detail: 'No charge',
-        accessibilityLabel: 'Paid. No charge for this visit.',
+        status: i18n.t('bookings.paid'),
+        detail: i18n.t('bookings.noCharge'),
+        accessibilityLabel: i18n.t('bookings.paidNoCharge'),
       };
     }
     return emptyPaymentModel();
   }
 
   if (variant === 'pay_in_person') {
-    const detail = total > 0 ? `${fmt(rem)} due` : 'No charge';
+    const detail =
+      total > 0 ? i18n.t('bookings.amountDue', { amount: fmt(rem) }) : i18n.t('bookings.noCharge');
     const accessibilityLabel =
       total > 0
-        ? `Pay in person. Amount due ${fmt(rem)}.`
-        : 'Pay in person. No charge for this visit.';
+        ? i18n.t('bookings.payInPersonDueA11y', { amount: fmt(rem) })
+        : i18n.t('bookings.payInPersonNoChargeA11y');
     return {
       visible: true,
       variant,
-      status: 'Pay in person',
+      status: i18n.t('bookings.payInPerson'),
       detail,
       accessibilityLabel,
     };
   }
 
   if (variant === 'deposit') {
-    const dueDetail = `${fmt(rem)} due`;
-    const detail = method === 'pay_in_person' ? `Pay in person · ${dueDetail}` : dueDetail;
+    const dueDetail = i18n.t('bookings.amountDue', { amount: fmt(rem) });
+    const detail =
+      method === 'pay_in_person'
+        ? i18n.t('bookings.payInPersonDue', { amount: fmt(rem) })
+        : dueDetail;
     const accessibilityLabel =
       method === 'pay_in_person'
-        ? `Deposit paid. Pay in person. ${fmt(rem)} still due.`
-        : `Deposit paid. ${fmt(rem)} still due.`;
+        ? i18n.t('bookings.depositPayInPersonDueA11y', { amount: fmt(rem) })
+        : i18n.t('bookings.depositDueA11y', { amount: fmt(rem) });
     return {
       visible: true,
       variant,
-      status: 'Deposit paid',
+      status: i18n.t('bookings.depositPaid'),
       detail,
       accessibilityLabel,
     };
@@ -428,11 +437,11 @@ export function buildBookingPaymentSection(paymentRaw, bookingStatus, jobStatus)
 
   if (variant === 'paid_full') {
     const detail = fmt(paid);
-    const accessibilityLabel = `Paid online. ${fmt(paid)}.`;
+    const accessibilityLabel = i18n.t('bookings.paidOnlineAmount', { amount: fmt(paid) });
     return {
       visible: true,
       variant,
-      status: 'Paid online',
+      status: i18n.t('bookings.paidOnline'),
       detail,
       accessibilityLabel,
     };
@@ -501,11 +510,11 @@ function normalizeAddonItems(addonDetails) {
 
 function buildDateLine(ms, nowMs = Date.now()) {
   if (!Number.isFinite(ms)) {
-    return 'Date not set';
+    return i18n.t('bookings.dateNotSet');
   }
   const start = new Date(ms);
   const includeYear = start.getFullYear() !== new Date(nowMs).getFullYear();
-  return start.toLocaleDateString(undefined, {
+  return start.toLocaleDateString(appDateLocale(i18n.language), {
     weekday: 'long',
     month: 'short',
     day: 'numeric',
@@ -515,9 +524,9 @@ function buildDateLine(ms, nowMs = Date.now()) {
 
 function buildTimeLine(ms) {
   if (!Number.isFinite(ms)) {
-    return 'Time not set';
+    return i18n.t('bookings.timeNotSet');
   }
-  return new Date(ms).toLocaleTimeString(undefined, {
+  return new Date(ms).toLocaleTimeString(appDateLocale(i18n.language), {
     hour: 'numeric',
     minute: '2-digit',
   });

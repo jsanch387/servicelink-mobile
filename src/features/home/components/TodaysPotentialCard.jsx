@@ -1,10 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { AppText, SkeletonBox, SurfaceCard } from '../../../components/ui';
+import { appDateLocale } from '../../../i18n';
 import { useTheme } from '../../../theme';
 
-function formatUsd(cents) {
-  return new Intl.NumberFormat('en-US', {
+function formatUsd(cents, language) {
+  return new Intl.NumberFormat(appDateLocale(language), {
     style: 'currency',
     currency: 'USD',
     minimumFractionDigits: 0,
@@ -15,14 +17,18 @@ function formatUsd(cents) {
 /** Daily booked earnings and payment progress for scheduled work. */
 export function TodaysPotentialCard({ potentialCents = 0, collectedCents = 0, isLoading = false }) {
   const { colors } = useTheme();
+  const { t, i18n } = useTranslation();
   const remainingCents = Math.max(potentialCents - collectedCents, 0);
   const collectedPercent =
     potentialCents > 0 ? Math.min(Math.round((collectedCents / potentialCents) * 100), 100) : 0;
+  const potentialLabel = formatUsd(potentialCents, i18n.language);
+  const collectedLabel = formatUsd(collectedCents, i18n.language);
+  const remainingLabel = formatUsd(remainingCents, i18n.language);
 
   if (isLoading) {
     return (
       <SurfaceCard
-        accessibilityLabel="Loading today's earnings"
+        accessibilityLabel={t('home.loadingEarnings')}
         accessibilityRole="progressbar"
         outlined={false}
         style={styles.card}
@@ -55,11 +61,11 @@ export function TodaysPotentialCard({ potentialCents = 0, collectedCents = 0, is
 
   return (
     <SurfaceCard
-      accessibilityLabel={`Today's money. ${formatUsd(
-        potentialCents,
-      )} potential, ${formatUsd(collectedCents)} collected, ${formatUsd(
-        remainingCents,
-      )} remaining.`}
+      accessibilityLabel={t('home.todaysMoneyA11y', {
+        potential: potentialLabel,
+        collected: collectedLabel,
+        remaining: remainingLabel,
+      })}
       accessibilityRole="summary"
       outlined={false}
       style={styles.card}
@@ -74,23 +80,23 @@ export function TodaysPotentialCard({ potentialCents = 0, collectedCents = 0, is
               size={20}
             />
           </View>
-          <AppText style={[styles.amount, { color: colors.text }]}>
-            {formatUsd(potentialCents)}
-          </AppText>
+          <AppText style={[styles.amount, { color: colors.text }]}>{potentialLabel}</AppText>
         </View>
         <View style={[styles.verticalDivider, { backgroundColor: colors.border }]} />
         <View style={styles.metricsColumn}>
           <View style={styles.metricRow}>
-            <AppText style={[styles.metricLabel, { color: colors.textMuted }]}>Collected</AppText>
+            <AppText style={[styles.metricLabel, { color: colors.textMuted }]}>
+              {t('home.collected')}
+            </AppText>
             <AppText style={[styles.metricValue, { color: colors.moneyPositive }]}>
-              {formatUsd(collectedCents)}
+              {collectedLabel}
             </AppText>
           </View>
           <View style={styles.metricRow}>
-            <AppText style={[styles.metricLabel, { color: colors.textMuted }]}>Remaining</AppText>
-            <AppText style={[styles.metricValue, { color: colors.text }]}>
-              {formatUsd(remainingCents)}
+            <AppText style={[styles.metricLabel, { color: colors.textMuted }]}>
+              {t('home.remaining')}
             </AppText>
+            <AppText style={[styles.metricValue, { color: colors.text }]}>{remainingLabel}</AppText>
           </View>
         </View>
       </View>

@@ -1,6 +1,7 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -44,6 +45,7 @@ const HOME_FAB_BOTTOM = 30;
 
 export function CustomersScreen() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
   const customersList = useCustomersList();
@@ -117,6 +119,15 @@ export function CustomersScreen() {
     [colors.accent, customersList.isFetching, customersList.isLoading, customersList.refetch],
   );
 
+  const filterOptions = useMemo(
+    () =>
+      CUSTOMER_FILTER_OPTIONS.map((option) => ({
+        ...option,
+        label: t(option.labelKey),
+      })),
+    [t],
+  );
+
   const listHeader = useMemo(() => {
     const hasBusiness = Boolean(customersList.business?.id);
     const totalCount = customersList.customers.length;
@@ -129,7 +140,7 @@ export function CustomersScreen() {
           <CustomersSearchBar onChangeText={setSearchText} value={searchText} />
           <FilterPills
             onSelect={setSelectedFilter}
-            options={CUSTOMER_FILTER_OPTIONS}
+            options={filterOptions}
             selectedKey={selectedFilter}
           />
         </View>
@@ -139,12 +150,12 @@ export function CustomersScreen() {
             <SurfaceCard>
               <InlineCardError message={customersList.businessError} />
               <Button
-                accessibilityHint="Attempts to load customers again"
-                accessibilityLabel="Try again"
+                accessibilityHint={t('customers.loadRetryHint')}
+                accessibilityLabel={t('common.tryAgain')}
                 fullWidth
                 loading={Boolean(customersList.isFetching && !customersList.isLoading)}
                 style={styles.errorRetry}
-                title="Try again"
+                title={t('common.tryAgain')}
                 variant="secondary"
                 onPress={() => void customersList.refetch()}
               />
@@ -156,12 +167,12 @@ export function CustomersScreen() {
             <SurfaceCard>
               <InlineCardError message={customersList.listError} />
               <Button
-                accessibilityHint="Attempts to load customers again"
-                accessibilityLabel="Try again"
+                accessibilityHint={t('customers.loadRetryHint')}
+                accessibilityLabel={t('common.tryAgain')}
                 fullWidth
                 loading={Boolean(customersList.isFetching && !customersList.isLoading)}
                 style={styles.errorRetry}
-                title="Try again"
+                title={t('common.tryAgain')}
                 variant="secondary"
                 onPress={() => void customersList.refetch()}
               />
@@ -174,26 +185,27 @@ export function CustomersScreen() {
         ) : hasBusiness && totalCount === 0 ? (
           <View style={styles.emptyWrap}>
             <AppText style={[styles.emptyTitle, { color: colors.textSecondary }]}>
-              No customers yet
+              {t('customers.noCustomersYet')}
             </AppText>
             <AppText style={[styles.emptyBody, { color: colors.textMuted }]}>
-              When someone schedules an appointment, a customer profile is created automatically
-              from their booking details.
+              {t('customers.noCustomersBody')}
             </AppText>
           </View>
         ) : totalCount > 0 ? (
           <>
             <AppText style={[styles.resultsText, { color: colors.textMuted }]}>
-              Showing {shownCount} of {matchCount} customers
-              {matchCount !== totalCount ? ` (${totalCount} total)` : ''}
+              {t('customers.showingOf', { shown: shownCount, total: matchCount })}
+              {matchCount !== totalCount
+                ? ` ${t('customers.totalCount', { total: totalCount })}`
+                : ''}
             </AppText>
             {matchCount === 0 ? (
               <View style={styles.emptyWrap}>
                 <AppText style={[styles.emptyTitle, { color: colors.textSecondary }]}>
-                  No matching customers
+                  {t('customers.noMatching')}
                 </AppText>
                 <AppText style={[styles.emptyBody, { color: colors.textMuted }]}>
-                  Try adjusting your search or filter.
+                  {t('customers.tryAdjusting')}
                 </AppText>
               </View>
             ) : null}
@@ -205,9 +217,11 @@ export function CustomersScreen() {
     colors.textMuted,
     colors.textSecondary,
     customersList,
+    filterOptions,
     pagedCustomers.length,
     searchText,
     selectedFilter,
+    t,
     visibleCustomers.length,
   ]);
 
@@ -217,12 +231,12 @@ export function CustomersScreen() {
     }
     return (
       <LoadMoreLink
-        accessibilityHint="Shows more customers in the list"
-        label="Show more"
+        accessibilityHint={t('customers.showsMore')}
+        label={t('common.showMore')}
         onPress={handleLoadMore}
       />
     );
-  }, [customersList.isLoading, handleLoadMore, hasMoreVisible, visibleCustomers.length]);
+  }, [customersList.isLoading, handleLoadMore, hasMoreVisible, t, visibleCustomers.length]);
 
   return (
     <SafeAreaView edges={['top']} style={[styles.root, { backgroundColor: colors.shell }]}>

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText, Button, InlineCardError, SettingsSection } from '../../../components/ui';
@@ -12,6 +13,7 @@ import { useBookingActivity } from '../booking-details/hooks/useBookingActivity'
  * Texts and emails sent to the customer for one booking.
  */
 export function BookingActivityScreen({ route }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const bookingId = route?.params?.bookingId;
   const activity = useBookingActivity(bookingId);
@@ -85,12 +87,12 @@ export function BookingActivityScreen({ route }) {
             <View style={styles.padded}>
               <InlineCardError message={activity.errorMessage} />
               <Button
-                accessibilityHint="Attempts to load customer updates again"
-                accessibilityLabel="Try again"
+                accessibilityHint={t('bookings.attemptsLoadUpdates')}
+                accessibilityLabel={t('common.tryAgain')}
                 fullWidth
                 loading={activity.isFetching}
                 style={styles.errorRetry}
-                title="Try again"
+                title={t('common.tryAgain')}
                 variant="secondary"
                 onPress={() => void activity.refetch()}
               />
@@ -101,10 +103,8 @@ export function BookingActivityScreen({ route }) {
         {!activity.isLoading && !activity.errorMessage && activity.events.length === 0 ? (
           <SettingsSection first>
             <View style={styles.padded}>
-              <AppText style={styles.emptyTitle}>Nothing sent yet</AppText>
-              <AppText style={styles.emptyBody}>
-                Texts and emails about this visit show up here.
-              </AppText>
+              <AppText style={styles.emptyTitle}>{t('bookings.nothingSentYet')}</AppText>
+              <AppText style={styles.emptyBody}>{t('bookings.activityEmptyBody')}</AppText>
             </View>
           </SettingsSection>
         ) : null}

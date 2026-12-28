@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { isPlaceholderAssigneeLabel } from './buildAssigneesFromShopRoster';
 
 /**
@@ -36,7 +37,7 @@ export function resolveAssigneeDetailsLabel({
 } = {}) {
   const id = typeof assignedUserId === 'string' ? assignedUserId.trim() : '';
   if (!id) {
-    return 'Unassigned';
+    return i18n.t('bookings.unassigned');
   }
   const roster = String(rosterLabel ?? '').trim();
   if (roster && !isPlaceholderAssigneeLabel(roster)) {
@@ -48,7 +49,7 @@ export function resolveAssigneeDetailsLabel({
     if (name && !isPlaceholderAssigneeLabel(name)) {
       return name;
     }
-    return 'You';
+    return i18n.t('bookings.you');
   }
-  return roster || 'Assigned';
+  return roster || i18n.t('bookings.assigned');
 }

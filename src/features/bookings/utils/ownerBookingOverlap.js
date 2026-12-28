@@ -1,12 +1,9 @@
+import { i18n } from '../../../i18n';
 import { to24Hour } from '../../availability/utils/availabilityModel';
 import {
   bookingDateKey,
   timeStringToMinutesFromMidnight,
 } from '../../availability/booking/utils/slotGeneration';
-import {
-  OWNER_OVERLAP_SAME_TIME,
-  OWNER_OVERLAP_SAME_TIME_PICKER,
-} from '../constants/ownerBookingOverlapCopy';
 
 /**
  * Same start clock: `YYYY-MM-DD` + wall-clock `H:mm` / `HH:mm` (9:00 and 09:00 match).
@@ -70,5 +67,5 @@ export function resolveOwnerOverlapHeadsUp({
   if (!sameStart) {
     return null;
   }
-  return tone === 'picker' ? OWNER_OVERLAP_SAME_TIME_PICKER : OWNER_OVERLAP_SAME_TIME;
+  return tone === 'picker' ? i18n.t('bookings.overlap') : i18n.t('bookings.overlapCanSave');
 }

@@ -1,3 +1,4 @@
-export const OWNER_OVERLAP_SAME_TIME =
-  'You already have an appointment at this time. You can still save.';
-export const OWNER_OVERLAP_SAME_TIME_PICKER = 'You already have an appointment at this time.';
+import { i18n } from '../../../i18n';
+
+export const OWNER_OVERLAP_SAME_TIME = i18n.t('bookings.overlapCanSave');
+export const OWNER_OVERLAP_SAME_TIME_PICKER = i18n.t('bookings.overlap');

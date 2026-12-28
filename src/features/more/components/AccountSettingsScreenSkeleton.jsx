@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBox, SurfaceCard } from '../../../components/ui';
 
@@ -5,8 +6,9 @@ import { SkeletonBox, SurfaceCard } from '../../../components/ui';
  * Placeholder while account settings bundle loads (matches section-outside-title layout).
  */
 export function AccountSettingsScreenSkeleton() {
+  const { t } = useTranslation();
   return (
-    <View accessibilityLabel="Loading account" style={styles.column}>
+    <View accessibilityLabel={t('account.loadingAccount')} style={styles.column}>
       <View style={[styles.section, styles.sectionFirst]}>
         <View style={styles.sectionTitleRow}>
           <SkeletonBox borderRadius={6} height={15} pulse width={64} />

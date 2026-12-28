@@ -17,8 +17,11 @@ import {
   AppVersionFootnote,
   Button,
   InlineCardError,
+  SettingsSection,
   SurfaceCard,
+  ValueNavRow,
 } from '../../../components/ui';
+import { APP_LANGUAGE_ES, APP_LANGUAGE_SWITCH_ENABLED, useAppLanguage } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
@@ -28,6 +31,7 @@ import { AccountSettingsScreenSkeleton } from '../components/AccountSettingsScre
 import { AccountWebPanelNote } from '../components/AccountWebPanelNote';
 import { ChangeBusinessSlugSheet } from '../components/ChangeBusinessSlugSheet';
 import { DeleteAccountConfirmSheet } from '../components/DeleteAccountConfirmSheet';
+import { LanguagePickerSheet } from '../components/LanguagePickerSheet';
 import { useShopAccess } from '../../shop';
 import { useAccountSettings } from '../hooks/useAccountSettings';
 import { buildBookingLinkCardModel } from '../utils/accountSettingsModel';
@@ -36,11 +40,13 @@ import { SCREEN_GUTTER } from '../../../constants/layout';
 export function AccountSettingsScreen() {
   const { colors } = useTheme();
   const { t } = useTranslation();
+  const { language, setLanguage } = useAppLanguage();
   const navigation = useNavigation();
   const { user, signOut } = useAuth();
   const tabBarHeight = useBottomTabBarHeight();
   const scrollBottomPad = 28 + Math.max(tabBarHeight, 72);
   const [slugSheetVisible, setSlugSheetVisible] = useState(false);
+  const [languageSheetVisible, setLanguageSheetVisible] = useState(false);
   const [deleteSheetVisible, setDeleteSheetVisible] = useState(false);
   const [deleteEmailConfirmed, setDeleteEmailConfirmed] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -120,13 +126,6 @@ export function AccountSettingsScreen() {
         iconHitDisabled: {
           opacity: 0.35,
         },
-        accountEmail: {
-          color: colors.text,
-          fontSize: 15,
-          fontWeight: '500',
-          letterSpacing: -0.15,
-          lineHeight: 21,
-        },
         loadErrorRetry: {
           marginTop: 12,
         },
@@ -183,9 +182,9 @@ export function AccountSettingsScreen() {
     const { error } = await signOut();
     setIsSigningOut(false);
     if (error) {
-      Alert.alert('Sign out failed', safeUserFacingMessage(error));
+      Alert.alert(t('account.signOutFailed'), safeUserFacingMessage(error));
     }
-  }, [signOut]);
+  }, [signOut, t]);
 
   const handleOpenBookingPage = useCallback(() => {
     if (!linkModel.httpsUrl) return;
@@ -211,23 +210,35 @@ export function AccountSettingsScreen() {
     [colors.accent, isManualRefreshing, refetch],
   );
 
+  const languageValue =
+    language === APP_LANGUAGE_ES ? t('account.languageSpanish') : t('account.languageEnglish');
+
   const signedInSection = (
-    <View style={[styles.section, styles.sectionFirst]}>
-      <View style={styles.sectionTitleRow}>
-        <AppText style={styles.sectionTitle}>Account</AppText>
-      </View>
-      <SurfaceCard>
-        <AppText selectable style={styles.accountEmail}>
-          {signedInEmail}
-        </AppText>
-      </SurfaceCard>
-    </View>
+    <SettingsSection first title={t('account.sectionAccount')}>
+      <ValueNavRow
+        accessibilityLabel={`${t('common.email')}, ${signedInEmail}`}
+        label={t('common.email')}
+        showDividerBelow={APP_LANGUAGE_SWITCH_ENABLED}
+        value={signedInEmail}
+        valueNumberOfLines={2}
+      />
+      {APP_LANGUAGE_SWITCH_ENABLED ? (
+        <ValueNavRow
+          accessibilityHint={t('account.languageA11y', { value: languageValue })}
+          accessibilityLabel={t('account.languageA11y', { value: languageValue })}
+          label={t('account.language')}
+          showDividerBelow={false}
+          value={languageValue}
+          onPress={() => setLanguageSheetVisible(true)}
+        />
+      ) : null}
+    </SettingsSection>
   );
 
   const signOutSection = (
     <View style={styles.signOutSection}>
       <Button
-        accessibilityHint="Signs you out of ServiceLink on this device"
+        accessibilityHint={t('account.signOutHint')}
         accessibilityLabel={t('more.logOut')}
         fullWidth
         iconName="log-out-outline"
@@ -265,7 +276,7 @@ export function AccountSettingsScreen() {
       >
         <InlineCardError message={loadError} />
         <Button
-          accessibilityHint="Attempts to load account settings again"
+          accessibilityHint={t('account.loadRetryHint')}
           accessibilityLabel={t('common.tryAgain')}
           fullWidth
           loading={Boolean(isFetching && !isLoading)}
@@ -303,16 +314,14 @@ export function AccountSettingsScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionTitleRow}>
-            <AppText style={styles.sectionTitle}>Business</AppText>
+            <AppText style={styles.sectionTitle}>{t('account.sectionBusiness')}</AppText>
           </View>
           <SurfaceCard>
-            <AppText style={styles.businessBody}>
-              Add a business profile to manage your booking link and public page.
-            </AppText>
+            <AppText style={styles.businessBody}>{t('account.addBusinessProfile')}</AppText>
             <Button
               fullWidth
               style={styles.businessCta}
-              title="Open booking link"
+              title={t('account.openBookingLink')}
               variant="secondary"
               onPress={() => navigation.navigate(ROUTES.BOOKING_LINK)}
             />
@@ -337,9 +346,11 @@ export function AccountSettingsScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionTitleRow}>
-            <AppText style={[styles.sectionTitle, styles.sectionTitleInRow]}>Booking link</AppText>
+            <AppText style={[styles.sectionTitle, styles.sectionTitleInRow]}>
+              {t('account.sectionBookingLink')}
+            </AppText>
             <Pressable
-              accessibilityLabel="Open public booking page"
+              accessibilityLabel={t('account.openPublicBookingPage')}
               accessibilityRole="button"
               accessibilityState={{ disabled: !linkModel.hasSlug }}
               disabled={!linkModel.hasSlug}
@@ -363,17 +374,15 @@ export function AccountSettingsScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionTitleRow}>
-            <AppText style={styles.sectionTitle}>Danger zone</AppText>
+            <AppText style={styles.sectionTitle}>{t('account.sectionDanger')}</AppText>
           </View>
           <SurfaceCard>
-            <AppText style={styles.dangerBody}>
-              This closes your account for good. Your profile and data will be deleted.
-            </AppText>
+            <AppText style={styles.dangerBody}>{t('account.deleteHint')}</AppText>
             <Button
-              accessibilityLabel="Delete account"
+              accessibilityLabel={t('account.deleteAccount')}
               fullWidth
               style={styles.dangerButton}
-              title="Delete account"
+              title={t('account.deleteAccount')}
               variant="danger"
               onPress={() => {
                 setDeleteSheetVisible(true);
@@ -381,9 +390,7 @@ export function AccountSettingsScreen() {
               }}
             />
             {deleteEmailConfirmed ? (
-              <AppText style={styles.deleteHint}>
-                Email confirmed. Deletion request is not connected yet.
-              </AppText>
+              <AppText style={styles.deleteHint}>{t('account.emailConfirmedPending')}</AppText>
             ) : null}
           </SurfaceCard>
         </View>
@@ -398,6 +405,15 @@ export function AccountSettingsScreen() {
     <View style={styles.root}>
       {settingsBody}
 
+      <LanguagePickerSheet
+        language={language}
+        visible={languageSheetVisible}
+        onRequestClose={() => setLanguageSheetVisible(false)}
+        onSelect={(next) => {
+          void setLanguage(next);
+          setLanguageSheetVisible(false);
+        }}
+      />
       <ChangeBusinessSlugSheet
         initialSlug={linkModel.slug}
         isSaving={isSavingSlug}
@@ -421,7 +437,7 @@ export function AccountSettingsScreen() {
             await deleteAccount({ confirmEmail });
             const { error } = await signOut();
             if (error) {
-              Alert.alert('Sign out failed', safeUserFacingMessage(error));
+              Alert.alert(t('account.signOutFailed'), safeUserFacingMessage(error));
               return;
             }
             setDeleteEmailConfirmed(true);

@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Clipboard from 'expo-clipboard';
 import { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
 
@@ -13,6 +14,7 @@ export function AccountBookingLinkCard({
   onChangeLink,
 }) {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   const styles = useMemo(
@@ -92,12 +94,10 @@ export function AccountBookingLinkCard({
 
   return (
     <SurfaceCard style={styles.card}>
-      <AppText style={styles.linkDescription}>
-        This is the link you share with customers so they can book you.
-      </AppText>
+      <AppText style={styles.linkDescription}>{t('account.shareLinkHint')}</AppText>
 
       <Pressable
-        accessibilityLabel={copied ? 'Link copied' : 'Copy booking link'}
+        accessibilityLabel={copied ? t('home.linkCopied') : t('home.copyBookingLink')}
         accessibilityRole="button"
         accessibilityState={{ disabled: !hasSlug }}
         disabled={!hasSlug}
@@ -115,7 +115,7 @@ export function AccountBookingLinkCard({
           >
             <View style={styles.linkCol}>
               <AppText numberOfLines={2} selectable style={styles.linkUrl}>
-                {hasSlug ? displayLink : 'Add a path to publish your booking page.'}
+                {hasSlug ? displayLink : t('account.addPathToPublish')}
               </AppText>
             </View>
             <View style={styles.copyIconCol}>
@@ -131,7 +131,7 @@ export function AccountBookingLinkCard({
 
       <View style={styles.editRow}>
         <Pressable
-          accessibilityLabel="Edit booking link"
+          accessibilityLabel={t('account.editBookingLink')}
           accessibilityRole="button"
           disabled={!canEditSlug}
           onPress={() => {
@@ -141,7 +141,7 @@ export function AccountBookingLinkCard({
           {({ pressed }) => (
             <View style={[styles.editHit, pressed && canEditSlug && { opacity: 0.7 }]}>
               <AppText style={[styles.editLabel, !canEditSlug && styles.editDisabled]}>
-                Edit link
+                {t('account.editLink')}
               </AppText>
             </View>
           )}

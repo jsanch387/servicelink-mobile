@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /** App Store 3.1.1 — mobile is sign-in only; accounts are created on web. */
 export const NO_EXISTING_SERVICELINK_ACCOUNT_CODE = 'NO_EXISTING_SERVICELINK_ACCOUNT';
 
@@ -42,7 +44,7 @@ export const LOGIN_CODE_DIGIT_COUNT = 6;
 export function formatLoginCodeScreenSubtitle(email) {
   const trimmed = String(email ?? '').trim();
   if (!trimmed) {
-    return `We sent a ${LOGIN_CODE_DIGIT_COUNT}-digit login code to your email.`;
+    return i18n.t('auth.sentCodeToInbox');
   }
-  return `We sent a ${LOGIN_CODE_DIGIT_COUNT}-digit login code to ${trimmed}`;
+  return i18n.t('auth.sentCodeToEmail', { email: trimmed });
 }

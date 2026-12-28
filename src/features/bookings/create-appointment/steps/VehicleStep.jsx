@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard, SurfaceTextField } from '../../../../components/ui';
 import { pastVehiclesMatch } from '../../../customers/utils/mapCustomerAssetToVehicle';
@@ -13,7 +14,6 @@ import {
 import { AddAnotherJobCard } from '../components/AddAnotherJobCard';
 import { AppointmentNotesCard } from '../components/AppointmentNotesCard';
 import { PastAssetsPickerSheet } from '../components/PastAssetsPickerSheet';
-import { PAST_ASSETS_CHANGE, PAST_ASSETS_CTA, PAST_ASSETS_SHEET_TITLE } from '../constants';
 import { isVehicleStepComplete } from '../utils/createAppointmentValidators';
 
 const FIELD_SHELL = { marginBottom: 0 };
@@ -42,6 +42,7 @@ export function VehicleStep({
   addAnotherJobDisabled = false,
   pastVehicles = [],
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [pastOpen, setPastOpen] = useState(false);
   const hasAnyVehicleField = [vehicle.year, vehicle.make, vehicle.model].some((value) =>
@@ -49,7 +50,7 @@ export function VehicleStep({
   );
   const vehicleError =
     hasAnyVehicleField && !isVehicleStepComplete(vehicle)
-      ? 'Please enter year, make, and model.'
+      ? t('bookings.create.enterYearMakeModel')
       : null;
   const savedVehicles = Array.isArray(pastVehicles) ? pastVehicles : [];
   const hasPastVehicles = savedVehicles.length > 0;
@@ -140,7 +141,7 @@ export function VehicleStep({
               compact
               containerStyle={FIELD_SHELL}
               keyboardType="number-pad"
-              label="Year"
+              label={t('bookings.create.year')}
               maxLength={4}
               placeholder="2020"
               value={vehicle.year}
@@ -152,7 +153,7 @@ export function VehicleStep({
               autoCapitalize="words"
               compact
               containerStyle={FIELD_SHELL}
-              label="Make"
+              label={t('bookings.create.make')}
               maxLength={BOOKING_VEHICLE_MAKE_MAX}
               placeholder="Toyota"
               value={vehicle.make}
@@ -167,7 +168,7 @@ export function VehicleStep({
               autoCapitalize="words"
               compact
               containerStyle={FIELD_SHELL}
-              label="Model"
+              label={t('bookings.create.model')}
               maxLength={BOOKING_VEHICLE_MODEL_MAX}
               placeholder="Camry"
               value={vehicle.model}
@@ -186,8 +187,10 @@ export function VehicleStep({
 
         {hasPastVehicles ? (
           <Pressable
-            accessibilityHint="Opens past vehicles for this customer"
-            accessibilityLabel={selectedPast?.label ? selectedPast.label : PAST_ASSETS_CTA}
+            accessibilityHint={t('bookings.create.opensPastVehicles')}
+            accessibilityLabel={
+              selectedPast?.label ? selectedPast.label : t('bookings.create.chooseFromPastVehicles')
+            }
             accessibilityRole="button"
             onPress={() => setPastOpen(true)}
           >
@@ -199,12 +202,12 @@ export function VehicleStep({
                   </View>
                   <View style={styles.ctaLabelCol}>
                     <AppText numberOfLines={1} style={styles.ctaLabel}>
-                      {selectedPast?.label || PAST_ASSETS_CTA}
+                      {selectedPast?.label || t('bookings.create.chooseFromPastVehicles')}
                     </AppText>
                   </View>
                   {selectedPast ? (
                     <View style={styles.ctaValueCol}>
-                      <AppText style={styles.ctaValue}>{PAST_ASSETS_CHANGE}</AppText>
+                      <AppText style={styles.ctaValue}>{t('bookings.create.change')}</AppText>
                     </View>
                   ) : null}
                   <View style={styles.ctaChevronCol}>
@@ -226,7 +229,7 @@ export function VehicleStep({
       <PastAssetsPickerSheet
         items={savedVehicles}
         selectedId={selectedPast?.id ?? null}
-        title={PAST_ASSETS_SHEET_TITLE}
+        title={t('bookings.create.pastVehicles')}
         visible={pastOpen}
         onRequestClose={() => setPastOpen(false)}
         onSelect={(item) => {

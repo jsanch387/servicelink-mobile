@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { CREATE_APPOINTMENT_STEP } from '../constants';
 
 /**
@@ -21,18 +22,21 @@ export function resolveCreateAppointmentWizardHeader(
   if (step === CREATE_APPOINTMENT_STEP.SERVICE && context.servicePickPhase === 'catalog') {
     const jobNumber = Math.max(1, Number(context.jobNumber) || 1);
     return {
-      title: jobNumber > 1 ? `Choose service · Job ${jobNumber}` : 'Choose a service',
+      title:
+        jobNumber > 1
+          ? i18n.t('bookings.create.chooseServiceJob', { n: jobNumber })
+          : i18n.t('bookings.create.chooseService'),
       subtitle:
         jobNumber > 1
-          ? 'Pick the next service for this visit.'
-          : 'Pick one of your services for this appointment.',
+          ? i18n.t('bookings.create.chooseServiceJobSubtitle')
+          : i18n.t('bookings.create.chooseServiceSubtitle'),
     };
   }
 
   if (step === CREATE_APPOINTMENT_STEP.PRICING && context.isCustomJob) {
     return {
-      title: 'Custom job',
-      subtitle: 'Name it, set a price, and estimate duration.',
+      title: i18n.t('bookings.create.customJob'),
+      subtitle: i18n.t('bookings.create.customJobSubtitle'),
     };
   }
 

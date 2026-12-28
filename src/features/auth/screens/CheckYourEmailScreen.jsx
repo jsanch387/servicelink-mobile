@@ -1,5 +1,6 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -13,6 +14,7 @@ import { getAuthFormSharedStyles } from '../authFormStyles';
 export function CheckYourEmailScreen() {
   const navigation = useNavigation();
   const route = useRoute();
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { resendSignupConfirmation } = useAuth();
   const email = typeof route.params?.email === 'string' ? route.params.email.trim() : '';
@@ -176,7 +178,7 @@ export function CheckYourEmailScreen() {
             <View style={styles.root}>
               <View style={styles.topBar}>
                 <Pressable
-                  accessibilityLabel="Back to sign up"
+                  accessibilityLabel={t('auth.backToSignUp')}
                   accessibilityRole="button"
                   hitSlop={8}
                   onPress={goBackToSignUp}
@@ -189,10 +191,8 @@ export function CheckYourEmailScreen() {
                 <View style={styles.centerBlock}>
                   <View style={styles.header}>
                     <AuthBrandLogo markSize={80} spaced />
-                    <AppText style={styles.title}>Almost there</AppText>
-                    <AppText style={styles.lede}>
-                      Open the link in your email, then sign in.
-                    </AppText>
+                    <AppText style={styles.title}>{t('auth.almostThere')}</AppText>
+                    <AppText style={styles.lede}>{t('auth.openEmailLink')}</AppText>
                   </View>
 
                   <View style={styles.card}>
@@ -200,30 +200,32 @@ export function CheckYourEmailScreen() {
                       <Ionicons color={colors.textMuted} name="mail-outline" size={24} />
                     </View>
                     <AppText style={styles.email}>{email}</AppText>
-                    <AppText style={styles.hint}>Check spam or junk if you do not see it.</AppText>
+                    <AppText style={styles.hint}>{t('auth.checkSpam')}</AppText>
                     {resendError ? (
                       <AppText style={[styles.feedback, styles.feedbackError]}>
                         {resendError}
                       </AppText>
                     ) : null}
                     {resendOk ? (
-                      <AppText style={[styles.feedback, styles.feedbackOk]}>Sent again.</AppText>
+                      <AppText style={[styles.feedback, styles.feedbackOk]}>
+                        {t('auth.sentAgain')}
+                      </AppText>
                     ) : null}
                     <View style={styles.actions}>
                       <Button
-                        accessibilityLabel="Resend confirmation link"
+                        accessibilityLabel={t('auth.resendConfirmation')}
                         fullWidth
                         loading={resending}
                         onPress={handleResend}
-                        title="Resend link"
+                        title={t('auth.resendLink')}
                         variant="outline"
                         outlineThin
                       />
                       <Button
-                        accessibilityLabel="Sign in"
+                        accessibilityLabel={t('auth.signIn')}
                         fullWidth
                         onPress={goToLogin}
-                        title="Sign in"
+                        title={t('auth.signIn')}
                       />
                     </View>
                   </View>

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -8,6 +9,7 @@ const INDICATOR_HEIGHT = 3;
 
 /** Upcoming → Past → Canceled, left-aligned; indicator matches text width. */
 export function BookingsListTabs({ value, onChange }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [measures, setMeasures] = useState({});
 
@@ -97,10 +99,11 @@ export function BookingsListTabs({ value, onChange }) {
       <View style={styles.tabRow}>
         {BOOKINGS_FILTER_OPTIONS.map((opt, index) => {
           const selected = opt.id === value;
+          const label = t(opt.labelKey);
           return (
             <Pressable
               key={opt.id}
-              accessibilityLabel={`${opt.label} appointments`}
+              accessibilityLabel={t('bookings.filterA11y', { label })}
               accessibilityRole="tab"
               accessibilityState={{ selected }}
               hitSlop={{ top: 8, bottom: 8 }}
@@ -120,7 +123,7 @@ export function BookingsListTabs({ value, onChange }) {
                 }}
                 style={[styles.tabLabel, selected ? styles.tabLabelActive : styles.tabLabelIdle]}
               >
-                {opt.label}
+                {label}
               </AppText>
             </Pressable>
           );

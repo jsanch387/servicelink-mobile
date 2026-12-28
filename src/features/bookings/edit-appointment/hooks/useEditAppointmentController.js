@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
+import { i18n } from '../../../../i18n';
 import { useToast } from '../../../../components/ui';
 import { safeUserFacingMessage } from '../../../../utils/safeUserFacingMessage';
 import { useTheme } from '../../../../theme';
@@ -141,7 +142,7 @@ export function useEditAppointmentController({
   /** @type {React.MutableRefObject<'hub' | 'jobs_list' | 'job_hub'>} */
   const saveReturnTargetRef = useRef('hub');
   const saveReturnJobIndexRef = useRef(/** @type {number | null} */ (null));
-  const saveSuccessMessageRef = useRef('Changes saved');
+  const saveSuccessMessageRef = useRef(i18n.t('bookings.edit.changesSaved'));
   const originalScheduleRef = useRef(
     /** @type {{ dateKey: string | null; time: string | null }} */ ({
       dateKey: null,
@@ -203,7 +204,7 @@ export function useEditAppointmentController({
     setServicePickPhase('catalog');
     saveReturnTargetRef.current = 'hub';
     saveReturnJobIndexRef.current = null;
-    saveSuccessMessageRef.current = 'Changes saved';
+    saveSuccessMessageRef.current = i18n.t('bookings.edit.changesSaved');
     originalScheduleRef.current = { dateKey: null, time: null };
     setPricingLabelHint(null);
   }, [bookingId]);
@@ -1119,7 +1120,7 @@ export function useEditAppointmentController({
 
   const handleStartAddJob = useCallback(() => {
     if ((jobs?.length ?? 0) >= CREATE_APPOINTMENT_MAX_JOBS) {
-      toast.info(`You can add up to ${CREATE_APPOINTMENT_MAX_JOBS} jobs on one visit.`);
+      toast.info(i18n.t('bookings.create.maxJobs', { count: CREATE_APPOINTMENT_MAX_JOBS }));
       return;
     }
     resetNewJobDraft();
@@ -1395,18 +1396,19 @@ export function useEditAppointmentController({
   }, [isAddingJob, step, meta, addressStepCopy, servicePickPhase, isCustomJob, jobs?.length]);
 
   const mainTitle = useMemo(() => {
-    if (isNotesView) return 'Notes';
+    if (isNotesView) return i18n.t('bookings.create.notes');
     if (addJobHeader) return addJobHeader.title;
     if (step === EDIT_APPOINTMENT_STEP.ADDRESS) return addressStepCopy.title;
-    if (isJobScopedStep && step === EDIT_APPOINTMENT_STEP.VEHICLE) return 'Vehicle';
+    if (isJobScopedStep && step === EDIT_APPOINTMENT_STEP.VEHICLE)
+      return i18n.t('bookings.create.vehicle');
     return meta?.title ?? '';
   }, [isNotesView, addJobHeader, step, addressStepCopy.title, isJobScopedStep, meta?.title]);
   const mainSubtitle = useMemo(() => {
-    if (isNotesView) return 'Visit notes for this appointment.';
+    if (isNotesView) return i18n.t('bookings.edit.visitNotes');
     if (addJobHeader) return addJobHeader.subtitle;
     if (step === EDIT_APPOINTMENT_STEP.ADDRESS) return addressStepCopy.subtitle;
     if (isJobScopedStep && step === EDIT_APPOINTMENT_STEP.VEHICLE) {
-      return 'Vehicle for this job — or leave blank.';
+      return i18n.t('bookings.edit.vehicleOrBlank');
     }
     return meta?.subtitle ?? '';
   }, [isNotesView, addJobHeader, step, addressStepCopy.subtitle, isJobScopedStep, meta?.subtitle]);
@@ -1443,10 +1445,10 @@ export function useEditAppointmentController({
       });
       const { data, error } = await updateBookingById(bookingId, payload, catalog.businessId);
       if (error) {
-        throw new Error(error.message ?? 'Could not save changes');
+        throw new Error(error.message ?? i18n.t('bookings.edit.couldNotSave'));
       }
       if (!data) {
-        throw new Error('Could not save changes');
+        throw new Error(i18n.t('bookings.edit.couldNotSave'));
       }
 
       const visitGrossCents =
@@ -1486,8 +1488,8 @@ export function useEditAppointmentController({
       const returnJobIndex = saveReturnJobIndexRef.current;
       saveReturnTargetRef.current = 'hub';
       saveReturnJobIndexRef.current = null;
-      const successMessage = saveSuccessMessageRef.current || 'Changes saved';
-      saveSuccessMessageRef.current = 'Changes saved';
+      const successMessage = saveSuccessMessageRef.current || i18n.t('bookings.edit.changesSaved');
+      saveSuccessMessageRef.current = i18n.t('bookings.edit.changesSaved');
       if (returnTo === 'jobs_list') {
         setActiveJobIndex(null);
         setStep(EDIT_APPOINTMENT_JOBS_LIST);
@@ -1512,7 +1514,7 @@ export function useEditAppointmentController({
       await invalidateBookingCachesAfterMutation(queryClient, bookingId);
     },
     onError: (e) => {
-      toast.error(safeUserFacingMessage(e, { fallback: 'Could not save changes. Try again.' }));
+      toast.error(safeUserFacingMessage(e, { fallback: i18n.t('bookings.edit.couldNotSave') }));
     },
   });
 
@@ -1602,7 +1604,7 @@ export function useEditAppointmentController({
   const handleCommitAddJob = useCallback(() => {
     if (!canContinueAddJob || updateBookingMutation.isPending) return;
     if ((jobs?.length ?? 0) >= CREATE_APPOINTMENT_MAX_JOBS) {
-      toast.info(`You can add up to ${CREATE_APPOINTMENT_MAX_JOBS} jobs on one visit.`);
+      toast.info(i18n.t('bookings.create.maxJobs', { count: CREATE_APPOINTMENT_MAX_JOBS }));
       return;
     }
     const snapshot = flushEditDraftToJobSnapshot({
@@ -1623,7 +1625,7 @@ export function useEditAppointmentController({
     const nextJobs = appendAddedEditJob(jobs, snapshot);
     if (nextJobs.length === (jobs?.length ?? 0)) return;
     saveReturnTargetRef.current = 'jobs_list';
-    saveSuccessMessageRef.current = 'Job added';
+    saveSuccessMessageRef.current = i18n.t('bookings.edit.jobAdded');
     updateBookingMutation.mutate(nextJobs);
   }, [
     canContinueAddJob,
@@ -1648,28 +1650,32 @@ export function useEditAppointmentController({
   const commitRemoveJob = useCallback(() => {
     if (updateBookingMutation.isPending) return;
     if ((jobs?.length ?? 0) <= 1 || activeJobIndex == null) {
-      toast.info('Keep at least one job on this visit.');
+      toast.info(i18n.t('bookings.create.keepAtLeastOneJob'));
       return;
     }
     const nextJobs = removeEditJobAtIndex(jobs, activeJobIndex);
     if (nextJobs.length === (jobs?.length ?? 0)) return;
     saveReturnTargetRef.current = 'jobs_list';
-    saveSuccessMessageRef.current = 'Job removed';
+    saveSuccessMessageRef.current = i18n.t('bookings.edit.jobRemoved');
     updateBookingMutation.mutate(nextJobs);
   }, [activeJobIndex, jobs, toast, updateBookingMutation]);
 
   const handleRemoveJob = useCallback(() => {
     if ((jobs?.length ?? 0) <= 1 || activeJobIndex == null) {
-      toast.info('Keep at least one job on this visit.');
+      toast.info(i18n.t('bookings.create.keepAtLeastOneJob'));
       return;
     }
     if (updateBookingMutation.isPending) return;
     const job = jobs[activeJobIndex];
-    const name = String(job?.serviceName ?? '').trim() || `Job ${activeJobIndex + 1}`;
-    Alert.alert('Remove this job?', `Remove ${name} from this visit?`, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Remove', style: 'destructive', onPress: commitRemoveJob },
-    ]);
+    const name = String(job?.serviceName ?? '').trim() || i18n.t('bookings.edit.job');
+    Alert.alert(
+      i18n.t('bookings.edit.removeThisJobTitle'),
+      i18n.t('bookings.create.removeFromVisitBody', { name }),
+      [
+        { text: i18n.t('common.cancel'), style: 'cancel' },
+        { text: i18n.t('common.remove'), style: 'destructive', onPress: commitRemoveJob },
+      ],
+    );
   }, [activeJobIndex, commitRemoveJob, jobs, toast, updateBookingMutation.isPending]);
 
   const handleContinue = useCallback(() => {
@@ -1881,12 +1887,18 @@ export function useEditAppointmentController({
       editHubMode: isHubView,
       editSectionMode: !isHubView && !isAddingJob,
       lastStepIndex: isAddingJob ? EDIT_APPOINTMENT_STEP.VEHICLE : EDIT_APPOINTMENT_LAST_STEP,
-      lastStepPrimaryTitle: isAddingJob ? 'Done' : 'Save changes',
-      lastStepAccessibilityLabel: isAddingJob ? 'Done adding job' : 'Save appointment changes',
-      sectionPrimaryTitle: primarySaves ? 'Save changes' : 'Done',
+      lastStepPrimaryTitle: isAddingJob
+        ? i18n.t('common.done')
+        : i18n.t('bookings.create.saveChanges'),
+      lastStepAccessibilityLabel: isAddingJob
+        ? i18n.t('bookings.edit.doneAddingJob')
+        : i18n.t('bookings.edit.saveAppointmentChanges'),
+      sectionPrimaryTitle: primarySaves
+        ? i18n.t('bookings.create.saveChanges')
+        : i18n.t('common.done'),
       backTitle:
         isAddingJob && step === EDIT_APPOINTMENT_STEP.SERVICE && servicePickPhase === 'catalog'
-          ? 'Back'
+          ? i18n.t('common.back')
           : undefined,
       step,
       onBack: handleBack,

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard, Divider } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -29,6 +30,7 @@ export function PricingStep({
   catalogPriceUsdText = '',
   onCatalogPriceUsdTextChange,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [priceSheetOpen, setPriceSheetOpen] = useState(false);
 
@@ -108,7 +110,7 @@ export function PricingStep({
   );
 
   if (!service) {
-    return <AppText style={styles.empty}>Select a service first.</AppText>;
+    return <AppText style={styles.empty}>{t('bookings.create.selectServiceFirst')}</AppText>;
   }
 
   const canEditPrice = Boolean(onCatalogPriceUsdTextChange && selectedOption);
@@ -120,7 +122,7 @@ export function PricingStep({
   return (
     <View>
       {priceOptionsLoading && options.length === 0 ? (
-        <AppText style={styles.loading}>Loading pricing…</AppText>
+        <AppText style={styles.loading}>{t('bookings.create.loadingPricing')}</AppText>
       ) : null}
 
       {options.map((opt) => (
@@ -137,7 +139,7 @@ export function PricingStep({
       <View style={styles.summarySection}>
         <DetailsSectionCard
           bodyPadding="roomy"
-          title="Summary"
+          title={t('bookings.create.summary')}
           titleRight={
             canEditPrice ? <EditablePriceTap onPress={() => setPriceSheetOpen(true)} /> : null
           }
@@ -150,7 +152,7 @@ export function PricingStep({
               {optionLabel ? (
                 <AppText style={styles.summarySub}>{optionLabel}</AppText>
               ) : selectedOption ? null : (
-                <AppText style={styles.summarySub}>Select a tier</AppText>
+                <AppText style={styles.summarySub}>{t('bookings.create.selectATier')}</AppText>
               )}
             </View>
             <View style={styles.summaryPriceCol}>
@@ -159,7 +161,7 @@ export function PricingStep({
           </View>
           <Divider style={styles.divider} />
           <View style={styles.totalRow}>
-            <AppText style={styles.totalLabel}>Total</AppText>
+            <AppText style={styles.totalLabel}>{t('bookings.total')}</AppText>
             <AppText style={styles.totalValue}>{displayPrice}</AppText>
           </View>
         </DetailsSectionCard>

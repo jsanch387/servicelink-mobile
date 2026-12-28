@@ -8,8 +8,8 @@ export const NEEDS_ATTENTION_DAYS = 90;
 export const CUSTOMERS_LIST_PAGE_SIZE = 40;
 
 export const CUSTOMER_FILTER_OPTIONS = [
-  { key: CUSTOMER_FILTER_ALL, label: 'All' },
-  { key: CUSTOMER_FILTER_NEW, label: 'New' },
-  { key: CUSTOMER_FILTER_RETURNING, label: 'Returning' },
-  { key: CUSTOMER_FILTER_DUE, label: 'Due' },
+  { key: CUSTOMER_FILTER_ALL, label: 'All', labelKey: 'common.all' },
+  { key: CUSTOMER_FILTER_NEW, label: 'New', labelKey: 'customers.filterNew' },
+  { key: CUSTOMER_FILTER_RETURNING, label: 'Returning', labelKey: 'customers.filterReturning' },
+  { key: CUSTOMER_FILTER_DUE, label: 'Due', labelKey: 'customers.filterDue' },
 ];

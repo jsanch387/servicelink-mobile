@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -30,6 +31,7 @@ import { useEditAppointmentController } from './hooks/useEditAppointmentControll
  * @param {string | undefined} props.bookingId booking row id from route params
  */
 export function EditAppointmentFlow({ bookingId }) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const { user } = useAuth();
@@ -94,7 +96,12 @@ export function EditAppointmentFlow({ bookingId }) {
     return (
       <View style={loadingStyles.errorWrap}>
         <InlineCardError message={flow.bookingErrorMessage} />
-        <Button fullWidth title="Go back" variant="secondary" onPress={() => navigation.goBack()} />
+        <Button
+          fullWidth
+          title={t('bookings.goBack')}
+          variant="secondary"
+          onPress={() => navigation.goBack()}
+        />
       </View>
     );
   }
@@ -133,7 +140,7 @@ export function EditAppointmentFlow({ bookingId }) {
       <EditAppointmentJobsList
         canAddAnotherJob={flow.canAddAnotherJob}
         jobs={flow.jobs}
-        subtext="Tap a job to change it, or add another."
+        subtext={t('bookings.edit.tapJobToChange')}
         onAddAnotherJob={flow.handleStartAddJob}
         onSelectJob={flow.openJobForEdit}
       />
@@ -141,11 +148,11 @@ export function EditAppointmentFlow({ bookingId }) {
   } else if (flow.isAddonsJobsListView) {
     body = (
       <EditAppointmentJobsList
-        heading="Add-ons"
+        heading={t('bookings.create.addonsTitle')}
         jobIndexes={flow.addonsJobsList}
         jobs={flow.jobs}
         preferAddonSummary
-        subtext="Tap a job to update its add-ons."
+        subtext={t('bookings.edit.tapJobAddons')}
         onSelectJob={flow.openJobForAddons}
       />
     );
@@ -155,17 +162,17 @@ export function EditAppointmentFlow({ bookingId }) {
         footer={
           flow.canRemoveJob ? (
             <DeleteButton
-              accessibilityLabel="Remove this job"
+              accessibilityLabel={t('bookings.edit.removeThisJob')}
               disabled={flow.footer.confirmLoading}
               loading={flow.isRemovingJob}
-              title="Remove this job"
+              title={t('bookings.edit.removeThisJob')}
               onPress={flow.handleRemoveJob}
             />
           ) : null
         }
-        heading="Edit job"
+        heading={t('bookings.edit.editJob')}
         sections={flow.jobHubSections}
-        subtext="Make changes to this job."
+        subtext={t('bookings.edit.makeChangesToJob')}
         onOpenSection={flow.openEditSection}
       />
     );

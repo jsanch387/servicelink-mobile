@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -9,6 +10,7 @@ import { useTheme } from '../../../theme';
  * @param {{ selected: boolean; onChange: (next: boolean) => void }} props
  */
 export function AssignedToMeToggle({ selected, onChange }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useMemo(
     () =>
@@ -51,7 +53,7 @@ export function AssignedToMeToggle({ selected, onChange }) {
 
   return (
     <Pressable
-      accessibilityLabel="Assigned to me"
+      accessibilityLabel={t('bookings.assignedToMe')}
       accessibilityRole="switch"
       accessibilityState={{ checked: selected }}
       hitSlop={{ top: 6, bottom: 6 }}
@@ -60,7 +62,9 @@ export function AssignedToMeToggle({ selected, onChange }) {
     >
       {({ pressed }) => (
         <View style={[styles.pill, selected && styles.pillOn, pressed && styles.pressed]}>
-          <AppText style={[styles.label, selected && styles.labelOn]}>Assigned to me</AppText>
+          <AppText style={[styles.label, selected && styles.labelOn]}>
+            {t('bookings.assignedToMe')}
+          </AppText>
         </View>
       )}
     </Pressable>

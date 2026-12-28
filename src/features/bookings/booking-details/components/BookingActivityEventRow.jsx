@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, FrostedIconWell } from '../../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
@@ -10,20 +11,20 @@ const ICON_GAP = 12;
 const RAIL_H = 34;
 const CARD_PAD_V = 18;
 
-function outcomeCopy(event) {
+function outcomeCopy(event, t) {
   if (event.outcome === 'failed') {
-    return "Didn't send";
+    return t('bookings.activityDidntSend');
   }
   if (event.outcome === 'sending') {
-    return 'Sending';
+    return t('bookings.activitySending');
   }
-  return 'Sent';
+  return t('bookings.activitySent');
 }
 
-function channelCopy(event) {
+function channelCopy(event, t) {
   const channel = formatActivityChannelLabel(event.channel);
   if (event.optedOut) {
-    return `${channel} · opted out`;
+    return `${channel} · ${t('bookings.activityOptedOut')}`;
   }
   return channel;
 }
@@ -37,12 +38,13 @@ function channelCopy(event) {
  * @param {boolean} [props.isLast]
  */
 export function BookingActivityEventRow({ event, isFirst = false, isLast = false }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const failed = event.outcome === 'failed';
   const sending = event.outcome === 'sending';
   const outcomeColor = failed ? colors.danger : sending ? colors.textMuted : colors.moneyPositive;
   const iconColor = failed ? colors.danger : '#ffffff';
-  const channel = channelCopy(event);
+  const channel = channelCopy(event, t);
   const when = String(event.whenLabel ?? '').trim();
 
   const styles = useMemo(
@@ -156,7 +158,7 @@ export function BookingActivityEventRow({ event, isFirst = false, isLast = false
               </AppText>
             </View>
             <View style={styles.outcomeCol}>
-              <AppText style={styles.outcome}>{outcomeCopy(event)}</AppText>
+              <AppText style={styles.outcome}>{outcomeCopy(event, t)}</AppText>
             </View>
           </View>
           <View style={styles.meta}>

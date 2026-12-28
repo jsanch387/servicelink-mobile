@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -14,6 +15,7 @@ import { FONT_FAMILIES, useTheme } from '../../../theme';
  * }} props
  */
 export function BookingsFreeTierUsageStrip({ used, limit, loading = false, error = false }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -85,13 +87,13 @@ export function BookingsFreeTierUsageStrip({ used, limit, loading = false, error
 
   const summaryA11y = useMemo(() => {
     if (error) {
-      return 'Free bookings used unavailable';
+      return t('bookings.freeBookingsUnavailable');
     }
     if (loading || used === undefined) {
-      return 'Loading free bookings used';
+      return t('bookings.loadingFreeBookings');
     }
-    return `Free bookings used: ${safeUsed} of ${limit}.`;
-  }, [error, limit, loading, safeUsed, used]);
+    return t('bookings.freeBookingsUsedA11y', { used: safeUsed, limit });
+  }, [error, limit, loading, safeUsed, t, used]);
 
   return (
     <View style={styles.wrap}>
@@ -103,7 +105,7 @@ export function BookingsFreeTierUsageStrip({ used, limit, loading = false, error
       >
         <View style={styles.labelCol}>
           <AppText includeFontPadding={false} numberOfLines={1} style={styles.label}>
-            Free bookings used
+            {t('bookings.freeBookingsUsed')}
           </AppText>
         </View>
         <View style={styles.fraction}>

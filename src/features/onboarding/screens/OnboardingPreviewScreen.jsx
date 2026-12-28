@@ -3,6 +3,7 @@ import * as Clipboard from 'expo-clipboard';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AccessibilityInfo,
   Animated,
@@ -65,18 +66,18 @@ const LIVE_GREEN_LIGHT = '#15803d';
 const CUSTOMER_PATH = [
   {
     icon: 'pricetag-outline',
-    title: 'Choose a service',
-    detail: 'Straight from your service menu',
+    titleKey: 'onboarding.chooseAService',
+    detailKey: 'onboarding.fromYourMenu',
   },
   {
     icon: 'calendar-outline',
-    title: 'Pick a date & time',
-    detail: "Only times you're open",
+    titleKey: 'onboarding.pickDateTime',
+    detailKey: 'onboarding.onlyTimesYoureOpen',
   },
   {
     icon: 'checkmark',
-    title: 'Booked',
-    detail: 'The appointment lands on your calendar',
+    titleKey: 'onboarding.booked',
+    detailKey: 'onboarding.landsOnCalendar',
     done: true,
   },
 ];
@@ -107,6 +108,7 @@ function sanitizeTypedSlug(raw) {
  * Book a test appointment opens the public page in the phone's browser, then leaves setup.
  */
 export function OnboardingPreviewScreen({ onLeave, startWithWelcome = true }) {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const toast = useToast();
   const { colors, isDark } = useTheme();
@@ -620,10 +622,14 @@ export function OnboardingPreviewScreen({ onLeave, startWithWelcome = true }) {
       ) : null}
       {step === STEP_LIVE ? (
         <View style={[styles.topBar, styles.topBarEnd]}>
-          <Pressable accessibilityLabel="Skip for now" accessibilityRole="button" onPress={exit}>
+          <Pressable
+            accessibilityLabel={t('onboarding.skipForNow')}
+            accessibilityRole="button"
+            onPress={exit}
+          >
             {({ pressed }) => (
               <View style={[styles.skipHit, pressed && styles.pressed]}>
-                <AppText style={styles.skipLabel}>Skip for now</AppText>
+                <AppText style={styles.skipLabel}>{t('onboarding.skipForNow')}</AppText>
               </View>
             )}
           </Pressable>
@@ -656,7 +662,9 @@ export function OnboardingPreviewScreen({ onLeave, startWithWelcome = true }) {
                 accessibilityRole="header"
                 style={[styles.screenTitle, step === STEP_INDUSTRY && styles.industryTitle]}
               >
-                {step === STEP_INDUSTRY ? 'What kind of work do you do?' : 'Business details'}
+                {step === STEP_INDUSTRY
+                  ? t('onboarding.whatKindOfWork')
+                  : t('onboarding.businessDetails')}
               </AppText>
               {step === STEP_INDUSTRY ? (
                 <IndustryStep
@@ -674,11 +682,7 @@ export function OnboardingPreviewScreen({ onLeave, startWithWelcome = true }) {
                   colors={colors}
                   displaySlug={resolvedSlug}
                   phone={phone}
-                  phoneError={
-                    phone.length > 0 && !phoneOk
-                      ? 'Enter a 10-digit phone number, or leave it blank.'
-                      : ''
-                  }
+                  phoneError={phone.length > 0 && !phoneOk ? t('onboarding.phoneHint') : ''}
                   slug={slug}
                   slugTooShort={slugTooShort}
                   styles={styles}
@@ -700,7 +704,7 @@ export function OnboardingPreviewScreen({ onLeave, startWithWelcome = true }) {
                 disabled={!canContinue || saving}
                 fullWidth
                 loading={saving}
-                title="Continue"
+                title={t('common.continue')}
                 onPress={() => {
                   void saveIndustry();
                 }}
@@ -712,7 +716,7 @@ export function OnboardingPreviewScreen({ onLeave, startWithWelcome = true }) {
                   <Button
                     disabled={saving}
                     fullWidth
-                    title="Back"
+                    title={t('common.back')}
                     variant="secondary"
                     onPress={() => {
                       setStep(STEP_INDUSTRY);
@@ -724,7 +728,7 @@ export function OnboardingPreviewScreen({ onLeave, startWithWelcome = true }) {
                     disabled={!canFinish || saving}
                     fullWidth
                     loading={saving}
-                    title="Finish setup"
+                    title={t('onboarding.finishSetup')}
                     onPress={() => {
                       void finishSetup();
                     }}
@@ -740,6 +744,7 @@ export function OnboardingPreviewScreen({ onLeave, startWithWelcome = true }) {
 }
 
 function IndustryStep({ industry, tradeOptions, trades, styles, onSelectIndustry, onToggleTrade }) {
+  const { t } = useTranslation();
   return (
     <View>
       <View style={styles.industryGrid}>
@@ -785,7 +790,7 @@ function IndustryStep({ industry, tradeOptions, trades, styles, onSelectIndustry
       </View>
       {tradeOptions.length > 0 ? (
         <View>
-          <AppText style={styles.tradesLabel}>Select your trades</AppText>
+          <AppText style={styles.tradesLabel}>{t('onboarding.selectYourTrades')}</AppText>
           <View style={styles.chips}>
             {tradeOptions.map((option) => {
               const selected = trades.includes(option.slug);
@@ -834,6 +839,7 @@ function BusinessStep({
   onSlug,
   onPhone,
 }) {
+  const { t } = useTranslation();
   const [editingLink, setEditingLink] = useState(false);
   const linkIsAvailable =
     availability.status === 'free' ||
@@ -844,19 +850,19 @@ function BusinessStep({
       <SurfaceTextField
         autoCapitalize="words"
         compact
-        label="Business name"
+        label={t('onboarding.businessName')}
         maxLength={MAX_ONBOARDING_BUSINESS_NAME_LENGTH}
-        placeholder="e.g. Mike's Detailing"
+        placeholder={t('onboarding.businessNamePlaceholder')}
         value={businessName}
         onChangeText={onBusinessName}
       />
       <SurfacePhoneField
-        accessibilityLabel="Business phone"
+        accessibilityLabel={t('onboarding.businessPhone')}
         compact
         label={
           <View style={styles.phoneLabelRow}>
-            <AppText style={styles.fieldLabel}>Phone</AppText>
-            <AppText style={styles.optionalLabel}>(optional)</AppText>
+            <AppText style={styles.fieldLabel}>{t('onboarding.phone')}</AppText>
+            <AppText style={styles.optionalLabel}>{t('common.optional')}</AppText>
           </View>
         }
         errorText={phoneError}
@@ -866,14 +872,14 @@ function BusinessStep({
         onChangeText={onPhone}
       />
       <View style={styles.linkSection}>
-        <AppText style={styles.linkLabel}>Your booking link</AppText>
+        <AppText style={styles.linkLabel}>{t('onboarding.yourBookingLink')}</AppText>
         <SurfaceInputRow>
           <AppText numberOfLines={1} style={styles.linkHost}>
             {LINK_HOST}
           </AppText>
           {editingLink ? (
             <AppTextInput
-              accessibilityLabel="Booking link"
+              accessibilityLabel={t('onboarding.bookingLink')}
               autoCapitalize="none"
               autoCorrect={false}
               autoFocus
@@ -885,34 +891,40 @@ function BusinessStep({
           ) : (
             <View style={styles.linkPathCol}>
               <AppText numberOfLines={1} style={styles.linkPathDisplay}>
-                {displaySlug || 'your-link'}
+                {displaySlug || t('onboarding.yourLinkSlug')}
               </AppText>
             </View>
           )}
           <Pressable
-            accessibilityLabel={editingLink ? 'Done editing booking link' : 'Edit booking link'}
+            accessibilityLabel={
+              editingLink ? t('onboarding.doneEditingBookingLink') : t('onboarding.editBookingLink')
+            }
             accessibilityRole="button"
             onPress={() => setEditingLink((current) => !current)}
           >
             {({ pressed }) => (
               <View style={[styles.linkActionHit, pressed && styles.pressed]}>
-                <AppText style={styles.linkAction}>{editingLink ? 'Done' : 'Edit'}</AppText>
+                <AppText style={styles.linkAction}>
+                  {editingLink ? t('common.done') : t('common.edit')}
+                </AppText>
               </View>
             )}
           </Pressable>
         </SurfaceInputRow>
         {linkIsAvailable ? (
-          <View accessibilityLabel="Available" accessible style={styles.linkStatus}>
+          <View accessibilityLabel={t('onboarding.available')} accessible style={styles.linkStatus}>
             <Ionicons color={colors.textSuccess} name="checkmark" size={16} />
-            <AppText style={styles.linkStatusText}>Available</AppText>
+            <AppText style={styles.linkStatusText}>{t('onboarding.available')}</AppText>
           </View>
         ) : null}
-        {slugTooShort ? <AppText style={styles.linkError}>Pick a longer link name</AppText> : null}
+        {slugTooShort ? (
+          <AppText style={styles.linkError}>{t('onboarding.pickLongerLink')}</AppText>
+        ) : null}
         {!slugTooShort && availability.status === 'taken' ? (
-          <AppText style={styles.linkError}>{slug} is taken.</AppText>
+          <AppText style={styles.linkError}>{t('onboarding.linkTaken', { slug })}</AppText>
         ) : null}
         {!slugTooShort && availability.status === 'error' ? (
-          <AppText style={styles.linkError}>{"Couldn't check that link. Try again."}</AppText>
+          <AppText style={styles.linkError}>{t('onboarding.couldNotCheckLink')}</AppText>
         ) : null}
       </View>
     </View>
@@ -988,6 +1000,7 @@ function liveEntranceStyle(piece) {
 }
 
 function LiveStep({ businessName, slug, styles, onBookTest }) {
+  const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
   const entrance = useLiveEntrance(5);
   const shopName = businessName.trim();
@@ -1008,14 +1021,12 @@ function LiveStep({ businessName, slug, styles, onBookTest }) {
   return (
     <View>
       <View style={styles.liveHero}>
-        <AnimatedCheckmark accessibilityLabel="Success" size={72} />
+        <AnimatedCheckmark accessibilityLabel={t('common.success')} size={72} />
         <Animated.View style={liveEntranceStyle(entrance[0])}>
           <AppText accessibilityRole="header" style={styles.liveTitle}>
-            {"You're all set"}
+            {t('onboarding.youreAllSet')}
           </AppText>
-          <AppText style={styles.liveBody}>
-            Your booking page is live and ready for customers.
-          </AppText>
+          <AppText style={styles.liveBody}>{t('onboarding.bookingPageLive')}</AppText>
         </Animated.View>
       </View>
       <Animated.View style={liveEntranceStyle(entrance[1])}>
@@ -1026,14 +1037,14 @@ function LiveStep({ businessName, slug, styles, onBookTest }) {
             </View>
             <View style={styles.identityCopy}>
               <AppText numberOfLines={1} style={styles.liveShop}>
-                {shopName || 'Your business'}
+                {shopName || t('onboarding.yourBusiness')}
               </AppText>
               <AppText numberOfLines={1} style={styles.liveUrl}>
                 {link}
               </AppText>
             </View>
             <Pressable
-              accessibilityLabel={copied ? 'Link copied' : 'Copy link'}
+              accessibilityLabel={copied ? t('onboarding.linkCopied') : t('onboarding.copyLink')}
               accessibilityRole="button"
               onPress={() => {
                 void copyLink();
@@ -1053,14 +1064,14 @@ function LiveStep({ businessName, slug, styles, onBookTest }) {
         </View>
       </Animated.View>
       <Animated.View style={liveEntranceStyle(entrance[2])}>
-        <AppText style={styles.seeTitle}>See exactly what your customers see</AppText>
+        <AppText style={styles.seeTitle}>{t('onboarding.seeWhatCustomersSee')}</AppText>
       </Animated.View>
       <Animated.View style={liveEntranceStyle(entrance[3])}>
         <View style={styles.pathCard}>
           {CUSTOMER_PATH.map((item, index) => {
             const last = index === CUSTOMER_PATH.length - 1;
             return (
-              <View key={item.title} style={styles.pathRow}>
+              <View key={item.titleKey} style={styles.pathRow}>
                 <View style={styles.pathRail}>
                   <View style={[styles.pathIcon, item.done && styles.pathIconDone]}>
                     <Ionicons
@@ -1074,8 +1085,8 @@ function LiveStep({ businessName, slug, styles, onBookTest }) {
                   )}
                 </View>
                 <View style={[styles.pathCopy, last && styles.pathCopyLast]}>
-                  <AppText style={styles.pathTitle}>{item.title}</AppText>
-                  <AppText style={styles.pathDetail}>{item.detail}</AppText>
+                  <AppText style={styles.pathTitle}>{t(item.titleKey)}</AppText>
+                  <AppText style={styles.pathDetail}>{t(item.detailKey)}</AppText>
                 </View>
               </View>
             );
@@ -1087,7 +1098,7 @@ function LiveStep({ businessName, slug, styles, onBookTest }) {
           <Button
             fullWidth
             iconName="calendar-outline"
-            title="Book a test appointment"
+            title={t('onboarding.bookTestAppointment')}
             onPress={onBookTest}
           />
         </View>

@@ -5,7 +5,7 @@ import { saveAppLanguage } from './languageStorage';
 import { isAppLanguage } from './resolveAppLanguage';
 
 /**
- * Current app language and a setter used by the Account picker (Phase 2).
+ * Current app language and a setter used by the Account picker.
  * Setter is a no-op while {@link APP_LANGUAGE_SWITCH_ENABLED} is false.
  */
 export function useAppLanguage() {

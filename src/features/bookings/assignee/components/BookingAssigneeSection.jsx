@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { DetailsLeadRow, DetailsSectionCard, ValueNavRow } from '../../../../components/ui';
 import { useBookingAssignees } from '../hooks/useBookingAssignees';
 import { usePatchBookingAssignee } from '../hooks/usePatchBookingAssignee';
@@ -29,6 +30,7 @@ export function BookingAssigneeSection({
   selfUserId = null,
   selfName = null,
 }) {
+  const { t } = useTranslation();
   const assignees = useBookingAssignees();
   const patch = usePatchBookingAssignee(bookingId);
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -59,7 +61,7 @@ export function BookingAssigneeSection({
   const row = useMemo(
     () => (
       <DetailsLeadRow
-        accessibilityLabel={canPick ? 'Change assignee' : 'Assignee'}
+        accessibilityLabel={canPick ? t('bookings.changeAssignee') : t('bookings.assignee')}
         compact={embedded}
         icon="person"
         primary={label}
@@ -74,7 +76,7 @@ export function BookingAssigneeSection({
         }
       />
     ),
-    [canPick, embedded, label, patch],
+    [canPick, embedded, label, patch, t],
   );
 
   // The details list always shows Assigned to. Elsewhere, a solo shop only
@@ -130,9 +132,11 @@ export function BookingAssigneeSection({
     return (
       <>
         <ValueNavRow
-          accessibilityHint={canPick ? 'Choose who this visit is assigned to' : undefined}
-          accessibilityLabel={canPick ? 'Change assignee' : `Assigned to ${label}`}
-          label="Assigned to"
+          accessibilityHint={canPick ? t('bookings.edit.chooseAssigneeHint') : undefined}
+          accessibilityLabel={
+            canPick ? t('bookings.changeAssignee') : t('bookings.assignedToName', { name: label })
+          }
+          label={t('bookings.assignedTo')}
           showDividerBelow={showDividerBelow}
           value={label}
           onPress={
@@ -160,7 +164,7 @@ export function BookingAssigneeSection({
 
   return (
     <>
-      <DetailsSectionCard bodyPadding="roomy" title="Assignee">
+      <DetailsSectionCard bodyPadding="roomy" title={t('bookings.assignee')}>
         {row}
       </DetailsSectionCard>
       {sheet}

@@ -1,3 +1,10 @@
-export const ONBOARDING_WELCOME_TITLE = "Let's set up your booking page";
-export const ONBOARDING_WELCOME_BODY = 'A few details, then customers can book you.';
-export const ONBOARDING_WELCOME_CTA = 'Get started';
+import { i18n } from '../../../i18n';
+
+/** Live copies — call at read time so language changes apply. */
+export function getOnboardingWelcomeCopy() {
+  return {
+    title: i18n.t('onboarding.welcomeTitle'),
+    body: i18n.t('onboarding.welcomeBody'),
+    cta: i18n.t('onboarding.getStarted'),
+  };
+}

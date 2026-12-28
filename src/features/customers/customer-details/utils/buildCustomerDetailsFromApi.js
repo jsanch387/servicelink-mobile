@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import {
   aggregateCustomerBookingMetrics,
   deriveCustomerStatusAndLastDays,
@@ -26,7 +27,7 @@ export function buildCustomerDetailsFromApi(
 ) {
   const metrics = aggregateCustomerBookingMetrics(bookings, nowMs);
   const { segment } = deriveCustomerStatusAndLastDays(metrics, nowMs);
-  const fullName = customerRow.full_name?.trim() || 'Customer';
+  const fullName = customerRow.full_name?.trim() || i18n.t('common.customer');
   const spendCents = metrics.totalSpent;
   const lastVisitAt = metrics.lastVisitMs == null ? null : new Date(metrics.lastVisitMs);
 

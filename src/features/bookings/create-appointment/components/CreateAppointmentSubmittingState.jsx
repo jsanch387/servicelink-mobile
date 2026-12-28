@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, EchoBarsLoader, SubmitOutcomeError } from '../../../../components/ui';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
@@ -23,6 +24,7 @@ export function CreateAppointmentSubmittingState({
   immersive = false,
   onRetryFromError,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const messages = useMemo(
     () => buildSubmitStatusMessages({ shouldNotifyCustomer }),
@@ -67,10 +69,10 @@ export function CreateAppointmentSubmittingState({
       <View style={styles.root}>
         <View style={styles.errorSlot}>
           <SubmitOutcomeError
-            iconAccessibilityLabel="Appointment could not be created"
+            iconAccessibilityLabel={t('bookings.create.appointmentCouldNotBeCreated')}
             message={error}
-            primaryActionTitle="Back to review"
-            title="Couldn't create appointment"
+            primaryActionTitle={t('bookings.create.backToReview')}
+            title={t('bookings.create.couldNotCreate')}
             onPrimaryAction={onRetryFromError ?? (() => {})}
           />
         </View>
@@ -81,7 +83,7 @@ export function CreateAppointmentSubmittingState({
   return (
     <View accessibilityLiveRegion="polite" style={styles.root}>
       <View style={styles.loaderWrap}>
-        <EchoBarsLoader accessibilityLabel="Creating appointment" size="large" />
+        <EchoBarsLoader accessibilityLabel={t('bookings.create.creating')} size="large" />
       </View>
       <AppText style={styles.status}>{statusMessage}</AppText>
     </View>

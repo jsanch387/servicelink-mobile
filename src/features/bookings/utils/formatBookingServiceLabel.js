@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { splitBookingServiceName } from '../../../utils/splitBookingServiceName';
 import { parseJobDetailsFromBooking } from '../booking-details/utils/parseJobDetailsFromBooking';
 
@@ -19,9 +20,12 @@ export function getBookingServiceLabelParts(booking) {
       ? splitBookingServiceName(jobs[0].serviceName).primary
       : splitBookingServiceName(booking?.service_name ?? booking?.serviceName).primary;
 
-  const labelPrimary = primary || 'Service';
+  const labelPrimary = primary || i18n.t('common.service');
   const extraCount = jobCount > 1 ? jobCount - 1 : 0;
-  const label = extraCount > 0 ? `${labelPrimary} +${extraCount} more` : labelPrimary;
+  const label =
+    extraCount > 0
+      ? i18n.t('bookings.plusMore', { name: labelPrimary, count: extraCount })
+      : labelPrimary;
 
   return { primary: labelPrimary, extraCount, label };
 }

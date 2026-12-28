@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Button } from '../../../../components/ui';
 
 /**
@@ -16,16 +17,17 @@ export function BookingOnMyWayActionRow({
   hasCustomerSmsPhone = false,
   onPress,
 }) {
+  const { t } = useTranslation();
   if (alreadySent) {
     return (
       <Button
-        accessibilityLabel="Customer notified"
+        accessibilityLabel={t('bookings.customerNotified')}
         disabled
         fullWidth
         iconColor="#ffffff"
         iconName="checkmark-circle-outline"
         subduedWhenDisabled={false}
-        title="Customer notified"
+        title={t('bookings.customerNotified')}
         variant="secondary"
       />
     );
@@ -35,14 +37,14 @@ export function BookingOnMyWayActionRow({
     <Button
       accessibilityHint={
         hasCustomerSmsPhone
-          ? 'Opens Messages with On my way prefilled'
-          : 'Opens Messages; add a phone on this booking to prefill the customer number'
+          ? t('bookings.opensMessagesOnMyWay')
+          : t('bookings.opensMessagesAddPhone')
       }
-      accessibilityLabel="On my way"
+      accessibilityLabel={t('bookings.onMyWay')}
       disabled={disabled}
       fullWidth
       iconName="chatbubble-ellipses-outline"
-      title="On my way"
+      title={t('bookings.onMyWay')}
       variant="secondary"
       onPress={onPress}
     />

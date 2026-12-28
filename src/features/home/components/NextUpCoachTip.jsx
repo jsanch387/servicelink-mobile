@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -24,6 +25,7 @@ const MOTION_ENABLED = typeof process === 'undefined' || process.env.NODE_ENV !=
  */
 export function NextUpCoachTip({ tip, onDismiss }) {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const enter = useRef(new Animated.Value(MOTION_ENABLED ? 0 : 1)).current;
   const nudge = useRef(new Animated.Value(0)).current;
 
@@ -155,8 +157,8 @@ export function NextUpCoachTip({ tip, onDismiss }) {
         </View>
         <AppText style={styles.title}>{tip.title}</AppText>
         <Pressable
-          accessibilityHint="Dismisses this tip"
-          accessibilityLabel="Skip tip"
+          accessibilityHint={t('home.dismissesTip')}
+          accessibilityLabel={t('home.skipTip')}
           accessibilityRole="button"
           hitSlop={6}
           style={styles.dismiss}

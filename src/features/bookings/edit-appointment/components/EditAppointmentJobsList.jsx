@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
@@ -26,14 +27,17 @@ import { formatUsdFromNumber } from '../../create-appointment/utils/priceLabelMa
 export function EditAppointmentJobsList({
   jobs,
   onSelectJob,
-  heading = 'Jobs',
-  subtext = 'Tap a job to change its service, price, or vehicle.',
+  heading,
+  subtext,
   jobIndexes = null,
   preferAddonSummary = false,
   canAddAnotherJob = false,
   onAddAnotherJob,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const headingText = heading ?? t('bookings.edit.jobs');
+  const subtextText = subtext ?? t('bookings.edit.tapJobServicePrice');
   const source = Array.isArray(jobs) ? jobs : [];
   const list =
     Array.isArray(jobIndexes) && jobIndexes.length > 0
@@ -152,12 +156,13 @@ export function EditAppointmentJobsList({
   return (
     <View style={styles.section}>
       <View style={styles.header}>
-        <AppText style={styles.heading}>{heading}</AppText>
-        {subtext ? <AppText style={styles.subtext}>{subtext}</AppText> : null}
+        <AppText style={styles.heading}>{headingText}</AppText>
+        {subtextText ? <AppText style={styles.subtext}>{subtextText}</AppText> : null}
       </View>
       <View style={styles.stack}>
         {list.map(({ job, index }) => {
-          const name = String(job.serviceName ?? '').trim() || `Job ${index + 1}`;
+          const name =
+            String(job.serviceName ?? '').trim() || t('bookings.create.jobN', { n: index + 1 });
           const option = String(job.selectedPricingOption?.label ?? '').trim();
           const showOption = Boolean(option && option !== 'Standard');
           const vehicleParts = [
@@ -174,10 +179,11 @@ export function EditAppointmentJobsList({
             : 0;
           const addonLine =
             addonCount === 0
-              ? 'No add-ons'
+              ? t('bookings.edit.noAddons')
               : addonCount === 1
-                ? String(job.selectedAddonRows[0]?.name ?? '1 add-on').trim() || '1 add-on'
-                : `${addonCount} add-ons`;
+                ? String(job.selectedAddonRows[0]?.name ?? t('bookings.edit.oneAddon')).trim() ||
+                  t('bookings.edit.oneAddon')
+                : t('bookings.edit.nAddons', { count: addonCount });
 
           return (
             <SurfaceCard

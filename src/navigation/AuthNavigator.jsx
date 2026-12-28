@@ -43,12 +43,13 @@ const Stack = createNativeStackNavigator();
 
 function MainAppSubscriptionBootScreen() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   return (
     <AppFontLoadingShell
-      accessibilityLabel="Loading subscription status"
+      accessibilityLabel={t('auth.loadingSubscription')}
       bottomSlot={
         <ActivityIndicator
-          accessibilityLabel="Loading subscription status"
+          accessibilityLabel={t('auth.loadingSubscription')}
           color={colors.accent}
           size="small"
           testID="subscription-boot"
@@ -269,7 +270,13 @@ export function AuthNavigator() {
     : 'auth';
 
   if (boot) {
-    return <AppFontLoadingShell accessibilityLabel="Loading" animateEntrance testID="auth-boot" />;
+    return (
+      <AppFontLoadingShell
+        accessibilityLabel={t('common.loading')}
+        animateEntrance
+        testID="auth-boot"
+      />
+    );
   }
 
   return (
@@ -452,7 +459,7 @@ export function AuthNavigator() {
       </NavigationContainer>
       {session && postActivationHandoff ? (
         <Animated.View
-          accessibilityLabel="Finishing setup"
+          accessibilityLabel={t('auth.finishingSetup')}
           pointerEvents="auto"
           style={[
             StyleSheet.absoluteFillObject,
@@ -466,7 +473,11 @@ export function AuthNavigator() {
             },
           ]}
         >
-          <ActivityIndicator accessibilityLabel="Loading" color={colors.accent} size="large" />
+          <ActivityIndicator
+            accessibilityLabel={t('common.loading')}
+            color={colors.accent}
+            size="large"
+          />
         </Animated.View>
       ) : null}
     </View>

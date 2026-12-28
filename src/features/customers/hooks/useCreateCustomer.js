@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { posthog } from '../../../lib/posthog';
 import { insertCustomerForBusiness } from '../api/customers';
 import { CUSTOMERS_QUERY_ROOT } from '../queryKeys';
@@ -12,7 +13,7 @@ export function useCreateCustomer(businessId) {
   const mutation = useMutation({
     mutationFn: async ({ fullName, phone, email, notes }) => {
       if (!businessId) {
-        throw new Error('Could not add customer: missing business.');
+        throw new Error(i18n.t('customers.couldNotAdd'));
       }
       const { data, error } = await insertCustomerForBusiness(businessId, {
         fullName,
@@ -21,7 +22,7 @@ export function useCreateCustomer(businessId) {
         notes,
       });
       if (error) throw error;
-      if (!data) throw new Error('Could not add customer');
+      if (!data) throw new Error(i18n.t('customers.couldNotAdd'));
       return data;
     },
     onSuccess: async () => {

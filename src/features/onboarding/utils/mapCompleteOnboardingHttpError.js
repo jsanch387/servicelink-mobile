@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /**
  * User-facing copy for `POST /api/onboarding-v2/complete` failures.
  *
@@ -9,20 +11,20 @@ export function mapCompleteOnboardingHttpError(httpStatus, serverMessage) {
   const fromServer = serverMessage?.trim() || null;
 
   if (httpStatus === 401) {
-    return 'Your session expired. Please sign in again and try activating your link.';
+    return i18n.t('onboarding.sessionExpiredActivate');
   }
   if (httpStatus === 400) {
-    return fromServer || 'We could not finish setup. Check your business profile and try again.';
+    return fromServer || i18n.t('onboarding.couldNotFinishSetup');
   }
   if (httpStatus === 500) {
-    return fromServer || 'Something went wrong on our side. Please try again in a moment.';
+    return fromServer || i18n.t('onboarding.somethingWentWrongOnOurSide');
   }
   if (httpStatus === 0) {
-    return fromServer || 'Could not reach the server. Check your connection and try again.';
+    return fromServer || i18n.t('onboarding.couldNotReachCheckConnection');
   }
   if (httpStatus === 404) {
-    return fromServer || 'Setup service is unavailable. Please try again later.';
+    return fromServer || i18n.t('onboarding.setupUnavailable');
   }
 
-  return fromServer || 'Could not activate your link. Please try again.';
+  return fromServer || i18n.t('onboarding.couldNotActivateRetry');
 }
