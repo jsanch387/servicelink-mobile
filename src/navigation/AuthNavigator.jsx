@@ -5,6 +5,7 @@ import { EasOverTheAirUpdateBootstrap } from '../features/appUpdates';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Animated, StyleSheet, View } from 'react-native';
 import { AppFontLoadingShell } from '../components/ui';
 import { useAuth } from '../features/auth';
@@ -59,6 +60,7 @@ function MainAppSubscriptionBootScreen() {
 
 export function AuthNavigator() {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const { session, isReady, user } = useAuth();
   const {
     needsOnboarding,
@@ -355,7 +357,7 @@ export function AuthNavigator() {
                   name={ROUTES.NOTIFICATIONS_INBOX}
                   options={{
                     headerShown: true,
-                    title: 'Notifications',
+                    title: t('nav.notifications'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -365,7 +367,7 @@ export function AuthNavigator() {
                   name={ROUTES.CREATE_APPOINTMENT}
                   options={{
                     headerShown: true,
-                    title: 'New appointment',
+                    title: t('nav.newAppointment'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -375,7 +377,7 @@ export function AuthNavigator() {
                   name={ROUTES.EDIT_BOOKING}
                   options={{
                     headerShown: true,
-                    title: 'Edit appointment',
+                    title: t('nav.editAppointment'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -385,7 +387,7 @@ export function AuthNavigator() {
                   name={ROUTES.RESCHEDULE_BOOKING}
                   options={{
                     headerShown: true,
-                    title: 'Reschedule',
+                    title: t('nav.reschedule'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -395,7 +397,7 @@ export function AuthNavigator() {
                   name={ROUTES.CREATE_PAYMENT}
                   options={{
                     headerShown: true,
-                    title: 'New payment',
+                    title: t('nav.newPayment'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -414,7 +416,7 @@ export function AuthNavigator() {
                   name={ROUTES.CREATE_INVOICE}
                   options={{
                     headerShown: true,
-                    title: 'New invoice',
+                    title: t('nav.newInvoice'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -429,7 +431,7 @@ export function AuthNavigator() {
                   name={ROUTES.CREATE_INVOICE_PREVIEW}
                   options={{
                     headerShown: true,
-                    title: 'Invoice',
+                    title: t('nav.invoice'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}

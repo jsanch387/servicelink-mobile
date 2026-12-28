@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -21,6 +22,7 @@ export function DeleteAccountConfirmSheet({
   onConfirm,
 }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const inputTextStyle = useSurfaceInputTextStyle();
   const [typedEmail, setTypedEmail] = useState('');
 
@@ -110,7 +112,7 @@ export function DeleteAccountConfirmSheet({
           <Button
             disabled={isDeleting}
             fullWidth
-            title="Cancel"
+            title={t('common.cancel')}
             variant="secondary"
             onPress={onRequestClose}
           />

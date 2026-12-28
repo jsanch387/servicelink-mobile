@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -35,6 +36,7 @@ const LAST_STEP = CREATE_INVOICE_STEPS.length - 1;
 
 export function CreateInvoiceScreen() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const insets = useSafeAreaInsets();
@@ -112,13 +114,13 @@ export function CreateInvoiceScreen() {
     navigation.setOptions({
       gestureEnabled: !deleting,
       headerShown: !deleting,
-      title: 'New invoice',
+      title: t('nav.newInvoice'),
       headerLeft: deleting
         ? undefined
         : androidBalancedHeaderLeft(() => (
             <HeaderTextButton
-              accessibilityLabel="Cancel new invoice"
-              label="Cancel"
+              accessibilityLabel={t('common.cancel')}
+              label={t('common.cancel')}
               onPress={cancelInvoice}
             />
           )),
@@ -144,7 +146,7 @@ export function CreateInvoiceScreen() {
     return () => {
       navigation.setOptions({ headerShown: true, headerLeft: undefined, headerRight: undefined });
     };
-  }, [cancelInvoice, deletePhase, navigation, runDelete, savedInvoiceId]);
+  }, [cancelInvoice, deletePhase, navigation, runDelete, savedInvoiceId, t]);
 
   const goForward = useCallback(() => {
     if (!canContinueInvoiceStep(step.id, draft)) return;

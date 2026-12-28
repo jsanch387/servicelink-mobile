@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   Linking,
@@ -34,6 +35,7 @@ import { SCREEN_GUTTER } from '../../../constants/layout';
 
 export function AccountSettingsScreen() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const { user, signOut } = useAuth();
   const tabBarHeight = useBottomTabBarHeight();
@@ -226,12 +228,12 @@ export function AccountSettingsScreen() {
     <View style={styles.signOutSection}>
       <Button
         accessibilityHint="Signs you out of ServiceLink on this device"
-        accessibilityLabel="Log out"
+        accessibilityLabel={t('more.logOut')}
         fullWidth
         iconName="log-out-outline"
         loading={isSigningOut}
         style={styles.signOutButton}
-        title="Log out"
+        title={t('more.logOut')}
         variant="secondary"
         onPress={() => void handleSignOut()}
       />
@@ -264,11 +266,11 @@ export function AccountSettingsScreen() {
         <InlineCardError message={loadError} />
         <Button
           accessibilityHint="Attempts to load account settings again"
-          accessibilityLabel="Try again"
+          accessibilityLabel={t('common.tryAgain')}
           fullWidth
           loading={Boolean(isFetching && !isLoading)}
           style={styles.loadErrorRetry}
-          title="Try again"
+          title={t('common.tryAgain')}
           variant="secondary"
           onPress={() => void refetch()}
         />

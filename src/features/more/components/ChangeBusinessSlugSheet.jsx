@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -25,6 +26,7 @@ export function ChangeBusinessSlugSheet({
   onSave,
 }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const inputTextStyle = useSurfaceInputTextStyle();
   const [draft, setDraft] = useState(initialSlug);
 
@@ -97,14 +99,19 @@ export function ChangeBusinessSlugSheet({
       {saveError ? <InlineCardError message={saveError} /> : null}
       <View style={styles.row}>
         <View style={styles.rowGrow}>
-          <Button fullWidth title="Cancel" variant="secondary" onPress={onRequestClose} />
+          <Button
+            fullWidth
+            title={t('common.cancel')}
+            variant="secondary"
+            onPress={onRequestClose}
+          />
         </View>
         <View style={styles.rowGrow}>
           <Button
             disabled={isSaving}
             fullWidth
             loading={isSaving}
-            title="Save"
+            title={t('common.save')}
             variant="surfaceLight"
             onPress={() => {
               void onSave(draft);

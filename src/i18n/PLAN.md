@@ -14,14 +14,14 @@ The public booking-page Spanish toggle (More → Booking page) is a different pr
 
 ## Phases (same branch)
 
-| Phase                  | What                                                                                                                                                                                  | Commit style    |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- |
-| **0 — Foundation**     | `i18next` + `react-i18next` + `expo-localization`, `I18nProvider`, persist language, `en.json` / `es.json`, `common.*` keys, tests. Language picker **not** shown. App stays English. | First commit(s) |
-| **1 — App shell**      | Bottom tabs, More menu, stack headers, shared buttons via `common.*`.                                                                                                                 | Next commit(s)  |
-| **2 — Daily driver**   | Auth, onboarding, Home, Bookings, Customers. Then turn on the Account language picker.                                                                                                | Next commit(s)  |
-| **3 — Money**          | Payments, quotes, invoices, Tap to Pay, expenses, subscriptions.                                                                                                                      | Next commit(s)  |
-| **4 — Rest of More**   | Services, availability, booking-page **editor in the app**, marketing, team, reviews, assistant, help.                                                                                | Next commit(s)  |
-| **5 — Native / store** | Live Activity, permission strings, Stripe Terminal locale, App Store listing. Needs a native rebuild (OTA cannot update Info.plist).                                                  | Last commit(s)  |
+| Phase                  | What                                                                                                                                                                                  | Commit style   |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| **0 — Foundation**     | `i18next` + `react-i18next` + `expo-localization`, `I18nProvider`, persist language, `en.json` / `es.json`, `common.*` keys, tests. Language picker **not** shown. App stays English. | Done           |
+| **1 — App shell**      | Bottom tabs, More menu, stack headers, shared buttons via `common.*`.                                                                                                                 | Done           |
+| **2 — Daily driver**   | Auth, onboarding, Home, Bookings, Customers. Then turn on the Account language picker.                                                                                                | Next commit(s) |
+| **3 — Money**          | Payments, quotes, invoices, Tap to Pay, expenses, subscriptions.                                                                                                                      | Next commit(s) |
+| **4 — Rest of More**   | Services, availability, booking-page **editor in the app**, marketing, team, reviews, assistant, help.                                                                                | Next commit(s) |
+| **5 — Native / store** | Live Activity, permission strings, Stripe Terminal locale, App Store listing. Needs a native rebuild (OTA cannot update Info.plist).                                                  | Last commit(s) |
 
 ## Layout
 

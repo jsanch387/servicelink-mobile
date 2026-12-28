@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -46,6 +47,7 @@ import { useLeaveWhenInvoicesHidden } from '../hooks/useLeaveWhenInvoicesHidden'
 
 export function CreateInvoicePreviewScreen() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const insets = useSafeAreaInsets();
@@ -214,13 +216,13 @@ export function CreateInvoicePreviewScreen() {
     navigation.setOptions({
       gestureEnabled: !hideNavigationHeader,
       headerShown: !hideNavigationHeader,
-      title: 'Invoice',
+      title: t('nav.invoice'),
       headerLeft: hideNavigationHeader
         ? undefined
         : androidBalancedHeaderLeft(() => (
             <HeaderTextButton
-              accessibilityLabel="Cancel new invoice"
-              label="Cancel"
+              accessibilityLabel={t('common.cancel')}
+              label={t('common.cancel')}
               onPress={busy ? undefined : cancelInvoice}
             />
           )),
@@ -243,7 +245,7 @@ export function CreateInvoicePreviewScreen() {
             }
           : androidHeaderTitleBalanceRight(),
     });
-  }, [busy, cancelInvoice, hideNavigationHeader, invoiceId, navigation, runDelete]);
+  }, [busy, cancelInvoice, hideNavigationHeader, invoiceId, navigation, runDelete, t]);
 
   useLayoutEffect(
     () => () => {

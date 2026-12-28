@@ -15,6 +15,7 @@ import { ShopAddressUpdatePrompt } from '../features/bookingLink/components/Shop
 import { LocationCollectionModal, useLocationPrompt } from '../features/location';
 import { SERVICE_AREA_PROMPT_ENABLED } from '../features/location/constants/serviceAreaPrompt';
 import { useShopAccess } from '../features/shop';
+import { useTranslation } from 'react-i18next';
 import { MAIN_TAB_CONFIG, ROUTES } from '../routes/routes';
 import { FONT_FAMILIES, useTheme } from '../theme';
 import { MainTabBar } from './MainTabBar';
@@ -46,6 +47,7 @@ const tabScreens = {
 
 export function MainTabNavigator() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const { canSeeOffice, canSeeOwnerHome } = useShopAccess();
   const { promptVisible, handleSaveLocation, handleDismissPrompt } = useLocationPrompt();
   const showWhereYouServe = SERVICE_AREA_PROMPT_ENABLED && promptVisible;
@@ -81,7 +83,7 @@ export function MainTabNavigator() {
         }}
         tabBar={(props) => <MainTabBar {...props} />}
       >
-        {visibleTabs.map(({ route, label, icon }) => {
+        {visibleTabs.map(({ route, labelKey, icon }) => {
           const nestedRootByTab =
             route === ROUTES.BOOKINGS
               ? ROUTES.BOOKINGS_LIST
@@ -116,7 +118,7 @@ export function MainTabNavigator() {
                 tabBarIcon: ({ color, focused }) => (
                   <Ionicons color={color} name={icon} size={focused ? 24 : 22} />
                 ),
-                tabBarLabel: label,
+                tabBarLabel: t(labelKey),
               })}
             />
           );
