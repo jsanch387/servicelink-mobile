@@ -15,6 +15,12 @@
           }
         }
       ],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": false
+        }
+      ],
       "expo-font",
       "expo-system-ui",
       "expo-sharing",

@@ -1,0 +1,23 @@
+{
+  "common": {
+    "add": "Agregar",
+    "back": "Atrás",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "continue": "Continuar",
+    "delete": "Eliminar",
+    "done": "Listo",
+    "edit": "Editar",
+    "gotIt": "Entendido",
+    "loading": "Cargando",
+    "next": "Siguiente",
+    "ok": "OK",
+    "remove": "Quitar",
+    "save": "Guardar",
+    "search": "Buscar",
+    "share": "Compartir",
+    "skip": "Omitir",
+    "somethingWentWrong": "Algo salió mal. Inténtalo de nuevo.",
+    "tryAgain": "Intentar de nuevo"
+  }
+}
