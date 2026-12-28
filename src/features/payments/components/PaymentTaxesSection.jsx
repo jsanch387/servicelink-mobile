@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch, View } from 'react-native';
 import {
   AppText,
@@ -17,6 +18,7 @@ import { sanitizeTaxPercentInput } from '../utils/taxRateModel';
  * Shop sales tax (controlled). One rate, percent only. Parent persists `payment_settings`.
  */
 export function PaymentTaxesSection({ collectTax, onCollectTaxChange, taxRate, onTaxRateChange }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const inputTextStyle = useSurfaceInputTextStyle();
   const [inputFocused, setInputFocused] = useState(false);
@@ -39,9 +41,11 @@ export function PaymentTaxesSection({ collectTax, onCollectTaxChange, taxRate, o
   return (
     <SurfaceCard style={styles.card}>
       <View style={paymentLayoutStyles.headerTextGroup}>
-        <AppText style={[paymentTextStyles.sectionTitle, { color: colors.text }]}>Taxes</AppText>
+        <AppText style={[paymentTextStyles.sectionTitle, { color: colors.text }]}>
+          {t('payments.taxes')}
+        </AppText>
         <AppText style={[paymentTextStyles.sectionBody, { color: colors.textMuted }]}>
-          Add a percentage on top of the price.
+          {t('payments.taxesHint')}
         </AppText>
       </View>
 
@@ -52,12 +56,12 @@ export function PaymentTaxesSection({ collectTax, onCollectTaxChange, taxRate, o
               numberOfLines={1}
               style={[paymentTextStyles.toggleRowLabel, { color: colors.text }]}
             >
-              Collect sales tax
+              {t('payments.collectSalesTax')}
             </AppText>
           </View>
           <View style={styles.switchCol}>
             <Switch
-              accessibilityLabel="Collect sales tax"
+              accessibilityLabel={t('payments.collectSalesTax')}
               thumbColor={collectTax ? '#f8fafc' : '#f4f4f5'}
               trackColor={{ false: colors.borderStrong, true: '#10b981' }}
               value={collectTax}
@@ -69,7 +73,9 @@ export function PaymentTaxesSection({ collectTax, onCollectTaxChange, taxRate, o
 
       {collectTax ? (
         <View style={styles.amountBlock}>
-          <AppText style={[paymentTextStyles.fieldLabel, { color: colors.text }]}>Tax rate</AppText>
+          <AppText style={[paymentTextStyles.fieldLabel, { color: colors.text }]}>
+            {t('payments.taxRate')}
+          </AppText>
           <SurfaceInputRow
             right={
               <AppText style={[paymentTextStyles.inputSuffix, { color: colors.textMuted }]}>
@@ -79,7 +85,7 @@ export function PaymentTaxesSection({ collectTax, onCollectTaxChange, taxRate, o
             style={rowShellStyle}
           >
             <AppTextInput
-              accessibilityLabel="Tax rate"
+              accessibilityLabel={t('payments.taxRate')}
               keyboardType="decimal-pad"
               placeholder="0.00"
               placeholderTextColor={colors.placeholder}

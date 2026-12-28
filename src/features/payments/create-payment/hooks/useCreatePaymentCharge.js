@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Alert } from 'react-native';
+import { i18n } from '../../../../i18n';
 import { useToast } from '../../../../components/ui';
 import { posthog } from '../../../../lib/posthog';
 import { posthogLog } from '../../../../lib/posthogLogs';
@@ -52,22 +53,22 @@ export function useCreatePaymentCharge({
       return;
     }
     if (!isTapToPayUiEnabled()) {
-      toast.info('Tap to Pay is available on iPhone.');
+      toast.info(i18n.t('payments.tapToPayOnIphone'));
       return;
     }
     if (!isTapToPayNativeRuntimeAvailable()) {
       Alert.alert(
-        'Development build required',
-        'Tap to Pay needs a development build with Stripe Terminal. It is not available in Expo Go.',
+        i18n.t('payments.developmentBuildRequired'),
+        i18n.t('payments.tapToPayNeedsDevBuild'),
       );
       return;
     }
     if (!accessToken) {
-      toast.error('Sign in again to collect payment.');
+      toast.error(i18n.t('payments.signInAgainToCollect'));
       return;
     }
     if (!isConnectReady) {
-      toast.error('Set up Stripe payments to use Tap to Pay.');
+      toast.error(i18n.t('payments.setUpStripeForTapToPay'));
       return;
     }
 
@@ -141,7 +142,7 @@ export function useCreatePaymentCharge({
       });
       onSuccess?.(result);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Payment failed. Try again.';
+      const message = err instanceof Error ? err.message : i18n.t('payments.paymentFailedTryAgain');
       const code =
         err && typeof err === 'object' && 'code' in err && typeof err.code === 'string'
           ? err.code

@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -35,6 +36,7 @@ import { useSubscriptionsAccess } from '../hooks/useSubscriptionsAccess';
  * Done and delete return to the plan form. Nothing is saved to the server.
  */
 export function SubscriptionPlanOptionScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const insets = useSafeAreaInsets();
@@ -43,7 +45,9 @@ export function SubscriptionPlanOptionScreen() {
   const source = route.params?.option;
   const isNew = route.params?.isNew !== false;
   const others = Array.isArray(route.params?.others) ? route.params.others : [];
-  const namePlaceholder = route.params?.namePlaceholder || 'Sedan';
+  const namePlaceholder =
+    route.params?.namePlaceholder ||
+    t('subscriptions.placeholderSedan', { defaultValue: 'Sedan' });
 
   const [draft, setDraft] = useState(() =>
     source
@@ -124,14 +128,19 @@ export function SubscriptionPlanOptionScreen() {
     const name = String(draft.name ?? '').trim();
     const key = draft.key;
     Alert.alert(
-      'Delete this option?',
+      t('subscriptions.deleteThisOption', { defaultValue: 'Delete this option?' }),
       name
-        ? `${name} will be removed from this subscription.`
-        : 'This option will be removed from this subscription.',
+        ? t('subscriptions.optionRemovedNamed', {
+            name,
+            defaultValue: `${name} will be removed from this subscription.`,
+          })
+        : t('subscriptions.optionRemoved', {
+            defaultValue: 'This option will be removed from this subscription.',
+          }),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Delete',
+          text: t('common.delete'),
           style: 'destructive',
           onPress: () => {
             void Haptics.selectionAsync().catch(() => {});
@@ -144,15 +153,19 @@ export function SubscriptionPlanOptionScreen() {
         },
       ],
     );
-  }, [canDelete, draft, navigation]);
+  }, [canDelete, draft, navigation, t]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: isNew ? 'New option' : 'Edit option',
+      title: isNew
+        ? t('nav.newOption')
+        : t('subscriptions.editOption', { defaultValue: 'Edit option' }),
       headerRight: canDelete
         ? () => (
             <Pressable
-              accessibilityLabel="Delete option"
+              accessibilityLabel={t('subscriptions.deleteOption', {
+                defaultValue: 'Delete option',
+              })}
               accessibilityRole="button"
               hitSlop={8}
               style={styles.headerAction}
@@ -163,7 +176,7 @@ export function SubscriptionPlanOptionScreen() {
           )
         : undefined,
     });
-  }, [canDelete, colors.danger, confirmDelete, isNew, navigation, styles.headerAction]);
+  }, [canDelete, colors.danger, confirmDelete, isNew, navigation, styles.headerAction, t]);
 
   if (!featureEnabled) return null;
 
@@ -172,7 +185,11 @@ export function SubscriptionPlanOptionScreen() {
       <View style={styles.root}>
         <View style={styles.missing}>
           <SurfaceCard padding="md">
-            <InlineCardError message="We could not open this option. Go back and try again." />
+            <InlineCardError
+              message={t('subscriptions.couldNotOpenOption', {
+                defaultValue: 'We could not open this option. Go back and try again.',
+              })}
+            />
           </SurfaceCard>
         </View>
       </View>
@@ -207,7 +224,7 @@ export function SubscriptionPlanOptionScreen() {
           <Button
             disabled={Boolean(blockReason)}
             fullWidth
-            title="Done"
+            title={t('common.done')}
             variant="surfaceLight"
             onPress={commit}
           />
@@ -221,7 +238,7 @@ export function SubscriptionPlanOptionScreen() {
           sheet === 'duration' ? (
             <Button
               fullWidth
-              title="Done"
+              title={t('common.done')}
               variant="surfaceLight"
               onPress={() => {
                 setDraft((current) =>
@@ -236,7 +253,11 @@ export function SubscriptionPlanOptionScreen() {
         showCloseButton
         showHeaderDivider
         stickyFooter={sheet === 'duration'}
-        title={sheet === 'duration' ? 'Visit length' : 'Schedule'}
+        title={
+          sheet === 'duration'
+            ? t('subscriptions.visitLength', { defaultValue: 'Visit length' })
+            : t('subscriptions.schedule', { defaultValue: 'Schedule' })
+        }
         visible={sheet != null}
         onRequestClose={() => setSheet(null)}
       >

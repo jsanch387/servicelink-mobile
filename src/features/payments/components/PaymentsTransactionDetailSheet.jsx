@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -15,6 +16,7 @@ import { buildTransactionDetail, isPayoutTransaction } from '../utils/buildTrans
  * }} props
  */
 export function PaymentsTransactionDetailSheet({ item, visible, onRequestClose }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [visitLines, setVisitLines] = useState(
     /** @type {{ name: string; addOns: string[] }[] | null} */ (null),
@@ -170,7 +172,7 @@ export function PaymentsTransactionDetailSheet({ item, visible, onRequestClose }
           {detail.services.length > 0 ? (
             <View style={styles.services}>
               <AppText style={styles.servicesLabel}>
-                {detail.services.length === 1 ? 'Service' : 'Services'}
+                {detail.services.length === 1 ? t('common.service') : 'Services'}
               </AppText>
               {detail.services.map((service, index) => (
                 <View key={`${service.name}-${index}`} style={styles.serviceBlock}>

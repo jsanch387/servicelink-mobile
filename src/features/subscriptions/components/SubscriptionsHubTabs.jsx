@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import { SUBSCRIPTIONS_HUB_OPTIONS, SUBSCRIPTIONS_HUB_SUBSCRIBERS } from '../constants';
+import { getSubscriptionsHubOptions, SUBSCRIPTIONS_HUB_SUBSCRIBERS } from '../constants';
 
 const ACTIVE_BG = '#ffffff';
 const ACTIVE_FG = '#000000';
@@ -16,6 +17,8 @@ const ACTIVE_FG = '#000000';
  * }} props
  */
 export function SubscriptionsHubTabs({ value, onChange, subscribersAttention = false }) {
+  const { t } = useTranslation();
+  const hubOptions = getSubscriptionsHubOptions();
   const { colors, isDark } = useTheme();
 
   const styles = useMemo(
@@ -86,13 +89,15 @@ export function SubscriptionsHubTabs({ value, onChange, subscribersAttention = f
 
   return (
     <View accessibilityRole="tablist" style={styles.track}>
-      {SUBSCRIPTIONS_HUB_OPTIONS.map((opt) => {
+      {hubOptions.map((opt) => {
         const selected = opt.key === value;
         const showDot = subscribersAttention && opt.key === SUBSCRIPTIONS_HUB_SUBSCRIBERS;
         return (
           <View key={opt.key} style={styles.tabHit}>
             <Pressable
-              accessibilityLabel={showDot ? `${opt.label}, needs attention` : opt.label}
+              accessibilityLabel={
+                showDot ? t('subscriptions.needsAttentionA11y', { label: opt.label }) : opt.label
+              }
               accessibilityRole="tab"
               accessibilityState={{ selected }}
               android_ripple={{

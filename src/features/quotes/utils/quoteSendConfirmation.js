@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /**
  * Confirmation line after a quote send. Names only the channels that went out.
  *
@@ -7,8 +9,8 @@
 export function quoteSendConfirmationBody(result = {}) {
   const emailed = Boolean(result.emailSent);
   const texted = Boolean(result.smsSent);
-  if (emailed && texted) return "We've emailed and texted the quote.";
-  if (emailed) return "We've emailed the quote.";
-  if (texted) return "We've texted the quote.";
-  return "We've sent the quote.";
+  if (emailed && texted) return i18n.t('quotes.weveEmailedAndTextedQuote');
+  if (emailed) return i18n.t('quotes.weveEmailedQuote');
+  if (texted) return i18n.t('quotes.weveTextedQuote');
+  return i18n.t('quotes.weveSentQuote');
 }

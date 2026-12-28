@@ -109,7 +109,7 @@ Detail kind for UI: **`deriveQuoteDetailKind`** uses the same rule → **request
 - `quoteDetailQueryKey(businessId, quoteId)` — detail.
 - After a successful send, the wizard invalidates list (and detail when sending from an existing request id).
 
-`useQuoteDetail` may **fall back** to the cached list if `fetchQuoteByIdForBusiness` returns no row (stale id, timing). If still missing, the user sees `QUOTE_DETAIL_NOT_FOUND_USER_MESSAGE` from `constants.js`.
+`useQuoteDetail` may **fall back** to the cached list if `fetchQuoteByIdForBusiness` returns no row (stale id, timing). If still missing, the user sees `getQuoteDetailNotFoundUserMessage()` from `constants.js`.
 
 ## Tests
 

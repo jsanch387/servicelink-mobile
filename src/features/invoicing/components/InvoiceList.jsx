@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -11,13 +12,11 @@ import { InvoiceRow } from './InvoiceRow';
  * @param {string} [props.emptyTitle]
  * @param {string} [props.emptyBody]
  */
-export function InvoiceList({
-  invoices,
-  onInvoicePress,
-  emptyTitle = 'No invoices yet',
-  emptyBody = 'Send your customer an invoice for the work.',
-}) {
+export function InvoiceList({ invoices, onInvoicePress, emptyTitle, emptyBody }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const resolvedTitle = emptyTitle ?? t('invoices.noInvoicesYet');
+  const resolvedBody = emptyBody ?? t('invoices.noInvoicesBody');
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -48,8 +47,8 @@ export function InvoiceList({
   if (!invoices.length) {
     return (
       <View style={styles.empty}>
-        <AppText style={styles.emptyTitle}>{emptyTitle}</AppText>
-        {emptyBody ? <AppText style={styles.emptyBody}>{emptyBody}</AppText> : null}
+        <AppText style={styles.emptyTitle}>{resolvedTitle}</AppText>
+        {resolvedBody ? <AppText style={styles.emptyBody}>{resolvedBody}</AppText> : null}
       </View>
     );
   }

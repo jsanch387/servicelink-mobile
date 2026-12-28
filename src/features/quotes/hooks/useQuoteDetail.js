@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useMemo } from 'react';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
@@ -10,8 +11,8 @@ import {
   fetchQuotesForBusiness,
 } from '../api/quotes';
 import {
-  QUOTE_DETAIL_LOAD_FAILED_USER_MESSAGE,
-  QUOTE_DETAIL_NOT_FOUND_USER_MESSAGE,
+  getQuoteDetailLoadFailedUserMessage,
+  getQuoteDetailNotFoundUserMessage,
 } from '../constants';
 import { QUOTES_QUERY_ROOT, quoteDetailQueryKey, quotesListQueryKey } from '../queryKeys';
 import { deriveQuoteDetailKind, mapQuoteDetailModel } from '../utils/quotePresentation';
@@ -45,7 +46,7 @@ export function useQuoteDetail(quoteId) {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(error.message ?? i18n.t('quotes.couldNotLoadBusiness'));
       }
       return data;
     },
@@ -73,7 +74,7 @@ export function useQuoteDetail(quoteId) {
             formatted: quotesFormatSupabaseError(error),
           },
         );
-        throw new Error(QUOTE_DETAIL_LOAD_FAILED_USER_MESSAGE);
+        throw new Error(getQuoteDetailLoadFailedUserMessage());
       }
 
       let resolvedRow = row;
@@ -83,7 +84,7 @@ export function useQuoteDetail(quoteId) {
           queryFn: async () => {
             const res = await fetchQuotesForBusiness(businessId);
             if (res.error) {
-              throw new Error(QUOTE_DETAIL_LOAD_FAILED_USER_MESSAGE);
+              throw new Error(getQuoteDetailLoadFailedUserMessage());
             }
             return res.data ?? [];
           },
@@ -96,7 +97,7 @@ export function useQuoteDetail(quoteId) {
           businessId,
           quoteId: idNorm,
         });
-        throw new Error(QUOTE_DETAIL_NOT_FOUND_USER_MESSAGE);
+        throw new Error(getQuoteDetailNotFoundUserMessage());
       }
 
       const linkResult = await fetchActiveQuoteLinkExpiry(idNorm);
@@ -120,9 +121,11 @@ export function useQuoteDetail(quoteId) {
   const payload = detailQ.data ?? null;
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ?? i18n.t('quotes.couldNotLoadBusiness'))
     : null;
-  const detailError = detailQ.isError ? (detailQ.error?.message ?? 'Could not load quote') : null;
+  const detailError = detailQ.isError
+    ? (detailQ.error?.message ?? i18n.t('quotes.couldNotLoadQuote'))
+    : null;
 
   const isPendingBusiness = Boolean(userId) && businessQ.isPending;
   const isPendingDetail = Boolean(quoteId && hasBusinessRow) && detailQ.isPending;

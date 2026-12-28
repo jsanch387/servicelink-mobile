@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /**
  * Owner toast after canceling a customer membership.
  *
@@ -7,7 +9,7 @@
  * }} args
  */
 export function getCancelMembershipToastMessage({ alreadyCanceled = false, action } = {}) {
-  if (alreadyCanceled) return 'Subscription already canceled — status updated';
-  if (action === 'cancel_now') return 'Subscription canceled';
-  return 'Cancels at period end';
+  if (alreadyCanceled) return i18n.t('subscriptions.alreadyCanceledToast');
+  if (action === 'cancel_now') return i18n.t('subscriptions.canceledNowToast');
+  return i18n.t('subscriptions.cancelsAtPeriodEndToast');
 }

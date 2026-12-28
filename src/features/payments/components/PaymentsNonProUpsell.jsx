@@ -1,25 +1,23 @@
 import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
 import { AppText, Button, Divider, SurfaceCard } from '../../../components/ui';
 import { getWebAccountAdminUrl } from '../../../lib/webAppOrigin';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  PAYMENTS_WEB_ACCESS_CTA,
-  PAYMENTS_WEB_ACCESS_SUBTITLE,
-  PAYMENTS_WEB_ACCESS_TITLE,
-} from '../constants/paymentsAccessCopy';
-
-const BENEFITS = [
-  { lead: 'Get paid to your bank', rest: 'Set it up once; money goes straight to your account.' },
-  { lead: 'Cards & deposits', rest: 'Let clients pay online when they book you.' },
-  { lead: 'You choose how they pay', rest: 'Pick the options that fit your business.' },
-];
+import { paymentsAccessCopy } from '../constants/paymentsAccessCopy';
 
 /**
  * Payments require expanded access — set up on web (App Store–safe; no in-app upgrade CTA).
  */
 export function PaymentsNonProUpsell() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const copy = paymentsAccessCopy;
+  const benefits = [
+    { lead: t('payments.getPaidToBank'), rest: t('payments.getPaidToBankRest') },
+    { lead: t('payments.cardsAndDeposits'), rest: t('payments.cardsAndDepositsRest') },
+    { lead: t('payments.youChooseHowTheyPay'), rest: t('payments.youChooseHowTheyPayRest') },
+  ];
 
   const handleSignInOnWeb = useCallback(() => {
     void Linking.openURL(getWebAccountAdminUrl());
@@ -113,15 +111,15 @@ export function PaymentsNonProUpsell() {
       <SurfaceCard outlined padding="md" style={styles.card}>
         <View style={styles.headerBlock}>
           <AppText accessibilityRole="header" style={styles.title}>
-            {PAYMENTS_WEB_ACCESS_TITLE}
+            {copy.title}
           </AppText>
-          <AppText style={styles.subtitle}>{PAYMENTS_WEB_ACCESS_SUBTITLE}</AppText>
+          <AppText style={styles.subtitle}>{copy.subtitle}</AppText>
         </View>
 
-        <AppText style={styles.sectionLabel}>What you can set up</AppText>
+        <AppText style={styles.sectionLabel}>{t('payments.whatYouCanSetUp')}</AppText>
 
         <View style={styles.list}>
-          {BENEFITS.map(({ lead, rest }, index) => (
+          {benefits.map(({ lead, rest }, index) => (
             <View key={`benefit-${lead}`}>
               {index > 0 ? <Divider /> : null}
               <View style={styles.benefitRow}>
@@ -145,7 +143,7 @@ export function PaymentsNonProUpsell() {
             fullWidth
             iconName="open-outline"
             iconPosition="right"
-            title={PAYMENTS_WEB_ACCESS_CTA}
+            title={copy.cta}
             variant="secondary"
             onPress={handleSignInOnWeb}
           />

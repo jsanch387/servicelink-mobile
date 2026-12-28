@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 import { formatPhoneForDisplay } from '../../../utils/phone';
 import { CREATE_INVOICE_SOURCE } from '../constants/createInvoiceWizard';
@@ -18,7 +19,7 @@ const BILL_STATUSES = new Set(['sent', 'paid', 'void']);
  */
 export function invoiceBusinessName(name) {
   const trimmed = String(name ?? '').trim();
-  return trimmed || 'Invoice';
+  return trimmed || i18n.t('invoices.invoice');
 }
 
 /**

@@ -22,7 +22,7 @@ import { CreateInvoiceForm } from '../components/create-invoice/CreateInvoiceFor
 import { InvoiceHeaderDeleteButton } from '../components/InvoiceHeaderDeleteButton';
 import { InvoiceHoldStage } from '../components/InvoiceHoldStage';
 import { INVOICE_SEND_MIN_PENDING_MS } from '../components/InvoiceSendSubmittingState';
-import { CREATE_INVOICE_STEPS } from '../constants/createInvoiceWizard';
+import { CREATE_INVOICE_STEPS, getCreateInvoiceSteps } from '../constants/createInvoiceWizard';
 import { INVOICES_QUERY_ROOT } from '../queryKeys';
 import { useLeaveWhenInvoicesHidden } from '../hooks/useLeaveWhenInvoicesHidden';
 import { confirmDeleteInvoice } from '../utils/confirmDeleteInvoice';
@@ -53,7 +53,8 @@ export function CreateInvoiceScreen() {
     const id = route.params?.invoiceId ?? route.params?.savedInvoiceId ?? null;
     return id ? String(id) : null;
   });
-  const step = CREATE_INVOICE_STEPS[stepIndex];
+  const steps = getCreateInvoiceSteps();
+  const step = steps[stepIndex];
   const canContinue = canContinueInvoiceStep(step.id, draft);
 
   const cancelInvoice = useCallback(() => {
@@ -93,7 +94,11 @@ export function CreateInvoiceScreen() {
       ]);
       if (!result.ok) {
         setDeleteError(
-          safeUserFacingMessage(result.error, { fallback: 'Could not delete this invoice.' }),
+          safeUserFacingMessage(result.error, {
+            fallback: t('invoices.couldNotDelete', {
+              defaultValue: 'Could not delete this invoice.',
+            }),
+          }),
         );
         setDeletePhase('error');
         return;
@@ -104,10 +109,16 @@ export function CreateInvoiceScreen() {
         params: { screen: ROUTES.INVOICES },
       });
     } catch (error) {
-      setDeleteError(safeUserFacingMessage(error, { fallback: 'Could not delete this invoice.' }));
+      setDeleteError(
+        safeUserFacingMessage(error, {
+          fallback: t('invoices.couldNotDelete', {
+            defaultValue: 'Could not delete this invoice.',
+          }),
+        }),
+      );
       setDeletePhase('error');
     }
-  }, [deletePhase, navigation, queryClient, savedInvoiceId]);
+  }, [deletePhase, navigation, queryClient, savedInvoiceId, t]);
 
   useLayoutEffect(() => {
     const deleting = deletePhase !== 'idle';
@@ -206,10 +217,14 @@ export function CreateInvoiceScreen() {
     return (
       <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.root}>
         <InvoiceHoldStage
-          errorAccessibilityLabel="Invoice could not be deleted"
+          errorAccessibilityLabel={t('invoices.couldNotDeleteA11y', {
+            defaultValue: 'Invoice could not be deleted',
+          })}
           errorMessage={deletePhase === 'error' ? deleteError : ''}
-          errorTitle="Couldn't delete invoice"
-          pendingLabel="Deleting invoice"
+          errorTitle={t('invoices.couldntDeleteInvoice', {
+            defaultValue: "Couldn't delete invoice",
+          })}
+          pendingLabel={t('invoices.deletingInvoice')}
           onBack={() => {
             setDeleteError('');
             setDeletePhase('idle');
@@ -234,18 +249,14 @@ export function CreateInvoiceScreen() {
           showsVerticalScrollIndicator={false}
           style={styles.scroll}
         >
-          <WizardStepTitle
-            stepCount={CREATE_INVOICE_STEPS.length}
-            stepIndex={stepIndex}
-            title={step.title}
-          />
+          <WizardStepTitle stepCount={steps.length} stepIndex={stepIndex} title={step.title} />
           <CreateInvoiceForm draft={draft} step={step.id} onChange={patchDraft} />
         </ScrollView>
         <View style={[styles.footer, { paddingBottom: 12 + insets.bottom }]}>
           <View style={styles.footerBtn}>
             <Button
               fullWidth
-              title={stepIndex === 0 ? 'Cancel' : 'Back'}
+              title={stepIndex === 0 ? t('common.cancel') : t('common.back')}
               variant="secondary"
               onPress={goBack}
             />
@@ -254,7 +265,7 @@ export function CreateInvoiceScreen() {
             <Button
               disabled={!canContinue}
               fullWidth
-              title={stepIndex === LAST_STEP ? 'Create invoice' : 'Continue'}
+              title={stepIndex === LAST_STEP ? t('invoices.createInvoice') : t('common.continue')}
               variant="primary"
               onPress={goForward}
             />

@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -54,6 +55,7 @@ export function SentQuoteDetailBody({
   businessName = '',
   betweenProposalAndActivity = null,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const pillTheme = useMemo(
@@ -181,7 +183,8 @@ export function SentQuoteDetailBody({
   );
 
   const serviceHeadline =
-    model.serviceTitle?.trim() || (model.priceFormatted ? 'Quoted service' : 'Quote');
+    model.serviceTitle?.trim() ||
+    (model.priceFormatted ? t('quotes.quotedService') : t('quotes.quote'));
   const addonDetails = Array.isArray(model.addonDetails) ? model.addonDetails : [];
   const hasAddons = addonDetails.length > 0;
   const hasScheduleDate = Boolean(model.scheduleDateLabel);
@@ -223,7 +226,7 @@ export function SentQuoteDetailBody({
 
   return (
     <View style={styles.sectionsColumn}>
-      <DetailsSectionCard title="Proposal">
+      <DetailsSectionCard title={t('quotes.proposal')}>
         <View style={styles.proposalInner}>
           <View style={styles.proposalHeader}>
             <View style={styles.serviceHeading}>
@@ -270,12 +273,15 @@ export function SentQuoteDetailBody({
               {model.priceFormatted ? (
                 <>
                   {model.taxFormatted ? (
-                    <QuoteAmountRow label={model.taxLabel || 'Tax'} value={model.taxFormatted} />
+                    <QuoteAmountRow
+                      label={model.taxLabel || t('quotes.tax')}
+                      value={model.taxFormatted}
+                    />
                   ) : null}
                   <Divider style={styles.totalDivider} />
                   <View style={styles.totalRow}>
                     <View style={styles.totalLabelCol}>
-                      <AppText style={styles.totalLabel}>Total</AppText>
+                      <AppText style={styles.totalLabel}>{t('quotes.total')}</AppText>
                     </View>
                     <View style={styles.totalValueCol}>
                       <AppText style={styles.totalValue}>
@@ -306,17 +312,17 @@ export function SentQuoteDetailBody({
           bodyPadding="roomy"
           rowGap={14}
           rows={vehicleRows}
-          title={vehicleRows.length > 1 ? 'Vehicles' : 'Vehicle'}
+          title={vehicleRows.length > 1 ? t('quotes.vehicles') : t('quotes.vehicle')}
         />
       ) : null}
 
       {showScheduleSection ? (
-        <DetailsSectionCard title="Schedule">
+        <DetailsSectionCard title={t('quotes.schedule')}>
           <View style={styles.scheduleStack}>
             {model.scheduleState === 'customer' ? (
               <DetailIconFieldRow
                 icon="calendar-outline"
-                label="Date & time"
+                label={t('quotes.dateAndTime')}
                 labelUppercase={false}
                 value={model.scheduleLabel}
               />
@@ -325,7 +331,7 @@ export function SentQuoteDetailBody({
                 {hasScheduleDate ? (
                   <DetailIconFieldRow
                     icon="calendar-outline"
-                    label="Date"
+                    label={t('quotes.date')}
                     labelUppercase={false}
                     value={model.scheduleDateLabel}
                   />
@@ -333,7 +339,7 @@ export function SentQuoteDetailBody({
                 {hasScheduleTime ? (
                   <DetailIconFieldRow
                     icon="time-outline"
-                    label="Time"
+                    label={t('quotes.time')}
                     labelUppercase={false}
                     value={model.scheduleTimeLabel}
                   />
@@ -343,7 +349,7 @@ export function SentQuoteDetailBody({
             {model.durationLabel ? (
               <DetailIconFieldRow
                 icon="hourglass-outline"
-                label="Duration"
+                label={t('quotes.duration')}
                 labelUppercase={false}
                 value={model.durationLabel}
               />
@@ -355,7 +361,11 @@ export function SentQuoteDetailBody({
       {betweenProposalAndActivity}
 
       {serviceAddressLine ? (
-        <LocationSection address={serviceAddressLine} onPress={handleOpenMaps} />
+        <LocationSection
+          address={serviceAddressLine}
+          title={t('quotes.location')}
+          onPress={handleOpenMaps}
+        />
       ) : null}
 
       {hasNotes ? (

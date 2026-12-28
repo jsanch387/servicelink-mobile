@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { openBrowserAsync, WebBrowserPresentationStyle } from 'expo-web-browser';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, Button, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -18,6 +19,7 @@ import { paymentLayoutStyles, paymentTextStyles } from '../constants/paymentTypo
  * @param {{ stripeAccountId?: string | null }} props
  */
 export function PaymentStripeDashboardCard({ stripeAccountId = null }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { session } = useAuth();
   const [opening, setOpening] = useState(false);
@@ -100,28 +102,30 @@ export function PaymentStripeDashboardCard({ stripeAccountId = null }) {
             });
           } catch (e) {
             Alert.alert(
-              'Could not open browser',
-              safeUserFacingMessage(e, { fallback: 'Unknown error' }),
+              t('payments.couldNotOpenBrowser'),
+              safeUserFacingMessage(e, { fallback: t('payments.unknownError') }),
             );
           }
           return;
         }
-        const baseMsg = result.error?.message ?? 'Something went wrong.';
-        const safeApi = safeUserFacingMessage(baseMsg, { fallback: 'Something went wrong.' });
+        const baseMsg = result.error?.message ?? t('payments.somethingWentWrongShort');
+        const safeApi = safeUserFacingMessage(baseMsg, {
+          fallback: t('payments.somethingWentWrongShort'),
+        });
         const statusHint =
           result.httpStatus === 404
-            ? '\n\nNo Stripe account is linked for this business yet.'
+            ? `\n\n${t('payments.noStripeAccountLinked')}`
             : result.httpStatus === 401
-              ? '\n\nPlease sign in again and try once more, or open Stripe in your browser.'
+              ? `\n\n${t('payments.signInAgainOpenStripe')}`
               : '';
-        Alert.alert('Could not open Stripe', `${safeApi}${statusHint}`, [
+        Alert.alert(t('payments.couldNotOpenStripe'), `${safeApi}${statusHint}`, [
           {
-            text: 'Open stripe.com',
+            text: t('payments.openStripeCom'),
             onPress: () => {
               void openBrowserAsync(STRIPE_GENERIC_DASHBOARD_URL);
             },
           },
-          { text: 'OK', style: 'cancel' },
+          { text: t('common.ok'), style: 'cancel' },
         ]);
         return;
       }
@@ -133,21 +137,23 @@ export function PaymentStripeDashboardCard({ stripeAccountId = null }) {
         });
       } catch (e) {
         Alert.alert(
-          'Could not open browser',
-          safeUserFacingMessage(e, { fallback: 'Unknown error' }),
+          t('payments.couldNotOpenBrowser'),
+          safeUserFacingMessage(e, { fallback: t('payments.unknownError') }),
         );
       }
     } finally {
       setOpening(false);
     }
-  }, [hasExpressAccount, session?.access_token]);
+  }, [hasExpressAccount, session?.access_token, t]);
 
   return (
     <SurfaceCard style={styles.card}>
       <View style={paymentLayoutStyles.headerTextGroup}>
-        <AppText style={[paymentTextStyles.sectionTitle, { color: colors.text }]}>Stripe</AppText>
+        <AppText style={[paymentTextStyles.sectionTitle, { color: colors.text }]}>
+          {t('payments.stripe')}
+        </AppText>
         <AppText style={[paymentTextStyles.sectionBody, { color: colors.textMuted }]}>
-          See your balance, payouts, and tax forms.
+          {t('payments.stripeDashboardHint')}
         </AppText>
       </View>
       <Button
@@ -156,7 +162,7 @@ export function PaymentStripeDashboardCard({ stripeAccountId = null }) {
         iconName="open-outline"
         iconPosition="right"
         loading={opening}
-        title="Open Stripe Dashboard"
+        title={t('payments.openStripeDashboard')}
         variant="secondary"
         onPress={() => {
           void openDashboard();
@@ -171,7 +177,7 @@ export function PaymentStripeDashboardCard({ stripeAccountId = null }) {
           {({ pressed }) => (
             <View style={[styles.feesToggle, pressed && styles.feesTogglePressed]}>
               <View style={styles.feeLabelCol}>
-                <AppText style={styles.feesTitle}>Stripe charges</AppText>
+                <AppText style={styles.feesTitle}>{t('payments.stripeCharges')}</AppText>
               </View>
               <View style={styles.chevronCol}>
                 <Ionicons
@@ -187,7 +193,7 @@ export function PaymentStripeDashboardCard({ stripeAccountId = null }) {
           <View style={styles.feeList}>
             <View style={styles.feeRow}>
               <View style={styles.feeLabelCol}>
-                <AppText style={styles.feeLabel}>Cards</AppText>
+                <AppText style={styles.feeLabel}>{t('payments.cards')}</AppText>
               </View>
               <View style={styles.feeRateCol}>
                 <AppText style={styles.feeRate}>{STRIPE_CARD_RATE_LABEL}</AppText>
@@ -195,7 +201,7 @@ export function PaymentStripeDashboardCard({ stripeAccountId = null }) {
             </View>
             <View style={styles.feeRow}>
               <View style={styles.feeLabelCol}>
-                <AppText style={styles.feeLabel}>Tap to pay</AppText>
+                <AppText style={styles.feeLabel}>{t('payments.tapToPay')}</AppText>
               </View>
               <View style={styles.feeRateCol}>
                 <AppText style={styles.feeRate}>{STRIPE_TAP_TO_PAY_RATE_LABEL}</AppText>

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -13,8 +14,9 @@ import { InvoiceStatusPill } from './InvoiceStatusPill';
  * @param {() => void} [props.onPress] Omit while opening one invoice is out of scope.
  */
 export function InvoiceRow({ invoice, onPress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
-  const model = useMemo(() => invoiceRowModel(invoice), [invoice]);
+  const model = invoiceRowModel(invoice);
 
   const styles = useMemo(
     () =>
@@ -115,7 +117,7 @@ export function InvoiceRow({ invoice, onPress }) {
       <View style={styles.divider} />
       <View style={styles.details}>
         <View style={styles.stat}>
-          <AppText style={styles.statLabel}>Amount</AppText>
+          <AppText style={styles.statLabel}>{t('invoices.amount')}</AppText>
           <AppText
             numberOfLines={1}
             style={[styles.statValue, model.voided && styles.statValueVoid]}
@@ -124,13 +126,15 @@ export function InvoiceRow({ invoice, onPress }) {
           </AppText>
         </View>
         <View style={styles.stat}>
-          <AppText style={styles.statLabel}>No</AppText>
+          <AppText style={styles.statLabel}>
+            {t('invoices.numberAbbr', { defaultValue: 'No' })}
+          </AppText>
           <AppText numberOfLines={1} style={styles.statValue}>
             {model.numberLabel}
           </AppText>
         </View>
         <View style={styles.stat}>
-          <AppText style={styles.statLabel}>Date</AppText>
+          <AppText style={styles.statLabel}>{t('invoices.date', { defaultValue: 'Date' })}</AppText>
           <AppText numberOfLines={1} style={styles.statValue}>
             {model.dateLabel}
           </AppText>
@@ -143,8 +147,11 @@ export function InvoiceRow({ invoice, onPress }) {
 
   return (
     <Pressable
-      accessibilityHint="Opens the invoice"
-      accessibilityLabel={`Invoice for ${invoice.customerName}`}
+      accessibilityHint={t('invoices.opensInvoice', { defaultValue: 'Opens the invoice' })}
+      accessibilityLabel={t('invoices.invoiceFor', {
+        name: invoice.customerName,
+        defaultValue: 'Invoice for {{name}}',
+      })}
       accessibilityRole="button"
       onPress={onPress}
     >

@@ -1,9 +1,11 @@
+import { i18n } from '../../../i18n';
+
 /** “Mixed jobs”, “Double-jobs”, “Mixed job jobs”. */
 const GENERIC_JOBS = /\b(mixed|double)[\s\u00a0\u2010-\u2015-]+jobs?(\s+jobs?)*\b/i;
 
 function extraLabelFromCount(count) {
   const n = Math.max(0, Math.round(Number(count) || 0));
-  return n > 0 ? `+${n} more` : '';
+  return n > 0 ? i18n.t('payments.plusMore', { count: n }) : '';
 }
 
 function normalizeTitle(value) {

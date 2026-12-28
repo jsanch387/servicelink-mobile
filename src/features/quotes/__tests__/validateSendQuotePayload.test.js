@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import {
   dbTimeToCreateQuoteTime12hSnapped,
   twelveHourDisplayToHhMm,
@@ -44,7 +45,7 @@ describe('validateSendQuotePayload', () => {
   it('rejects empty price string', () => {
     const r = validateSendQuotePayload(validBase({ priceUsdText: '' }));
     expect(r.ok).toBe(false);
-    expect(r.message).toMatch(/valid price/i);
+    expect(r.message).toBe(i18n.t('quotes.enterValidPrice'));
   });
 
   it('accepts zero price', () => {
@@ -134,7 +135,7 @@ describe('validateSendQuotePayload', () => {
   it('requires a complete valid vehicle when any vehicle field is entered', () => {
     const partial = validateSendQuotePayload(validBase({ vehicleYear: '2024' }));
     expect(partial.ok).toBe(false);
-    expect(partial.message).toMatch(/year, make, and model/i);
+    expect(partial.message).toBe(i18n.t('quotes.enterValidVehicleOrBlank'));
 
     const complete = validateSendQuotePayload(
       validBase({
@@ -204,7 +205,7 @@ describe('validateSendQuotePayload', () => {
       }),
     );
     expect(r.ok).toBe(false);
-    expect(r.message).toMatch(/second vehicle/i);
+    expect(r.message).toBe(i18n.t('quotes.enterValidSecondVehicleOrRemove'));
   });
 });
 

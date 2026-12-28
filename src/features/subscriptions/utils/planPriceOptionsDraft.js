@@ -2,6 +2,7 @@ import {
   minutesToServiceDurationHHmm,
   serviceDurationHHmmToMinutes,
 } from '../../../components/ui/durationTime';
+import { i18n } from '../../../i18n';
 import { clampCadenceCount, normalizeCadenceInterval } from '../constants/planCadence';
 import { planSchedulesToEditorValue } from './planScheduleDraft';
 
@@ -48,7 +49,12 @@ function centsFromSchedule(schedule) {
  */
 export function priceOptionDraftIssue(draft, others) {
   const name = String(draft?.name ?? '').trim();
-  if (!name) return { field: 'name', message: 'Name this option.' };
+  if (!name) {
+    return {
+      field: 'name',
+      message: i18n.t('subscriptions.nameThisOption', { defaultValue: 'Name this option.' }),
+    };
+  }
   const clash = (Array.isArray(others) ? others : []).some(
     (row) =>
       row?.key !== draft?.key &&
@@ -56,14 +62,34 @@ export function priceOptionDraftIssue(draft, others) {
         .trim()
         .toLowerCase() === name.toLowerCase(),
   );
-  if (clash) return { field: 'name', message: `${name} is already an option.` };
+  if (clash) {
+    return {
+      field: 'name',
+      message: i18n.t('subscriptions.alreadyAnOption', {
+        name,
+        defaultValue: `${name} is already an option.`,
+      }),
+    };
+  }
   if (!(serviceDurationHHmmToMinutes(draft?.durationHHmm) > 0)) {
-    return { field: 'duration', message: 'Choose a visit length.' };
+    return {
+      field: 'duration',
+      message: i18n.t('subscriptions.chooseVisitLength', {
+        defaultValue: 'Choose a visit length.',
+      }),
+    };
   }
   const priced = (Array.isArray(draft?.schedules) ? draft.schedules : []).filter(
     (row) => centsFromSchedule(row) != null,
   );
-  if (priced.length === 0) return { field: 'prices', message: 'Add at least one price.' };
+  if (priced.length === 0) {
+    return {
+      field: 'prices',
+      message: i18n.t('subscriptions.addAtLeastOnePrice', {
+        defaultValue: 'Add at least one price.',
+      }),
+    };
+  }
   return null;
 }
 

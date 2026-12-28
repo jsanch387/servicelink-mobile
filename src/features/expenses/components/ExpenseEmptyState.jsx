@@ -1,18 +1,22 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
 
 /**
  * @param {object} props
- * @param {string} props.title
- * @param {string} props.body
+ * @param {string} [props.title]
+ * @param {string} [props.body]
  * @param {import('@expo/vector-icons/Ionicons').IconProps['name']} [props.iconName]
  * @param {import('react-native').StyleProp<import('react-native').ViewStyle>} [props.style]
  */
 export function ExpenseEmptyState({ title, body, iconName = 'receipt-outline', style }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const titleText = title ?? t('expenses.noExpensesYet');
+  const bodyText = body ?? t('expenses.noExpensesBody');
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -61,8 +65,8 @@ export function ExpenseEmptyState({ title, body, iconName = 'receipt-outline', s
         <Ionicons color={colors.textMuted} name={iconName} size={30} />
       </View>
       <View style={styles.copy}>
-        <AppText style={styles.title}>{title}</AppText>
-        <AppText style={styles.body}>{body}</AppText>
+        <AppText style={styles.title}>{titleText}</AppText>
+        <AppText style={styles.body}>{bodyText}</AppText>
       </View>
     </View>
   );

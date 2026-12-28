@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   FormBottomSheetModal,
@@ -21,12 +22,6 @@ const STEP_NAME = 1;
 const STEP_DATE = 2;
 const STEP_COUNT = 3;
 
-const STEPS = [
-  { title: 'Amount', subtitle: 'What left the business.' },
-  { title: 'Details', subtitle: 'A name and category for your books.' },
-  { title: 'Date', subtitle: 'The day it was charged.' },
-];
-
 /**
  * Add or edit a single expense: amount → name + category → date.
  *
@@ -44,7 +39,13 @@ export function ExpenseEditorSheet({
   onSave,
   saving = false,
 }) {
+  const { t } = useTranslation();
   const isEdit = Boolean(expense?.id);
+  const steps = [
+    { title: t('expenses.amount'), subtitle: t('expenses.amountHint') },
+    { title: t('expenses.details'), subtitle: t('expenses.detailsHint') },
+    { title: t('expenses.date'), subtitle: t('expenses.dateHint') },
+  ];
   const [step, setStep] = useState(STEP_AMOUNT);
   const [name, setName] = useState('');
   const [amountText, setAmountText] = useState('');
@@ -66,7 +67,7 @@ export function ExpenseEditorSheet({
 
   const amount = parseExpenseAmount(amountText);
   const isLast = step === STEP_DATE;
-  const stepMeta = STEPS[step] ?? STEPS[0];
+  const stepMeta = steps[step] ?? steps[0];
   const canAdvance =
     step === STEP_AMOUNT
       ? amount != null
@@ -98,13 +99,13 @@ export function ExpenseEditorSheet({
 
   return (
     <FormBottomSheetModal
-      cancelTitle={step === STEP_AMOUNT ? 'Cancel' : 'Back'}
+      cancelTitle={step === STEP_AMOUNT ? t('common.cancel') : t('common.back')}
       liftFooterWithKeyboard
       primaryDisabled={!canAdvance || saving}
       primaryLoading={saving}
-      primaryTitle={isLast ? (isEdit ? 'Save' : 'Done') : 'Continue'}
+      primaryTitle={isLast ? (isEdit ? t('common.save') : t('common.done')) : t('common.continue')}
       showHeaderDivider={false}
-      title={isEdit ? 'Expense' : 'New expense'}
+      title={isEdit ? t('expenses.expense') : t('expenses.newExpense')}
       visible={visible}
       onPrimaryPress={handlePrimary}
       onRequestClose={onRequestClose}
@@ -113,7 +114,11 @@ export function ExpenseEditorSheet({
       <WizardStepHeader
         compactCopy
         embedded
-        progressAccessibilityLabel={isEdit ? 'Edit expense progress' : 'New expense progress'}
+        progressAccessibilityLabel={
+          isEdit
+            ? t('expenses.editProgress', { defaultValue: 'Edit expense progress' })
+            : t('expenses.newProgress', { defaultValue: 'New expense progress' })
+        }
         stepCount={STEP_COUNT}
         stepIndex={step}
         style={styles.header}
@@ -141,9 +146,9 @@ export function ExpenseEditorSheet({
             autoFocus
             compact
             containerStyle={styles.field}
-            label="Name"
+            label={t('expenses.name')}
             maxLength={EXPENSE_NAME_MAX_LENGTH}
-            placeholder="Home Depot supplies"
+            placeholder={t('expenses.namePlaceholder')}
             value={name}
             onChangeText={(text) => setName(sanitizeExpenseNameInput(text))}
           />

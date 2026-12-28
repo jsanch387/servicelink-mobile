@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { AppText, Button } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import { CREATE_INVOICE_STEPS } from '../constants/createInvoiceWizard';
+import { CREATE_INVOICE_STEPS, getCreateInvoiceSteps } from '../constants/createInvoiceWizard';
 import { CreateInvoiceForm } from './create-invoice/CreateInvoiceForm';
 
 const LAST_STEP = CREATE_INVOICE_STEPS.length - 1;
@@ -20,12 +21,14 @@ const STEP_RING_STROKE = 2;
  * @param {(draft: import('../utils/createInvoiceDraft').InvoiceDraft) => void} [props.onReview]
  */
 export function InvoiceDraftEditor({ draft: initialDraft, onClose, onReview }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const scrollRef = useRef(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [draft, setDraft] = useState(initialDraft);
-  const step = CREATE_INVOICE_STEPS[stepIndex];
-  const stepProgress = (stepIndex + 1) / CREATE_INVOICE_STEPS.length;
+  const steps = getCreateInvoiceSteps();
+  const step = steps[stepIndex];
+  const stepProgress = (stepIndex + 1) / steps.length;
   const ringRadius = (STEP_RING_SIZE - STEP_RING_STROKE) / 2;
   const ringCenter = STEP_RING_SIZE / 2;
   const ringCircumference = 2 * Math.PI * ringRadius;
@@ -136,7 +139,11 @@ export function InvoiceDraftEditor({ draft: initialDraft, onClose, onReview }) {
               <AppText style={styles.title}>{step.title}</AppText>
             </View>
             <View
-              accessibilityLabel={`Step ${stepIndex + 1} of ${CREATE_INVOICE_STEPS.length}`}
+              accessibilityLabel={t('invoices.stepOf', {
+                current: stepIndex + 1,
+                total: steps.length,
+                defaultValue: 'Step {{current}} of {{total}}',
+              })}
               style={styles.stepRow}
             >
               <Svg height={STEP_RING_SIZE} width={STEP_RING_SIZE}>
@@ -162,7 +169,11 @@ export function InvoiceDraftEditor({ draft: initialDraft, onClose, onReview }) {
                 />
               </Svg>
               <AppText style={styles.stepCount}>
-                {stepIndex + 1} of {CREATE_INVOICE_STEPS.length}
+                {t('invoices.of', {
+                  current: stepIndex + 1,
+                  total: steps.length,
+                  defaultValue: '{{current}} of {{total}}',
+                })}
               </AppText>
             </View>
           </View>
@@ -172,18 +183,28 @@ export function InvoiceDraftEditor({ draft: initialDraft, onClose, onReview }) {
           <View style={styles.footerBtn}>
             <Button
               fullWidth
-              title={stepIndex === 0 ? 'Cancel' : 'Back'}
+              title={stepIndex === 0 ? t('common.cancel') : t('common.back')}
               variant="secondary"
               onPress={goBack}
             />
           </View>
           {stepIndex < LAST_STEP ? (
             <View style={styles.footerBtn}>
-              <Button fullWidth title="Continue" variant="primary" onPress={goForward} />
+              <Button
+                fullWidth
+                title={t('common.continue')}
+                variant="primary"
+                onPress={goForward}
+              />
             </View>
           ) : onReview ? (
             <View style={styles.footerBtn}>
-              <Button fullWidth title="Review" variant="primary" onPress={() => onReview(draft)} />
+              <Button
+                fullWidth
+                title={t('invoices.review')}
+                variant="primary"
+                onPress={() => onReview(draft)}
+              />
             </View>
           ) : null}
         </View>

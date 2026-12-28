@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import {
   HeaderTextButton,
@@ -13,21 +14,20 @@ import { useCreatePaymentAccess } from '../create-payment/hooks/useCreatePayment
 import { useTapToPayConnectReadiness } from '../../tap-to-pay/hooks/useTapToPayConnectReadiness';
 import { navigateToPaymentsSetup } from '../../tap-to-pay/utils/navigateToPaymentsSetup';
 
-const DEFAULT_LEADING = {
-  label: 'Cancel',
-  accessibilityLabel: 'Cancel new payment',
-};
-
 /**
  * Entry point for creating a payment from the home FAB.
  * Leading header action is Cancel on the chooser, Back on inner steps.
  */
 export function CreatePaymentScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const access = useCreatePaymentAccess();
   const { isConnectReady, isLoading: isConnectLoading } = useTapToPayConnectReadiness();
-  const [leading, setLeading] = useState(DEFAULT_LEADING);
+  const [leading, setLeading] = useState(() => ({
+    label: t('common.cancel'),
+    accessibilityLabel: t('payments.cancelNewPayment'),
+  }));
 
   const styles = useMemo(
     () =>
@@ -106,7 +106,10 @@ export function CreatePaymentScreen() {
     <View style={styles.root} testID="create-payment-screen">
       {showLoading ? (
         <View style={styles.loading}>
-          <ActivityIndicator accessibilityLabel="Loading payment options" color={colors.accent} />
+          <ActivityIndicator
+            accessibilityLabel={t('payments.loadingPaymentOptions')}
+            color={colors.accent}
+          />
         </View>
       ) : null}
       {showConnectSetup ? <CreatePaymentConnectSetup onSetupPress={handleSetupPayments} /> : null}

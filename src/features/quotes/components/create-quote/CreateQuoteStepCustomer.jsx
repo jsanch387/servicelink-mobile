@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { SurfaceEmailField, SurfacePhoneField, SurfaceTextField } from '../../../../components/ui';
 import { isValidEmailFormat } from '../../../../utils/email';
 import { canonicalNanpDigits } from '../../../../utils/phone';
@@ -28,6 +29,7 @@ export function CreateQuoteStepCustomer({
   customerPhoneDisplay,
   onCustomerPhoneChange,
 }) {
+  const { t } = useTranslation();
   const [nameBlurred, setNameBlurred] = useState(false);
   const [phoneBlurred, setPhoneBlurred] = useState(false);
 
@@ -39,31 +41,31 @@ export function CreateQuoteStepCustomer({
   const nameError = useMemo(() => {
     if (customerName.trim()) return undefined;
     if (customerEmail.trim().length > 0 || phoneDigits.length > 0) {
-      return 'Customer name is required.';
+      return t('quotes.customerNameRequired');
     }
-    if (nameBlurred) return 'Customer name is required.';
+    if (nameBlurred) return t('quotes.customerNameRequired');
     return undefined;
-  }, [customerName, customerEmail, nameBlurred, phoneDigits.length]);
+  }, [customerName, customerEmail, nameBlurred, phoneDigits.length, t]);
 
   const emailError = useMemo(() => {
     const e = customerEmail.trim();
     if (!e) return undefined;
-    if (!isValidEmailFormat(e)) return 'Enter a valid email address.';
+    if (!isValidEmailFormat(e)) return t('quotes.enterValidEmail');
     return undefined;
-  }, [customerEmail]);
+  }, [customerEmail, t]);
 
   const phoneError = useMemo(() => {
     if (!phoneBlurred || phoneDigits.length === 0) return undefined;
-    if (phoneDigits.length < 10) return 'Enter a complete 10-digit number, or leave phone blank.';
+    if (phoneDigits.length < 10) return t('quotes.enterCompletePhone');
     return undefined;
-  }, [phoneBlurred, phoneDigits.length]);
+  }, [phoneBlurred, phoneDigits.length, t]);
 
   return (
     <CreateQuoteFieldStack>
       <SurfaceTextField
         containerStyle={FIELD_SHELL}
         errorText={nameError}
-        label={<QuoteRequiredFieldLabel text="Customer name" />}
+        label={<QuoteRequiredFieldLabel text={t('quotes.customerName')} />}
         maxLength={QUOTE_CUSTOMER_NAME_MAX}
         onBlur={() => setNameBlurred(true)}
         onChangeText={onCustomerNameChange}
@@ -73,16 +75,16 @@ export function CreateQuoteStepCustomer({
       <SurfaceEmailField
         containerStyle={FIELD_SHELL}
         errorText={emailError}
-        label={<QuoteRequiredFieldLabel text="Customer email" />}
+        label={<QuoteRequiredFieldLabel text={t('quotes.customerEmail')} />}
         maxLength={QUOTE_CUSTOMER_EMAIL_MAX}
         onChangeText={onCustomerEmailChange}
-        placeholder="jane@email.com"
+        placeholder={t('quotes.emailPlaceholder')}
         value={customerEmail}
       />
       <SurfacePhoneField
         containerStyle={FIELD_SHELL}
         errorText={phoneError}
-        label="Phone"
+        label={t('quotes.phone')}
         onBlur={() => setPhoneBlurred(true)}
         onChangeText={onCustomerPhoneChange}
         placeholder="(555) 123-4567"

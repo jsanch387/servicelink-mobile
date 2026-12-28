@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch, View } from 'react-native';
 import {
   AppText,
@@ -29,6 +30,7 @@ export function PaymentDepositsSection({
   depositMode,
   onDepositModeChange,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const inputTextStyle = useSurfaceInputTextStyle();
   const [inputFocused, setInputFocused] = useState(false);
@@ -81,23 +83,23 @@ export function PaymentDepositsSection({
   return (
     <SurfaceCard style={styles.card}>
       <View style={paymentLayoutStyles.headerTextGroup}>
-        <AppText style={[paymentTextStyles.sectionTitle, { color: colors.text }]}>Deposits</AppText>
+        <AppText style={[paymentTextStyles.sectionTitle, { color: colors.text }]}>
+          {t('payments.deposits')}
+        </AppText>
         <AppText style={[paymentTextStyles.sectionBody, { color: colors.textMuted }]}>
-          Collect part of the price when someone books.
+          {t('payments.depositsHint')}
         </AppText>
       </View>
 
       <SurfaceCard outlined padding="sm" style={styles.toggleCard}>
         <View style={styles.toggleRow}>
-          <AppText
-            style={[
-              paymentTextStyles.toggleRowLabel,
-              styles.toggleLabelText,
-              { color: colors.text },
-            ]}
-          >
-            Require deposits
-          </AppText>
+          <View style={styles.toggleLabelCol}>
+            <AppText
+              style={[paymentTextStyles.toggleRowLabel, { color: colors.text }]}
+            >
+              {t('payments.requireDeposits')}
+            </AppText>
+          </View>
           <Switch
             thumbColor={requireDeposits ? '#f8fafc' : '#f4f4f5'}
             trackColor={{ false: colors.borderStrong, true: '#10b981' }}
@@ -109,7 +111,7 @@ export function PaymentDepositsSection({
 
       <View style={styles.amountBlock}>
         <AppText style={[paymentTextStyles.fieldLabel, { color: colors.text }]}>
-          Deposit amount
+          {t('payments.depositAmount')}
         </AppText>
         <View style={styles.amountRowWrap}>
           <View style={styles.amountRow}>
@@ -141,11 +143,11 @@ export function PaymentDepositsSection({
           size={16}
           style={styles.footerIcon}
         />
-        <AppText
-          style={[paymentTextStyles.caption, styles.footerText, { color: colors.textMuted }]}
-        >
-          Deposits required before booking.
-        </AppText>
+        <View style={styles.footerText}>
+          <AppText style={[paymentTextStyles.caption, { color: colors.textMuted }]}>
+            Deposits required before booking.
+          </AppText>
+        </View>
       </View>
     </SurfaceCard>
   );
@@ -164,8 +166,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: 8,
   },
-  toggleLabelText: {
+  toggleLabelCol: {
     flex: 1,
+    minWidth: 0,
     paddingRight: 12,
   },
   amountBlock: {

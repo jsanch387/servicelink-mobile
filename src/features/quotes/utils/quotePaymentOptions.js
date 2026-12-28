@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+import { appDateLocale } from '../../../i18n/appDateLocale';
 import { DEPOSIT_AMOUNT_MODE } from '../../payments/constants/depositAmount';
 import { CUSTOMER_PAYMENT_METHOD } from '../../payments/constants/customerPaymentMethods';
 
@@ -22,17 +24,21 @@ const METHOD_ORDER = [
   QUOTE_PAYMENT_METHOD.PAY_IN_PERSON,
 ];
 
-const METHOD_TITLES = {
-  [QUOTE_PAYMENT_METHOD.DEPOSIT]: 'Require a deposit',
-  [QUOTE_PAYMENT_METHOD.PAY_IN_FULL]: 'Require full payment',
-  [QUOTE_PAYMENT_METHOD.PAY_IN_PERSON]: 'Pay in person',
-};
+function methodTitles() {
+  return {
+    [QUOTE_PAYMENT_METHOD.DEPOSIT]: i18n.t('quotes.requireDeposit'),
+    [QUOTE_PAYMENT_METHOD.PAY_IN_FULL]: i18n.t('quotes.requireFullPayment'),
+    [QUOTE_PAYMENT_METHOD.PAY_IN_PERSON]: i18n.t('quotes.payInPerson'),
+  };
+}
 
-const SUMMARY_NAMES = {
-  [QUOTE_PAYMENT_METHOD.DEPOSIT]: 'a deposit',
-  [QUOTE_PAYMENT_METHOD.PAY_IN_FULL]: 'full payment',
-  [QUOTE_PAYMENT_METHOD.PAY_IN_PERSON]: 'pay in person',
-};
+function summaryNames() {
+  return {
+    [QUOTE_PAYMENT_METHOD.DEPOSIT]: i18n.t('quotes.aDeposit'),
+    [QUOTE_PAYMENT_METHOD.PAY_IN_FULL]: i18n.t('quotes.fullPaymentLower'),
+    [QUOTE_PAYMENT_METHOD.PAY_IN_PERSON]: i18n.t('quotes.payInPersonLower'),
+  };
+}
 
 /**
  * @typedef {object} QuotePaymentAvailability
@@ -101,7 +107,10 @@ export function formatQuoteDepositLabel(hydration) {
   if (!Number.isFinite(amount) || amount <= 0) return null;
 
   if (hydration.depositMode === DEPOSIT_AMOUNT_MODE.FIXED) {
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(amount);
+    return new Intl.NumberFormat(appDateLocale(i18n.language), {
+      style: 'currency',
+      currency: 'USD',
+    }).format(amount);
   }
 
   const percent = Math.min(100, amount);
@@ -214,19 +223,21 @@ export function toggleQuotePaymentMethod(methods, methodId) {
  */
 export function quotePaymentMethodSubtitle(methodId, depositLabel) {
   if (methodId === QUOTE_PAYMENT_METHOD.DEPOSIT) {
-    return depositLabel ? `They pay a ${depositLabel} deposit.` : 'They pay a deposit.';
+    return depositLabel
+      ? i18n.t('quotes.theyPayADepositAmount', { amount: depositLabel })
+      : i18n.t('quotes.theyPayADeposit');
   }
   if (methodId === QUOTE_PAYMENT_METHOD.PAY_IN_FULL) {
-    return 'They pay the full amount.';
+    return i18n.t('quotes.theyPayFullAmount');
   }
-  return 'They pay when you meet.';
+  return i18n.t('quotes.theyPayWhenYouMeet');
 }
 
 /**
  * @param {string} methodId
  */
 export function quotePaymentMethodTitle(methodId) {
-  return METHOD_TITLES[methodId] ?? methodId;
+  return methodTitles()[methodId] ?? methodId;
 }
 
 /**
@@ -234,9 +245,9 @@ export function quotePaymentMethodTitle(methodId) {
  */
 export function quotePaymentSelectionHint(methods) {
   const selected = orderQuotePaymentMethods(methods);
-  if (selected.length === 0) return 'Choose at least one option.';
-  if (selected.length === 1) return 'The customer will only see this option.';
-  return 'The customer chooses among the options you selected.';
+  if (selected.length === 0) return i18n.t('quotes.chooseAtLeastOneOption');
+  if (selected.length === 1) return i18n.t('quotes.customerWillOnlySeeThis');
+  return i18n.t('quotes.customerChoosesAmongOptions');
 }
 
 /**
@@ -245,10 +256,10 @@ export function quotePaymentSelectionHint(methods) {
  */
 export function quotePaymentUnavailableNote(availability) {
   if (!availability?.cardsReady) {
-    return 'Connect Stripe in Payments to offer a deposit or full payment.';
+    return i18n.t('quotes.connectStripeToOfferCards');
   }
   if (!availability.deposit) {
-    return 'Set a deposit in Payments to require one.';
+    return i18n.t('quotes.setADepositInPayments');
   }
   return null;
 }
@@ -266,12 +277,12 @@ export function quotePaymentReviewTiles(methods, amounts = {}) {
   const totalAmount = String(amounts.totalLabel ?? '').trim();
   return orderQuotePaymentMethods(methods).map((id) => {
     if (id === QUOTE_PAYMENT_METHOD.DEPOSIT) {
-      return { id, title: 'Deposit', detail: depositAmount };
+      return { id, title: i18n.t('quotes.deposit'), detail: depositAmount };
     }
     if (id === QUOTE_PAYMENT_METHOD.PAY_IN_FULL) {
-      return { id, title: 'Full payment', detail: totalAmount };
+      return { id, title: i18n.t('quotes.fullPayment'), detail: totalAmount };
     }
-    return { id, title: 'In person', detail: 'On site' };
+    return { id, title: i18n.t('quotes.inPerson'), detail: i18n.t('quotes.onSite') };
   });
 }
 
@@ -282,10 +293,12 @@ export function quotePaymentReviewTiles(methods, amounts = {}) {
  */
 export function quotePaymentSelectionSummary(methods) {
   const selected = orderQuotePaymentMethods(methods);
-  if (selected.length === 0) return 'Choose how they pay';
-  if (selected.length === 1) return METHOD_TITLES[selected[0]];
-  if (selected.length === METHOD_ORDER.length) return 'Customer chooses';
-  return `Customer chooses: ${formatChoiceList(selected.map((id) => SUMMARY_NAMES[id]))}`;
+  if (selected.length === 0) return i18n.t('quotes.chooseHowTheyPay');
+  if (selected.length === 1) return methodTitles()[selected[0]];
+  if (selected.length === METHOD_ORDER.length) return i18n.t('quotes.customerChooses');
+  return i18n.t('quotes.customerChoosesList', {
+    list: formatChoiceList(selected.map((id) => summaryNames()[id])),
+  });
 }
 
 /**
@@ -293,8 +306,11 @@ export function quotePaymentSelectionSummary(methods) {
  */
 function formatChoiceList(parts) {
   if (parts.length <= 1) return parts[0] ?? '';
-  if (parts.length === 2) return `${parts[0]} or ${parts[1]}`;
-  return `${parts.slice(0, -1).join(', ')}, or ${parts[parts.length - 1]}`;
+  if (parts.length === 2) return i18n.t('quotes.orJoin', { a: parts[0], b: parts[1] });
+  return i18n.t('quotes.orJoinList', {
+    list: parts.slice(0, -1).join(', '),
+    last: parts[parts.length - 1],
+  });
 }
 
 /**
@@ -305,13 +321,13 @@ function formatChoiceList(parts) {
 export function normalizeQuotePaymentOptions(methods, availability) {
   const raw = methods == null ? [QUOTE_PAYMENT_METHOD.PAY_IN_PERSON] : methods;
   if (!Array.isArray(raw)) {
-    return { ok: false, message: 'Choose how the customer can pay.' };
+    return { ok: false, message: i18n.t('quotes.chooseHowCustomerCanPay') };
   }
 
   const unknown = raw.some((id) => !METHOD_ORDER.includes(String(id)));
   const selected = orderQuotePaymentMethods(raw);
   if (unknown || selected.length === 0) {
-    return { ok: false, message: 'Choose how the customer can pay.' };
+    return { ok: false, message: i18n.t('quotes.chooseHowCustomerCanPay') };
   }
 
   if (availability) {
@@ -319,17 +335,17 @@ export function normalizeQuotePaymentOptions(methods, availability) {
     if (blocked === QUOTE_PAYMENT_METHOD.DEPOSIT) {
       return {
         ok: false,
-        message: 'A deposit is not available with the current payment settings.',
+        message: i18n.t('quotes.depositNotAvailable'),
       };
     }
     if (blocked === QUOTE_PAYMENT_METHOD.PAY_IN_FULL) {
       return {
         ok: false,
-        message: 'Full card payment needs Stripe connected and ServiceLink payments turned on.',
+        message: i18n.t('quotes.fullCardNeedsStripe'),
       };
     }
     if (blocked) {
-      return { ok: false, message: 'Choose how the customer can pay.' };
+      return { ok: false, message: i18n.t('quotes.chooseHowCustomerCanPay') };
     }
   }
 

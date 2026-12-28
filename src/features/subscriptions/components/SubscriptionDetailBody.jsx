@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -9,7 +10,6 @@ import {
   SurfaceCard,
 } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import { SUBSCRIPTION_REBOOK_BUTTON } from '../constants';
 import { getSubscriptionStatusPillTheme } from '../utils/subscriptionStatusPillTheme';
 
 const PILL_LAYOUT = {
@@ -36,6 +36,7 @@ export function SubscriptionDetailBody({
   onOpenVisit,
   sendScheduleLinkLoading = false,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const pillTheme = useMemo(
@@ -253,43 +254,59 @@ export function SubscriptionDetailBody({
   const showVisits = visitStatus !== 'none' && visitStatus !== '';
   const hasNextVisit = Boolean(model.hasNextVisit);
   const nextVisitValue = hasNextVisit
-    ? `${model.nextVisitDateDisplay}${
-        model.nextVisitTimeDisplay ? ` at ${model.nextVisitTimeDisplay}` : ''
-      }`
+    ? model.nextVisitTimeDisplay
+      ? t('subscriptions.atTime', {
+          date: model.nextVisitDateDisplay,
+          time: model.nextVisitTimeDisplay,
+          defaultValue: `${model.nextVisitDateDisplay} at ${model.nextVisitTimeDisplay}`,
+        })
+      : model.nextVisitDateDisplay
     : null;
   const completedVisitValue = model.lastVisitDateDisplay
-    ? `${model.lastVisitDateDisplay}${
-        model.nextVisitTimeDisplay ? ` at ${model.nextVisitTimeDisplay}` : ''
-      }`
+    ? model.nextVisitTimeDisplay
+      ? t('subscriptions.atTime', {
+          date: model.lastVisitDateDisplay,
+          time: model.nextVisitTimeDisplay,
+          defaultValue: `${model.lastVisitDateDisplay} at ${model.nextVisitTimeDisplay}`,
+        })
+      : model.lastVisitDateDisplay
     : null;
 
   const planTitle = String(model.planTitle || model.planName || '').trim();
   const priceOptionName = String(model.priceOptionName ?? '').trim();
   const planRows = [
-    planTitle ? { key: 'plan', label: 'Plan', value: planTitle } : null,
-    priceOptionName ? { key: 'option', label: 'Option', value: priceOptionName } : null,
-    model.scheduleLabel ? { key: 'schedule', label: 'Schedule', value: model.scheduleLabel } : null,
+    planTitle ? { key: 'plan', label: t('subscriptions.plan'), value: planTitle } : null,
+    priceOptionName
+      ? { key: 'option', label: t('subscriptions.option'), value: priceOptionName }
+      : null,
+    model.scheduleLabel
+      ? {
+          key: 'schedule',
+          label: t('subscriptions.schedule', { defaultValue: 'Schedule' }),
+          value: model.scheduleLabel,
+        }
+      : null,
   ].filter(Boolean);
 
   const summaryStats = [
-    { key: 'amount', label: 'Amount', value: model.amountShort, icon: 'cash-outline' },
+    { key: 'amount', label: t('subscriptions.amount'), value: model.amountShort, icon: 'cash-outline' },
     {
       key: 'nextBill',
-      label: 'Next bill',
+      label: t('subscriptions.nextBill'),
       value: model.nextBillShort,
       icon: 'calendar-outline',
       valueTone: 'date',
     },
     {
       key: 'started',
-      label: 'Started',
+      label: t('subscriptions.started'),
       value: model.startedAtDisplay,
       icon: 'flag-outline',
       valueTone: 'date',
     },
     {
       key: 'lastPayment',
-      label: 'Last payment',
+      label: t('subscriptions.lastPayment'),
       value: model.lastPaymentShort,
       icon: 'checkmark-circle-outline',
       valueTone: 'date',
@@ -355,7 +372,7 @@ export function SubscriptionDetailBody({
 
       {planRows.length > 0 ? (
         <View style={styles.billingSection}>
-          <AppText style={styles.sectionTitle}>Plan</AppText>
+          <AppText style={styles.sectionTitle}>{t('subscriptions.plan')}</AppText>
           <SurfaceCard outlined padding="none" style={styles.planCard}>
             {planRows.map((row, index) => (
               <View key={row.key}>
@@ -377,19 +394,21 @@ export function SubscriptionDetailBody({
       ) : null}
 
       {showVisits ? (
-        <DetailsSectionCard title="Visits">
+        <DetailsSectionCard title={t('subscriptions.visits')}>
           <View style={styles.fieldsStack}>
             {visitStatus === 'needs_visit' ? (
               <View style={styles.fieldBlock}>
                 <View style={styles.nextVisitEmpty}>
-                  <AppText style={styles.nextVisitEmptyBody}>Needs a visit this period</AppText>
+                  <AppText style={styles.nextVisitEmptyBody}>
+                    {t('subscriptions.needsVisit')}
+                  </AppText>
                   {canBookVisit || canSendScheduleLink ? (
                     <View style={styles.visitActions}>
                       {canBookVisit ? (
                         <Button
                           fullWidth
                           iconName="calendar-outline"
-                          title="Book a visit"
+                          title={t('subscriptions.bookAVisit')}
                           variant="primary"
                           onPress={onBookVisit}
                         />
@@ -400,7 +419,7 @@ export function SubscriptionDetailBody({
                           disabled={sendScheduleLinkLoading}
                           iconName="paper-plane-outline"
                           loading={sendScheduleLinkLoading}
-                          title={SUBSCRIPTION_REBOOK_BUTTON}
+                          title={t('subscriptions.sendScheduleLink')}
                           variant="secondary"
                           onPress={onSendScheduleLink}
                         />
@@ -414,10 +433,14 @@ export function SubscriptionDetailBody({
             {visitStatus === 'scheduled' ? (
               <View style={styles.fieldBlock}>
                 <DetailIconFieldRow
-                  accessibilityHint="Opens booking details"
-                  label="Visit scheduled"
+                  accessibilityHint={t('subscriptions.opensBookingDetails', {
+                    defaultValue: 'Opens booking details',
+                  })}
+                  label={t('subscriptions.visitScheduled')}
                   labelUppercase={false}
-                  value={nextVisitValue ?? 'Scheduled'}
+                  value={
+                    nextVisitValue ?? t('subscriptions.scheduled', { defaultValue: 'Scheduled' })
+                  }
                   onPress={canOpenVisit ? onOpenVisit : undefined}
                 />
               </View>
@@ -426,12 +449,17 @@ export function SubscriptionDetailBody({
             {visitStatus === 'completed' ? (
               <View style={styles.fieldBlock}>
                 <DetailIconFieldRow
-                  accessibilityHint="Opens booking details"
+                  accessibilityHint={t('subscriptions.opensBookingDetails', {
+                    defaultValue: 'Opens booking details',
+                  })}
                   icon="checkmark-done-outline"
                   iconColor={colors.textSuccess}
-                  label="Visit complete"
+                  label={t('subscriptions.visitComplete')}
                   labelUppercase={false}
-                  value={completedVisitValue ?? 'Complete'}
+                  value={
+                    completedVisitValue ??
+                    t('subscriptions.complete', { defaultValue: 'Complete' })
+                  }
                   onPress={canOpenVisit ? onOpenVisit : undefined}
                 />
               </View>
@@ -441,7 +469,9 @@ export function SubscriptionDetailBody({
       ) : null}
 
       <View style={styles.billingSection}>
-        <AppText style={styles.sectionTitle}>Subscription</AppText>
+        <AppText style={styles.sectionTitle}>
+          {t('subscriptions.subscription', { defaultValue: 'Subscription' })}
+        </AppText>
         <View style={styles.statsGrid}>
           {summaryStats.map((stat) => (
             <SurfaceCard key={stat.key} outlined padding="none" style={styles.statCard}>

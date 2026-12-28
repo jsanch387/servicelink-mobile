@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { useToast } from '../../../../components/ui';
+import { i18n } from '../../../../i18n';
 import { postCreatePaymentLink } from '../api/postCreatePaymentLink';
 import {
   hasCreatePaymentNote,
@@ -23,7 +24,7 @@ export function useCreatePaymentLink({ accessToken, amount, note, chargeCents = 
       return null;
     }
     if (!accessToken) {
-      toast.error('Sign in again to create a payment link.');
+      toast.error(i18n.t('payments.signInAgainPaymentLink'));
       return null;
     }
 

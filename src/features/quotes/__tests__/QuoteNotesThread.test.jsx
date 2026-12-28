@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
+import { i18n } from '../../../i18n';
 import { ThemeProvider, TypographyProvider } from '../../../theme';
 import { QuoteNotesThread } from '../components/QuoteNotesThread';
 
@@ -21,8 +22,8 @@ describe('QuoteNotesThread', () => {
       customerNote: 'Please remove the coffee stain.',
     });
 
-    expect(screen.getByText('Notes')).toBeTruthy();
-    expect(screen.getByLabelText('Quote notes thread')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.notes'))).toBeTruthy();
+    expect(screen.getByLabelText(i18n.t('quotes.quoteNotesThreadA11y'))).toBeTruthy();
     expect(screen.getByText('Jesus Sanchez')).toBeTruthy();
     expect(screen.getByText('Please remove the coffee stain.')).toBeTruthy();
     expect(screen.getByText("Mike's Mobile")).toBeTruthy();
@@ -37,9 +38,9 @@ describe('QuoteNotesThread', () => {
       customerNote: 'Please remove the coffee stain.',
     });
 
-    expect(screen.getByText('Notes')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.notes'))).toBeTruthy();
     expect(screen.getByText('Please remove the coffee stain.')).toBeTruthy();
-    expect(screen.queryByLabelText('Quote notes thread')).toBeNull();
+    expect(screen.queryByLabelText(i18n.t('quotes.quoteNotesThreadA11y'))).toBeNull();
     expect(screen.queryByText('Jesus Sanchez')).toBeNull();
   });
 
@@ -50,12 +51,12 @@ describe('QuoteNotesThread', () => {
     });
 
     expect(screen.getByText('Includes clay bar treatment.')).toBeTruthy();
-    expect(screen.queryByLabelText('Quote notes thread')).toBeNull();
+    expect(screen.queryByLabelText(i18n.t('quotes.quoteNotesThreadA11y'))).toBeNull();
     expect(screen.queryByText("Mike's Mobile")).toBeNull();
   });
 
   it('renders nothing when both notes are empty', () => {
     renderThread({ customerName: 'Pat' });
-    expect(screen.queryByText('Notes')).toBeNull();
+    expect(screen.queryByText(i18n.t('quotes.notes'))).toBeNull();
   });
 });

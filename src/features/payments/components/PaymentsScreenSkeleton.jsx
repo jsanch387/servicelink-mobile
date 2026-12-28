@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { SkeletonBox, SurfaceCard } from '../../../components/ui';
@@ -9,8 +10,10 @@ import { useTheme } from '../../../theme';
  * @param {object} props
  * @param {string} [props.accessibilityLabel]
  */
-export function PaymentsScreenSkeleton({ accessibilityLabel = 'Loading' }) {
+export function PaymentsScreenSkeleton({ accessibilityLabel }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const label = accessibilityLabel ?? t('common.loading');
   const insets = useSafeAreaInsets();
   const bottomPad = Math.max(insets.bottom, 16) + 24;
 
@@ -53,7 +56,7 @@ export function PaymentsScreenSkeleton({ accessibilityLabel = 'Loading' }) {
 
   return (
     <View
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={label}
       accessibilityRole="progressbar"
       accessible
       style={styles.root}

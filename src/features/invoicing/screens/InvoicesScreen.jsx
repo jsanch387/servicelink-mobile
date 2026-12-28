@@ -1,6 +1,7 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { Button, FilterPills, InlineCardError } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
@@ -12,12 +13,14 @@ import { InvoiceList } from '../components/InvoiceList';
 import { InvoiceListSkeleton } from '../components/InvoiceListSkeleton';
 import { InvoiceSearchBar } from '../components/InvoiceSearchBar';
 import { CREATE_INVOICE_SOURCE } from '../constants/createInvoiceWizard';
-import { INVOICE_FILTER, INVOICE_FILTER_OPTIONS } from '../constants/invoiceStatuses';
+import { INVOICE_FILTER, getInvoiceFilterOptions } from '../constants/invoiceStatuses';
 import { useInvoicesList } from '../hooks/useInvoicesList';
 import { filterInvoices, invoiceListEmptyCopy, searchInvoices } from '../utils/invoicePresentation';
 
 export function InvoicesScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const filterOptions = getInvoiceFilterOptions();
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
   const [filter, setFilter] = useState(INVOICE_FILTER.ALL);
@@ -95,7 +98,7 @@ export function InvoicesScreen() {
           <View style={styles.controls}>
             <InvoiceSearchBar value={query} onChangeText={setQuery} />
             <FilterPills
-              options={INVOICE_FILTER_OPTIONS}
+              options={filterOptions}
               selectedKey={filter}
               size="large"
               onSelect={setFilter}
@@ -108,12 +111,14 @@ export function InvoicesScreen() {
           <View>
             <InlineCardError message={list.error} />
             <Button
-              accessibilityHint="Attempts to load invoices again"
-              accessibilityLabel="Try again"
+              accessibilityHint={t('invoices.tryAgainHint', {
+                defaultValue: 'Attempts to load invoices again',
+              })}
+              accessibilityLabel={t('common.tryAgain')}
               fullWidth
               loading={list.isFetching && !list.isLoading}
               style={styles.errorRetry}
-              title="Try again"
+              title={t('common.tryAgain')}
               variant="secondary"
               onPress={() => void list.refetch()}
             />

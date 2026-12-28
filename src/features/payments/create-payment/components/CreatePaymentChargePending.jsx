@@ -1,12 +1,8 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, EchoBarsLoader } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
-import {
-  TAP_TO_PAY_PREPARING_COLD,
-  TAP_TO_PAY_PREPARING_WARM,
-  TAP_TO_PAY_PROCESSING_STATUS,
-} from '../../../tap-to-pay/constants/tapToPayCopy';
 
 /**
  * Full-screen echo bars while walk-up Charge opens Apple Tap to Pay.
@@ -17,13 +13,14 @@ import {
  * }} props
  */
 export function CreatePaymentChargePending({ phase = 'preparing', readerWasWarm = false }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const statusLine =
     phase === 'processing'
-      ? TAP_TO_PAY_PROCESSING_STATUS
+      ? t('tapToPay.processing')
       : readerWasWarm
-        ? TAP_TO_PAY_PREPARING_WARM
-        : TAP_TO_PAY_PREPARING_COLD;
+        ? t('tapToPay.preparingWarm')
+        : t('tapToPay.preparingCold');
 
   const styles = useMemo(
     () =>

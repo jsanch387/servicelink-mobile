@@ -9,7 +9,7 @@ The public booking-page Spanish toggle (More → Booking page) is a different pr
 - Repeated UI words (`Done`, `Cancel`, `Save`, `Try again`, …) live in `common.*` — **one key, one Spanish string**. Screens call the shared key.
 - Unique sentences stay in a feature namespace (`home`, `bookings`, `more`, …).
 - Same English word, different meaning → a second key.
-- `APP_LANGUAGE_SWITCH_ENABLED` is on after Phase 2. Missing keys fall back to English. Money and the rest of More still have leftover English until later phases.
+- `APP_LANGUAGE_SWITCH_ENABLED` is on after Phase 2. Missing keys fall back to English. The rest of More still has leftover English until Phase 4.
 - Spanish copy is longer. Label + chevron rows must keep `flexDirection: 'row'` on a `View`, not on `Pressable` (`SettingsNavRow` pattern).
 
 ## Phases (same branch)
@@ -19,7 +19,7 @@ The public booking-page Spanish toggle (More → Booking page) is a different pr
 | **0 — Foundation**     | `i18next` + `react-i18next` + `expo-localization`, `I18nProvider`, persist language, `en.json` / `es.json`, `common.*` keys, tests. Language picker **not** shown. App stays English. | Done           |
 | **1 — App shell**      | Bottom tabs, More menu, stack headers, shared buttons via `common.*`.                                                                                                                 | Done           |
 | **2 — Daily driver**   | Auth, onboarding, Home, Bookings, Customers. Then turn on the Account language picker.                                                                                                | Done           |
-| **3 — Money**          | Payments, quotes, invoices, Tap to Pay, expenses, subscriptions.                                                                                                                      | Next commit(s) |
+| **3 — Money**          | Payments, quotes, invoices, Tap to Pay, expenses, subscriptions.                                                                                                                      | Done           |
 | **4 — Rest of More**   | Services, availability, booking-page **editor in the app**, marketing, team, reviews, assistant, help.                                                                                | Next commit(s) |
 | **5 — Native / store** | Live Activity, permission strings, Stripe Terminal locale, App Store listing. Needs a native rebuild (OTA cannot update Info.plist).                                                  | Last commit(s) |
 

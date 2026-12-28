@@ -1,4 +1,5 @@
-import { formatTaxLineLabel, previewTaxCents } from '../../payments/utils/taxRateModel';
+import { previewTaxCents } from '../../payments/utils/taxRateModel';
+import { formatInvoiceTaxLineLabel } from './invoicePresentation';
 
 /**
  * @param {number} priceCents
@@ -7,7 +8,7 @@ function noTax(priceCents) {
   return {
     taxCents: 0,
     taxRateBps: null,
-    label: 'Tax',
+    label: formatInvoiceTaxLineLabel(null),
     totalCents: priceCents,
   };
 }
@@ -40,7 +41,7 @@ export function previewInvoiceTax({
     return {
       taxCents,
       taxRateBps: taxCents > 0 && hasRate ? rate : null,
-      label: formatTaxLineLabel(hasRate ? rate : null),
+      label: formatInvoiceTaxLineLabel(hasRate ? rate : null),
       totalCents: price + taxCents,
     };
   }
@@ -49,7 +50,7 @@ export function previewInvoiceTax({
   return {
     taxCents,
     taxRateBps: taxCents > 0 ? shopTaxRateBps : null,
-    label: formatTaxLineLabel(shopTaxRateBps),
+    label: formatInvoiceTaxLineLabel(shopTaxRateBps),
     totalCents: price + taxCents,
   };
 }

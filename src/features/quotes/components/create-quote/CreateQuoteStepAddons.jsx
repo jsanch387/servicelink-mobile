@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard, Divider } from '../../../../components/ui';
 import { ChoiceRow } from '../../../bookings/create-appointment/components/ChoiceRow';
@@ -33,6 +34,7 @@ export function CreateQuoteStepAddons({
   taxEnabled = false,
   taxRateBps = null,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const baseUsd = useMemo(
@@ -154,7 +156,7 @@ export function CreateQuoteStepAddons({
   );
 
   if (!service) {
-    return <AppText style={styles.empty}>Select a service first.</AppText>;
+    return <AppText style={styles.empty}>{t('quotes.selectAServiceFirst')}</AppText>;
   }
 
   const addons = serviceAddons ?? [];
@@ -178,7 +180,7 @@ export function CreateQuoteStepAddons({
       })}
 
       <View style={styles.summarySection}>
-        <DetailsSectionCard bodyPadding="roomy" title="Summary">
+        <DetailsSectionCard bodyPadding="roomy" title={t('quotes.summary')}>
           <View style={styles.serviceRow}>
             <AppText numberOfLines={2} style={styles.serviceName}>
               {service.name}
@@ -195,7 +197,7 @@ export function CreateQuoteStepAddons({
             <>
               <Divider style={styles.serviceDivider} />
               <View style={styles.addonBlock}>
-                <AppText style={styles.addonBlockLabel}>Add-ons</AppText>
+                <AppText style={styles.addonBlockLabel}>{t('quotes.addons')}</AppText>
                 {selectedAddonRows.map((a) => (
                   <View key={a.id} style={styles.addonRow}>
                     <AppText numberOfLines={2} style={styles.addonName}>
@@ -218,7 +220,7 @@ export function CreateQuoteStepAddons({
             />
           ) : null}
           <View style={styles.totalRow}>
-            <AppText style={styles.totalLabel}>Quoted amount</AppText>
+            <AppText style={styles.totalLabel}>{t('quotes.quotedAmount')}</AppText>
             <AppText style={styles.totalValue}>
               {showTax
                 ? formatQuoteMoney(taxPreview.customerPaysCents)

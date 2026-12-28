@@ -1,20 +1,13 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Button, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
 import { TapToPayHowItWorksSheet } from '../../tap-to-pay/components/TapToPayHowItWorksSheet';
-import {
-  TAP_TO_PAY_ENABLE_CTA_LABEL,
-  TAP_TO_PAY_ENABLED_LABEL,
-} from '../../tap-to-pay/constants/tapToPayEnableCopy';
-import {
-  TAP_TO_PAY_HOW_IT_WORKS_LABEL,
-  TAP_TO_PAY_PAYMENTS_CARD_LEAD_READY,
-  TAP_TO_PAY_PAYMENTS_CARD_LEAD_SETUP,
-  TAP_TO_PAY_PAYMENTS_CARD_TITLE,
-} from '../../tap-to-pay/constants/tapToPayHowItWorksCopy';
+import { getTapToPayEnableCopy } from '../../tap-to-pay/constants/tapToPayEnableCopy';
+import { getTapToPayHowItWorksCopy } from '../../tap-to-pay/constants/tapToPayHowItWorksCopy';
 import { paymentTextStyles } from '../constants/paymentTypography';
 
 /**
@@ -27,15 +20,16 @@ import { paymentTextStyles } from '../constants/paymentTypography';
  * }} props
  */
 export function PaymentTapToPayCard({ isEnabled, checking, isEnabling, canEnable, onEnablePress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [sheetVisible, setSheetVisible] = useState(false);
+  const how = getTapToPayHowItWorksCopy();
+  const enable = getTapToPayEnableCopy();
 
   const showEnableCta = canEnable && !checking && !isEnabled;
   const showEnabledPill = isEnabled && !checking;
 
-  const leadCopy = showEnabledPill
-    ? TAP_TO_PAY_PAYMENTS_CARD_LEAD_READY
-    : TAP_TO_PAY_PAYMENTS_CARD_LEAD_SETUP;
+  const leadCopy = showEnabledPill ? how.cardLeadReady : how.cardLeadSetup;
 
   const styles = useMemo(
     () =>
@@ -116,26 +110,26 @@ export function PaymentTapToPayCard({ isEnabled, checking, isEnabling, canEnable
             </View>
             <View style={styles.textColumn}>
               <AppText style={[paymentTextStyles.sectionTitle, { color: colors.text }]}>
-                {TAP_TO_PAY_PAYMENTS_CARD_TITLE}
+                {how.cardTitle}
               </AppText>
               <AppText style={styles.lead}>{leadCopy}</AppText>
             </View>
           </View>
           {showEnabledPill ? (
             <View
-              accessibilityLabel="Tap to Pay enabled on this iPhone"
+              accessibilityLabel={t('payments.tapToPayEnabledA11y')}
               accessibilityRole="text"
               style={styles.enabledPill}
             >
               <Ionicons color="#16a34a" name="checkmark-circle" size={14} />
-              <AppText style={styles.enabledPillText}>{TAP_TO_PAY_ENABLED_LABEL}</AppText>
+              <AppText style={styles.enabledPillText}>{enable.enabledLabel}</AppText>
             </View>
           ) : null}
         </View>
 
         <Button
           fullWidth
-          title={TAP_TO_PAY_HOW_IT_WORKS_LABEL}
+          title={how.howItWorksLabel}
           variant="secondary"
           onPress={() => setSheetVisible(true)}
         />
@@ -144,7 +138,7 @@ export function PaymentTapToPayCard({ isEnabled, checking, isEnabling, canEnable
           <Button
             fullWidth
             loading={isEnabling}
-            title={TAP_TO_PAY_ENABLE_CTA_LABEL}
+            title={enable.ctaLabel}
             variant="primary"
             onPress={onEnablePress}
           />

@@ -1,11 +1,15 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import { EXPENSE_CATEGORY_OPTIONS } from '../constants/expenseCategories';
+import { getExpenseCategoryOptions } from '../constants/expenseCategories';
 
 export function ExpenseCategoryChips({ value, onChange }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const categoryOptions = getExpenseCategoryOptions();
+  const categoryLabel = t('expenses.category', { defaultValue: 'Category' });
 
   const styles = useMemo(
     () =>
@@ -49,9 +53,9 @@ export function ExpenseCategoryChips({ value, onChange }) {
 
   return (
     <View style={styles.wrap}>
-      <AppText style={styles.sectionLabel}>Category</AppText>
-      <View accessibilityLabel="Category" accessibilityRole="tablist" style={styles.chips}>
-        {EXPENSE_CATEGORY_OPTIONS.map((option) => {
+      <AppText style={styles.sectionLabel}>{categoryLabel}</AppText>
+      <View accessibilityLabel={categoryLabel} accessibilityRole="tablist" style={styles.chips}>
+        {categoryOptions.map((option) => {
           const selected = option.key === value;
           return (
             <Pressable

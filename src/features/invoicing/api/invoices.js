@@ -1,3 +1,4 @@
+import { appDateLocale, i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 
 /** List columns only. Customer link secrets stay off this screen. */
@@ -18,7 +19,7 @@ export function invoiceCentsToDollars(cents) {
  */
 export function invoiceCustomerName(name) {
   const trimmed = String(name ?? '').trim();
-  return trimmed || 'Untitled';
+  return trimmed || i18n.t('invoices.untitled', { defaultValue: 'Untitled' });
 }
 
 /**
@@ -30,15 +31,15 @@ export function invoiceCustomerName(name) {
 export function formatInvoiceDueDate(dueOn, monthStyle = 'short') {
   const raw = String(dueOn ?? '').trim();
   const match = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!match) return 'No due date';
+  if (!match) return i18n.t('invoices.noDueDate', { defaultValue: 'No due date' });
   const year = Number(match[1]);
   const monthIndex = Number(match[2]) - 1;
   const day = Number(match[3]);
   const date = new Date(year, monthIndex, day, 12, 0, 0, 0);
   if (date.getFullYear() !== year || date.getMonth() !== monthIndex || date.getDate() !== day) {
-    return 'No due date';
+    return i18n.t('invoices.noDueDate', { defaultValue: 'No due date' });
   }
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(appDateLocale(i18n.language), {
     month: monthStyle === 'long' ? 'long' : 'short',
     day: 'numeric',
     year: 'numeric',

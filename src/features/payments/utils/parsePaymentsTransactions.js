@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { PAYMENTS_TRANSACTIONS_PAGE_SIZE } from '../constants/paymentsTransactions';
 
 function readString(value) {
@@ -64,8 +65,8 @@ export function parsePaymentsTransactionItem(raw) {
 export function parsePaymentsTransactionBalance(raw) {
   const row = raw && typeof raw === 'object' ? /** @type {Record<string, unknown>} */ (raw) : {};
   return {
-    availableCaption: readString(row.availableCaption) || 'Available',
-    pendingCaption: readString(row.pendingCaption) || 'On the way',
+    availableCaption: readString(row.availableCaption) || i18n.t('payments.available'),
+    pendingCaption: readString(row.pendingCaption) || i18n.t('payments.onTheWay'),
     availableLabel: readString(row.availableLabel) || '$0.00',
     pendingLabel: readString(row.pendingLabel) || '$0.00',
   };

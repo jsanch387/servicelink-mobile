@@ -1,4 +1,5 @@
 import { CHART_MONTH_SHORT, chartMonthTick, chartMonthTooltip } from '../../../components/ui';
+import { i18n } from '../../../i18n';
 import { calendarYyyyMmDdFromScheduledDate, localYyyyMmDd } from '../../home/utils/bookingStart';
 import { computeBookingEarningsCents } from '../../home/utils/todaysEarnings';
 import {
@@ -455,16 +456,16 @@ export function aggregatePaymentsRevenue({
   let compareLabel = null;
   if (range === REVENUE_RANGE.WEEK) {
     changePct = changePercent(current.collectedCents, previous.collectedCents);
-    compareLabel = changePct == null ? null : 'vs last week';
+    compareLabel = changePct == null ? null : i18n.t('payments.vsLastWeek');
   } else if (range === REVENUE_RANGE.MONTH) {
     changePct = changePercent(current.collectedCents, previous.collectedCents);
-    compareLabel = changePct == null ? null : 'vs last month';
+    compareLabel = changePct == null ? null : i18n.t('payments.vsLastMonth');
   } else if (range === REVENUE_RANGE.YEAR) {
     changePct = changePercent(current.collectedCents, previous.collectedCents);
-    compareLabel = changePct == null ? null : 'vs last year';
+    compareLabel = changePct == null ? null : i18n.t('payments.vsLastYear');
   } else if (range === REVENUE_RANGE.CUSTOM && window.fromYmd && window.toYmd) {
     changePct = changePercent(current.collectedCents, previous.collectedCents);
-    compareLabel = changePct == null ? null : 'vs prior period';
+    compareLabel = changePct == null ? null : i18n.t('payments.vsPriorPeriod');
   }
 
   return {

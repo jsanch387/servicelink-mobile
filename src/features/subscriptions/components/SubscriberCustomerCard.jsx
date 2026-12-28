@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -119,6 +120,7 @@ function ContactRow({ label, value, icon, onPress, accessibilityLabel, showDivid
  * @param {string} [props.phone]
  */
 export function SubscriberCustomerCard({ email = '', phone = '' }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const emailTrim = String(email ?? '').trim();
   const phoneRaw = String(phone ?? '').trim();
@@ -143,16 +145,28 @@ export function SubscriberCustomerCard({ email = '', phone = '' }) {
   );
 
   return (
-    <DetailsSectionCard bodyPadding="roomy" title="Contact">
+    <DetailsSectionCard
+      bodyPadding="roomy"
+      title={t('subscriptions.contact', { defaultValue: 'Contact' })}
+    >
       {!hasAny ? (
-        <AppText style={styles.empty}>No phone or email on file.</AppText>
+        <AppText style={styles.empty}>
+          {t('subscriptions.noPhoneOrEmail', { defaultValue: 'No phone or email on file.' })}
+        </AppText>
       ) : (
         <View>
           {phoneDisplay ? (
             <ContactRow
-              accessibilityLabel={telUri ? `Call ${phoneDisplay}` : undefined}
+              accessibilityLabel={
+                telUri
+                  ? t('subscriptions.callPhone', {
+                      phone: phoneDisplay,
+                      defaultValue: `Call ${phoneDisplay}`,
+                    })
+                  : undefined
+              }
               icon="call-outline"
-              label="Phone"
+              label={t('subscriptions.phone', { defaultValue: 'Phone' })}
               value={phoneDisplay}
               onPress={
                 telUri
@@ -166,7 +180,7 @@ export function SubscriberCustomerCard({ email = '', phone = '' }) {
           {emailTrim ? (
             <ContactRow
               icon="mail-outline"
-              label="Email"
+              label={t('common.email')}
               showDivider={Boolean(phoneDisplay)}
               value={emailTrim}
             />

@@ -1,26 +1,36 @@
-export const QUOTES_HOW_IT_WORKS_TITLE = 'How quotes work';
-export const QUOTES_HOW_IT_WORKS_LINK_LABEL = 'How it works';
-export const QUOTES_HOW_IT_WORKS_DISMISS_LABEL = 'Got it';
+import { i18n } from '../../../i18n';
 
-export const QUOTES_HOW_IT_WORKS_INTRO = 'Share a price with a customer before they book.';
+/** Live copy — call at read time so language changes apply. */
+export function getQuotesHowItWorksCopy() {
+  return {
+    title: i18n.t('quotes.howQuotesWork'),
+    linkLabel: i18n.t('common.howItWorks'),
+    dismissLabel: i18n.t('common.gotIt'),
+    intro: i18n.t('quotes.howIntro'),
+    optionalNote: i18n.t('quotes.tapPlusAnytime'),
+    items: [
+      {
+        icon: 'chatbubble-ellipses-outline',
+        title: i18n.t('quotes.customersCanAsk'),
+        body: i18n.t('quotes.customersCanAskBody'),
+      },
+      {
+        icon: 'document-text-outline',
+        title: i18n.t('quotes.youSendAQuote'),
+        body: i18n.t('quotes.youSendAQuoteBody'),
+      },
+      {
+        icon: 'calendar-outline',
+        title: i18n.t('quotes.theyAcceptToBook'),
+        body: i18n.t('quotes.theyAcceptToBookBody'),
+      },
+    ],
+  };
+}
 
-export const QUOTES_HOW_IT_WORKS_ITEMS = [
-  {
-    icon: 'chatbubble-ellipses-outline',
-    title: 'Customers can ask',
-    body: 'Turn on Accept quote requests so people can ask for a price from your link.',
-  },
-  {
-    icon: 'document-text-outline',
-    title: 'You send a quote',
-    body: 'Add the service, price, and date. Email it to your customer.',
-  },
-  {
-    icon: 'calendar-outline',
-    title: 'They accept to book',
-    body: 'When they accept, it shows up as a booking on your calendar.',
-  },
-];
-
-export const QUOTES_HOW_IT_WORKS_OPTIONAL_NOTE =
-  'Tap + anytime to create a quote — you do not need a request first.';
+export const QUOTES_HOW_IT_WORKS_TITLE = i18n.t('quotes.howQuotesWork');
+export const QUOTES_HOW_IT_WORKS_LINK_LABEL = i18n.t('common.howItWorks');
+export const QUOTES_HOW_IT_WORKS_DISMISS_LABEL = i18n.t('common.gotIt');
+export const QUOTES_HOW_IT_WORKS_INTRO = i18n.t('quotes.howIntro');
+export const QUOTES_HOW_IT_WORKS_OPTIONAL_NOTE = i18n.t('quotes.tapPlusAnytime');
+export const QUOTES_HOW_IT_WORKS_ITEMS = getQuotesHowItWorksCopy().items;

@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button, SurfaceTextField } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -49,6 +50,7 @@ function normalizeTipAmountInput(raw) {
  * }} props
  */
 export function TapToPayTipSheet({ amountDueCents, onClose, onContinue, intent = 'charge' }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [visible, setVisible] = useState(true);
   const pendingAfterCloseRef = useRef(null);
@@ -215,23 +217,36 @@ export function TapToPayTipSheet({ amountDueCents, onClose, onContinue, intent =
 
   const hint = useMemo(() => {
     if (tipCents == null) {
-      return 'Service total';
+      return t('tapToPay.serviceTotal');
     }
     if (tipCents <= 0) {
-      return 'No tip added.';
+      return t('tapToPay.noTipAdded', { defaultValue: 'No tip added.' });
     }
-    return `Includes a ${formatTipUsd(tipCents)} tip.`;
-  }, [tipCents]);
+    return t('tapToPay.includesATip', {
+      amount: formatTipUsd(tipCents),
+      defaultValue: 'Includes a {{amount}} tip.',
+    });
+  }, [t, tipCents]);
 
   const continueTitle = useMemo(() => {
     if (tipCents == null) {
-      return intent === 'save' ? 'Add tip' : 'Charge';
+      return intent === 'save'
+        ? t('tapToPay.addTip', { defaultValue: 'Add tip' })
+        : t('tapToPay.charge');
     }
     if (intent === 'save') {
-      return tipCents <= 0 ? 'No tip' : `Add ${formatTipUsd(tipCents)} tip`;
+      return tipCents <= 0
+        ? t('tapToPay.noTip')
+        : t('tapToPay.addAmountTip', {
+            amount: formatTipUsd(tipCents),
+            defaultValue: 'Add {{amount}} tip',
+          });
     }
-    return `Charge ${formatTipUsd(chargeCents)}`;
-  }, [chargeCents, intent, tipCents]);
+    return t('tapToPay.chargeAmount', {
+      amount: formatTipUsd(chargeCents),
+      defaultValue: 'Charge {{amount}}',
+    });
+  }, [chargeCents, intent, t, tipCents]);
 
   return (
     <BottomSheetModal
@@ -248,7 +263,7 @@ export function TapToPayTipSheet({ amountDueCents, onClose, onContinue, intent =
       }
       sheetHeightPercent={92}
       stickyFooter
-      title="Add a tip"
+      title={t('tapToPay.addATip')}
       visible={visible}
       onRequestClose={close}
     >
@@ -269,7 +284,11 @@ export function TapToPayTipSheet({ amountDueCents, onClose, onContinue, intent =
             return (
               <Pressable
                 key={percent}
-                accessibilityLabel={`${percent} percent, ${formatTipUsd(presetCents)}`}
+                accessibilityLabel={t('tapToPay.percentA11y', {
+                  percent,
+                  amount: formatTipUsd(presetCents),
+                  defaultValue: '{{percent}} percent, {{amount}}',
+                })}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 style={styles.presetPress}
@@ -297,9 +316,13 @@ export function TapToPayTipSheet({ amountDueCents, onClose, onContinue, intent =
           <SurfaceTextField
             autoFocus
             containerStyle={styles.customField}
-            errorText={customOverMax ? 'Enter a tip up to $9,999.99.' : undefined}
+            errorText={
+              customOverMax
+                ? t('tapToPay.tipMaxError', { defaultValue: 'Enter a tip up to $9,999.99.' })
+                : undefined
+            }
             keyboardType="decimal-pad"
-            label="Custom tip"
+            label={t('tapToPay.customTip')}
             placeholder="0.00"
             prefixText="$"
             value={customAmount}
@@ -309,14 +332,14 @@ export function TapToPayTipSheet({ amountDueCents, onClose, onContinue, intent =
 
         <View style={styles.choiceRow}>
           <ChoiceButton
-            label="Custom"
+            label={t('common.rangeCustom')}
             selected={selection === 'custom'}
             styles={styles}
             textColor={selection === 'custom' ? colors.buttonPrimaryText : colors.text}
             onPress={() => select('custom')}
           />
           <ChoiceButton
-            label="No tip"
+            label={t('tapToPay.noTip')}
             selected={selection === 'none'}
             styles={styles}
             textColor={selection === 'none' ? colors.buttonPrimaryText : colors.text}

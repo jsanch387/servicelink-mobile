@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import { PLAN_CADENCE_PRESETS } from '../constants/planCadence';
-import { formatPlanScheduleLabel } from '../utils/planPriceDisplay';
+import { PLAN_CADENCE_PRESETS, formatCadenceLabel } from '../constants/planCadence';
 import { partsForCadenceKey } from '../utils/planFormDraft';
 
 /**
@@ -18,22 +18,21 @@ import { partsForCadenceKey } from '../utils/planFormDraft';
  * @param {() => void} props.onRemove
  */
 export function PlanSchedulePicker({ selectedKey, takenKeys, canRemove, onSelect, onRemove }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const taken = new Set(takenKeys);
 
-  const choices = useMemo(() => {
-    const presets = PLAN_CADENCE_PRESETS.map((preset) => ({
-      key: preset.key,
-      label: formatPlanScheduleLabel(preset.count, preset.interval),
-    }));
-    if (presets.some((choice) => choice.key === selectedKey)) return presets;
+  const presets = PLAN_CADENCE_PRESETS.map((preset) => ({
+    key: preset.key,
+    label: formatCadenceLabel(preset.key),
+  }));
+  let choices = presets;
+  if (!presets.some((choice) => choice.key === selectedKey)) {
     const parts = partsForCadenceKey(selectedKey);
-    if (!parts) return presets;
-    return [
-      { key: selectedKey, label: formatPlanScheduleLabel(parts.count, parts.interval) },
-      ...presets,
-    ];
-  }, [selectedKey]);
+    if (parts) {
+      choices = [{ key: selectedKey, label: formatCadenceLabel(selectedKey) }, ...presets];
+    }
+  }
 
   const styles = useMemo(
     () =>
@@ -119,7 +118,11 @@ export function PlanSchedulePicker({ selectedKey, takenKeys, canRemove, onSelect
                   <AppText numberOfLines={1} style={styles.label}>
                     {choice.label}
                   </AppText>
-                  {unavailable ? <AppText style={styles.taken}>Already added</AppText> : null}
+                  {unavailable ? (
+                    <AppText style={styles.taken}>
+                      {t('subscriptions.alreadyAdded', { defaultValue: 'Already added' })}
+                    </AppText>
+                  ) : null}
                 </View>
                 <View style={styles.markCol}>
                   {unavailable ? null : (
@@ -137,12 +140,16 @@ export function PlanSchedulePicker({ selectedKey, takenKeys, canRemove, onSelect
       })}
       {canRemove ? (
         <Pressable
-          accessibilityLabel="Remove this schedule"
+          accessibilityLabel={t('subscriptions.removeThisSchedule', {
+            defaultValue: 'Remove this schedule',
+          })}
           accessibilityRole="button"
           onPress={onRemove}
         >
           <View style={styles.removeHit}>
-            <AppText style={styles.remove}>Remove this schedule</AppText>
+            <AppText style={styles.remove}>
+              {t('subscriptions.removeThisSchedule', { defaultValue: 'Remove this schedule' })}
+            </AppText>
           </View>
         </Pressable>
       ) : null}

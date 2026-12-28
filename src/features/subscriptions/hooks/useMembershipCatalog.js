@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
@@ -22,7 +23,7 @@ export function useMembershipCatalog() {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(error.message ?? i18n.t('payments.couldNotLoadBusiness'));
       }
       return data;
     },
@@ -39,7 +40,7 @@ export function useMembershipCatalog() {
     queryFn: async () => {
       const { plans, subscribers, error } = await fetchMembershipCatalog(businessId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load subscriptions');
+        throw new Error(error.message ?? i18n.t('subscriptions.couldNotLoad'));
       }
       return { plans, subscribers };
     },

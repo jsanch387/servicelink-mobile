@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -75,6 +76,7 @@ export function QuoteAmountRow({ label, value }) {
  * }} props
  */
 export function QuoteTaxTotalBlock({ priceValue, taxLabel, taxValue, totalValue }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useMemo(
     () =>
@@ -121,11 +123,11 @@ export function QuoteTaxTotalBlock({ priceValue, taxLabel, taxValue, totalValue 
 
   return (
     <View style={styles.block}>
-      <QuoteAmountRow label="Price" value={priceValue} />
-      <QuoteAmountRow label={taxLabel || 'Tax'} value={taxAmount} />
+      <QuoteAmountRow label={t('quotes.price')} value={priceValue} />
+      <QuoteAmountRow label={taxLabel || t('quotes.tax')} value={taxAmount} />
       <View style={styles.totalRow}>
         <View style={styles.totalLabelCol}>
-          <AppText style={styles.totalLabel}>Total</AppText>
+          <AppText style={styles.totalLabel}>{t('quotes.total')}</AppText>
         </View>
         <View style={styles.totalValueCol}>
           <AppText style={styles.totalValue}>{total}</AppText>

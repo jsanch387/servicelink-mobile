@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { DetailsSectionCard, SkeletonBox } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -9,6 +10,7 @@ import { useTheme } from '../../../../theme';
  * @param {{ bottomInset?: number }} props
  */
 export function CompleteVisitPaymentSkeleton({ bottomInset = 0 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -49,7 +51,11 @@ export function CompleteVisitPaymentSkeleton({ bottomInset = 0 }) {
   );
 
   return (
-    <View accessibilityLabel="Loading payment" accessibilityRole="progressbar" style={styles.root}>
+    <View
+      accessibilityLabel={t('bookings.complete.loadingPayment')}
+      accessibilityRole="progressbar"
+      style={styles.root}
+    >
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.hero}>
           <SkeletonBox borderRadius={8} height={16} pulse width={96} />

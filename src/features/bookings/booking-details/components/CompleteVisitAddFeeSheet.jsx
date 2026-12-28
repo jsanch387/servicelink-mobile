@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -74,6 +75,7 @@ export function CompleteVisitAddFeeSheet({
   onRemove,
   onTipChange,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [added, setAdded] = useState(items);
   const [visible, setVisible] = useState(true);
@@ -137,7 +139,9 @@ export function CompleteVisitAddFeeSheet({
     }
     const next = {
       id: `adj-${Date.now()}-${idRef.current++}`,
-      label: label.trim() || (isDiscount ? 'Discount' : 'Additional fee'),
+      label:
+        label.trim() ||
+        (isDiscount ? t('bookings.complete.discount') : t('bookings.complete.additionalFee')),
       amount: isDiscount ? -parsedAmount : parsedAmount,
     };
     setAdded((prev) => [...prev, next]);
@@ -292,7 +296,7 @@ export function CompleteVisitAddFeeSheet({
             <View style={styles.footerGrow}>
               <Button
                 fullWidth
-                title={hasAdded ? 'Done' : 'Cancel'}
+                title={hasAdded ? t('common.done') : t('common.cancel')}
                 variant="secondary"
                 onPress={close}
               />
@@ -301,7 +305,13 @@ export function CompleteVisitAddFeeSheet({
               <Button
                 disabled={isTip ? !canAddTip : !canAdd}
                 fullWidth
-                title={isTip ? 'Add tip' : isDiscount ? 'Add discount' : 'Add fee'}
+                title={
+                  isTip
+                    ? t('bookings.complete.addTip')
+                    : isDiscount
+                      ? t('bookings.complete.addDiscount')
+                      : t('bookings.complete.addFee')
+                }
                 variant="primary"
                 onPress={isTip ? handleAddTip : handleAdd}
               />
@@ -312,16 +322,16 @@ export function CompleteVisitAddFeeSheet({
       sheetHeightPercent={92}
       showCloseButton
       stickyFooter
-      title="Fee, discount, or tip"
+      title={t('bookings.complete.feeDiscountOrTip')}
       visible={visible}
       onRequestClose={close}
     >
       <View style={styles.body}>
         <WhiteSegmentedTabs
           options={[
-            { id: 'fee', label: 'Fee' },
-            { id: 'discount', label: 'Discount' },
-            { id: 'tip', label: 'Tip' },
+            { id: 'fee', label: t('bookings.complete.fee') },
+            { id: 'discount', label: t('bookings.complete.discount') },
+            { id: 'tip', label: t('bookings.complete.tip') },
           ]}
           value={mode}
           onChange={(id) => setMode(id === 'discount' || id === 'tip' ? id : 'fee')}
@@ -362,8 +372,12 @@ export function CompleteVisitAddFeeSheet({
         ) : (
           <SurfaceTextField
             containerStyle={styles.fieldFlush}
-            label="Description"
-            placeholder={isDiscount ? 'Returning customer' : 'Travel fee'}
+            label={t('bookings.complete.description')}
+            placeholder={
+              isDiscount
+                ? t('bookings.complete.returningCustomer')
+                : t('bookings.complete.travelFee')
+            }
             value={label}
             onChangeText={setLabel}
           />
@@ -371,7 +385,7 @@ export function CompleteVisitAddFeeSheet({
         <SurfaceTextField
           containerStyle={styles.fieldFlush}
           keyboardType="decimal-pad"
-          label="Amount"
+          label={t('bookings.complete.amount', { defaultValue: 'Amount' })}
           placeholder="$0.00"
           value={isTip ? (tipAmount ? `$${tipAmount}` : '') : amount ? `$${amount}` : ''}
           onChangeText={(text) => {
@@ -388,9 +402,9 @@ export function CompleteVisitAddFeeSheet({
         {isTip && shownTipCents > 0 ? (
           <AddedGroup
             discount={false}
-            items={[{ id: 'tip', label: 'Tip', amount: shownTipCents / 100 }]}
+            items={[{ id: 'tip', label: t('bookings.complete.tip'), amount: shownTipCents / 100 }]}
             styles={styles}
-            title="Tip"
+            title={t('bookings.complete.tip')}
             onClear={handleClearTip}
           />
         ) : null}
@@ -400,7 +414,7 @@ export function CompleteVisitAddFeeSheet({
             discount={isDiscount}
             items={visibleItems}
             styles={styles}
-            title={isDiscount ? 'Discounts' : 'Fees'}
+            title={isDiscount ? t('bookings.complete.discounts') : t('bookings.complete.fees')}
             onClear={handleClear}
           />
         ) : null}
@@ -419,6 +433,7 @@ export function CompleteVisitAddFeeSheet({
  * }} props
  */
 function AddedGroup({ title, items, discount, onClear, styles }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   return (
@@ -436,7 +451,7 @@ function AddedGroup({ title, items, discount, onClear, styles }) {
               </AppText>
             </View>
             <Pressable
-              accessibilityLabel={`Remove ${item.label}`}
+              accessibilityLabel={`${t('common.remove')} ${item.label}`}
               accessibilityRole="button"
               hitSlop={8}
               onPress={() => onClear(item.id)}

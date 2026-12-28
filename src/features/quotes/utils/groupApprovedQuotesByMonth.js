@@ -1,3 +1,6 @@
+import { i18n } from '../../../i18n';
+import { appDateLocale } from '../../../i18n/appDateLocale';
+
 /**
  * Groups approved quote cards by latest activity month, preserving newest-first order.
  *
@@ -18,8 +21,8 @@ export function groupApprovedQuotesByMonth(cards) {
       ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
       : 'older';
     const label = hasValidDate
-      ? date.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
-      : 'older quotes';
+      ? date.toLocaleDateString(appDateLocale(i18n.language), { month: 'long', year: 'numeric' })
+      : i18n.t('quotes.olderQuotes');
 
     let group = groupByKey.get(key);
     if (!group) {

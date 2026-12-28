@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useMemo, useState } from 'react';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
@@ -40,7 +41,7 @@ export function useQuotesInbox() {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(error.message ?? i18n.t('quotes.couldNotLoadBusiness'));
       }
       return data;
     },
@@ -82,7 +83,7 @@ export function useQuotesInbox() {
         });
         const msg =
           error.message?.trim() ||
-          'Could not save this setting. Check your connection and try again.';
+          i18n.t('quotes.couldNotSaveSetting');
         setAcceptQuoteRequestsError(msg);
         quotesDebugError('useQuotesInbox:persistAcceptQuoteRequests', msg, {
           formatted: quotesFormatSupabaseError(error),
@@ -100,13 +101,13 @@ export function useQuotesInbox() {
       if (error) {
         quotesDebugError(
           'useQuotesInbox:listQuery:throw',
-          error.message ?? 'Could not load quotes',
+          error.message ?? i18n.t('quotes.couldNotLoadQuotes'),
           {
             businessId,
             formatted: quotesFormatSupabaseError(error),
           },
         );
-        throw new Error(error.message ?? 'Could not load quotes');
+        throw new Error(error.message ?? i18n.t('quotes.couldNotLoadQuotes'));
       }
       return data ?? [];
     },
@@ -142,9 +143,11 @@ export function useQuotesInbox() {
   }, [listQ.data]);
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ?? i18n.t('quotes.couldNotLoadBusiness'))
     : null;
-  const listError = listQ.isError ? (listQ.error?.message ?? 'Could not load quotes') : null;
+  const listError = listQ.isError
+    ? (listQ.error?.message ?? i18n.t('quotes.couldNotLoadQuotes'))
+    : null;
 
   const isPendingBusiness = Boolean(userId) && businessQ.isPending;
   const isPendingList = Boolean(hasBusinessRow) && listQ.isPending;

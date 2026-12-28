@@ -1,13 +1,26 @@
+import { i18n } from '../../../i18n';
+
 /**
  * Copy when quote requests need Pro. Subscribe on the website — no in-app purchase.
+ * Live getters so language changes apply.
  */
 export const quotesAcceptRequestsAccessCopy = {
-  cardTitle: 'Accept quote requests',
-  cardSubtitle:
-    'Let customers ask for a price from your booking link. You send a quote, they accept, and it books on your calendar.',
-  cardHint: 'Subscribe on the ServiceLink website with the same email you use in this app.',
-  alertTitle: 'Quote requests',
-  alertMessage:
-    'Quote requests let customers ask for a price from your booking link. You send a quote, they accept, and it becomes a booking.\n\nSubscribe on the ServiceLink website with the same email you use in this app, then come back here to turn it on.',
-  inlineAction: 'Subscribe on the website',
+  get cardTitle() {
+    return i18n.t('quotes.acceptRequests');
+  },
+  get cardSubtitle() {
+    return i18n.t('quotes.acceptRequestsSubtitle');
+  },
+  get cardHint() {
+    return i18n.t('quotes.subscribeHint');
+  },
+  get alertTitle() {
+    return i18n.t('quotes.quoteRequests');
+  },
+  get alertMessage() {
+    return i18n.t('quotes.quoteRequestsAlert');
+  },
+  get inlineAction() {
+    return i18n.t('quotes.subscribeOnWebsite');
+  },
 };

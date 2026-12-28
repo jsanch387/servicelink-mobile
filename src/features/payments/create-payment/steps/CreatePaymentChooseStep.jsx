@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { WizardStepHeader } from '../../../../components/ui';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
@@ -6,15 +7,15 @@ import { isTapToPayUiEnabled } from '../../../tap-to-pay/constants/tapToPayFeatu
 import { CreatePaymentPathCard } from '../components/CreatePaymentPathCard';
 import {
   CREATE_PAYMENT_MODE,
-  CREATE_PAYMENT_MODE_COPY,
   CREATE_PAYMENT_PAGE_PAD_TOP,
-  CREATE_PAYMENT_SUBTITLE,
-  CREATE_PAYMENT_TITLE,
+  getCreatePaymentModeCopy,
 } from '../constants';
 
 export function CreatePaymentChooseStep({ onChooseCollect, onChooseLink }) {
-  const collect = CREATE_PAYMENT_MODE_COPY[CREATE_PAYMENT_MODE.COLLECT_NOW];
-  const link = CREATE_PAYMENT_MODE_COPY[CREATE_PAYMENT_MODE.SEND_LINK];
+  const { t } = useTranslation();
+  const modeCopy = getCreatePaymentModeCopy();
+  const collect = modeCopy[CREATE_PAYMENT_MODE.COLLECT_NOW];
+  const link = modeCopy[CREATE_PAYMENT_MODE.SEND_LINK];
   const showTapToPay = isTapToPayUiEnabled();
 
   const styles = useMemo(
@@ -48,8 +49,8 @@ export function CreatePaymentChooseStep({ onChooseCollect, onChooseLink }) {
         embedded
         showProgress={false}
         style={styles.header}
-        subtitle={CREATE_PAYMENT_SUBTITLE}
-        title={CREATE_PAYMENT_TITLE}
+        subtitle={t('payments.takeAPayment')}
+        title={t('payments.getPaid')}
       />
       <View style={styles.pair}>
         {showTapToPay ? (

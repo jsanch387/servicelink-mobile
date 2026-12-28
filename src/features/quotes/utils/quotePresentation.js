@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+import { appDateLocale } from '../../../i18n/appDateLocale';
 import {
   QUOTE_DETAIL_KIND_REQUEST,
   QUOTE_DETAIL_KIND_SENT,
@@ -13,6 +15,10 @@ import {
 import { resolveQuoteRequestBrief } from './resolveQuoteRequestBrief';
 import { dbTimeToCreateQuoteTime12hSnapped } from './validateSendQuotePayload';
 import { formatTaxLineLabel } from '../../payments/utils/taxRateModel';
+
+function dateLocale() {
+  return appDateLocale(i18n.language);
+}
 
 function startOfLocalDayMs(ms) {
   const d = new Date(ms);
@@ -34,14 +40,14 @@ export function formatQuoteInboxRelative(iso, nowMs = Date.now()) {
   const dayStart = startOfLocalDayMs(ms);
   const dayDiff = Math.round((todayStart - dayStart) / 86400000);
 
-  const timeStr = new Date(ms).toLocaleTimeString(undefined, {
+  const timeStr = new Date(ms).toLocaleTimeString(dateLocale(), {
     hour: 'numeric',
     minute: '2-digit',
   });
 
-  if (dayDiff === 0) return `Today · ${timeStr}`;
-  if (dayDiff === 1) return 'Yesterday';
-  return new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  if (dayDiff === 0) return `${i18n.t('common.today')} · ${timeStr}`;
+  if (dayDiff === 1) return i18n.t('common.yesterday');
+  return new Date(ms).toLocaleDateString(dateLocale(), { month: 'short', day: 'numeric' });
 }
 
 /**
@@ -57,10 +63,10 @@ export function formatQuoteCardDayLabel(yyyyMmDd, nowMs = Date.now()) {
   const [year, month, day] = raw.split('-').map(Number);
   const dayStart = new Date(year, month - 1, day).getTime();
   const dayDiff = Math.round((dayStart - startOfLocalDayMs(nowMs)) / 86400000);
-  if (dayDiff === 0) return 'Today';
-  if (dayDiff === 1) return 'Tomorrow';
-  if (dayDiff === -1) return 'Yesterday';
-  return new Date(dayStart).toLocaleDateString(undefined, {
+  if (dayDiff === 0) return i18n.t('common.today');
+  if (dayDiff === 1) return i18n.t('common.tomorrow');
+  if (dayDiff === -1) return i18n.t('common.yesterday');
+  return new Date(dayStart).toLocaleDateString(dateLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -74,7 +80,7 @@ export function formatQuoteDetailTimestamp(iso) {
   if (!iso) return '—';
   const ms = new Date(iso).getTime();
   if (!Number.isFinite(ms)) return '—';
-  return new Date(ms).toLocaleString(undefined, {
+  return new Date(ms).toLocaleString(dateLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -96,7 +102,7 @@ export function formatQuoteActivityTimestamp(iso, nowMs = Date.now()) {
   if (!Number.isFinite(ms)) return '';
   const when = new Date(ms);
   const sameYear = when.getFullYear() === new Date(nowMs).getFullYear();
-  return when.toLocaleString(undefined, {
+  return when.toLocaleString(dateLocale(), {
     month: 'short',
     day: 'numeric',
     ...(sameYear ? {} : { year: 'numeric' }),
@@ -112,7 +118,7 @@ export function formatQuoteCalendarDate(iso) {
   if (!iso) return '—';
   const ms = new Date(iso).getTime();
   if (!Number.isFinite(ms)) return '—';
-  return new Date(ms).toLocaleDateString(undefined, {
+  return new Date(ms).toLocaleDateString(dateLocale(), {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
@@ -125,7 +131,7 @@ export function formatQuoteCalendarDate(iso) {
 export function formatQuoteMoney(cents) {
   const value = Number(cents);
   if (!Number.isFinite(value)) return '$0';
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(dateLocale(), {
     style: 'currency',
     currency: 'USD',
     maximumFractionDigits: value % 100 === 0 ? 0 : 2,
@@ -141,21 +147,21 @@ export function formatOwnerFacingQuoteStatus(status) {
   const s = String(status ?? '').toLowerCase();
   switch (s) {
     case 'requested':
-      return 'Requested';
+      return i18n.t('quotes.filterRequested');
     case 'draft':
-      return 'Draft';
+      return i18n.t('quotes.draft');
     case 'sent':
-      return 'Pending';
+      return i18n.t('quotes.pending');
     case 'viewed':
-      return 'Viewed';
+      return i18n.t('quotes.viewed');
     case 'approved':
-      return 'Approved';
+      return i18n.t('quotes.approved');
     case 'declined':
-      return 'Declined';
+      return i18n.t('quotes.declined');
     case 'expired':
-      return 'Expired';
+      return i18n.t('quotes.expired');
     case 'cancelled':
-      return 'Cancelled';
+      return i18n.t('quotes.cancelled');
     default:
       return s ? s.charAt(0).toUpperCase() + s.slice(1) : '—';
   }
@@ -202,7 +208,7 @@ function formatCardVehicles(row) {
   const labels = quoteAssetLines(row);
   return {
     label: labels[0] ?? '',
-    extra: labels.length > 1 ? `+${labels.length - 1} more` : '',
+    extra: labels.length > 1 ? i18n.t('quotes.moreCount', { count: labels.length - 1 }) : '',
   };
 }
 
@@ -252,7 +258,7 @@ function formatCardWhen(row, nowMs) {
  */
 function formatQuoteCardStatus(status) {
   const s = String(status ?? '').toLowerCase();
-  return s === 'sent' ? 'Quote sent' : formatOwnerFacingQuoteStatus(status);
+  return s === 'sent' ? i18n.t('quotes.quoteSent') : formatOwnerFacingQuoteStatus(status);
 }
 
 function quoteField(row, snakeCaseKey, camelCaseKey) {
@@ -282,7 +288,7 @@ function formatQuoteTimeDisplay(value) {
   const hours = Number(match[1]);
   const minutes = Number(match[2]);
   if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return raw;
-  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(undefined, {
+  return new Date(2000, 0, 1, hours, minutes).toLocaleTimeString(dateLocale(), {
     hour: 'numeric',
     minute: '2-digit',
   });
@@ -324,7 +330,7 @@ function summarizeInboundQuote(row, maxChars = 120) {
   }
   const vehicle = formatVehicleLine(row);
   if (vehicle) return vehicle;
-  return 'Quote request';
+  return i18n.t('quotes.quoteRequest');
 }
 
 /**
@@ -405,7 +411,9 @@ export function groupQuotesByWorkflow(rows) {
  * @param {number} nowMs
  */
 export function mapQuoteRequestCard(row, nowMs = Date.now()) {
-  const name = String(quoteField(row, 'customer_name', 'customerName') ?? '').trim() || 'Customer';
+  const name =
+    String(quoteField(row, 'customer_name', 'customerName') ?? '').trim() ||
+    i18n.t('common.customer');
   const service = String(quoteField(row, 'service_name', 'serviceName') ?? '').trim();
   const vehicles = formatCardVehicles(row);
   const message = String(quoteField(row, 'request_message', 'requestMessage') ?? '').trim();
@@ -430,7 +438,7 @@ export function mapQuoteRequestCard(row, nowMs = Date.now()) {
     timestampLabel: '',
     timingLabel: when,
     receivedLabel,
-    statusLabel: 'New request',
+    statusLabel: i18n.t('quotes.newRequest'),
     statusRaw: 'requested',
   };
 }
@@ -440,7 +448,9 @@ export function mapQuoteRequestCard(row, nowMs = Date.now()) {
  * @param {number} [nowMs]
  */
 export function mapSentQuoteCard(row, nowMs = Date.now()) {
-  const name = String(quoteField(row, 'customer_name', 'customerName') ?? '').trim() || 'Customer';
+  const name =
+    String(quoteField(row, 'customer_name', 'customerName') ?? '').trim() ||
+    i18n.t('common.customer');
   const service = String(quoteField(row, 'service_name', 'serviceName') ?? '').trim();
   const serviceName = service ? splitBookingServiceName(service).primary : '';
   const totalCents = quoteField(row, 'price_cents', 'totalCents');
@@ -452,7 +462,7 @@ export function mapSentQuoteCard(row, nowMs = Date.now()) {
   const vehicles = formatCardVehicles(row);
   const isApproved = String(row.status ?? '').toLowerCase() === 'approved';
   /** An approved job with no date still needs booking, so say so rather than leaving it blank. */
-  const when = formatCardWhen(row, nowMs) || (isApproved ? 'Not set yet' : '');
+  const when = formatCardWhen(row, nowMs) || (isApproved ? i18n.t('quotes.notSetYet') : '');
   const activityAt =
     quoteField(row, 'updated_at', 'activityAt') ?? quoteField(row, 'created_at', 'createdAt');
 
@@ -460,7 +470,7 @@ export function mapSentQuoteCard(row, nowMs = Date.now()) {
     id: row.id,
     activityAt: activityAt ?? null,
     customerName: name,
-    title: serviceName || 'Custom quote',
+    title: serviceName || i18n.t('quotes.customQuote'),
     summary: '',
     serviceLabel: serviceName,
     vehicleLabel: vehicles.label,
@@ -496,7 +506,9 @@ export function mapQuoteDetailModel(row, kind, opts = {}) {
     opts.activeLinkExpiresAt ??
     quoteField(row, 'public_link_expires_at', 'publicLinkExpiresAt') ??
     null;
-  const name = String(quoteField(row, 'customer_name', 'customerName') ?? '').trim() || 'Customer';
+  const name =
+    String(quoteField(row, 'customer_name', 'customerName') ?? '').trim() ||
+    i18n.t('common.customer');
   const firstVehicle = firstVehicleFields(row);
   const vehicleYear = firstVehicle.year;
   const vehicleMake = firstVehicle.make;
@@ -596,13 +608,13 @@ export function mapQuoteDetailModel(row, kind, opts = {}) {
   ).trim();
 
   const st = String(row.status ?? '').toLowerCase();
-  let linkHint = 'Customer opens your quote from the link you sent.';
-  if (st === 'viewed') linkHint = 'Customer opened the quote link.';
-  if (st === 'sent') linkHint = 'Waiting on customer response.';
-  if (st === 'approved') linkHint = 'Customer approved this quote.';
-  if (st === 'declined') linkHint = 'Customer declined this quote.';
-  if (st === 'expired') linkHint = 'This quote link has expired.';
-  if (st === 'draft') linkHint = 'Finish details and send a link when ready.';
+  let linkHint = i18n.t('quotes.linkHintDefault');
+  if (st === 'viewed') linkHint = i18n.t('quotes.linkHintViewed');
+  if (st === 'sent') linkHint = i18n.t('quotes.linkHintSent');
+  if (st === 'approved') linkHint = i18n.t('quotes.linkHintApproved');
+  if (st === 'declined') linkHint = i18n.t('quotes.linkHintDeclined');
+  if (st === 'expired') linkHint = i18n.t('quotes.linkHintExpired');
+  if (st === 'draft') linkHint = i18n.t('quotes.linkHintDraft');
 
   const quoteSummaryParts = [];
   if (service) quoteSummaryParts.push(service);
@@ -615,9 +627,12 @@ export function mapQuoteDetailModel(row, kind, opts = {}) {
     if (dm >= 60) {
       const h = Math.floor(dm / 60);
       const m = dm % 60;
-      durationLabel = m > 0 ? `${h} hr ${m} min` : `${h} hr`;
+      durationLabel =
+        m > 0
+          ? i18n.t('quotes.durationHoursMinutes', { hours: h, minutes: m })
+          : i18n.t('quotes.durationHours', { count: h });
     } else {
-      durationLabel = `${dm} min`;
+      durationLabel = i18n.t('quotes.durationMinutes', { count: dm });
     }
   }
 
@@ -628,7 +643,7 @@ export function mapQuoteDetailModel(row, kind, opts = {}) {
   const expiresAtIso = activeLinkExpiresAt ?? null;
   const communications = Array.isArray(row.communications) ? row.communications : [];
 
-  let scheduleLabel = 'Customer will choose date and time';
+  let scheduleLabel = i18n.t('quotes.customerWillChooseDateTime');
   let scheduleState = 'customer';
   const scheduleDateLabel = scheduledDate
     ? isValidCalendarYyyyMmDd(scheduledDate)
@@ -640,7 +655,7 @@ export function mapQuoteDetailModel(row, kind, opts = {}) {
     scheduleLabel = `${scheduleDateLabel} · ${scheduleTimeLabel}`;
     scheduleState = 'scheduled';
   } else if (scheduledDate || scheduledTime) {
-    scheduleLabel = 'Schedule incomplete';
+    scheduleLabel = i18n.t('quotes.scheduleIncomplete');
     scheduleState = 'incomplete';
   }
 

@@ -1,11 +1,14 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, EchoBarsLoader, SubmitOutcomeError } from '../../../../components/ui';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
 import { useCyclingStatusMessage } from '../../../../hooks/useCyclingStatusMessage';
 import { useTheme } from '../../../../theme';
 
-const QUOTE_SUBMIT_STATUS_MESSAGES = ['Sending quote', 'Notifying customer', 'Finishing up'];
+function submitStatusMessages(t) {
+  return [t('quotes.sendingQuote'), t('quotes.notifyingCustomer'), t('quotes.finishingUp')];
+}
 
 /**
  * Full-screen quote submission progress and recoverable error state.
@@ -18,8 +21,10 @@ const QUOTE_SUBMIT_STATUS_MESSAGES = ['Sending quote', 'Notifying customer', 'Fi
  * }} props
  */
 export function CreateQuoteSubmittingState({ active = false, error, onBackToReview }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
-  const statusMessage = useCyclingStatusMessage(active && !error, QUOTE_SUBMIT_STATUS_MESSAGES);
+  const statusMessages = useMemo(() => submitStatusMessages(t), [t]);
+  const statusMessage = useCyclingStatusMessage(active && !error, statusMessages);
 
   const styles = useMemo(
     () =>
@@ -56,10 +61,10 @@ export function CreateQuoteSubmittingState({ active = false, error, onBackToRevi
       <View style={styles.root}>
         <View style={styles.errorSlot}>
           <SubmitOutcomeError
-            iconAccessibilityLabel="Quote could not be sent"
+            iconAccessibilityLabel={t('quotes.quoteCouldNotBeSent')}
             message={error}
-            primaryActionTitle="Back to review"
-            title="Couldn't send quote"
+            primaryActionTitle={t('quotes.backToReview')}
+            title={t('quotes.couldntSendQuote')}
             onPrimaryAction={onBackToReview}
           />
         </View>
@@ -70,7 +75,7 @@ export function CreateQuoteSubmittingState({ active = false, error, onBackToRevi
   return (
     <View accessibilityLiveRegion="polite" style={styles.root}>
       <View style={styles.loaderWrap}>
-        <EchoBarsLoader accessibilityLabel="Sending quote" size="large" />
+        <EchoBarsLoader accessibilityLabel={t('quotes.sendingQuote')} size="large" />
       </View>
       <AppText style={styles.status}>{statusMessage}</AppText>
     </View>

@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /**
  * Normalize React Query `saveError` strings, `Error` objects, or unknown throws.
  * @param {unknown} source
@@ -27,11 +29,11 @@ export function getPaymentSaveUserMessage(source) {
     m.includes('turn on servicelink checkout') ||
     m.includes('payment settings row')
   ) {
-    return 'Turn on ServiceLink checkout on the web first, then try saving again.';
+    return i18n.t('payments.turnOnCheckoutFirst');
   }
 
   if (m.includes('missing business')) {
-    return 'Something went wrong. Go back and open Payments again.';
+    return i18n.t('payments.goBackOpenPayments');
   }
 
   if (
@@ -39,7 +41,7 @@ export function getPaymentSaveUserMessage(source) {
       m,
     )
   ) {
-    return "Can't reach the server right now. Check your connection and try again.";
+    return i18n.t('payments.cantReachServer');
   }
 
   if (
@@ -47,8 +49,8 @@ export function getPaymentSaveUserMessage(source) {
       m,
     )
   ) {
-    return "We couldn't update these settings. If this keeps happening, contact support.";
+    return i18n.t('payments.couldntUpdateSettings');
   }
 
-  return "We couldn't save your payment settings. Please try again.";
+  return i18n.t('payments.couldntSaveSettings');
 }

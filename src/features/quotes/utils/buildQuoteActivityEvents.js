@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { formatQuoteActivityTimestamp } from './quotePresentation';
 
 /**
@@ -37,8 +38,10 @@ function normalizeCommunications(list) {
 }
 
 function communicationTitle({ channel, failed }) {
-  const noun = channel === 'email' ? 'Email' : 'Text';
-  return `${noun} ${failed ? 'failed' : 'sent'}`;
+  if (channel === 'email') {
+    return failed ? i18n.t('quotes.emailFailed') : i18n.t('quotes.emailSent');
+  }
+  return failed ? i18n.t('quotes.textFailed') : i18n.t('quotes.textSent');
 }
 
 /**
@@ -65,17 +68,32 @@ export function buildSentQuoteActivityEvents({
 
   const createdMs = toMs(createdAt);
   if (createdMs != null) {
-    entries.push({ key: 'created', title: 'Created', at: createdMs, rank: RANK.created });
+    entries.push({
+      key: 'created',
+      title: i18n.t('quotes.created'),
+      at: createdMs,
+      rank: RANK.created,
+    });
   }
 
   const viewedMs = toMs(viewedAt);
   if (viewedMs != null) {
-    entries.push({ key: 'viewed', title: 'Viewed', at: viewedMs, rank: RANK.viewed });
+    entries.push({
+      key: 'viewed',
+      title: i18n.t('quotes.viewed'),
+      at: viewedMs,
+      rank: RANK.viewed,
+    });
   }
 
   const reminderMs = toMs(reminderAt);
   if (reminderMs != null) {
-    entries.push({ key: 'reminder', title: 'Reminder', at: reminderMs, rank: RANK.reminder });
+    entries.push({
+      key: 'reminder',
+      title: i18n.t('quotes.reminder'),
+      at: reminderMs,
+      rank: RANK.reminder,
+    });
   }
 
   for (const row of normalizeCommunications(communications)) {
@@ -108,5 +126,5 @@ export function buildSentQuoteActivityEvents({
 export function buildQuoteRequestActivityEvents({ receivedAt }) {
   const received = String(receivedAt ?? '').trim();
   if (!received || received === '—') return [];
-  return [{ key: 'received', title: 'Received', detail: received }];
+  return [{ key: 'received', title: i18n.t('quotes.received'), detail: received }];
 }

@@ -1,27 +1,28 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import { QUOTES_HOW_IT_WORKS_LINK_LABEL } from '../constants/quotesHowItWorksCopy';
+import { getQuotesHowItWorksCopy } from '../constants/quotesHowItWorksCopy';
 import { QuotesHowItWorksSheet } from './QuotesHowItWorksSheet';
 
 export function QuotesHowItWorks() {
+  const { t } = useTranslation();
+  const copy = getQuotesHowItWorksCopy();
   const [sheetVisible, setSheetVisible] = useState(false);
   const { colors } = useTheme();
 
   return (
     <>
       <Pressable
-        accessibilityHint="Opens an explanation of how quotes work"
-        accessibilityLabel={QUOTES_HOW_IT_WORKS_LINK_LABEL}
+        accessibilityHint={t('quotes.howItWorksHint')}
+        accessibilityLabel={copy.linkLabel}
         accessibilityRole="button"
         hitSlop={10}
         style={styles.linkHit}
         onPress={() => setSheetVisible(true)}
       >
-        <AppText style={[styles.link, { color: colors.textSecondary }]}>
-          {QUOTES_HOW_IT_WORKS_LINK_LABEL}
-        </AppText>
+        <AppText style={[styles.link, { color: colors.textSecondary }]}>{copy.linkLabel}</AppText>
       </Pressable>
       <QuotesHowItWorksSheet visible={sheetVisible} onRequestClose={() => setSheetVisible(false)} />
     </>

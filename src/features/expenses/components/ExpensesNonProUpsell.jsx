@@ -1,21 +1,23 @@
 import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
 import { AppText, Button, Divider, SurfaceCard } from '../../../components/ui';
 import { getWebAccountAdminUrl } from '../../../lib/webAppOrigin';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  EXPENSES_WEB_ACCESS_BENEFITS,
-  EXPENSES_WEB_ACCESS_CTA,
-  EXPENSES_WEB_ACCESS_SECTION_LABEL,
-  EXPENSES_WEB_ACCESS_SUBTITLE,
-  EXPENSES_WEB_ACCESS_TITLE,
-} from '../constants/expenseAccessCopy';
+import { getExpensesWebAccessCopy } from '../constants/expenseAccessCopy';
 
 /**
  * Expenses require Pro. Plan changes happen on the web.
  */
 export function ExpensesNonProUpsell() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const copy = getExpensesWebAccessCopy();
+  const benefits = [
+    { lead: t('expenses.recordCosts'), rest: t('expenses.recordCostsRest') },
+    { lead: t('expenses.seeTheMonth'), rest: t('expenses.seeTheMonthRest') },
+    { lead: t('expenses.keepARecord'), rest: t('expenses.keepARecordRest') },
+  ];
 
   const handleSignInOnWeb = useCallback(() => {
     void Linking.openURL(getWebAccountAdminUrl());
@@ -110,15 +112,15 @@ export function ExpensesNonProUpsell() {
       <SurfaceCard outlined padding="md" style={styles.card}>
         <View style={styles.headerBlock}>
           <AppText accessibilityRole="header" style={styles.title}>
-            {EXPENSES_WEB_ACCESS_TITLE}
+            {copy.title}
           </AppText>
-          <AppText style={styles.subtitle}>{EXPENSES_WEB_ACCESS_SUBTITLE}</AppText>
+          <AppText style={styles.subtitle}>{copy.subtitle}</AppText>
         </View>
 
-        <AppText style={styles.sectionLabel}>{EXPENSES_WEB_ACCESS_SECTION_LABEL}</AppText>
+        <AppText style={styles.sectionLabel}>{t('expenses.whatYouGet')}</AppText>
 
         <View style={styles.list}>
-          {EXPENSES_WEB_ACCESS_BENEFITS.map(({ lead, rest }, index) => (
+          {benefits.map(({ lead, rest }, index) => (
             <View key={lead}>
               {index > 0 ? <Divider /> : null}
               <View style={styles.benefitRow}>
@@ -142,7 +144,7 @@ export function ExpensesNonProUpsell() {
             fullWidth
             iconName="open-outline"
             iconPosition="right"
-            title={EXPENSES_WEB_ACCESS_CTA}
+            title={copy.cta}
             variant="secondary"
             onPress={handleSignInOnWeb}
           />

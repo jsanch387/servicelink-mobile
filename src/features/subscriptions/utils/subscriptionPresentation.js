@@ -1,6 +1,8 @@
+import { i18n } from '../../../i18n';
 import { formatPlanPriceCents } from '../constants/planCadence';
 import { formatDisplayDate as formatYmdDisplay } from './subscriptionDates';
 import { formatMembershipCadenceLabel, mapOwnerSubscriberStatus } from './membershipDerived';
+import { formatCadencePriceSuffix } from './planPriceDisplay';
 
 export { formatDisplayDate, formatDisplayTime } from './subscriptionDates';
 
@@ -16,9 +18,9 @@ export function formatPlanPrice(cents, interval) {
     currency: 'USD',
     maximumFractionDigits: amount % 100 === 0 ? 0 : 2,
   });
-  if (interval === 'year') return `${dollars}/yr`;
-  if (interval === 'week') return `${dollars}/wk`;
-  return `${dollars}/mo`;
+  if (interval === 'year') return `${dollars}${formatCadencePriceSuffix(1, 'year')}`;
+  if (interval === 'week') return `${dollars}${formatCadencePriceSuffix(1, 'week')}`;
+  return `${dollars}${formatCadencePriceSuffix(1, 'month')}`;
 }
 
 /**
@@ -29,21 +31,21 @@ export function subscriptionStatusLabel(status, pillLabel) {
   if (pillLabel) return String(pillLabel);
   switch (String(status ?? '').trim()) {
     case 'active':
-      return 'Active';
+      return i18n.t('subscriptions.tabActive');
     case 'trialing':
-      return 'Trial';
+      return i18n.t('subscriptions.trial');
     case 'past_due':
-      return 'Past due';
+      return i18n.t('subscriptions.pastDue');
     case 'unpaid':
-      return 'Unpaid';
+      return i18n.t('subscriptions.unpaid');
     case 'paused':
-      return 'Paused';
+      return i18n.t('subscriptions.paused');
     case 'canceled':
-      return 'Canceled';
+      return i18n.t('subscriptions.tabCanceled');
     case 'incomplete':
-      return 'Incomplete';
+      return i18n.t('subscriptions.incomplete');
     default:
-      return 'Unknown';
+      return i18n.t('subscriptions.unknown');
   }
 }
 
@@ -76,19 +78,19 @@ export function mapSubscriptionListCard(row) {
 
   if (!isCanceledUi) {
     if (status === 'past_due' || status === 'unpaid') {
-      metaLabel = 'Billing';
-      metaValue = 'Payment failed';
+      metaLabel = i18n.t('subscriptions.billing');
+      metaValue = i18n.t('subscriptions.paymentFailed');
     } else if (visitStatus === 'needs_visit') {
-      metaLabel = 'Visit';
-      metaValue = 'Needs a visit';
+      metaLabel = i18n.t('subscriptions.visit');
+      metaValue = i18n.t('subscriptions.needsAVisit');
     } else if (visitStatus === 'scheduled' && row.periodVisitDate) {
-      metaLabel = 'Next visit';
+      metaLabel = i18n.t('subscriptions.nextVisit');
       metaValue = formatYmdDisplay(row.periodVisitDate);
     } else if (visitStatus === 'completed' && row.periodVisitDate) {
-      metaLabel = 'Last visit';
+      metaLabel = i18n.t('customers.lastVisit');
       metaValue = formatYmdDisplay(row.periodVisitDate);
     } else if (row.nextBillingAt) {
-      metaLabel = 'Next bill';
+      metaLabel = i18n.t('subscriptions.nextBill');
       metaValue = formatYmdDisplay(row.nextBillingAt);
     }
   }

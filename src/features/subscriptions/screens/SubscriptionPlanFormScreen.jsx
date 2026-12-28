@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   KeyboardAvoidingView,
   Platform,
@@ -32,7 +33,6 @@ import { PlanSchedulePicker } from '../components/PlanSchedulePicker';
 import { PlanVisitLengthRow } from '../components/PlanVisitLengthRow';
 import { SubscriptionPlanDetailSkeleton } from '../components/SubscriptionPlanDetailSkeleton';
 import { SubscriptionsCreatePlanOutcome } from '../components/SubscriptionsCreatePlanOutcome';
-import { SUBSCRIPTION_SAVE_SUCCESS } from '../constants';
 import { PLAN_CADENCE_PRESETS } from '../constants/planCadence';
 import { useMembershipPlan } from '../hooks/useMembershipCatalog';
 import { useMembershipPlanWrites } from '../hooks/useMembershipPlanWrites';
@@ -52,15 +52,6 @@ import {
 } from '../utils/planFormDraft';
 
 const DESCRIPTION_MAX_LENGTH = 1000;
-
-const PRICING_CHOICES = [
-  { id: 'single', title: 'One price', detail: 'Everyone pays the same.' },
-  {
-    id: 'options',
-    title: 'Multiple prices',
-    detail: 'Each option has its own price.',
-  },
-];
 
 function createPriceRow(takenKeys = [], cadenceKey) {
   const row = emptyPriceRow(takenKeys);
@@ -87,6 +78,7 @@ function blankOption() {
  * Create and edit save through the membership plan API. A plan that only exists on this device stays local.
  */
 export function SubscriptionPlanFormScreen() {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const route = useRoute();
   const insets = useSafeAreaInsets();
@@ -278,7 +270,7 @@ export function SubscriptionPlanFormScreen() {
       navigation.navigate(ROUTES.SUBSCRIPTION_PLAN_OPTION, {
         option: blankOption(),
         isNew: true,
-        namePlaceholder: 'Sedan',
+        namePlaceholder: t('subscriptions.placeholderSedan', { defaultValue: 'Sedan' }),
         others: [],
       });
       return;
@@ -322,7 +314,10 @@ export function SubscriptionPlanFormScreen() {
     navigation.navigate(ROUTES.SUBSCRIPTION_PLAN_OPTION, {
       option,
       isNew,
-      namePlaceholder: isNew && options.length > 0 ? 'SUV' : 'Sedan',
+      namePlaceholder:
+        isNew && options.length > 0
+          ? t('subscriptions.placeholderSuv', { defaultValue: 'SUV' })
+          : t('subscriptions.placeholderSedan', { defaultValue: 'Sedan' }),
       others: options
         .filter((item) => item.key !== option.key)
         .map((item) => ({ key: item.key, name: item.name })),
@@ -391,12 +386,14 @@ export function SubscriptionPlanFormScreen() {
       }
       try {
         await updatePlan({ planId, draft: writeDraft() });
-        toast.success(SUBSCRIPTION_SAVE_SUCCESS);
+        toast.success(t('subscriptions.saved'));
         navigation.goBack();
       } catch (error) {
         toast.error(
           safeUserFacingMessage(error, {
-            fallback: 'Could not save this subscription. Try again.',
+            fallback: t('subscriptions.couldNotSave', {
+              defaultValue: 'Could not save this subscription. Try again.',
+            }),
           }),
         );
       }
@@ -409,7 +406,9 @@ export function SubscriptionPlanFormScreen() {
     } catch (error) {
       toast.error(
         safeUserFacingMessage(error, {
-          fallback: 'Could not create this subscription. Try again.',
+          fallback: t('subscriptions.couldNotCreate', {
+            defaultValue: 'Could not create this subscription. Try again.',
+          }),
         }),
       );
     }
@@ -417,12 +416,14 @@ export function SubscriptionPlanFormScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: isEdit ? 'Edit subscription' : 'New subscription',
+      title: isEdit
+        ? t('subscriptions.editSubscription', { defaultValue: 'Edit subscription' })
+        : t('nav.newSubscription'),
     });
-  }, [isEdit, navigation]);
+  }, [isEdit, navigation, t]);
 
   const sheetFooter = isDuration ? (
-    <Button fullWidth title="Done" variant="surfaceLight" onPress={commitDuration} />
+    <Button fullWidth title={t('common.done')} variant="surfaceLight" onPress={commitDuration} />
   ) : null;
 
   if (!featureEnabled) return null;
@@ -432,7 +433,11 @@ export function SubscriptionPlanFormScreen() {
       <View style={styles.root}>
         <View style={styles.missing}>
           <SurfaceCard padding="md">
-            <InlineCardError message="We could not open this subscription. Go back and try again." />
+            <InlineCardError
+              message={t('subscriptions.couldNotOpen', {
+                defaultValue: 'We could not open this subscription. Go back and try again.',
+              })}
+            />
           </SurfaceCard>
         </View>
       </View>
@@ -456,7 +461,10 @@ export function SubscriptionPlanFormScreen() {
           <SurfaceCard padding="md">
             <InlineCardError
               message={
-                errorMessage || 'We could not open this subscription. Go back and try again.'
+                errorMessage ||
+                t('subscriptions.couldNotOpen', {
+                  defaultValue: 'We could not open this subscription. Go back and try again.',
+                })
               }
             />
           </SurfaceCard>
@@ -491,7 +499,7 @@ export function SubscriptionPlanFormScreen() {
               autoCapitalize="words"
               compact
               containerStyle={styles.fieldReset}
-              label="Name"
+              label={t('subscriptions.name', { defaultValue: 'Name' })}
               value={name}
               onChangeText={setName}
             />
@@ -500,10 +508,12 @@ export function SubscriptionPlanFormScreen() {
                 autoCapitalize="sentences"
                 compact
                 containerStyle={styles.fieldReset}
-                label="Description"
+                label={t('subscriptions.description', { defaultValue: 'Description' })}
                 maxLength={DESCRIPTION_MAX_LENGTH}
                 multiline
-                placeholder="What's included each visit"
+                placeholder={t('subscriptions.descriptionPlaceholder', {
+                  defaultValue: "What's included each visit",
+                })}
                 style={styles.descriptionInput}
                 textAlignVertical="top"
                 value={description}
@@ -513,7 +523,9 @@ export function SubscriptionPlanFormScreen() {
               />
               <View style={styles.descriptionToolbar}>
                 <Pressable
-                  accessibilityLabel="Insert bullet point"
+                  accessibilityLabel={t('subscriptions.insertBullet', {
+                    defaultValue: 'Insert bullet point',
+                  })}
                   accessibilityRole="button"
                   hitSlop={8}
                   onPress={insertBulletPoint}
@@ -535,18 +547,24 @@ export function SubscriptionPlanFormScreen() {
             <View style={styles.pricing}>
               <View style={styles.sectionHead}>
                 <View style={styles.sectionLabelCol}>
-                  <AppText style={styles.sectionLabel}>Price options</AppText>
+                  <AppText style={styles.sectionLabel}>
+                    {t('subscriptions.priceOptions', { defaultValue: 'Price options' })}
+                  </AppText>
                 </View>
                 {!isEdit && pricingMode ? (
                   <Pressable
-                    accessibilityLabel="Change price options"
+                    accessibilityLabel={t('subscriptions.changePriceOptions', {
+                      defaultValue: 'Change price options',
+                    })}
                     accessibilityRole="button"
                     hitSlop={8}
                     onPress={clearMode}
                   >
                     {({ pressed }) => (
                       <View style={[styles.changeHit, pressed && { opacity: 0.6 }]}>
-                        <AppText style={styles.changeLabel}>Change</AppText>
+                        <AppText style={styles.changeLabel}>
+                          {t('subscriptions.change', { defaultValue: 'Change' })}
+                        </AppText>
                       </View>
                     )}
                   </Pressable>
@@ -585,7 +603,7 @@ export function SubscriptionPlanFormScreen() {
                   </SurfaceCard>
                   {singleCanAdd ? (
                     <AddControl
-                      label="Add schedule"
+                      label={t('subscriptions.addSchedule', { defaultValue: 'Add schedule' })}
                       onPress={() =>
                         setPriceRows((rows) => [
                           ...rows,
@@ -606,7 +624,10 @@ export function SubscriptionPlanFormScreen() {
                       onPress={() => openOption(option, false)}
                     />
                   ))}
-                  <AddControl label="Add option" onPress={() => openOption(blankOption(), true)} />
+                  <AddControl
+                    label={t('subscriptions.addOption', { defaultValue: 'Add option' })}
+                    onPress={() => openOption(blankOption(), true)}
+                  />
                 </View>
               ) : null}
             </View>
@@ -617,7 +638,13 @@ export function SubscriptionPlanFormScreen() {
               disabled={Boolean(blockReason) || isCreating || isUpdating}
               fullWidth
               loading={isCreating || isUpdating}
-              title={isEdit ? 'Save' : 'Create subscription'}
+              title={
+                isEdit
+                  ? t('common.save')
+                  : t('subscriptions.createSubscription', {
+                      defaultValue: 'Create subscription',
+                    })
+              }
               variant="surfaceLight"
               onPress={() => {
                 void handlePrimary();
@@ -635,7 +662,11 @@ export function SubscriptionPlanFormScreen() {
         showCloseButton
         showHeaderDivider
         stickyFooter={isDuration}
-        title={isDuration ? 'Visit length' : 'Schedule'}
+        title={
+          isDuration
+            ? t('subscriptions.visitLength', { defaultValue: 'Visit length' })
+            : t('subscriptions.schedule', { defaultValue: 'Schedule' })
+        }
         visible={sheet != null}
         onRequestClose={() => setSheet(null)}
       >
@@ -659,7 +690,22 @@ export function SubscriptionPlanFormScreen() {
 }
 
 function PricingChoice({ onSelect }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const choices = [
+    {
+      id: 'single',
+      title: t('subscriptions.onePrice', { defaultValue: 'One price' }),
+      detail: t('subscriptions.onePriceDetail', { defaultValue: 'Everyone pays the same.' }),
+    },
+    {
+      id: 'options',
+      title: t('subscriptions.multiplePrices', { defaultValue: 'Multiple prices' }),
+      detail: t('subscriptions.multiplePricesDetail', {
+        defaultValue: 'Each option has its own price.',
+      }),
+    },
+  ];
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -714,7 +760,7 @@ function PricingChoice({ onSelect }) {
 
   return (
     <SurfaceCard outlined padding="none" style={styles.card}>
-      {PRICING_CHOICES.map((choice, index) => (
+      {choices.map((choice, index) => (
         <View key={choice.id}>
           {index > 0 ? <View style={styles.hairline} /> : null}
           <Pressable

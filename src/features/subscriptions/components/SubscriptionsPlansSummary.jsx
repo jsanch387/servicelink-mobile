@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -26,6 +27,7 @@ export function SubscriptionsPlansSummary({
   linkCopied = false,
   onAddPlan,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -119,15 +121,17 @@ export function SubscriptionsPlansSummary({
   return (
     <SurfaceCard padding="md" style={styles.card}>
       <View style={styles.titleRow}>
-        <AppText style={styles.title}>Your subscriptions</AppText>
+        <AppText style={styles.title}>{t('subscriptions.yourSubscriptions')}</AppText>
         {onAddPlan ? (
           <AppText accessibilityRole="button" style={styles.addLabel} onPress={onAddPlan}>
-            Add subscription
+            {t('subscriptions.addSubscription')}
           </AppText>
         ) : null}
       </View>
       <AppText style={styles.subtitle}>
-        Customers subscribe from your public memberships link.
+        {t('subscriptions.membersLinkSubtitle', {
+          defaultValue: 'Customers subscribe from your public memberships link.',
+        })}
       </AppText>
       {plans.map((plan) => (
         <View key={plan.id} style={styles.planRow}>
@@ -148,7 +152,11 @@ export function SubscriptionsPlansSummary({
           style={styles.linkLabel}
           onPress={onCopyLink}
         >
-          {linkCopied ? 'Link copied' : 'Copy memberships link'}
+          {linkCopied
+            ? t('subscriptions.linkCopied', { defaultValue: 'Link copied' })
+            : t('subscriptions.copyMembershipsLink', {
+                defaultValue: 'Copy memberships link',
+              })}
         </AppText>
       </View>
       <AppText numberOfLines={1} style={styles.linkHint}>

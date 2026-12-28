@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { AppText, SuccessMoment } from '../../../../components/ui';
@@ -7,11 +8,6 @@ import { SCREEN_GUTTER } from '../../../../constants/layout';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
 import { CreatePaymentLinkAction } from '../components/CreatePaymentLinkAction';
 import { CreatePaymentLinkPreview } from '../components/CreatePaymentLinkPreview';
-import {
-  CREATE_PAYMENT_LINK_READY_EXPIRES,
-  CREATE_PAYMENT_LINK_READY_SUBTITLE,
-  CREATE_PAYMENT_LINK_READY_TITLE,
-} from '../constants';
 
 export function CreatePaymentLinkReadyStep({
   amount,
@@ -22,6 +18,7 @@ export function CreatePaymentLinkReadyStep({
   onShare,
   footerPadding,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -72,10 +69,10 @@ export function CreatePaymentLinkReadyStep({
     <View style={styles.root} testID="create-payment-link-ready">
       <View style={[styles.moment, { paddingBottom: footerPadding }]}>
         <SuccessMoment
-          body={CREATE_PAYMENT_LINK_READY_SUBTITLE}
+          body={t('payments.shareTheyPay')}
           centered
-          iconAccessibilityLabel="Payment link ready"
-          title={CREATE_PAYMENT_LINK_READY_TITLE}
+          iconAccessibilityLabel={t('payments.paymentLinkReady')}
+          title={t('payments.paymentLinkReady')}
           variant="inline"
         >
           <Animated.View entering={FadeInDown.delay(280).duration(360)} style={styles.recap}>
@@ -84,18 +81,18 @@ export function CreatePaymentLinkReadyStep({
               <View style={styles.expiresIcon}>
                 <Ionicons color={colors.textMuted} name="information-circle-outline" size={14} />
               </View>
-              <AppText style={styles.expiresText}>{CREATE_PAYMENT_LINK_READY_EXPIRES}</AppText>
+              <AppText style={styles.expiresText}>{t('payments.expires24h')}</AppText>
             </View>
             <View style={styles.actions}>
               <CreatePaymentLinkAction
                 iconName="share-outline"
-                label="Share"
+                label={t('common.share')}
                 testID="create-payment-share-link"
                 onPress={onShare}
               />
               <CreatePaymentLinkAction
                 iconName={copied ? 'checkmark' : 'copy-outline'}
-                label={copied ? 'Copied' : 'Copy'}
+                label={copied ? t('payments.copied') : t('payments.copy')}
                 testID="create-payment-copy-link"
                 tint={copied ? colors.moneyPositive : undefined}
                 onPress={onCopy}

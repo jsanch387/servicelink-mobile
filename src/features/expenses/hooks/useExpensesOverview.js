@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { fetchExpensesForBusiness } from '../api/expenses';
 import { expensesOverviewQueryKey } from '../queryKeys';
 import { expenseOverviewFetchWindow } from '../utils/expenseWindows';
@@ -26,7 +27,10 @@ export function useExpensesOverview({
     queryFn: async () => {
       const { data, error } = await fetchExpensesForBusiness(businessId, fetchWindow ?? {});
       if (error) {
-        throw new Error(error.message ?? 'Could not load expenses');
+        throw new Error(
+          error.message ??
+            i18n.t('expenses.couldNotLoad', { defaultValue: 'Could not load expenses' }),
+        );
       }
       return data ?? [];
     },
@@ -41,6 +45,9 @@ export function useExpensesOverview({
     isLoading: isPendingBusiness || (Boolean(businessId) && enabled && overviewQ.isPending),
     error:
       businessError ??
-      (overviewQ.isError ? (overviewQ.error?.message ?? 'Could not load expenses') : null),
+      (overviewQ.isError
+        ? (overviewQ.error?.message ??
+          i18n.t('expenses.couldNotLoad', { defaultValue: 'Could not load expenses' }))
+        : null),
   };
 }

@@ -1,22 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  SUBSCRIPTIONS_HOW_IT_WORKS_DONE_LABEL,
-  SUBSCRIPTIONS_HOW_IT_WORKS_NEXT_LABEL,
-  SUBSCRIPTIONS_HOW_IT_WORKS_STEPS,
-  SUBSCRIPTIONS_HOW_IT_WORKS_TITLE,
-} from '../constants/subscriptionsHowItWorksCopy';
+import { getSubscriptionsHowItWorksCopy } from '../constants/subscriptionsHowItWorksCopy';
 
 /**
  * @param {{ visible: boolean; onRequestClose: () => void }} props
  */
 export function SubscriptionsHowItWorksSheet({ visible, onRequestClose }) {
+  const { t } = useTranslation();
+  const copy = getSubscriptionsHowItWorksCopy();
   const { colors } = useTheme();
   const [stepIndex, setStepIndex] = useState(0);
-  const steps = SUBSCRIPTIONS_HOW_IT_WORKS_STEPS;
+  const steps = copy.steps;
   const last = stepIndex >= steps.length - 1;
   const step = steps[stepIndex] ?? steps[0];
 
@@ -95,9 +93,7 @@ export function SubscriptionsHowItWorksSheet({ visible, onRequestClose }) {
         <View style={styles.footer}>
           <Button
             fullWidth
-            title={
-              last ? SUBSCRIPTIONS_HOW_IT_WORKS_DONE_LABEL : SUBSCRIPTIONS_HOW_IT_WORKS_NEXT_LABEL
-            }
+            title={last ? copy.doneLabel : copy.nextLabel}
             variant="primary"
             onPress={() => {
               if (last) {
@@ -109,7 +105,7 @@ export function SubscriptionsHowItWorksSheet({ visible, onRequestClose }) {
           />
         </View>
       }
-      title={SUBSCRIPTIONS_HOW_IT_WORKS_TITLE}
+      title={copy.title}
       visible={visible}
       onRequestClose={onRequestClose}
     >
@@ -119,7 +115,14 @@ export function SubscriptionsHowItWorksSheet({ visible, onRequestClose }) {
         </View>
         <AppText style={styles.title}>{step.title}</AppText>
         <AppText style={styles.body}>{step.body}</AppText>
-        <View accessibilityLabel={`Step ${stepIndex + 1} of ${steps.length}`} style={styles.dots}>
+        <View
+          accessibilityLabel={t('subscriptions.stepOf', {
+            current: stepIndex + 1,
+            total: steps.length,
+            defaultValue: `Step ${stepIndex + 1} of ${steps.length}`,
+          })}
+          style={styles.dots}
+        >
           {steps.map((item, index) => (
             <View key={item.key} style={[styles.dot, index === stepIndex && styles.dotOn]} />
           ))}

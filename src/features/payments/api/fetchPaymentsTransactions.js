@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { API_ROUTES } from '../constants/paymentsApiRoutes';
@@ -22,19 +23,19 @@ export function mapPaymentsTransactionsHttpError(httpStatus, serverMessage) {
   const fallback = serverMessage.trim();
   switch (httpStatus) {
     case 401:
-      return fallback || 'Sign in again to view transactions.';
+      return fallback || i18n.t('payments.signInAgainToViewTransactions');
     case 403:
-      return fallback || 'Upgrade to Pro to view transactions.';
+      return fallback || i18n.t('payments.upgradeToProToViewTransactions');
     case 400:
-      return fallback || 'Couldn’t load transactions.';
+      return fallback || i18n.t('payments.couldntLoadTransactionsShort');
     case 404:
-      return fallback || 'Business profile not found';
+      return fallback || i18n.t('payments.businessProfileNotFoundNoPeriod');
     case 429:
-      return fallback || 'Too many requests. Please wait a moment and try again.';
+      return fallback || i18n.t('payments.tooManyRequestsWait');
     case 0:
-      return fallback || 'Network error. Check your connection and try again.';
+      return fallback || i18n.t('payments.networkErrorTryAgain');
     default:
-      return fallback || "Couldn't load transactions. Try again.";
+      return fallback || i18n.t('payments.couldntLoadTransactionsTryAgain');
   }
 }
 
@@ -59,7 +60,7 @@ export async function fetchPaymentsTransactions(accessToken, options = {}) {
   if (!token) {
     return {
       ok: false,
-      error: new Error('Sign in again to view transactions.'),
+      error: new Error(i18n.t('payments.signInAgainToViewTransactions')),
       httpStatus: 401,
     };
   }

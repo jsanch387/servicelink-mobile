@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch, View } from 'react-native';
 import { AppText, Button, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -15,6 +16,7 @@ export function QuotesAcceptRequestsCard({
   proLocked = false,
   onWebSignInPress,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useMemo(
     () =>
@@ -92,7 +94,7 @@ export function QuotesAcceptRequestsCard({
           <AppText style={styles.lockedHint}>{quotesAcceptRequestsAccessCopy.cardHint}</AppText>
           <View style={styles.ctaWrap}>
             <Button
-              accessibilityHint="Opens ServiceLink on the web to subscribe"
+              accessibilityHint={t('quotes.subscribeOnWebHint')}
               accessibilityLabel={quotesAcceptRequestsAccessCopy.inlineAction}
               fullWidth
               title={quotesAcceptRequestsAccessCopy.inlineAction}
@@ -110,11 +112,11 @@ export function QuotesAcceptRequestsCard({
       <View style={styles.row}>
         <View style={styles.textBlock}>
           <AppText style={styles.title}>{quotesAcceptRequestsAccessCopy.cardTitle}</AppText>
-          <AppText style={styles.subtitle}>Show “Request a quote” on your booking link.</AppText>
+          <AppText style={styles.subtitle}>{t('quotes.showRequestAQuote')}</AppText>
         </View>
         <View style={styles.switchCol}>
           <Switch
-            accessibilityLabel="Accept quote requests from booking link"
+            accessibilityLabel={t('quotes.acceptRequestsFromLinkA11y')}
             accessibilityState={{ disabled }}
             disabled={disabled}
             thumbColor={value ? '#f8fafc' : '#f4f4f5'}

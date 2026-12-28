@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
+import { i18n } from '../../../i18n';
 import { ThemeProvider, TypographyProvider } from '../../../theme';
 import { CreateQuoteStepReview } from '../components/create-quote/CreateQuoteStepReview';
 
@@ -56,19 +57,19 @@ describe('CreateQuoteStepReview', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText('Payment options')).toBeTruthy();
-    expect(screen.getByText('Deposit')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.paymentOptions'))).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.deposit'))).toBeTruthy();
     expect(screen.getByText('25%')).toBeTruthy();
-    expect(screen.getByText('In person')).toBeTruthy();
-    expect(screen.getByText('On site')).toBeTruthy();
-    expect(screen.queryByText('Customer chooses')).toBeNull();
+    expect(screen.getByText(i18n.t('quotes.inPerson'))).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.onSite'))).toBeTruthy();
+    expect(screen.queryByText(i18n.t('quotes.customerChooses'))).toBeNull();
   });
 
   it('shows duration as a field in the Schedule card', () => {
     renderReview();
 
-    expect(screen.getByText('Schedule')).toBeTruthy();
-    expect(screen.getByText('Duration')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.schedule'))).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.duration'))).toBeTruthy();
     expect(screen.getByText('1 hr')).toBeTruthy();
     expect(screen.queryByText(/Duration ·/)).toBeNull();
   });
@@ -98,8 +99,8 @@ describe('CreateQuoteStepReview', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText('Notes')).toBeTruthy();
-    expect(screen.getByText('Request')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.notes'))).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.request'))).toBeTruthy();
     expect(screen.getByText('Please remove the coffee stain.')).toBeTruthy();
     expect(screen.queryByText('Your note')).toBeNull();
     expect(screen.getByText('Includes clay bar.')).toBeTruthy();
@@ -134,7 +135,7 @@ describe('CreateQuoteStepReview', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText('Vehicles')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.vehicles'))).toBeTruthy();
     expect(screen.getByText('2021 GMC Sierra AT4')).toBeTruthy();
     expect(screen.getByText('2022 GMC Yukon AT4')).toBeTruthy();
   });
@@ -168,22 +169,22 @@ describe('CreateQuoteStepReview', () => {
     );
 
     expect(screen.getByText('Detail')).toBeTruthy();
-    expect(screen.getByText('Job price')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.jobPrice'))).toBeTruthy();
     expect(screen.getAllByText('$85').length).toBeGreaterThanOrEqual(2);
     expect(screen.getByText('Tax (2.25%)')).toBeTruthy();
     expect(screen.getByText('$1.91')).toBeTruthy();
-    expect(screen.getByText('Total')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.total'))).toBeTruthy();
     expect(screen.getAllByText('$86.91').length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText('Full payment')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.fullPayment'))).toBeTruthy();
   });
 
   it('leaves the proposal untaxed when the shop switch is off', () => {
     renderReview();
 
     expect(screen.getByText('Detail')).toBeTruthy();
-    expect(screen.getByText('Total')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.total'))).toBeTruthy();
     expect(screen.getAllByText('$100').length).toBeGreaterThanOrEqual(2);
     expect(screen.queryByText(/Tax/)).toBeNull();
-    expect(screen.queryByText('Job price')).toBeNull();
+    expect(screen.queryByText(i18n.t('quotes.jobPrice'))).toBeNull();
   });
 });

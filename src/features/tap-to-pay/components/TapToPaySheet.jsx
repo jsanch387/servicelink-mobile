@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { AnimatedCheckmark, AppText, Button, EchoBarsLoader } from '../../../components/ui';
@@ -51,6 +52,7 @@ export function TapToPaySheet({
   prewarmConnectParams = null,
   onSuccess,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [visible, setVisible] = useState(true);
   const [retryWait, setRetryWait] = useState(0);
@@ -139,7 +141,14 @@ export function TapToPaySheet({
 
   const errorTitle = copy.statusLine || copy.title;
   const errorHint = copy.hint && !sameLine(copy.hint, errorTitle) ? copy.hint : null;
-  const retryTitle = retryWait > 0 ? `Try again in ${retryWait}` : 'Try again';
+  const openingLabel = t('tapToPay.preparingWarm');
+  const retryTitle =
+    retryWait > 0
+      ? t('tapToPay.tryAgainIn', {
+          seconds: retryWait,
+          defaultValue: 'Try again in {{seconds}}',
+        })
+      : t('common.tryAgain');
 
   const styles = useMemo(
     () =>
@@ -227,7 +236,7 @@ export function TapToPaySheet({
           {flow.phase === 'success' ? (
             <View style={styles.errorBlock}>
               <AnimatedCheckmark
-                accessibilityLabel="Payment received"
+                accessibilityLabel={t('tapToPay.paymentReceived')}
                 replayKey="payment-received"
                 size={72}
               />
@@ -250,17 +259,22 @@ export function TapToPaySheet({
                   variant="primary"
                   onPress={handleRetry}
                 />
-                <Button fullWidth title="Back" variant="secondary" onPress={handleDismiss} />
+                <Button
+                  fullWidth
+                  title={t('common.back')}
+                  variant="secondary"
+                  onPress={handleDismiss}
+                />
               </View>
             </View>
           ) : (
             <View style={styles.loadingBlock}>
               <EchoBarsLoader
-                accessibilityLabel={copy.statusLine || 'Opening Tap to Pay'}
+                accessibilityLabel={copy.statusLine || openingLabel}
                 color={colors.text}
                 size="large"
               />
-              <AppText style={styles.status}>{copy.statusLine || 'Opening Tap to Pay'}</AppText>
+              <AppText style={styles.status}>{copy.statusLine || openingLabel}</AppText>
             </View>
           )}
         </ScrollView>

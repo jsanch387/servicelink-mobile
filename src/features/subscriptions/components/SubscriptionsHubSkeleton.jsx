@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBox, SurfaceCard } from '../../../components/ui';
 
@@ -44,9 +45,12 @@ function MemberCardSkeleton() {
  * Hub loading placeholder — tabs + plan/member cards.
  */
 export function SubscriptionsHubSkeleton() {
+  const { t } = useTranslation();
   return (
     <View
-      accessibilityLabel="Loading subscriptions"
+      accessibilityLabel={t('subscriptions.loadingSubscriptions', {
+        defaultValue: 'Loading subscriptions',
+      })}
       accessibilityRole="progressbar"
       accessible
       style={styles.wrap}

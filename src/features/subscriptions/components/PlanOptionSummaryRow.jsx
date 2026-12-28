@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -12,10 +13,12 @@ import { formatVisitLengthLabel, optionPriceSummary } from '../utils/planFormDra
  * @param {() => void} props.onPress
  */
 export function PlanOptionSummaryRow({ option, onPress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const summary = optionPriceSummary(option?.prices);
   const duration = formatVisitLengthLabel(option?.durationHHmm);
-  const name = String(option?.name ?? '').trim() || 'Option';
+  const addPrice = t('subscriptions.addAPrice', { defaultValue: 'Add a price' });
+  const name = String(option?.name ?? '').trim() || t('subscriptions.option');
 
   const styles = useMemo(
     () =>
@@ -87,7 +90,7 @@ export function PlanOptionSummaryRow({ option, onPress }) {
   return (
     <SurfaceCard outlined padding="none">
       <Pressable
-        accessibilityLabel={`${name}, ${duration}, ${summary?.prefix ? `${summary.prefix} ` : ''}${summary?.amount ?? 'Add a price'}`}
+        accessibilityLabel={`${name}, ${duration}, ${summary?.prefix ? `${summary.prefix} ` : ''}${summary?.amount ?? addPrice}`}
         accessibilityRole="button"
         onPress={onPress}
       >
@@ -110,7 +113,7 @@ export function PlanOptionSummaryRow({ option, onPress }) {
                 ) : null}
                 <View>
                   <AppText numberOfLines={1} style={styles.amount}>
-                    {summary?.amount ?? 'Add a price'}
+                    {summary?.amount ?? addPrice}
                   </AppText>
                 </View>
               </View>

@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 export const EXPENSE_CATEGORY = {
   SUPPLIES: 'supplies',
   FUEL: 'fuel',
@@ -6,18 +8,22 @@ export const EXPENSE_CATEGORY = {
   OTHER: 'other',
 };
 
-export const EXPENSE_CATEGORY_OPTIONS = [
-  { key: EXPENSE_CATEGORY.SUPPLIES, label: 'Supplies' },
-  { key: EXPENSE_CATEGORY.FUEL, label: 'Fuel' },
-  { key: EXPENSE_CATEGORY.INSURANCE, label: 'Insurance' },
-  { key: EXPENSE_CATEGORY.EQUIPMENT, label: 'Equipment' },
-  { key: EXPENSE_CATEGORY.OTHER, label: 'Other' },
-];
+export function getExpenseCategoryOptions() {
+  return [
+    { key: EXPENSE_CATEGORY.SUPPLIES, label: i18n.t('expenses.supplies') },
+    { key: EXPENSE_CATEGORY.FUEL, label: i18n.t('expenses.fuel') },
+    { key: EXPENSE_CATEGORY.INSURANCE, label: i18n.t('expenses.insurance') },
+    { key: EXPENSE_CATEGORY.EQUIPMENT, label: i18n.t('expenses.equipment') },
+    { key: EXPENSE_CATEGORY.OTHER, label: i18n.t('expenses.other') },
+  ];
+}
+
+export const EXPENSE_CATEGORY_OPTIONS = getExpenseCategoryOptions();
 
 export const EXPENSE_CATEGORY_DEFAULT = EXPENSE_CATEGORY.OTHER;
 
 export function expenseCategoryLabel(key) {
-  return EXPENSE_CATEGORY_OPTIONS.find((option) => option.key === key)?.label ?? 'Other';
+  return getExpenseCategoryOptions().find((option) => option.key === key)?.label ?? i18n.t('expenses.other');
 }
 
 export function normalizeExpenseCategory(key) {

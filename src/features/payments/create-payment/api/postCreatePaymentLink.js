@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../../lib/stripeMobileCheckoutOrigin';
 import {
@@ -40,19 +41,19 @@ export function mapCreatePaymentLinkHttpError(httpStatus, serverMessage) {
   const fallback = serverMessage.trim();
   switch (httpStatus) {
     case 400:
-      return fallback || 'Enter an amount greater than $0.';
+      return fallback || i18n.t('payments.enterAmountGreaterThanZero');
     case 401:
-      return fallback || 'Sign in again to create a payment link.';
+      return fallback || i18n.t('payments.signInAgainPaymentLink');
     case 404:
-      return fallback || 'Business profile not found.';
+      return fallback || i18n.t('payments.businessProfileNotFound');
     case 422:
-      return fallback || 'Set up Stripe payments to create a payment link.';
+      return fallback || i18n.t('payments.setUpStripeForLink');
     case 429:
-      return fallback || 'Too many payment links. Please wait a moment and try again.';
+      return fallback || i18n.t('payments.tooManyPaymentLinks');
     case 0:
-      return fallback || 'Network error. Check your connection and try again.';
+      return fallback || i18n.t('payments.networkErrorTryAgain');
     default:
-      return fallback || 'Couldn’t create a payment link. Try again.';
+      return fallback || i18n.t('payments.couldntCreatePaymentLink');
   }
 }
 
@@ -93,12 +94,12 @@ export async function postCreatePaymentLink(accessToken, options) {
     amountCents < CREATE_PAYMENT_MIN_AMOUNT_CENTS ||
     amountCents > CREATE_PAYMENT_MAX_AMOUNT_CENTS
   ) {
-    return { ok: false, error: new Error('Enter an amount.'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('payments.enterAnAmount')), httpStatus: 0 };
   }
 
   const note = sanitizeCreatePaymentNote(options?.note);
   if (!note) {
-    return { ok: false, error: new Error('Add what it’s for.'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('payments.addWhatItsFor')), httpStatus: 0 };
   }
 
   const requestId = createRequestId();

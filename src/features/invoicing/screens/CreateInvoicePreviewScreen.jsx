@@ -70,11 +70,13 @@ export function CreateInvoicePreviewScreen() {
     /** @type {'review' | 'pending' | 'success' | 'error'} */ ('review'),
   );
   const [sendError, setSendError] = useState(null);
-  const [confirmationBody, setConfirmationBody] = useState("We've sent the invoice.");
+  const [confirmationBody, setConfirmationBody] = useState('');
   const busy = saving || phase === 'pending' || deletePhase === 'pending';
   const hideNavigationHeader =
     phase === 'pending' || phase === 'success' || phase === 'error' || deletePhase !== 'idle';
-  const businessName = business?.business_name?.trim() || 'Your business';
+  const businessName =
+    business?.business_name?.trim() ||
+    t('invoices.yourBusiness', { defaultValue: 'Your business' });
   const subtotalCents = useMemo(
     () => (draft ? Math.round(invoiceDraftTotal(draft) * 100) : 0),
     [draft],
@@ -138,17 +140,27 @@ export function CreateInvoicePreviewScreen() {
       const [result] = await Promise.all([deleteInvoice(token, invoiceId), pendingMin]);
       if (!result.ok) {
         setDeleteError(
-          safeUserFacingMessage(result.error, { fallback: 'Could not delete this invoice.' }),
+          safeUserFacingMessage(result.error, {
+            fallback: t('invoices.couldNotDelete', {
+              defaultValue: 'Could not delete this invoice.',
+            }),
+          }),
         );
         setDeletePhase('error');
         return;
       }
       returnToInvoiceList();
     } catch (error) {
-      setDeleteError(safeUserFacingMessage(error, { fallback: 'Could not delete this invoice.' }));
+      setDeleteError(
+        safeUserFacingMessage(error, {
+          fallback: t('invoices.couldNotDelete', {
+            defaultValue: 'Could not delete this invoice.',
+          }),
+        }),
+      );
       setDeletePhase('error');
     }
-  }, [accessToken, deletePhase, invoiceId, returnToInvoiceList]);
+  }, [accessToken, deletePhase, invoiceId, returnToInvoiceList, t]);
 
   const saveDraft = useCallback(async () => {
     if (!draft || busy) return;
@@ -160,16 +172,24 @@ export function CreateInvoicePreviewScreen() {
         ? await patchInvoiceDraft(token, invoiceId, body)
         : await postInvoiceDraft(token, body);
       if (!result.ok) {
-        showUserFacingErrorAlert('Could not save draft', result.error);
+        showUserFacingErrorAlert(
+          t('invoices.couldNotSaveDraft', { defaultValue: 'Could not save draft' }),
+          result.error,
+        );
         return;
       }
       setInvoiceId(result.invoiceId);
       void queryClient.invalidateQueries({ queryKey: INVOICES_QUERY_ROOT });
-      Alert.alert('Draft saved', 'This invoice is saved. It has not been sent.');
+      Alert.alert(
+        t('invoices.draftSaved'),
+        t('invoices.draftSavedBody', {
+          defaultValue: 'This invoice is saved. It has not been sent.',
+        }),
+      );
     } finally {
       setSaving(false);
     }
-  }, [accessToken, busy, draft, invoiceId, queryClient]);
+  }, [accessToken, busy, draft, invoiceId, queryClient, t]);
 
   const sendInvoice = useCallback(async () => {
     if (!draft || saving || phase !== 'review') return;
@@ -187,7 +207,11 @@ export function CreateInvoicePreviewScreen() {
       if (!result.ok) {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
         setSendError(
-          safeUserFacingMessage(result.error, { fallback: 'Could not send this invoice.' }),
+          safeUserFacingMessage(result.error, {
+            fallback: t('invoices.couldNotSend', {
+              defaultValue: 'Could not send this invoice.',
+            }),
+          }),
         );
         setPhase('error');
         return;
@@ -207,10 +231,16 @@ export function CreateInvoicePreviewScreen() {
       setPhase('success');
     } catch (error) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-      setSendError(safeUserFacingMessage(error, { fallback: 'Could not send this invoice.' }));
+      setSendError(
+        safeUserFacingMessage(error, {
+          fallback: t('invoices.couldNotSend', {
+            defaultValue: 'Could not send this invoice.',
+          }),
+        }),
+      );
       setPhase('error');
     }
-  }, [accessToken, draft, invoiceId, phase, queryClient, saving]);
+  }, [accessToken, draft, invoiceId, phase, queryClient, saving, t]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -321,10 +351,14 @@ export function CreateInvoicePreviewScreen() {
     return (
       <SafeAreaView edges={['top', 'bottom', 'left', 'right']} style={styles.root}>
         <InvoiceHoldStage
-          errorAccessibilityLabel="Invoice could not be deleted"
+          errorAccessibilityLabel={t('invoices.couldNotDeleteA11y', {
+            defaultValue: 'Invoice could not be deleted',
+          })}
           errorMessage={deletePhase === 'error' ? deleteError : ''}
-          errorTitle="Couldn't delete invoice"
-          pendingLabel="Deleting invoice"
+          errorTitle={t('invoices.couldntDeleteInvoice', {
+            defaultValue: "Couldn't delete invoice",
+          })}
+          pendingLabel={t('invoices.deletingInvoice')}
           onBack={() => {
             setDeleteError('');
             setDeletePhase('idle');
@@ -363,25 +397,30 @@ export function CreateInvoicePreviewScreen() {
             <InvoiceDocument businessName={businessName} invoice={invoice} />
             <View style={styles.draftAction}>
               <Button
-                accessibilityLabel="Save as draft"
+                accessibilityLabel={t('invoices.saveAsDraft')}
                 disabled={busy}
                 fullWidth
                 loading={saving}
-                title="Save as draft"
+                title={t('invoices.saveAsDraft')}
                 variant="secondary"
                 onPress={() => void saveDraft()}
               />
             </View>
           </>
         ) : (
-          <AppText style={styles.missing}>This invoice is not available.</AppText>
+          <AppText style={styles.missing}>{t('invoices.notAvailable')}</AppText>
         )}
       </ScrollView>
       {phase === 'success' ? (
         <View
           style={[styles.footerStack, styles.footerDone, { paddingBottom: 12 + insets.bottom }]}
         >
-          <Button fullWidth title="Done" variant="primary" onPress={returnToInvoiceList} />
+          <Button
+            fullWidth
+            title={t('common.done')}
+            variant="primary"
+            onPress={returnToInvoiceList}
+          />
         </View>
       ) : invoice ? (
         <View style={[styles.footerStack, { paddingBottom: 12 + insets.bottom }]}>
@@ -390,7 +429,7 @@ export function CreateInvoicePreviewScreen() {
               <Button
                 disabled={busy}
                 fullWidth
-                title="Edit"
+                title={t('common.edit')}
                 variant="secondary"
                 onPress={editInvoice}
               />
@@ -400,7 +439,7 @@ export function CreateInvoicePreviewScreen() {
                 disabled={busy}
                 fullWidth
                 iconName="paper-plane-outline"
-                title="Send invoice"
+                title={t('invoices.sendInvoice')}
                 variant="primary"
                 onPress={() => void sendInvoice()}
               />

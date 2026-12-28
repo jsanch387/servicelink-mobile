@@ -1,10 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { CompleteVisitReceiptEmailNotice } from '../components/CompleteVisitReceiptEmailNotice';
-import {
-  COMPLETE_VISIT_RECEIPT_CONTACT_ADD_LINK,
-  COMPLETE_VISIT_RECEIPT_CONTACT_CTA_DETAIL,
-  COMPLETE_VISIT_RECEIPT_CONTACT_NEEDED,
-} from '../constants/completeVisitReceiptEmailCopy';
+import { getCompleteVisitReceiptContactCopy } from '../constants/completeVisitReceiptEmailCopy';
 
 jest.mock('../../../../theme', () => ({
   useTheme: () => ({
@@ -22,18 +18,20 @@ jest.mock('../../../../theme', () => ({
 
 describe('CompleteVisitReceiptEmailNotice', () => {
   it('renders notice copy and add contact button', () => {
+    const copy = getCompleteVisitReceiptContactCopy();
     render(<CompleteVisitReceiptEmailNotice onPressAddContact={jest.fn()} />);
 
-    expect(screen.getByText(COMPLETE_VISIT_RECEIPT_CONTACT_NEEDED)).toBeTruthy();
-    expect(screen.getByText(COMPLETE_VISIT_RECEIPT_CONTACT_CTA_DETAIL)).toBeTruthy();
-    expect(screen.getByText(COMPLETE_VISIT_RECEIPT_CONTACT_ADD_LINK)).toBeTruthy();
+    expect(screen.getByText(copy.needed)).toBeTruthy();
+    expect(screen.getByText(copy.ctaDetail)).toBeTruthy();
+    expect(screen.getByText(copy.addLink)).toBeTruthy();
   });
 
   it('calls onPressAddContact when button is pressed', () => {
+    const copy = getCompleteVisitReceiptContactCopy();
     const onPressAddContact = jest.fn();
     render(<CompleteVisitReceiptEmailNotice onPressAddContact={onPressAddContact} />);
 
-    fireEvent.press(screen.getByText(COMPLETE_VISIT_RECEIPT_CONTACT_ADD_LINK));
+    fireEvent.press(screen.getByText(copy.addLink));
     expect(onPressAddContact).toHaveBeenCalledTimes(1);
   });
 });

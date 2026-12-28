@@ -3,6 +3,7 @@ import { useNavigation } from '@react-navigation/native';
 import * as Haptics from 'expo-haptics';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText, Button, FilterPills, InlineCardError, SurfaceCard } from '../../../components/ui';
@@ -34,12 +35,12 @@ import { SubscriptionsHubTabs } from '../components/SubscriptionsHubTabs';
 import { SubscriptionsNonProGate } from '../components/SubscriptionsNonProGate';
 import {
   SUBSCRIPTIONS_HUB_PLANS,
-  SUBSCRIPTIONS_LIST_EMPTY,
-  SUBSCRIPTIONS_PLANS_EMPTY,
   SUBSCRIPTIONS_TAB_ACTIVE,
   SUBSCRIPTIONS_TAB_CANCELED,
+  getSubscriptionsListEmpty,
+  getSubscriptionsPlansEmpty,
 } from '../constants';
-import { SUBSCRIPTIONS_MEMBERS_EMPTY_AFTER_SETUP } from '../constants/setupCopy';
+import { getSubscriptionsMembersEmptyAfterSetup } from '../constants/setupCopy';
 import { filterSubscribersByListTab, useMembershipCatalog } from '../hooks/useMembershipCatalog';
 import { useSubscriptionsAccess } from '../hooks/useSubscriptionsAccess';
 import { mapSubscriptionListCard } from '../utils/subscriptionPresentation';
@@ -47,6 +48,7 @@ import { mapSubscriptionListCard } from '../utils/subscriptionPresentation';
 const HOME_FAB_BOTTOM = 30;
 
 export function SubscriptionsScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
@@ -81,7 +83,12 @@ export function SubscriptionsScreen() {
   const onStripeConnectPress = useCallback(async () => {
     const token = session?.access_token ?? null;
     if (!token) {
-      Alert.alert('Sign in required', 'Please sign in again to continue.');
+      Alert.alert(
+        t('subscriptions.signInRequired', { defaultValue: 'Sign in required' }),
+        t('subscriptions.pleaseSignInAgain', {
+          defaultValue: 'Please sign in again to continue.',
+        }),
+      );
       return;
     }
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -90,8 +97,8 @@ export function SubscriptionsScreen() {
       const created = await postStripeConnectOnboard(token);
       if ('error' in created) {
         Alert.alert(
-          'Could not open Stripe',
-          safeUserFacingMessage(created.error, { fallback: 'Something went wrong. Try again.' }),
+          t('subscriptions.couldNotOpenStripe', { defaultValue: 'Could not open Stripe' }),
+          safeUserFacingMessage(created.error, { fallback: t('common.somethingWentWrong') }),
         );
         return;
       }
@@ -107,20 +114,22 @@ export function SubscriptionsScreen() {
     } catch (e) {
       Alert.alert(
         'Stripe',
-        safeUserFacingMessage(e, { fallback: 'Something went wrong. Try again.' }),
+        safeUserFacingMessage(e, { fallback: t('common.somethingWentWrong') }),
       );
     } finally {
       setConnectSubmitting(false);
     }
-  }, [payment, refetchSubscription, session?.access_token]);
+  }, [payment, refetchSubscription, session?.access_token, t]);
 
   const onServicelinkEnablePress = useCallback(async () => {
     const bid = payment.business?.id ?? null;
     const paymentAccountId = payment.paymentAccount?.id ?? null;
     if (!bid || !paymentAccountId) {
       Alert.alert(
-        'Turn on payments',
-        'Your business or Stripe account is not ready yet. Try again in a moment.',
+        t('subscriptions.turnOnPayments'),
+        t('subscriptions.paymentsNotReady', {
+          defaultValue: 'Your business or Stripe account is not ready yet. Try again in a moment.',
+        }),
       );
       return;
     }
@@ -132,9 +141,11 @@ export function SubscriptionsScreen() {
       });
       if ('error' in out) {
         Alert.alert(
-          'Turn on payments',
+          t('subscriptions.turnOnPayments'),
           safeUserFacingMessage(out.error, {
-            fallback: 'Could not turn on payments. Try again.',
+            fallback: t('subscriptions.couldNotTurnOnPayments', {
+              defaultValue: 'Could not turn on payments. Try again.',
+            }),
           }),
         );
         return;
@@ -144,13 +155,13 @@ export function SubscriptionsScreen() {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch (e) {
       Alert.alert(
-        'Turn on payments',
-        safeUserFacingMessage(e, { fallback: 'Something went wrong. Try again.' }),
+        t('subscriptions.turnOnPayments'),
+        safeUserFacingMessage(e, { fallback: t('common.somethingWentWrong') }),
       );
     } finally {
       setEnablePaymentsLoading(false);
     }
-  }, [payment, refetchSubscription]);
+  }, [payment, refetchSubscription, t]);
 
   const styles = useMemo(
     () =>
@@ -268,12 +279,20 @@ export function SubscriptionsScreen() {
     const activeCount = catalog.subscribers.filter((row) => row.isActiveList).length;
     const canceledCount = catalog.subscribers.filter((row) => row.isCanceledList).length;
     return [
-      { key: SUBSCRIPTIONS_TAB_ACTIVE, label: `Active (${activeCount})` },
-      { key: SUBSCRIPTIONS_TAB_CANCELED, label: `Canceled (${canceledCount})` },
+      {
+        key: SUBSCRIPTIONS_TAB_ACTIVE,
+        label: `${t('subscriptions.tabActive')} (${activeCount})`,
+      },
+      {
+        key: SUBSCRIPTIONS_TAB_CANCELED,
+        label: `${t('subscriptions.tabCanceled')} (${canceledCount})`,
+      },
     ];
-  }, [catalog.subscribers]);
+  }, [catalog.subscribers, t]);
 
-  const membersEmpty = SUBSCRIPTIONS_LIST_EMPTY[listTab] ?? SUBSCRIPTIONS_MEMBERS_EMPTY_AFTER_SETUP;
+  const plansEmpty = getSubscriptionsPlansEmpty();
+  const membersEmpty =
+    getSubscriptionsListEmpty()[listTab] ?? getSubscriptionsMembersEmptyAfterSetup();
 
   const handleRetry = useCallback(() => {
     void refetchSubscription();
@@ -304,7 +323,12 @@ export function SubscriptionsScreen() {
             <SurfaceCard padding="md">
               <InlineCardError message={loadError} />
               <View style={styles.retryWrap}>
-                <Button fullWidth title="Try again" variant="secondary" onPress={handleRetry} />
+                <Button
+                  fullWidth
+                  title={t('common.tryAgain')}
+                  variant="secondary"
+                  onPress={handleRetry}
+                />
               </View>
             </SurfaceCard>
           ) : null}
@@ -353,13 +377,15 @@ export function SubscriptionsScreen() {
               {hubTab === SUBSCRIPTIONS_HUB_PLANS ? (
                 <>
                   <View style={styles.plansHeader}>
-                    <AppText style={styles.plansHeaderTitle}>Your subscriptions</AppText>
+                    <AppText style={styles.plansHeaderTitle}>
+                      {t('subscriptions.yourSubscriptions')}
+                    </AppText>
                   </View>
 
                   {plans.length === 0 ? (
                     <View style={styles.emptyWrap}>
-                      <AppText style={styles.emptyTitle}>{SUBSCRIPTIONS_PLANS_EMPTY.title}</AppText>
-                      <AppText style={styles.emptyBody}>{SUBSCRIPTIONS_PLANS_EMPTY.body}</AppText>
+                      <AppText style={styles.emptyTitle}>{plansEmpty.title}</AppText>
+                      <AppText style={styles.emptyBody}>{plansEmpty.body}</AppText>
                     </View>
                   ) : (
                     <View style={styles.list}>

@@ -1,8 +1,9 @@
+import { i18n } from '../../../../i18n';
 import { COMPLETE_VISIT_SHOW_CUSTOMER_NOTIFICATION_COPY } from './markCompleteFeatureFlags';
 
-export const BOOKING_MARK_COMPLETE_CANCEL_LABEL = 'Cancel';
+export const BOOKING_MARK_COMPLETE_CANCEL_LABEL = i18n.t('common.cancel');
 
-export const BOOKING_MARK_COMPLETE_CONFIRM_LABEL = 'Complete visit';
+export const BOOKING_MARK_COMPLETE_CONFIRM_LABEL = i18n.t('bookings.complete.completeVisit');
 
 /** @typedef {'review_sms' | 'review_email' | 'no_review' | 'sms_opt_out' | null} BookingMarkCompleteHighlightVariant */
 
@@ -27,12 +28,14 @@ export const BOOKING_MARK_COMPLETE_CONFIRM_LABEL = 'Complete visit';
  * @returns {BookingMarkCompleteSheetCopy}
  */
 export function getBookingMarkCompleteSheetCopy(modalCopy) {
+  const confirmLabel = i18n.t('bookings.complete.completeVisit');
+
   if (!COMPLETE_VISIT_SHOW_CUSTOMER_NOTIFICATION_COPY) {
     return {
-      title: 'Complete this visit?',
+      title: i18n.t('bookings.complete.completeThisVisit'),
       highlightVariant: null,
-      body: 'This will mark the appointment as completed on your calendar.',
-      confirmLabel: BOOKING_MARK_COMPLETE_CONFIRM_LABEL,
+      body: i18n.t('bookings.complete.calendarSimple'),
+      confirmLabel,
     };
   }
 
@@ -40,57 +43,56 @@ export function getBookingMarkCompleteSheetCopy(modalCopy) {
 
   if (modalCopy?.showReviewSmsMessage) {
     return {
-      title: 'Complete this visit?',
+      title: i18n.t('bookings.complete.completeThisVisit'),
       highlightVariant: 'review_sms',
-      highlightTitle: "We'll text your customer",
+      highlightTitle: i18n.t('bookings.complete.wellTextCustomer'),
       highlightBody: includesReviewLink
-        ? 'They’ll get a text with their receipt and a link to leave a review.'
-        : 'They’ll get a text with their receipt.',
-      body: 'This visit will be marked complete on your calendar.',
-      confirmLabel: BOOKING_MARK_COMPLETE_CONFIRM_LABEL,
+        ? i18n.t('bookings.complete.theyGetTextReceiptReview')
+        : i18n.t('bookings.complete.theyGetTextReceipt'),
+      body: i18n.t('bookings.complete.calendarBody'),
+      confirmLabel,
     };
   }
 
   if (modalCopy?.showReviewInviteMessage) {
     return {
-      title: 'Complete this visit?',
+      title: i18n.t('bookings.complete.completeThisVisit'),
       highlightVariant: 'review_email',
-      highlightTitle: "We'll email your customer",
+      highlightTitle: i18n.t('bookings.complete.wellEmailCustomer'),
       highlightBody: includesReviewLink
-        ? 'They’ll get an email with their receipt and a link to leave a review.'
-        : 'They’ll get an email with their receipt.',
-      body: 'This visit will be marked complete on your calendar.',
-      confirmLabel: BOOKING_MARK_COMPLETE_CONFIRM_LABEL,
+        ? i18n.t('bookings.complete.theyGetEmailReceiptReview')
+        : i18n.t('bookings.complete.theyGetEmailReceipt'),
+      body: i18n.t('bookings.complete.calendarBody'),
+      confirmLabel,
     };
   }
 
   if (modalCopy?.showSmsOptOutMessage) {
     return {
-      title: 'Complete this visit?',
+      title: i18n.t('bookings.complete.completeThisVisit'),
       highlightVariant: 'sms_opt_out',
-      highlightTitle: 'They opted out of texts',
-      highlightBody:
-        'We won’t send a receipt or review text. This visit will still be marked complete.',
-      body: 'This visit will be marked complete on your calendar.',
-      confirmLabel: BOOKING_MARK_COMPLETE_CONFIRM_LABEL,
+      highlightTitle: i18n.t('bookings.complete.optedOutTexts'),
+      highlightBody: i18n.t('bookings.complete.optedOutBody'),
+      body: i18n.t('bookings.complete.calendarBody'),
+      confirmLabel,
     };
   }
 
   if (modalCopy?.showNoReviewInviteMessage) {
     return {
-      title: 'Complete this visit?',
+      title: i18n.t('bookings.complete.completeThisVisit'),
       highlightVariant: 'no_review',
-      highlightTitle: 'No review request',
-      highlightBody: 'There’s no phone or email on this booking, so we can’t send a review link.',
-      body: 'This visit will be marked complete on your calendar.',
-      confirmLabel: BOOKING_MARK_COMPLETE_CONFIRM_LABEL,
+      highlightTitle: i18n.t('bookings.complete.noReviewRequest'),
+      highlightBody: i18n.t('bookings.complete.noReviewRequestBody'),
+      body: i18n.t('bookings.complete.calendarBody'),
+      confirmLabel,
     };
   }
 
   return {
-    title: 'Complete this visit?',
+    title: i18n.t('bookings.complete.completeThisVisit'),
     highlightVariant: null,
-    body: 'This will mark the appointment as completed on your calendar.',
-    confirmLabel: BOOKING_MARK_COMPLETE_CONFIRM_LABEL,
+    body: i18n.t('bookings.complete.calendarSimple'),
+    confirmLabel,
   };
 }

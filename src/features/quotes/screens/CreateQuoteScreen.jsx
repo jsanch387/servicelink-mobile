@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -28,13 +29,13 @@ import { CreateQuoteStepContent } from '../components/create-quote/CreateQuoteSt
 import { CreateQuoteSubmittingState } from '../components/create-quote/CreateQuoteSubmittingState';
 import { CreateQuoteWizardFooter } from '../components/create-quote/CreateQuoteWizardFooter';
 import {
-  CREATE_QUOTE_CATALOG_PICK_COPY,
-  CREATE_QUOTE_CUSTOM_DETAILS_COPY,
   CREATE_QUOTE_CUSTOM_JOB_ID,
-  CREATE_QUOTE_PRICING_DETAILS_COPY,
   CREATE_QUOTE_SECOND_VEHICLE_ENABLED,
   CREATE_QUOTE_STEP,
-  CREATE_QUOTE_WIZARD_STEPS,
+  getCreateQuoteCatalogPickCopy,
+  getCreateQuoteCustomDetailsCopy,
+  getCreateQuotePricingDetailsCopy,
+  getCreateQuoteWizardSteps,
 } from '../constants/createQuoteWizard';
 import { postSendExistingQuote, postSendNewQuote } from '../api/sendQuote';
 import { useCreateQuoteServiceCatalog } from '../hooks/useCreateQuoteServiceCatalog';
@@ -72,6 +73,7 @@ import {
  * Cold start from Home omits params.
  */
 export function CreateQuoteScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
@@ -185,7 +187,9 @@ export function CreateQuoteScreen() {
   const [sendError, setSendError] = useState(/** @type {string | null} */ (null));
   const [sending, setSending] = useState(false);
   const [sendSucceeded, setSendSucceeded] = useState(false);
-  const [sendConfirmationBody, setSendConfirmationBody] = useState("We've sent the quote.");
+  const [sendConfirmationBody, setSendConfirmationBody] = useState(() =>
+    quoteSendConfirmationBody(),
+  );
 
   const isCustomJob = isCreateQuoteCustomJobSelection(selectedServiceId);
 
@@ -318,7 +322,7 @@ export function CreateQuoteScreen() {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(error.message ?? t('quotes.couldNotLoadBusiness'));
       }
       return data;
     },
@@ -345,16 +349,17 @@ export function CreateQuoteScreen() {
   const visibleStepIndex = getCreateQuoteWizardStepIndex(stepIndex, skipArgs);
 
   const stepDef = useMemo(() => {
-    const base = CREATE_QUOTE_WIZARD_STEPS[stepIndex] ?? CREATE_QUOTE_WIZARD_STEPS[0];
+    const steps = getCreateQuoteWizardSteps();
+    const base = steps[stepIndex] ?? steps[0];
     if (stepIndex === CREATE_QUOTE_STEP.SERVICE && servicePickPhase === 'catalog') {
-      return { ...base, ...CREATE_QUOTE_CATALOG_PICK_COPY };
+      return { ...base, ...getCreateQuoteCatalogPickCopy() };
     }
     if (stepIndex !== CREATE_QUOTE_STEP.DETAILS) return base;
     if (isCustomJob) {
-      return { ...base, ...CREATE_QUOTE_CUSTOM_DETAILS_COPY };
+      return { ...base, ...getCreateQuoteCustomDetailsCopy() };
     }
-    return { ...base, ...CREATE_QUOTE_PRICING_DETAILS_COPY };
-  }, [isCustomJob, servicePickPhase, stepIndex]);
+    return { ...base, ...getCreateQuotePricingDetailsCopy() };
+  }, [isCustomJob, servicePickPhase, stepIndex, t]);
 
   const formSnapshot = useMemo(
     () => ({
@@ -572,9 +577,9 @@ export function CreateQuoteScreen() {
     navigation.setOptions({
       gestureEnabled: !hideNavigationHeader,
       headerShown: !hideNavigationHeader,
-      title: quoteRequestId ? 'Send quote' : 'New quote',
+      title: quoteRequestId ? t('quotes.sendQuote') : t('quotes.newQuote'),
     });
-  }, [hideNavigationHeader, navigation, quoteRequestId]);
+  }, [hideNavigationHeader, navigation, quoteRequestId, t]);
 
   useLayoutEffect(
     () => () => {
@@ -595,11 +600,11 @@ export function CreateQuoteScreen() {
     setSendError(null);
     setSendSucceeded(false);
     if (!accessToken) {
-      setSendError('Sign in to send quotes.');
+      setSendError(t('quotes.signInToSendQuotes'));
       return;
     }
     if (!businessSlug) {
-      setSendError('Your public business slug is missing. Add it on the web app, then try again.');
+      setSendError(t('quotes.publicSlugMissing'));
       return;
     }
 
@@ -652,7 +657,7 @@ export function CreateQuoteScreen() {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
         setSendError(
           safeUserFacingMessage(result.error, {
-            fallback: 'Could not send quote. Please try again.',
+            fallback: t('quotes.couldNotSendQuoteTryAgain'),
           }),
         );
         return;
@@ -704,6 +709,7 @@ export function CreateQuoteScreen() {
     vehicleMake,
     vehicleModel,
     vehicleYear,
+    t,
   ]);
 
   const handleFooterBack = useCallback(() => {
@@ -809,7 +815,7 @@ export function CreateQuoteScreen() {
     );
   }, [addonsSkipped, detailsSkipped, handleSend, lastStepIndex, schedulePickIncluded, stepIndex]);
 
-  const sendButtonTitle = 'Send quote';
+  const sendButtonTitle = t('quotes.sendQuote');
 
   const businessLoadRefreshControl = useMemo(
     () => (
@@ -899,14 +905,16 @@ export function CreateQuoteScreen() {
           refreshControl={businessLoadRefreshControl}
           style={styles.scroll}
         >
-          <InlineCardError message={businessQ.error?.message ?? 'Could not load your business.'} />
+          <InlineCardError
+            message={businessQ.error?.message ?? t('quotes.couldNotLoadYourBusiness')}
+          />
           <Button
-            accessibilityHint="Attempts to load your business again"
-            accessibilityLabel="Try again"
+            accessibilityHint={t('quotes.tryLoadBusinessAgainHint')}
+            accessibilityLabel={t('common.tryAgain')}
             fullWidth
             loading={Boolean(businessQ.isFetching && !businessQ.isLoading)}
             style={styles.businessErrorRetry}
-            title="Try again"
+            title={t('common.tryAgain')}
             variant="secondary"
             onPress={() => void businessQ.refetch()}
           />
@@ -945,7 +953,7 @@ export function CreateQuoteScreen() {
                   />
                 ) : null}
                 {!businessSlug ? (
-                  <InlineCardError message="Your business slug is not set. Finish your booking profile on the web app, then return here." />
+                  <InlineCardError message={t('quotes.businessSlugNotSet')} />
                 ) : null}
 
                 {sendSucceeded ? (

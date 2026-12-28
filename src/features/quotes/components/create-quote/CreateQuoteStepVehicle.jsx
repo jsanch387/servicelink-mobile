@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceTextField } from '../../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
@@ -20,6 +21,7 @@ const FIELD_SHELL = { marginBottom: 0 };
  * don’t flash before the parent re-renders.
  */
 function VehicleYearField({ value, onValueChange }) {
+  const { t } = useTranslation();
   const [localYear, setLocalYear] = useState(() =>
     String(value ?? '')
       .replace(/\D/g, '')
@@ -50,7 +52,7 @@ function VehicleYearField({ value, onValueChange }) {
       autoCorrect={false}
       containerStyle={FIELD_SHELL}
       keyboardType="number-pad"
-      label="Year"
+      label={t('quotes.year')}
       maxLength={QUOTE_VEHICLE_YEAR_MAX}
       onChangeText={onChangeText}
       placeholder="2020"
@@ -60,6 +62,7 @@ function VehicleYearField({ value, onValueChange }) {
 }
 
 function VehicleFields({ year, make, model, onYearChange, onMakeChange, onModelChange, error }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   return (
@@ -67,18 +70,18 @@ function VehicleFields({ year, make, model, onYearChange, onMakeChange, onModelC
       <VehicleYearField value={year} onValueChange={onYearChange} />
       <SurfaceTextField
         containerStyle={FIELD_SHELL}
-        label="Make"
+        label={t('quotes.make')}
         maxLength={QUOTE_VEHICLE_MAKE_MAX}
         onChangeText={onMakeChange}
-        placeholder="e.g. Toyota, Sea Ray"
+        placeholder={t('quotes.makePlaceholder')}
         value={make}
       />
       <SurfaceTextField
         containerStyle={FIELD_SHELL}
-        label="Model"
+        label={t('quotes.model')}
         maxLength={QUOTE_VEHICLE_MODEL_MAX}
         onChangeText={onModelChange}
-        placeholder="e.g. Camry, 185 Sport"
+        placeholder={t('quotes.modelPlaceholder')}
         value={model}
       />
       {error ? <AppText style={[styles.error, { color: colors.danger }]}>{error}</AppText> : null}
@@ -86,7 +89,7 @@ function VehicleFields({ year, make, model, onYearChange, onMakeChange, onModelC
   );
 }
 
-function vehicleGroupError(year, make, model) {
+function vehicleGroupError(year, make, model, t) {
   const hasAny = [year, make, model].some((value) => Boolean(String(value ?? '').trim()));
   if (
     hasAny &&
@@ -96,14 +99,15 @@ function vehicleGroupError(year, make, model) {
       model,
     })
   ) {
-    return 'Please enter a valid year, make, and model.';
+    return t('quotes.enterValidYearMakeModel');
   }
   return null;
 }
 
 function CommittedVehicleCard({ line, onRemove }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
-  const label = String(line ?? '').trim() || 'Vehicle';
+  const label = String(line ?? '').trim() || t('quotes.vehicle');
 
   const styles = useMemo(
     () =>
@@ -155,7 +159,7 @@ function CommittedVehicleCard({ line, onRemove }) {
       </View>
       {typeof onRemove === 'function' ? (
         <Pressable
-          accessibilityLabel={`Remove ${label}`}
+          accessibilityLabel={t('quotes.removeNamed', { name: label })}
           accessibilityRole="button"
           hitSlop={6}
           onPress={onRemove}
@@ -206,6 +210,7 @@ export function CreateQuoteStepVehicle({
   vehicle2Model = '',
   onVehicle2ModelChange,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const firstComplete = isOptionalVehicleComplete({
     year: vehicleYear,
@@ -269,7 +274,7 @@ export function CreateQuoteStepVehicle({
         <CommittedVehicleCard line={committedLine} onRemove={onRemoveCommittedVehicle} />
       ) : (
         <VehicleFields
-          error={vehicleGroupError(vehicleYear, vehicleMake, vehicleModel)}
+          error={vehicleGroupError(vehicleYear, vehicleMake, vehicleModel, t)}
           make={vehicleMake}
           model={vehicleModel}
           year={vehicleYear}
@@ -282,7 +287,7 @@ export function CreateQuoteStepVehicle({
       {/* Second vehicle — revisit when CREATE_QUOTE_SECOND_VEHICLE_ENABLED is true. */}
       {secondVehicleOpen ? (
         <VehicleFields
-          error={vehicleGroupError(vehicle2Year, vehicle2Make, vehicle2Model)}
+          error={vehicleGroupError(vehicle2Year, vehicle2Make, vehicle2Model, t)}
           make={vehicle2Make}
           model={vehicle2Model}
           year={vehicle2Year}
@@ -294,8 +299,8 @@ export function CreateQuoteStepVehicle({
 
       {canAddSecond ? (
         <Pressable
-          accessibilityHint="Saves this vehicle and adds another year, make, and model"
-          accessibilityLabel="Add another vehicle"
+          accessibilityHint={t('quotes.addAnotherVehicleHint')}
+          accessibilityLabel={t('quotes.addAnotherVehicle')}
           accessibilityRole="button"
           onPress={onAddSecondVehicle}
         >
@@ -305,7 +310,7 @@ export function CreateQuoteStepVehicle({
                 <Ionicons color={colors.accent} name="add" size={20} />
               </View>
               <View style={styles.addLabelCol}>
-                <AppText style={styles.addLabel}>Add another vehicle</AppText>
+                <AppText style={styles.addLabel}>{t('quotes.addAnotherVehicle')}</AppText>
               </View>
             </View>
           )}

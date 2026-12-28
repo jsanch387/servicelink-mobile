@@ -1,25 +1,26 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Button, SuccessMoment } from '../../../../components/ui';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
-import { CREATE_PAYMENT_PAID_SUBTITLE, CREATE_PAYMENT_PAID_TITLE } from '../constants';
 
 export function CreatePaymentPaidStep({ footerPadding, onDone }) {
+  const { t } = useTranslation();
   return (
     <View style={[styles.root, { paddingBottom: footerPadding }]} testID="create-payment-paid">
       <View style={styles.moment}>
         <SuccessMoment
-          body={CREATE_PAYMENT_PAID_SUBTITLE}
+          body={t('payments.paymentWentThrough')}
           centered
-          iconAccessibilityLabel="You’re paid"
-          title={CREATE_PAYMENT_PAID_TITLE}
+          iconAccessibilityLabel={t('payments.yourePaid')}
+          title={t('payments.yourePaid')}
           variant="inline"
         />
       </View>
       <Button
-        accessibilityLabel="Done"
+        accessibilityLabel={t('common.done')}
         fullWidth
         testID="create-payment-paid-done"
-        title="Done"
+        title={t('common.done')}
         variant="primary"
         onPress={onDone}
       />

@@ -1,4 +1,5 @@
 import { parseLocalYyyyMmDd } from '../../../components/ui';
+import { appDateLocale, i18n } from '../../../i18n';
 import { isValidEmailFormat } from '../../../utils/email';
 import { canonicalNanpDigits } from '../../../utils/phone';
 import { CREATE_INVOICE_SOURCE } from '../constants/createInvoiceWizard';
@@ -155,11 +156,19 @@ export function invoiceDraftTotal(draft) {
 function formatLongDate(yyyyMmDd) {
   const date = parseLocalYyyyMmDd(yyyyMmDd);
   if (!date) return '';
-  return date.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  return date.toLocaleDateString(appDateLocale(i18n.language), {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 function formatShortDate(date) {
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  return date.toLocaleDateString(appDateLocale(i18n.language), {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 /**
@@ -176,7 +185,7 @@ export function buildInvoiceFromDraft(draft, identity, status = INVOICE_STATUS.D
     qty: parseInvoiceQtyInput(line.qty) ?? 1,
     unitPrice: parseInvoiceMoneyInput(line.unitPrice) ?? 0,
   }));
-  const firstName = lines[0]?.name ?? 'Invoice';
+  const firstName = lines[0]?.name ?? i18n.t('invoices.invoice');
   const serviceLabel = lines.length > 1 ? `${firstName} + ${lines.length - 1} more` : firstName;
   const today = new Date();
 

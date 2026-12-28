@@ -1,4 +1,5 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { fetchExpenseMonthPage } from '../api/expenses';
 import { expensesListQueryKey } from '../queryKeys';
 import { useExpenseBusiness } from './useExpenseBusiness';
@@ -17,7 +18,10 @@ export function useExpensesList({ enabled = false } = {}) {
     queryFn: async ({ pageParam }) => {
       const { data, error } = await fetchExpenseMonthPage(businessId, pageParam);
       if (error) {
-        throw new Error(error.message ?? 'Could not load expenses');
+        throw new Error(
+          error.message ??
+            i18n.t('expenses.couldNotLoad', { defaultValue: 'Could not load expenses' }),
+        );
       }
       return data ?? { expenses: [], monthKey: null, hasOlder: false };
     },
@@ -41,6 +45,9 @@ export function useExpensesList({ enabled = false } = {}) {
     fetchNextPage: listQ.fetchNextPage,
     error:
       businessError ??
-      (listQ.isError && !hasData ? (listQ.error?.message ?? 'Could not load expenses') : null),
+      (listQ.isError && !hasData
+        ? (listQ.error?.message ??
+          i18n.t('expenses.couldNotLoad', { defaultValue: 'Could not load expenses' }))
+        : null),
   };
 }

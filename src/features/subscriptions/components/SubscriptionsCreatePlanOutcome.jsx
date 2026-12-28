@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -20,6 +21,7 @@ import { useTheme } from '../../../theme';
  * }} props
  */
 export function SubscriptionsCreatePlanOutcome({ phase, errorMessage = null, onRetry, onDone }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useMemo(
     () =>
@@ -51,10 +53,14 @@ export function SubscriptionsCreatePlanOutcome({ phase, errorMessage = null, onR
   if (phase === 'error') {
     return (
       <SubmitOutcomeError
-        iconAccessibilityLabel="Subscription could not be created"
+        iconAccessibilityLabel={t('subscriptions.subscriptionCouldNotCreateA11y', {
+          defaultValue: 'Subscription could not be created',
+        })}
         message={errorMessage}
-        primaryActionTitle="Try again"
-        title="Couldn't create subscription"
+        primaryActionTitle={t('common.tryAgain')}
+        title={t('subscriptions.couldNotCreateTitle', {
+          defaultValue: "Couldn't create subscription",
+        })}
         variant="inline"
         onPrimaryAction={onRetry}
       />
@@ -65,13 +71,19 @@ export function SubscriptionsCreatePlanOutcome({ phase, errorMessage = null, onR
     return (
       <SuccessMoment
         centered
-        iconAccessibilityLabel="Subscription created"
-        title="Your subscription is ready"
+        iconAccessibilityLabel={t('subscriptions.subscriptionCreatedA11y', {
+          defaultValue: 'Subscription created',
+        })}
+        title={t('subscriptions.subscriptionReady', {
+          defaultValue: 'Your subscription is ready',
+        })}
         variant="inline"
-        body="Customers can choose it when they book."
+        body={t('subscriptions.customersCanChoose', {
+          defaultValue: 'Customers can choose it when they book.',
+        })}
       >
         <View style={styles.doneWrap}>
-          <Button fullWidth title="Done" variant="surfaceLight" onPress={onDone} />
+          <Button fullWidth title={t('common.done')} variant="surfaceLight" onPress={onDone} />
         </View>
       </SuccessMoment>
     );
@@ -79,12 +91,21 @@ export function SubscriptionsCreatePlanOutcome({ phase, errorMessage = null, onR
 
   return (
     <View
-      accessibilityLabel="Creating subscription"
+      accessibilityLabel={t('subscriptions.creatingSubscription', {
+        defaultValue: 'Creating subscription',
+      })}
       accessibilityLiveRegion="polite"
       style={styles.root}
     >
-      <EchoBarsLoader accessibilityLabel="Creating subscription" size="large" />
-      <AppText style={styles.pendingMessage}>Creating subscription</AppText>
+      <EchoBarsLoader
+        accessibilityLabel={t('subscriptions.creatingSubscription', {
+          defaultValue: 'Creating subscription',
+        })}
+        size="large"
+      />
+      <AppText style={styles.pendingMessage}>
+        {t('subscriptions.creatingSubscription', { defaultValue: 'Creating subscription' })}
+      </AppText>
     </View>
   );
 }

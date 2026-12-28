@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useMemo } from 'react';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { fetchAccountSettingsBundle } from '../../more/api/fetchAccountSettings';
 import { accountSettingsQueryKey } from '../../more/queryKeys';
@@ -58,7 +59,9 @@ export function SubscriptionProvider({ children }) {
       isPaywallDataStable,
       isReady,
       isLoading: Boolean(userId) && query.isPending,
-      loadError: query.isError ? (query.error?.message ?? 'Could not load subscription') : null,
+      loadError: query.isError
+        ? (query.error?.message ?? i18n.t('ownerSubscription.couldNotLoad'))
+        : null,
       refetchSubscription,
     }),
     [

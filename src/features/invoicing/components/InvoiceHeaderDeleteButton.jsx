@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../../theme';
 
@@ -10,6 +11,7 @@ import { useTheme } from '../../../theme';
  * @param {() => void} props.onPress
  */
 export function InvoiceHeaderDeleteButton({ onPress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useMemo(
     () =>
@@ -28,7 +30,11 @@ export function InvoiceHeaderDeleteButton({ onPress }) {
   );
 
   return (
-    <Pressable accessibilityLabel="Delete invoice" accessibilityRole="button" onPress={onPress}>
+    <Pressable
+      accessibilityLabel={t('invoices.deleteInvoice')}
+      accessibilityRole="button"
+      onPress={onPress}
+    >
       {({ pressed }) => (
         <View style={[styles.face, pressed && styles.pressed]}>
           <Ionicons color={colors.danger} name="trash-outline" size={22} />

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -8,13 +9,13 @@ import {
   normalizeCustomJobPriceInput,
 } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import { formatPlanScheduleLabel } from '../utils/planPriceDisplay';
+import { formatCadenceLabel } from '../constants/planCadence';
 import { partsForCadenceKey } from '../utils/planFormDraft';
 
-function scheduleLabel(cadenceKey) {
+function scheduleLabel(cadenceKey, t) {
   const parts = partsForCadenceKey(cadenceKey);
-  if (!parts) return 'Monthly';
-  return formatPlanScheduleLabel(parts.count, parts.interval);
+  if (!parts) return t('subscriptions.monthly');
+  return formatCadenceLabel(cadenceKey);
 }
 
 /**
@@ -36,8 +37,9 @@ export function PlanPriceLine({
   onPressSchedule,
   onChangePrice,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
-  const label = scheduleLabel(cadenceKey);
+  const label = scheduleLabel(cadenceKey, t);
 
   const styles = useMemo(
     () =>
@@ -142,7 +144,10 @@ export function PlanPriceLine({
         <View style={styles.scheduleHit}>{scheduleBody}</View>
       ) : (
         <Pressable
-          accessibilityLabel={`${label}. Change schedule`}
+          accessibilityLabel={t('subscriptions.changeSchedule', {
+            label,
+            defaultValue: `${label}. Change schedule`,
+          })}
           accessibilityRole="button"
           style={styles.scheduleHit}
           onPress={onPressSchedule}
@@ -155,7 +160,10 @@ export function PlanPriceLine({
           <AppText style={styles.prefix}>$</AppText>
         </View>
         <AppTextInput
-          accessibilityLabel={`${label} price`}
+          accessibilityLabel={t('subscriptions.priceA11y', {
+            label,
+            defaultValue: `${label} price`,
+          })}
           keyboardType="decimal-pad"
           placeholder="0"
           placeholderTextColor={colors.placeholder}

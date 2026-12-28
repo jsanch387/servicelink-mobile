@@ -1,23 +1,21 @@
+import { useTranslation } from 'react-i18next';
 import { CatalogFeatureHowItWorksSheet } from '../../services/components/CatalogFeatureHowItWorksSheet';
-import {
-  QUOTES_HOW_IT_WORKS_DISMISS_LABEL,
-  QUOTES_HOW_IT_WORKS_INTRO,
-  QUOTES_HOW_IT_WORKS_ITEMS,
-  QUOTES_HOW_IT_WORKS_OPTIONAL_NOTE,
-  QUOTES_HOW_IT_WORKS_TITLE,
-} from '../constants/quotesHowItWorksCopy';
+import { getQuotesHowItWorksCopy } from '../constants/quotesHowItWorksCopy';
 
 /**
  * @param {{ visible: boolean; onRequestClose: () => void }} props
  */
 export function QuotesHowItWorksSheet({ visible, onRequestClose }) {
+  useTranslation();
+  const copy = getQuotesHowItWorksCopy();
+
   return (
     <CatalogFeatureHowItWorksSheet
-      dismissLabel={QUOTES_HOW_IT_WORKS_DISMISS_LABEL}
-      intro={QUOTES_HOW_IT_WORKS_INTRO}
-      items={QUOTES_HOW_IT_WORKS_ITEMS}
-      optionalNote={QUOTES_HOW_IT_WORKS_OPTIONAL_NOTE}
-      title={QUOTES_HOW_IT_WORKS_TITLE}
+      dismissLabel={copy.dismissLabel}
+      intro={copy.intro}
+      items={copy.items}
+      optionalNote={copy.optionalNote}
+      title={copy.title}
       visible={visible}
       onRequestClose={onRequestClose}
     />

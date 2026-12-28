@@ -1,13 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  OWNER_PAYMENT_FAILED_NOTICE_BODY,
-  OWNER_PAYMENT_FAILED_NOTICE_DISMISS_LABEL,
-  OWNER_PAYMENT_FAILED_NOTICE_TITLE,
-} from '../constants/ownerPaymentFailedCopy';
+import { getOwnerPaymentFailedNoticeCopy } from '../constants/ownerPaymentFailedCopy';
 
 /**
  * Home heads-up: billed Pro payment failed. Dismissible; no in-app checkout.
@@ -15,6 +12,8 @@ import {
  * @param {{ onDismiss: () => void }} props
  */
 export function OwnerSubscriptionPaymentFailedBanner({ onDismiss }) {
+  const { t } = useTranslation();
+  const copy = getOwnerPaymentFailedNoticeCopy();
   const { colors, isDark } = useTheme();
   const iconColor = isDark ? '#FBBF24' : '#B45309';
 
@@ -92,15 +91,15 @@ export function OwnerSubscriptionPaymentFailedBanner({ onDismiss }) {
         </View>
         <View style={styles.copy}>
           <AppText includeFontPadding={false} style={styles.title}>
-            {OWNER_PAYMENT_FAILED_NOTICE_TITLE}
+            {copy.title}
           </AppText>
           <AppText includeFontPadding={false} style={styles.body}>
-            {OWNER_PAYMENT_FAILED_NOTICE_BODY}
+            {copy.body}
           </AppText>
         </View>
         <Pressable
-          accessibilityHint="Hides this notice"
-          accessibilityLabel={OWNER_PAYMENT_FAILED_NOTICE_DISMISS_LABEL}
+          accessibilityHint={t('bookings.complete.hidesThisNotice')}
+          accessibilityLabel={copy.dismissLabel}
           accessibilityRole="button"
           hitSlop={8}
           onPress={onDismiss}

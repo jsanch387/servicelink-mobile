@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBox, SurfaceCard } from '../../../components/ui';
 
@@ -27,8 +28,9 @@ function SectionSkeleton({ rows, titleWidth }) {
 }
 
 export function QuoteDetailSkeleton({ isRequest = false }) {
+  const { t } = useTranslation();
   return (
-    <View accessibilityLabel="Loading quote details" style={styles.column}>
+    <View accessibilityLabel={t('quotes.loadingQuoteDetails')} style={styles.column}>
       <SectionSkeleton rows={isRequest ? 1 : 2} titleWidth={isRequest ? '20%' : '24%'} />
       <SectionSkeleton rows={isRequest ? 3 : 2} titleWidth="24%" />
       <SectionSkeleton rows={isRequest ? 1 : 1} titleWidth={isRequest ? '18%' : '20%'} />

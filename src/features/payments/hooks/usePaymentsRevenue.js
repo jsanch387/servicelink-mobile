@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
+import { i18n } from '../../../i18n';
 import { fetchCompletedBookingPayments } from '../api/fetchCompletedBookingPayments';
 import { REVENUE_RANGE } from '../constants/paymentsRevenueRanges';
 import { paymentsRevenueQueryKey } from '../queryKeys';
@@ -50,10 +51,10 @@ export function usePaymentsRevenue({ businessId }) {
 
       const [current, previous] = await Promise.all([currentPromise, previousPromise]);
       if (current.error) {
-        throw new Error(current.error.message ?? 'Could not load revenue');
+        throw new Error(current.error.message ?? i18n.t('payments.couldNotLoadRevenue'));
       }
       if (previous.error) {
-        throw new Error(previous.error.message ?? 'Could not load revenue');
+        throw new Error(previous.error.message ?? i18n.t('payments.couldNotLoadRevenue'));
       }
 
       return {
@@ -97,7 +98,9 @@ export function usePaymentsRevenue({ businessId }) {
     summary,
     isPending: Boolean(businessId) && customReady && revenueQ.isPending,
     isError: revenueQ.isError,
-    errorMessage: revenueQ.isError ? (revenueQ.error?.message ?? 'Could not load revenue') : null,
+    errorMessage: revenueQ.isError
+      ? (revenueQ.error?.message ?? i18n.t('payments.couldNotLoadRevenue'))
+      : null,
     refetch: revenueQ.refetch,
   };
 }

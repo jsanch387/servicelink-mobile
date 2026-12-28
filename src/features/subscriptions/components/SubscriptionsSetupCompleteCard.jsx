@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, Button, SuccessMoment, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -8,16 +9,21 @@ import {
   formatPlanPriceCents,
   sortSchedules,
 } from '../constants/planCadence';
+import { formatCadencePriceSuffix } from '../utils/planPriceDisplay';
 
 const DESCRIPTION_COLLAPSE_CHARS = 110;
 
 function previewCadenceLabel(count, interval) {
-  const pill = formatCadencePillLabel(count, interval);
-  if (pill === 'Weekly' || pill === 'Biweekly' || pill === 'Monthly') return pill;
+  const n = Number(count) || 1;
+  const unit = interval === 'week' ? 'week' : 'month';
+  if ((n === 1 && unit === 'week') || (n === 2 && unit === 'week') || (n === 1 && unit === 'month')) {
+    return formatCadencePillLabel(count, interval);
+  }
   return formatCustomCadenceLabel(count, interval);
 }
 
 function PlanDescription({ text }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [expanded, setExpanded] = useState(false);
   const truncatable = text.length > DESCRIPTION_COLLAPSE_CHARS;
@@ -67,7 +73,11 @@ function PlanDescription({ text }) {
           onPress={() => setExpanded((open) => !open)}
           style={styles.toggle}
         >
-          <AppText style={styles.toggleText}>{expanded ? 'See less' : 'See more'}</AppText>
+          <AppText style={styles.toggleText}>
+            {expanded
+              ? t('subscriptions.seeLess', { defaultValue: 'See less' })
+              : t('subscriptions.seeMore', { defaultValue: 'See more' })}
+          </AppText>
         </Pressable>
       ) : null}
     </View>
@@ -89,6 +99,7 @@ function PlanDescription({ text }) {
  * }} props.plan
  */
 function PlanBookingPreviewCard({ plan }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const schedules = useMemo(() => sortSchedules(plan?.offeredSchedules), [plan?.offeredSchedules]);
   const [selectedKey, setSelectedKey] = useState(() => schedules[0]?.cadenceKey ?? null);
@@ -98,8 +109,12 @@ function PlanBookingPreviewCard({ plan }) {
   const priceSuffix = useMemo(() => {
     if (!selected) return '';
     const count = Number(selected.count) || 1;
-    if (selected.interval === 'month' && count === 1) return '/mo';
-    if (selected.interval === 'week' && count === 1) return '/wk';
+    if (selected.interval === 'month' && count === 1) {
+      return formatCadencePriceSuffix(1, 'month');
+    }
+    if (selected.interval === 'week' && count === 1) {
+      return formatCadencePriceSuffix(1, 'week');
+    }
     return '';
   }, [selected]);
 
@@ -183,7 +198,7 @@ function PlanBookingPreviewCard({ plan }) {
     <SurfaceCard outlined padding="none" style={styles.card}>
       <View style={styles.topRow}>
         <AppText numberOfLines={2} style={styles.planName}>
-          {plan?.name || 'Subscription'}
+          {plan?.name || t('subscriptions.fallbackName', { defaultValue: 'Subscription' })}
         </AppText>
         {selected ? (
           <View style={styles.priceRow}>
@@ -227,6 +242,7 @@ function PlanBookingPreviewCard({ plan }) {
  * @param {() => void} props.onContinue
  */
 export function SubscriptionsSetupCompleteCard({ plan, onContinue }) {
+  const { t } = useTranslation();
   const replayKey = plan?.id ?? plan?.name ?? 'plan-ready';
 
   const styles = useMemo(
@@ -254,9 +270,13 @@ export function SubscriptionsSetupCompleteCard({ plan, onContinue }) {
     <View style={styles.root}>
       <SuccessMoment
         centered
-        iconAccessibilityLabel="Subscription ready"
+        iconAccessibilityLabel={t('subscriptions.subscriptionReadyA11y', {
+          defaultValue: 'Subscription ready',
+        })}
         replayKey={replayKey}
-        title="Your subscription is ready"
+        title={t('subscriptions.subscriptionReady', {
+          defaultValue: 'Your subscription is ready',
+        })}
         variant="inline"
       >
         <View style={styles.previewWrap}>
@@ -266,7 +286,7 @@ export function SubscriptionsSetupCompleteCard({ plan, onContinue }) {
           <Button
             fullWidth
             labelColor="#0b0c0f"
-            title="Done"
+            title={t('common.done')}
             variant="surfaceLight"
             onPress={onContinue}
           />

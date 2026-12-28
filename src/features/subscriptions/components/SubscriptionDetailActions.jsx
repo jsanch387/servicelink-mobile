@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Button } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import { SUBSCRIPTION_CANCEL_BUTTON } from '../constants';
 
 /**
  * Quiet secondary cancel — same family as Account “Log out”: present, not alarming.
@@ -19,7 +19,9 @@ export function SubscriptionDetailActions({
   onCancel,
   cancelNote = null,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const cancelLabel = t('subscriptions.cancelSubscription');
 
   const styles = useMemo(
     () =>
@@ -46,13 +48,15 @@ export function SubscriptionDetailActions({
   return (
     <View style={styles.cancelBlock}>
       <Button
-        accessibilityHint="Opens a confirmation to cancel at period end or cancel now"
-        accessibilityLabel={SUBSCRIPTION_CANCEL_BUTTON}
+        accessibilityHint={t('subscriptions.cancelHint', {
+          defaultValue: 'Opens a confirmation to cancel at period end or cancel now',
+        })}
+        accessibilityLabel={cancelLabel}
         disabled={cancelLoading}
         fullWidth
         iconName="ban-outline"
         loading={cancelLoading}
-        title={SUBSCRIPTION_CANCEL_BUTTON}
+        title={cancelLabel}
         variant="secondary"
         onPress={onCancel}
       />

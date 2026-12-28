@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import {
   isGenericMultiJobTitle,
   splitPaymentsTransactionTitle,
@@ -18,7 +19,7 @@ function isPayout(item) {
 
 function extraLabelFromCount(count) {
   const n = Math.max(0, Math.round(Number(count) || 0));
-  return n > 0 ? `+${n} more` : '';
+  return n > 0 ? i18n.t('payments.plusMore', { count: n }) : '';
 }
 
 function cleanService(value) {
@@ -79,8 +80,8 @@ export function presentPaymentsTransactionRow(item) {
     const title = stripGenericMultiJobLabel(item?.title);
     const primary =
       /^payouts?(\s+to your bank)?$/i.test(title) || !title
-        ? 'Payout'
-        : fromTitle.primary || 'Payout';
+        ? i18n.t('payments.payout')
+        : fromTitle.primary || i18n.t('payments.payout');
     return {
       primary,
       extraLabel: '',

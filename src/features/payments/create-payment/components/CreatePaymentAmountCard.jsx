@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText, AppTextInput, SpotlightCard } from '../../../../components/ui';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
@@ -24,6 +25,7 @@ export function CreatePaymentAmountCard({
   taxCaption = null,
   totalCaption = null,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const lightFace = String(colors.nextUpSurface ?? '').toLowerCase() === '#ffffff';
 
@@ -136,7 +138,7 @@ export function CreatePaymentAmountCard({
             <AppTextInput
               autoCapitalize="sentences"
               maxLength={CREATE_PAYMENT_NOTE_MAX_LENGTH}
-              placeholder="What's it for"
+              placeholder={t('payments.whatsItFor')}
               placeholderTextColor={colors.nextUpTextMuted}
               selectionColor={colors.nextUpText}
               style={styles.note}

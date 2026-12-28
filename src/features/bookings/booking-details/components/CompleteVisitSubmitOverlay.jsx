@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, EchoBarsLoader, SuccessMoment } from '../../../../components/ui';
 import { SUBMIT_OUTCOME_ERROR } from '../../../../components/ui/submitOutcomeTokens';
@@ -6,43 +7,40 @@ import { useCyclingStatusMessage } from '../../../../hooks/useCyclingStatusMessa
 import { useTheme } from '../../../../theme';
 import { COMPLETE_VISIT_SHOW_CUSTOMER_NOTIFICATION_COPY } from '../constants/markCompleteFeatureFlags';
 
-const PENDING_MESSAGES_WITH_REVIEW = [
-  'Completing appointment',
-  'Saving visit details',
-  'Sending receipt',
-  'Sending review link',
-  'Updating booking',
-  'Refreshing schedule',
-  'Finishing up',
-];
-const PENDING_MESSAGES_RECEIPT_ONLY = [
-  'Completing appointment',
-  'Saving visit details',
-  'Sending receipt',
-  'Updating booking',
-  'Refreshing schedule',
-  'Finishing up',
-];
-const PENDING_MESSAGES_NEUTRAL = [
-  'Completing appointment',
-  'Saving visit details',
-  'Updating booking',
-  'Refreshing schedule',
-  'Finishing up',
-];
-
 /**
+ * @param {(key: string) => string} t
  * @param {boolean | undefined} includesReviewLink
  * @returns {string[]}
  */
-function getPendingMessages(includesReviewLink) {
+function getPendingMessages(t, includesReviewLink) {
   if (!COMPLETE_VISIT_SHOW_CUSTOMER_NOTIFICATION_COPY) {
-    return PENDING_MESSAGES_NEUTRAL;
+    return [
+      t('bookings.complete.completingAppointment'),
+      t('bookings.complete.savingVisit'),
+      t('bookings.complete.updatingBooking'),
+      t('bookings.complete.refreshingSchedule'),
+      t('bookings.complete.finishingUp'),
+    ];
   }
   if (includesReviewLink === false) {
-    return PENDING_MESSAGES_RECEIPT_ONLY;
+    return [
+      t('bookings.complete.completingAppointment'),
+      t('bookings.complete.savingVisit'),
+      t('bookings.complete.sendingReceipt'),
+      t('bookings.complete.updatingBooking'),
+      t('bookings.complete.refreshingSchedule'),
+      t('bookings.complete.finishingUp'),
+    ];
   }
-  return PENDING_MESSAGES_WITH_REVIEW;
+  return [
+    t('bookings.complete.completingAppointment'),
+    t('bookings.complete.savingVisit'),
+    t('bookings.complete.sendingReceipt'),
+    t('bookings.complete.sendingReviewLink'),
+    t('bookings.complete.updatingBooking'),
+    t('bookings.complete.refreshingSchedule'),
+    t('bookings.complete.finishingUp'),
+  ];
 }
 
 /**
@@ -61,17 +59,20 @@ function getPendingMessages(includesReviewLink) {
  */
 export function CompleteVisitSubmitOverlay({
   phase,
-  pendingTitle = 'Completing',
+  pendingTitle,
   successTitle,
   successDetail,
-  errorTitle = 'Could not complete',
+  errorTitle,
   errorDetail = '',
   includesReviewLink,
   bottomInset = 0,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
-  const pendingMessages = getPendingMessages(includesReviewLink);
+  const pendingMessages = getPendingMessages(t, includesReviewLink);
   const pendingMessage = useCyclingStatusMessage(phase === 'pending', pendingMessages);
+  const resolvedPendingTitle = pendingTitle ?? t('bookings.complete.completing');
+  const resolvedErrorTitle = errorTitle ?? t('bookings.complete.couldNotComplete');
 
   const overlayInsetStyle = { paddingBottom: bottomInset };
 
@@ -88,13 +89,15 @@ export function CompleteVisitSubmitOverlay({
       >
         <View style={styles.centeredWrap}>
           <View
-            accessibilityLabel="Could not complete visit"
+            accessibilityLabel={t('bookings.complete.couldNotCompleteVisit')}
             accessibilityRole="image"
             style={[styles.errorIconRing, { backgroundColor: SUBMIT_OUTCOME_ERROR.ring }]}
           >
             <Ionicons color={SUBMIT_OUTCOME_ERROR.color} name="alert-circle" size={72} />
           </View>
-          <AppText style={[styles.errorTitle, { color: colors.text }]}>{errorTitle}</AppText>
+          <AppText style={[styles.errorTitle, { color: colors.text }]}>
+            {resolvedErrorTitle}
+          </AppText>
           {errorDetail ? (
             <AppText style={[styles.errorDetail, { color: colors.textMuted }]}>
               {errorDetail}
@@ -117,9 +120,12 @@ export function CompleteVisitSubmitOverlay({
         ]}
       >
         <View style={styles.centeredWrap}>
-          <EchoBarsLoader accessibilityLabel="Completing appointment" size="large" />
+          <EchoBarsLoader
+            accessibilityLabel={t('bookings.complete.completingAppointment')}
+            size="large"
+          />
           <AppText style={[styles.pendingTitle, { color: colors.textSecondary }]}>
-            {pendingMessage || pendingTitle}
+            {pendingMessage || resolvedPendingTitle}
           </AppText>
         </View>
       </View>
@@ -138,7 +144,7 @@ export function CompleteVisitSubmitOverlay({
       <SuccessMoment
         body={successDetail}
         centered
-        iconAccessibilityLabel="Visit completed"
+        iconAccessibilityLabel={t('bookings.complete.visitCompleted')}
         playHaptic={false}
         title={successTitle}
         variant="inline"

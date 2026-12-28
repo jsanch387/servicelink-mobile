@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useLayoutEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { InlineCardError, SurfaceCard, useToast } from '../../../components/ui';
@@ -11,15 +12,7 @@ import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
 import { MEMBERSHIP_PLAN_DELETE_HAS_SUBSCRIBERS } from '../api/membershipPlanWrites';
 import { PlanDetailBody } from '../components/PlanDetailBody';
 import { SubscriptionPlanDetailSkeleton } from '../components/SubscriptionPlanDetailSkeleton';
-import {
-  SUBSCRIPTION_DELETE_ALERT_MESSAGE,
-  SUBSCRIPTION_DELETE_ALERT_TITLE,
-  SUBSCRIPTION_DELETE_BLOCKED_MESSAGE,
-  SUBSCRIPTION_DELETE_BLOCKED_TITLE,
-  SUBSCRIPTION_DELETE_CONFIRM,
-  SUBSCRIPTION_DELETE_SUCCESS,
-  SUBSCRIPTIONS_TAB_CANCELED,
-} from '../constants';
+import { SUBSCRIPTIONS_TAB_CANCELED } from '../constants';
 import { useMembershipPlan } from '../hooks/useMembershipCatalog';
 import { useMembershipPlanWrites } from '../hooks/useMembershipPlanWrites';
 import { useSubscriptionsAccess } from '../hooks/useSubscriptionsAccess';
@@ -29,6 +22,7 @@ import { isLocalPlanPreview, removeLocalPlanPreview } from '../state/localPlanPr
  * Owner plan detail — read view + edit/delete via web membership plan API.
  */
 export function SubscriptionPlanDetailScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
@@ -70,37 +64,43 @@ export function SubscriptionPlanDetailScreen() {
     }
     try {
       await deletePlan(planId);
-      toast.success(SUBSCRIPTION_DELETE_SUCCESS);
+      toast.success(t('subscriptions.deleted'));
       navigation.goBack();
     } catch (e) {
       if (e?.code === MEMBERSHIP_PLAN_DELETE_HAS_SUBSCRIBERS || e?.httpStatus === 409) {
         Alert.alert(
-          SUBSCRIPTION_DELETE_BLOCKED_TITLE,
-          e?.message || SUBSCRIPTION_DELETE_BLOCKED_MESSAGE,
+          t('subscriptions.cantDeleteYet'),
+          e?.message || t('subscriptions.cantDeleteMessage'),
         );
         return;
       }
-      toast.error(safeUserFacingMessage(e, { fallback: 'Could not delete. Try again.' }));
+      toast.error(
+        safeUserFacingMessage(e, {
+          fallback: t('subscriptions.couldNotDelete', {
+            defaultValue: 'Could not delete. Try again.',
+          }),
+        }),
+      );
     }
-  }, [deletePlan, navigation, planId, toast]);
+  }, [deletePlan, navigation, planId, t, toast]);
 
   const handleDelete = useCallback(() => {
     if (isDeleting) return;
     if (activeSubscriberCount > 0) {
-      Alert.alert(SUBSCRIPTION_DELETE_BLOCKED_TITLE, SUBSCRIPTION_DELETE_BLOCKED_MESSAGE);
+      Alert.alert(t('subscriptions.cantDeleteYet'), t('subscriptions.cantDeleteMessage'));
       return;
     }
-    Alert.alert(SUBSCRIPTION_DELETE_ALERT_TITLE, SUBSCRIPTION_DELETE_ALERT_MESSAGE, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('subscriptions.deleteTitle'), t('subscriptions.deleteMessage'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: SUBSCRIPTION_DELETE_CONFIRM,
+        text: t('common.delete'),
         style: 'destructive',
         onPress: () => {
           void runDelete();
         },
       },
     ]);
-  }, [activeSubscriberCount, isDeleting, runDelete]);
+  }, [activeSubscriberCount, isDeleting, runDelete, t]);
 
   const handleOpenSubscribers = useCallback(() => {
     if (!plan?.id) return;
@@ -144,12 +144,14 @@ export function SubscriptionPlanDetailScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: 'Subscription details',
+      title: t('nav.subscriptionDetails'),
       headerLeft: undefined,
       headerRight: plan?.id
         ? () => (
             <Pressable
-              accessibilityLabel="Edit subscription"
+              accessibilityLabel={t('subscriptions.editSubscription', {
+                defaultValue: 'Edit subscription',
+              })}
               accessibilityRole="button"
               hitSlop={8}
               style={styles.headerAction}
@@ -160,7 +162,7 @@ export function SubscriptionPlanDetailScreen() {
           )
         : undefined,
     });
-  }, [colors.text, handleOpenEdit, navigation, plan?.id, styles.headerAction]);
+  }, [colors.text, handleOpenEdit, navigation, plan?.id, styles.headerAction, t]);
 
   if (!featureEnabled) {
     return null;
@@ -171,7 +173,11 @@ export function SubscriptionPlanDetailScreen() {
       <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.root}>
         <View style={[styles.content, { paddingTop: 20 }]}>
           <SurfaceCard padding="md">
-            <InlineCardError message="We could not open this subscription. Go back and try again." />
+            <InlineCardError
+              message={t('subscriptions.couldNotOpen', {
+                defaultValue: 'We could not open this subscription. Go back and try again.',
+              })}
+            />
           </SurfaceCard>
         </View>
       </SafeAreaView>
@@ -199,7 +205,10 @@ export function SubscriptionPlanDetailScreen() {
           <SurfaceCard padding="md">
             <InlineCardError
               message={
-                errorMessage || 'We could not open this subscription. Go back and try again.'
+                errorMessage ||
+                t('subscriptions.couldNotOpen', {
+                  defaultValue: 'We could not open this subscription. Go back and try again.',
+                })
               }
             />
           </SurfaceCard>

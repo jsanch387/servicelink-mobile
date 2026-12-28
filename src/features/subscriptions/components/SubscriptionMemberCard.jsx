@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -30,6 +31,7 @@ export function SubscriptionMemberCard({
   statusRaw = '',
   onPress,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const pillTheme = useMemo(
@@ -147,8 +149,13 @@ export function SubscriptionMemberCard({
 
   return (
     <Pressable
-      accessibilityHint="Opens subscription detail"
-      accessibilityLabel={`Subscription for ${customerName}`}
+      accessibilityHint={t('subscriptions.opensSubscriptionDetail', {
+        defaultValue: 'Opens subscription detail',
+      })}
+      accessibilityLabel={t('subscriptions.subscriptionFor', {
+        name: customerName,
+        defaultValue: `Subscription for ${customerName}`,
+      })}
       accessibilityRole="button"
       onPress={onPress}
     >

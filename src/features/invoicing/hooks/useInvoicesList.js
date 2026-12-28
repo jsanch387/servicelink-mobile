@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { useSubscription } from '../../subscription';
 import { shopProfileQueryOptions } from '../../shop/shopProfileQueryOptions';
@@ -25,7 +26,10 @@ export function useInvoicesList() {
     queryFn: async () => {
       const { data, error } = await fetchInvoicesForBusiness(businessId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load invoices');
+        throw new Error(
+          error.message ??
+            i18n.t('invoices.couldNotLoad', { defaultValue: 'Could not load invoices' }),
+        );
       }
       return data ?? [];
     },
@@ -35,9 +39,13 @@ export function useInvoicesList() {
   });
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ??
+      i18n.t('invoices.couldNotLoadBusiness', { defaultValue: 'Could not load business' }))
     : null;
-  const listError = listQ.isError ? (listQ.error?.message ?? 'Could not load invoices') : null;
+  const listError = listQ.isError
+    ? (listQ.error?.message ??
+      i18n.t('invoices.couldNotLoad', { defaultValue: 'Could not load invoices' }))
+    : null;
 
   const refetch = useCallback(async () => {
     const tasks = [];

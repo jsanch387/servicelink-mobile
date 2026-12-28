@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -18,6 +19,7 @@ const SEG_H = TRACK_H - 2 * BORDER - 2 * TRACK_PAD;
  * in a row often ignores width and collapses to text width (looks like `"$%"` in one corner).
  */
 export function PaymentDepositUnitSegment({ value, onChange, disabled = false }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const styles = useMemo(
@@ -87,12 +89,12 @@ export function PaymentDepositUnitSegment({ value, onChange, disabled = false })
 
   return (
     <View
-      accessibilityLabel="Deposit amount type"
+      accessibilityLabel={t('payments.depositAmountType')}
       accessibilityRole="radiogroup"
       style={[styles.track, disabled && { opacity: 0.45 }]}
     >
       <Pressable
-        accessibilityLabel="Fixed dollar amount"
+        accessibilityLabel={t('payments.fixedDollarAmount')}
         accessibilityRole="radio"
         accessibilityState={{ disabled, selected: fixedSelected }}
         android_ripple={rippleFixed}
@@ -116,7 +118,7 @@ export function PaymentDepositUnitSegment({ value, onChange, disabled = false })
         </View>
       </Pressable>
       <Pressable
-        accessibilityLabel="Percentage of booking price"
+        accessibilityLabel={t('payments.percentageOfBooking')}
         accessibilityRole="radio"
         accessibilityState={{ disabled, selected: pctSelected }}
         android_ripple={ripplePct}

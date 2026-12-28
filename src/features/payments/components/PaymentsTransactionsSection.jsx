@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, FrostedIconWell, LoadMoreLink } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -25,6 +26,7 @@ function rowIconColor(item, colors) {
  * Payments → Transactions. Paints server labels (do not reformat amounts).
  */
 export function PaymentsTransactionsSection() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const feed = usePaymentsTransactions();
   const [selected, setSelected] = useState(null);
@@ -146,11 +148,11 @@ export function PaymentsTransactionsSection() {
     return (
       <View style={styles.stack} testID="payments-transactions">
         <PaymentsTransactionsMessage
-          actionHint="Attempts to load transactions again"
-          actionLabel="Try again"
+          actionHint={t('payments.retryLoadTransactions')}
+          actionLabel={t('common.tryAgain')}
           detail={feed.errorMessage}
           iconName="cloud-offline-outline"
-          title="Couldn't load transactions"
+          title={t('payments.couldNotLoadTransactions')}
           onAction={() => void feed.refetch()}
         />
       </View>
@@ -169,8 +171,8 @@ export function PaymentsTransactionsSection() {
       {feed.items.length === 0 ? (
         <PaymentsTransactionsMessage
           compact
-          detail="Paid jobs and bank payouts show up here."
-          title="No transactions yet"
+          detail={t('payments.paidJobsShowHere')}
+          title={t('payments.noTransactionsYet')}
         />
       ) : (
         <View style={styles.list}>
@@ -261,8 +263,8 @@ export function PaymentsTransactionsSection() {
 
       {feed.hasMore && feed.items.length > 0 ? (
         <LoadMoreLink
-          accessibilityHint="Shows older transactions"
-          label="Show more"
+          accessibilityHint={t('payments.showOlderTransactions')}
+          label={t('common.showMore')}
           loading={feed.isFetchingMore}
           onPress={feed.fetchMore}
         />

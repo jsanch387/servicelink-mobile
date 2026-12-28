@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { i18n } from '../../../i18n';
 import { ThemeProvider, TypographyProvider } from '../../../theme';
 import { SentQuoteDetailBody } from '../components/SentQuoteDetailBody';
 import * as maps from '../../../utils/openMapsToAddress';
@@ -38,15 +39,15 @@ describe('SentQuoteDetailBody', () => {
       },
     });
 
-    expect(screen.getByText('Notes')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.notes'))).toBeTruthy();
     expect(screen.getByText('Jesus Sanchez')).toBeTruthy();
     expect(screen.getByText('Please remove the coffee stain.')).toBeTruthy();
     expect(screen.getByText("Mike's Mobile")).toBeTruthy();
     expect(screen.getByText('Includes clay bar treatment.')).toBeTruthy();
     expect(screen.queryByText('Customer notes')).toBeNull();
     expect(screen.queryByText('Business notes')).toBeNull();
-    expect(screen.getByText('Activity')).toBeTruthy();
-    expect(screen.getByText('Created')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.activity'))).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.created'))).toBeTruthy();
     expect(screen.getByText('Sep 1, 12:09 AM')).toBeTruthy();
     expect(screen.queryByText('Waiting on customer response.')).toBeNull();
   });
@@ -56,7 +57,7 @@ describe('SentQuoteDetailBody', () => {
       model: { ...BASE_MODEL, vehicles: ['2021 GMC Sierra AT4', '2022 GMC Yukon AT4'] },
     });
 
-    expect(screen.getByText('Vehicles')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.vehicles'))).toBeTruthy();
     expect(screen.getByText('2021 GMC Sierra AT4')).toBeTruthy();
     expect(screen.getByText('2022 GMC Yukon AT4')).toBeTruthy();
   });
@@ -64,8 +65,8 @@ describe('SentQuoteDetailBody', () => {
   it('titles the section for a single vehicle', () => {
     renderBody({ model: { ...BASE_MODEL, vehicles: ['2021 GMC Sierra AT4'] } });
 
-    expect(screen.getByText('Vehicle')).toBeTruthy();
-    expect(screen.queryByText('Vehicles')).toBeNull();
+    expect(screen.getByText(i18n.t('quotes.vehicle'))).toBeTruthy();
+    expect(screen.queryByText(i18n.t('quotes.vehicles'))).toBeNull();
   });
 
   it('opens the address in maps when the location is tapped', () => {
@@ -104,8 +105,8 @@ describe('SentQuoteDetailBody', () => {
       },
     });
 
-    expect(screen.getByText('Email sent')).toBeTruthy();
-    expect(screen.getByText('Text failed')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.emailSent'))).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.textFailed'))).toBeTruthy();
   });
 
   it('shows the price, stored tax, and customer total', () => {
@@ -119,11 +120,11 @@ describe('SentQuoteDetailBody', () => {
       },
     });
 
-    expect(screen.getByText('Price')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.price'))).toBeTruthy();
     expect(screen.getByText('$85')).toBeTruthy();
     expect(screen.getByText('Tax (2.25%)')).toBeTruthy();
     expect(screen.getByText('$1.91')).toBeTruthy();
-    expect(screen.getByText('Total')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.total'))).toBeTruthy();
     expect(screen.getByText('$86.91')).toBeTruthy();
   });
 
@@ -131,7 +132,7 @@ describe('SentQuoteDetailBody', () => {
     renderBody({ model: BASE_MODEL });
 
     expect(screen.getByText('$150')).toBeTruthy();
-    expect(screen.queryByText('Tax')).toBeNull();
-    expect(screen.queryByText('Total')).toBeNull();
+    expect(screen.queryByText(i18n.t('quotes.tax'))).toBeNull();
+    expect(screen.queryByText(i18n.t('quotes.total'))).toBeNull();
   });
 });

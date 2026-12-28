@@ -1,14 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Button, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  SUBSCRIPTIONS_PAYMENTS_OFF_BODY,
-  SUBSCRIPTIONS_PAYMENTS_OFF_CONNECTED,
-  SUBSCRIPTIONS_PAYMENTS_OFF_CTA,
-  SUBSCRIPTIONS_PAYMENTS_OFF_TITLE,
-} from '../constants/setupCopy';
+import { getSubscriptionsPaymentsOffCopy } from '../constants/setupCopy';
 
 /**
  * Pro + Connect ready, but ServiceLink payments still off — same gate pattern as Payments.
@@ -18,6 +14,8 @@ import {
  * @param {boolean} [props.loading]
  */
 export function SubscriptionsEnablePaymentsGate({ onEnablePress, loading = false }) {
+  const { t } = useTranslation();
+  const copy = getSubscriptionsPaymentsOffCopy();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -64,17 +62,21 @@ export function SubscriptionsEnablePaymentsGate({ onEnablePress, loading = false
     <View style={styles.root} testID="subscriptions-enable-payments-gate">
       <View style={styles.connectedRow}>
         <Ionicons color="#22c55e" name="checkmark-circle" size={22} />
-        <AppText style={styles.connectedTitle}>{SUBSCRIPTIONS_PAYMENTS_OFF_CONNECTED}</AppText>
+        <AppText style={styles.connectedTitle}>{copy.connected}</AppText>
       </View>
 
       <SurfaceCard outlined padding="md" style={styles.gateCard}>
-        <AppText style={styles.gateTitle}>{SUBSCRIPTIONS_PAYMENTS_OFF_TITLE}</AppText>
-        <AppText style={styles.gateBody}>{SUBSCRIPTIONS_PAYMENTS_OFF_BODY}</AppText>
+        <AppText style={styles.gateTitle}>{copy.title}</AppText>
+        <AppText style={styles.gateBody}>{copy.body}</AppText>
         <Button
           disabled={loading}
           fullWidth
           labelColor="#0b0c0f"
-          title={loading ? 'Enabling…' : SUBSCRIPTIONS_PAYMENTS_OFF_CTA}
+          title={
+            loading
+              ? t('subscriptions.enabling', { defaultValue: 'Enabling…' })
+              : copy.cta
+          }
           variant="surfaceLight"
           onPress={onEnablePress}
         />

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard, Divider } from '../../../../components/ui';
 import { ChoiceRow } from '../../../bookings/create-appointment/components/ChoiceRow';
@@ -31,6 +32,7 @@ export function CreateQuoteStepPricing({
   taxEnabled = false,
   taxRateBps = null,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const options = useMemo(() => pricingOptions ?? [], [pricingOptions]);
   const selectedOption = useMemo(
@@ -105,7 +107,7 @@ export function CreateQuoteStepPricing({
   );
 
   if (!service) {
-    return <AppText style={styles.empty}>Select a service first.</AppText>;
+    return <AppText style={styles.empty}>{t('quotes.selectAServiceFirst')}</AppText>;
   }
 
   return (
@@ -122,7 +124,7 @@ export function CreateQuoteStepPricing({
       ))}
 
       <View style={styles.summarySection}>
-        <DetailsSectionCard bodyPadding="roomy" title="Summary">
+        <DetailsSectionCard bodyPadding="roomy" title={t('quotes.summary')}>
           <View style={styles.summaryRow}>
             <AppText numberOfLines={2} style={styles.summaryTitle}>
               {service.name}
@@ -132,7 +134,7 @@ export function CreateQuoteStepPricing({
           {selectedOption ? (
             <AppText style={styles.summarySub}>{selectedOption.label}</AppText>
           ) : (
-            <AppText style={styles.summarySub}>No option selected</AppText>
+            <AppText style={styles.summarySub}>{t('quotes.noOptionSelected')}</AppText>
           )}
           <Divider style={styles.divider} />
           {showTax ? (
@@ -142,7 +144,7 @@ export function CreateQuoteStepPricing({
             />
           ) : null}
           <View style={styles.totalRow}>
-            <AppText style={styles.totalLabel}>Quoted amount</AppText>
+            <AppText style={styles.totalLabel}>{t('quotes.quotedAmount')}</AppText>
             <AppText style={styles.totalValue}>
               {selectedOption
                 ? showTax

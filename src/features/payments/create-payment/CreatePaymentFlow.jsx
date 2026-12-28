@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Share, StyleSheet } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
@@ -31,6 +32,7 @@ import { resolveWalkUpCharge } from './utils/resolveWalkUpCharge';
  * }} props
  */
 export function CreatePaymentFlow({ onClose, onHeaderLeadingChange }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { session, user } = useAuth();
@@ -90,34 +92,34 @@ export function CreatePaymentFlow({ onClose, onHeaderLeadingChange }) {
   useEffect(() => {
     if (step === CREATE_PAYMENT_STEP.CHOOSE) {
       onHeaderLeadingChange({
-        label: 'Cancel',
-        accessibilityLabel: 'Cancel new payment',
+        label: t('common.cancel'),
+        accessibilityLabel: t('payments.cancelNewPayment'),
         onPress: onClose,
       });
       return;
     }
     if (step === CREATE_PAYMENT_STEP.LINK_READY) {
       onHeaderLeadingChange({
-        label: 'Done',
-        accessibilityLabel: 'Done with payment link',
+        label: t('common.done'),
+        accessibilityLabel: t('payments.doneWithPaymentLink'),
         onPress: onClose,
       });
       return;
     }
     if (step === CREATE_PAYMENT_STEP.COLLECT_PAID) {
       onHeaderLeadingChange({
-        label: 'Done',
-        accessibilityLabel: 'Done with payment',
+        label: t('common.done'),
+        accessibilityLabel: t('payments.doneWithPayment'),
         onPress: onClose,
       });
       return;
     }
     onHeaderLeadingChange({
-      label: 'Back',
-      accessibilityLabel: 'Back',
+      label: t('common.back'),
+      accessibilityLabel: t('common.back'),
       onPress: goChoose,
     });
-  }, [goChoose, onClose, onHeaderLeadingChange, step]);
+  }, [goChoose, onClose, onHeaderLeadingChange, step, t]);
 
   const handleCreateLink = useCallback(async () => {
     const url = await createLink();

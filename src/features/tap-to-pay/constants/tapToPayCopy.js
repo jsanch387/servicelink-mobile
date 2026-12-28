@@ -1,68 +1,68 @@
+import { i18n } from '../../../i18n';
+
 /** @typedef {'preparing' | 'success' | 'error'} TapToPayPhase */
 
 /** @typedef {'loading_intent' | 'intent_error' | 'preparing' | 'processing' | 'success' | 'error'} TapToPaySheetPhase */
 
-export const TAP_TO_PAY_RECEIPT_ROW_LABEL = 'Paid with card';
+export const TAP_TO_PAY_RECEIPT_ROW_LABEL = i18n.t('tapToPay.paidWithCard');
 
-export const TAP_TO_PAY_SOMETHING_WENT_WRONG = 'Something went wrong';
+export const TAP_TO_PAY_SOMETHING_WENT_WRONG = i18n.t('tapToPay.somethingWentWrong');
 
-export const TAP_TO_PAY_PAYMENT_NOT_COMPLETED = 'Payment not completed';
+export const TAP_TO_PAY_PAYMENT_NOT_COMPLETED = i18n.t('tapToPay.paymentNotCompleted');
 
+/** English match token for incoming Stripe/terminal messages. */
 export const TAP_TO_PAY_PAYMENT_CANCELED = 'Payment was canceled.';
 
 export const TAP_TO_PAY_PAYMENT_TIMED_OUT = 'Payment timed out. Try again or mark as paid.';
 
-export const TAP_TO_PAY_PAYMENT_TIMED_OUT_TITLE = 'Payment timed out';
+export const TAP_TO_PAY_PAYMENT_TIMED_OUT_TITLE = i18n.t('tapToPay.paymentTimedOutTitle');
 
 /** Short status line when {@link TAP_TO_PAY_PAYMENT_TIMED_OUT} is shown on the sheet. */
-export const TAP_TO_PAY_PAYMENT_TIMED_OUT_STATUS = 'Payment timed out';
+export const TAP_TO_PAY_PAYMENT_TIMED_OUT_STATUS = i18n.t('tapToPay.paymentTimedOutTitle');
 
 export const TAP_TO_PAY_SETUP_NOT_FINISHED = "Tap to Pay setup wasn't finished.";
 
-export const TAP_TO_PAY_SETUP_NOT_FINISHED_TITLE = 'Tap to Pay not finished';
+export const TAP_TO_PAY_SETUP_NOT_FINISHED_TITLE = i18n.t('tapToPay.setupNotFinishedTitle');
 
-export const TAP_TO_PAY_PAYMENT_CANCELED_TITLE = 'Payment canceled';
+export const TAP_TO_PAY_PAYMENT_CANCELED_TITLE = i18n.t('tapToPay.paymentCanceledTitle');
 
-export const TAP_TO_PAY_ERROR_RETRY_HINT = 'Try again, or mark as paid.';
+export const TAP_TO_PAY_ERROR_RETRY_HINT = i18n.t('tapToPay.retryOrMarkPaid');
 
-export const TAP_TO_PAY_TRY_AGAIN_HINT = 'Try again.';
+export const TAP_TO_PAY_TRY_AGAIN_HINT = i18n.t('tapToPay.tryAgain');
 
-export const TAP_TO_PAY_MERCHANT_LIMIT_HINT =
-  "This iPhone can't add another business. Try a different iPhone.";
+export const TAP_TO_PAY_MERCHANT_LIMIT_HINT = i18n.t('tapToPay.merchantLimitHint');
 
-/** Internal identity for Apple's merchant cap. The screen shows {@link TAP_TO_PAY_MERCHANT_LIMIT_HINT}. */
+/** Internal identity for Apple's merchant cap. The screen shows {@link TAP_TO_PAY_MERCHANT_LIMIT_HINT}. English match token. */
 export const TAP_TO_PAY_MERCHANT_LIMIT =
   "This iPhone has reached Apple's Tap to Pay merchant limit. Remove a merchant in Settings → Apple Account → Payment & Shipping, or try another iPhone.";
 
-export const TAP_TO_PAY_TERMINAL_NOT_CONFIGURED =
-  'Tap to Pay reader is not configured for your account yet.';
+export const TAP_TO_PAY_TERMINAL_NOT_CONFIGURED = i18n.t('tapToPay.terminalNotConfigured');
 
 export const TAP_TO_PAY_READER_NOT_CONNECTED =
   'Tap to Pay lost connection on this iPhone. Try again — keep the app open while collecting.';
 
-export const TAP_TO_PAY_READER_NOT_CONNECTED_STATUS = "Couldn't connect";
+export const TAP_TO_PAY_READER_NOT_CONNECTED_STATUS = i18n.t('tapToPay.couldntConnect');
 
-export const TAP_TO_PAY_READER_NOT_CONNECTED_HINT = 'Try again and keep the app open.';
+export const TAP_TO_PAY_READER_NOT_CONNECTED_HINT = i18n.t('tapToPay.tryAgainKeepOpen');
 
-export const TAP_TO_PAY_PREPARING_COLD = 'Setting up Tap to Pay';
+export const TAP_TO_PAY_PREPARING_COLD = i18n.t('tapToPay.preparingCold');
 
-export const TAP_TO_PAY_PREPARING_WARM = 'Opening Tap to Pay';
+export const TAP_TO_PAY_PREPARING_WARM = i18n.t('tapToPay.preparingWarm');
 
-export const TAP_TO_PAY_PREPARING_HINT =
-  'Apple will show the contactless reader on your iPhone when it is ready.';
+export const TAP_TO_PAY_PREPARING_HINT = i18n.t('tapToPay.preparingHint');
 
-export const TAP_TO_PAY_PROCESSING_STATUS = 'Processing payment';
+export const TAP_TO_PAY_PROCESSING_STATUS = i18n.t('tapToPay.processing');
 
-export const TAP_TO_PAY_PROCESSING_HINT = 'Keep this screen open until payment completes.';
+export const TAP_TO_PAY_PROCESSING_HINT = i18n.t('tapToPay.processingHint');
 
-/** Apple checklist 5.1.3 — PaymentCardReaderError.osVersionNotSupported / unsupported iOS. */
+/** Apple checklist 5.1.3 — PaymentCardReaderError.osVersionNotSupported / unsupported iOS. English match token. */
 export const TAP_TO_PAY_IOS_UPDATE_REQUIRED =
   'Tap to Pay on iPhone requires a newer version of iOS. Open Settings → General → Software Update, install the latest update, then try again.';
 
 /** Short status line when {@link TAP_TO_PAY_IOS_UPDATE_REQUIRED} is shown on the sheet. */
-export const TAP_TO_PAY_IOS_UPDATE_REQUIRED_STATUS = 'Update your iPhone';
+export const TAP_TO_PAY_IOS_UPDATE_REQUIRED_STATUS = i18n.t('tapToPay.updateIphone');
 
-export const TAP_TO_PAY_IOS_UPDATE_REQUIRED_HINT = 'Update iOS in Settings, then try again.';
+export const TAP_TO_PAY_IOS_UPDATE_REQUIRED_HINT = i18n.t('tapToPay.updateIosHint');
 
 /** @typedef {'intent' | 'collection'} TapToPayErrorContext */
 
@@ -132,7 +132,7 @@ export function isTapToPayAppleLinkTerminalError(code, message) {
 export function formatTapToPayErrorHint(message, context = 'collection') {
   const text = message?.trim();
   if (!text) {
-    return context === 'collection' ? TAP_TO_PAY_ERROR_RETRY_HINT : null;
+    return context === 'collection' ? i18n.t('tapToPay.retryOrMarkPaid') : null;
   }
 
   const lower = text.toLowerCase();
@@ -142,10 +142,10 @@ export function formatTapToPayErrorHint(message, context = 'collection') {
     lower.includes('os version not supported') ||
     lower.includes('software update')
   ) {
-    return TAP_TO_PAY_IOS_UPDATE_REQUIRED_HINT;
+    return i18n.t('tapToPay.updateIosHint');
   }
   if (text === TAP_TO_PAY_MERCHANT_LIMIT || lower.includes('merchant limit')) {
-    return TAP_TO_PAY_MERCHANT_LIMIT_HINT;
+    return i18n.t('tapToPay.merchantLimitHint');
   }
   if (
     text === TAP_TO_PAY_READER_NOT_CONNECTED ||
@@ -153,41 +153,41 @@ export function formatTapToPayErrorHint(message, context = 'collection') {
     lower.includes('connect to a reader') ||
     lower.includes('lost connection')
   ) {
-    return TAP_TO_PAY_READER_NOT_CONNECTED_HINT;
+    return i18n.t('tapToPay.tryAgainKeepOpen');
   }
   if (isTapToPayCanceledTerminalError(null, text)) {
-    return TAP_TO_PAY_ERROR_RETRY_HINT;
+    return i18n.t('tapToPay.retryOrMarkPaid');
   }
   if (isTapToPayTimeoutTerminalError(null, text) || text === TAP_TO_PAY_PAYMENT_TIMED_OUT) {
-    return TAP_TO_PAY_TRY_AGAIN_HINT;
+    return i18n.t('tapToPay.tryAgain');
   }
   if (lower.includes('declined')) {
-    return 'Try another card, or mark as paid.';
+    return i18n.t('tapToPay.tryAnotherCard');
   }
   if (
     lower.includes('link merchant') ||
     lower.includes('apple id') ||
     text === TAP_TO_PAY_SETUP_NOT_FINISHED
   ) {
-    return TAP_TO_PAY_TRY_AGAIN_HINT;
+    return i18n.t('tapToPay.tryAgain');
   }
   if (lower.includes('sign in')) {
-    return 'Sign in, then try again.';
+    return i18n.t('tapToPay.signInThenTryAgain');
   }
   if (lower.includes('nothing to collect')) {
-    return 'Check the amount, then try again.';
+    return i18n.t('tapToPay.checkAmountThenTryAgain');
   }
   if (lower.includes('network') || lower.includes('connection')) {
-    return 'Check your internet, then try again.';
+    return i18n.t('tapToPay.checkInternetThenTryAgain');
   }
   if (lower.includes('not found')) {
-    return 'Go back and open the appointment again.';
+    return i18n.t('tapToPay.goBackOpenAppointment');
   }
   if (lower.includes('mark work done')) {
-    return 'Finish the visit, then take payment.';
+    return i18n.t('tapToPay.finishVisitThenPay');
   }
   if (lower.includes('too quickly')) {
-    return 'Wait a moment, then try again.';
+    return i18n.t('tapToPay.waitThenTryAgain');
   }
   if (
     lower.includes('stripe') ||
@@ -196,9 +196,11 @@ export function formatTapToPayErrorHint(message, context = 'collection') {
     lower.includes('not configured') ||
     lower.includes('entitlement')
   ) {
-    return 'Finish setup, then try again.';
+    return i18n.t('tapToPay.finishSetupThenTryAgain');
   }
-  return context === 'collection' ? TAP_TO_PAY_ERROR_RETRY_HINT : TAP_TO_PAY_TRY_AGAIN_HINT;
+  return context === 'collection'
+    ? i18n.t('tapToPay.retryOrMarkPaid')
+    : i18n.t('tapToPay.tryAgain');
 }
 
 /**
@@ -211,24 +213,26 @@ export function formatTapToPayErrorStatusLine(message, context = 'intent') {
   const text = message?.trim();
   if (!text) {
     return context === 'collection'
-      ? TAP_TO_PAY_PAYMENT_NOT_COMPLETED
-      : TAP_TO_PAY_SOMETHING_WENT_WRONG;
+      ? i18n.t('tapToPay.paymentNotCompleted')
+      : i18n.t('tapToPay.somethingWentWrong');
   }
 
   const lower = text.toLowerCase();
 
   if (text === TAP_TO_PAY_PAYMENT_CANCELED || isTapToPayCanceledTerminalError(null, text)) {
-    return context === 'collection' ? 'Payment canceled' : 'Setup canceled';
+    return context === 'collection'
+      ? i18n.t('tapToPay.paymentCanceledTitle')
+      : i18n.t('tapToPay.setupCanceled');
   }
   if (text === TAP_TO_PAY_PAYMENT_TIMED_OUT || isTapToPayTimeoutTerminalError(null, text)) {
-    return TAP_TO_PAY_PAYMENT_TIMED_OUT_STATUS;
+    return i18n.t('tapToPay.paymentTimedOutTitle');
   }
   if (text === TAP_TO_PAY_SETUP_NOT_FINISHED || text === TAP_TO_PAY_MERCHANT_LIMIT) {
     return context === 'collection'
       ? text === TAP_TO_PAY_MERCHANT_LIMIT
-        ? 'Too many businesses'
-        : "Setup didn't finish"
-      : TAP_TO_PAY_SOMETHING_WENT_WRONG;
+        ? i18n.t('tapToPay.tooManyBusinesses')
+        : i18n.t('tapToPay.setupDidntFinish')
+      : i18n.t('tapToPay.somethingWentWrong');
   }
   if (
     isTapToPayAppleLinkTerminalError(null, text) ||
@@ -236,21 +240,23 @@ export function formatTapToPayErrorStatusLine(message, context = 'intent') {
     lower.includes('apple id') ||
     lower.includes('good standing')
   ) {
-    return context === 'collection' ? "Setup didn't finish" : TAP_TO_PAY_SOMETHING_WENT_WRONG;
+    return context === 'collection'
+      ? i18n.t('tapToPay.setupDidntFinish')
+      : i18n.t('tapToPay.somethingWentWrong');
   }
   if (lower.includes('merchant limit')) {
-    return 'Too many businesses';
+    return i18n.t('tapToPay.tooManyBusinesses');
   }
 
   if (lower.includes('sign in')) {
-    return 'Sign in again';
+    return i18n.t('tapToPay.signInAgain');
   }
   if (
     lower.includes('no reader is connected') ||
     lower.includes('connect to a reader') ||
     text === TAP_TO_PAY_READER_NOT_CONNECTED
   ) {
-    return TAP_TO_PAY_READER_NOT_CONNECTED_STATUS;
+    return i18n.t('tapToPay.couldntConnect');
   }
   if (
     lower.includes('terminal') ||
@@ -259,59 +265,59 @@ export function formatTapToPayErrorStatusLine(message, context = 'intent') {
     lower.includes('tap to pay reader') ||
     lower.includes('not configured')
   ) {
-    return 'Not ready yet';
+    return i18n.t('tapToPay.notReadyYet');
   }
   if (lower.includes('missing tap to pay on iphone') || lower.includes('entitlement')) {
-    return 'Not available';
+    return i18n.t('tapToPay.notAvailable');
   }
   if (
     lower.includes('requires a newer version of ios') ||
     lower.includes('os version not supported') ||
     lower.includes('software update')
   ) {
-    return TAP_TO_PAY_IOS_UPDATE_REQUIRED_STATUS;
+    return i18n.t('tapToPay.updateIphone');
   }
   if (lower.includes('stripe') || lower.includes('set up') || lower.includes('setup')) {
-    return "Payments aren't ready";
+    return i18n.t('tapToPay.paymentsArentReady');
   }
   if (lower.includes('network') || lower.includes('connection')) {
-    return 'No connection';
+    return i18n.t('tapToPay.noConnection');
   }
   if (lower.includes('not found')) {
-    return 'Appointment not found';
+    return i18n.t('tapToPay.appointmentNotFound');
   }
   if (lower.includes('mark work done')) {
-    return 'Finish the visit first';
+    return i18n.t('tapToPay.finishVisitFirst');
   }
   if (lower.includes('too quickly')) {
-    return 'Try again shortly';
+    return i18n.t('tapToPay.tryAgainShortly');
   }
   if (lower.includes('nothing to collect')) {
-    return 'Nothing to charge';
+    return i18n.t('tapToPay.nothingToCharge');
   }
 
   if (context === 'collection') {
     if (lower.includes('declined') || lower.includes('card')) {
-      return 'Card declined';
+      return i18n.t('tapToPay.cardDeclined');
     }
     if (lower.includes('reader') || lower.includes('connect')) {
-      return TAP_TO_PAY_READER_NOT_CONNECTED_STATUS;
+      return i18n.t('tapToPay.couldntConnect');
     }
     if (lower.includes('payment failed') || lower.includes('not completed')) {
-      return TAP_TO_PAY_PAYMENT_NOT_COMPLETED;
+      return i18n.t('tapToPay.paymentNotCompleted');
     }
-    return text.length <= TAP_TO_PAY_STATUS_LINE_MAX ? text : TAP_TO_PAY_PAYMENT_NOT_COMPLETED;
+    return text.length <= TAP_TO_PAY_STATUS_LINE_MAX ? text : i18n.t('tapToPay.paymentNotCompleted');
   }
 
   if (lower.includes('couldn') || lower.includes('start tap to pay') || lower.includes('connect')) {
-    return TAP_TO_PAY_SOMETHING_WENT_WRONG;
+    return i18n.t('tapToPay.somethingWentWrong');
   }
 
   if (text.length <= TAP_TO_PAY_STATUS_LINE_MAX) {
     return text;
   }
 
-  return TAP_TO_PAY_SOMETHING_WENT_WRONG;
+  return i18n.t('tapToPay.somethingWentWrong');
 }
 
 function formatUsd(amount) {
@@ -332,32 +338,32 @@ export function getTapToPayCopy(phase, amountDue) {
 
   if (phase === 'success') {
     return {
-      title: 'Payment received',
-      hint: `${amount} was charged to the customer’s card.`,
-      statusLine: 'Returning to your receipt',
+      title: i18n.t('tapToPay.paymentReceived'),
+      hint: i18n.t('tapToPay.chargedToCard', { amount }),
+      statusLine: i18n.t('tapToPay.returningToReceipt'),
     };
   }
 
   if (phase === 'error') {
     return {
-      title: 'Card declined',
-      hint: 'Try another card, or mark as paid.',
-      statusLine: 'Card declined',
+      title: i18n.t('tapToPay.cardDeclined'),
+      hint: i18n.t('tapToPay.tryAnotherCard'),
+      statusLine: i18n.t('tapToPay.cardDeclined'),
     };
   }
 
   if (phase === 'preparing') {
     return {
-      title: 'Tap to Pay',
-      hint: TAP_TO_PAY_PREPARING_HINT,
-      statusLine: TAP_TO_PAY_PREPARING_COLD,
+      title: i18n.t('tapToPay.title'),
+      hint: i18n.t('tapToPay.preparingHint'),
+      statusLine: i18n.t('tapToPay.preparingCold'),
     };
   }
 
   return {
-    title: 'Tap to Pay',
-    hint: TAP_TO_PAY_PREPARING_HINT,
-    statusLine: TAP_TO_PAY_PREPARING_COLD,
+    title: i18n.t('tapToPay.title'),
+    hint: i18n.t('tapToPay.preparingHint'),
+    statusLine: i18n.t('tapToPay.preparingCold'),
   };
 }
 
@@ -376,7 +382,7 @@ export function formatTapToPayAmount(amount) {
 export function resolveTapToPaySheetCopy(phase, amountDue, intentError, options = {}) {
   if (phase === 'loading_intent') {
     return {
-      title: 'Tap to Pay',
+      title: i18n.t('tapToPay.title'),
       hint: TAP_TO_PAY_PREPARING_HINT,
       statusLine: options.readerWasWarm ? TAP_TO_PAY_PREPARING_WARM : TAP_TO_PAY_PREPARING_COLD,
     };
@@ -384,7 +390,7 @@ export function resolveTapToPaySheetCopy(phase, amountDue, intentError, options 
 
   if (phase === 'intent_error') {
     return {
-      title: 'Tap to Pay',
+      title: i18n.t('tapToPay.title'),
       hint: formatTapToPayErrorHint(intentError, 'intent'),
       statusLine: formatTapToPayErrorStatusLine(intentError, 'intent'),
     };
@@ -393,12 +399,12 @@ export function resolveTapToPaySheetCopy(phase, amountDue, intentError, options 
   if (phase === 'error') {
     const statusLine = formatTapToPayErrorStatusLine(intentError, 'collection');
     let title = TAP_TO_PAY_PAYMENT_NOT_COMPLETED;
-    if (statusLine === 'Payment canceled') {
-      title = TAP_TO_PAY_PAYMENT_CANCELED_TITLE;
-    } else if (statusLine === TAP_TO_PAY_PAYMENT_TIMED_OUT_STATUS) {
-      title = TAP_TO_PAY_PAYMENT_TIMED_OUT_TITLE;
-    } else if (statusLine === "Setup didn't finish") {
-      title = TAP_TO_PAY_SETUP_NOT_FINISHED_TITLE;
+    if (statusLine === i18n.t('tapToPay.paymentCanceledTitle')) {
+      title = i18n.t('tapToPay.paymentCanceledTitle');
+    } else if (statusLine === i18n.t('tapToPay.paymentTimedOutTitle')) {
+      title = i18n.t('tapToPay.paymentTimedOutTitle');
+    } else if (statusLine === i18n.t('tapToPay.setupDidntFinish')) {
+      title = i18n.t('tapToPay.setupNotFinishedTitle');
     }
 
     return {
@@ -410,7 +416,7 @@ export function resolveTapToPaySheetCopy(phase, amountDue, intentError, options 
 
   if (phase === 'preparing') {
     return {
-      title: 'Tap to Pay',
+      title: i18n.t('tapToPay.title'),
       hint: TAP_TO_PAY_PREPARING_HINT,
       statusLine: options.readerWasWarm ? TAP_TO_PAY_PREPARING_WARM : TAP_TO_PAY_PREPARING_COLD,
     };
@@ -418,7 +424,7 @@ export function resolveTapToPaySheetCopy(phase, amountDue, intentError, options 
 
   if (phase === 'processing') {
     return {
-      title: 'Tap to Pay',
+      title: i18n.t('tapToPay.title'),
       hint: TAP_TO_PAY_PROCESSING_HINT,
       statusLine: TAP_TO_PAY_PROCESSING_STATUS,
     };

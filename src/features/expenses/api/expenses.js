@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 import { normalizeExpenseCategory } from '../constants/expenseCategories';
 import { expenseMonthBounds } from '../utils/expenseDate';
@@ -121,7 +122,10 @@ export async function fetchExpenseMonthPage(businessId, beforeYmd = null) {
 export async function insertExpenseForBusiness(businessId, userId, expense) {
   const amountCents = expenseDollarsToCents(expense.amount);
   if (amountCents == null || amountCents <= 0) {
-    return { data: null, error: new Error('Enter an amount.') };
+    return {
+      data: null,
+      error: new Error(i18n.t('expenses.enterAnAmount', { defaultValue: 'Enter an amount.' })),
+    };
   }
 
   const { data, error } = await supabase
@@ -148,7 +152,10 @@ export async function insertExpenseForBusiness(businessId, userId, expense) {
 export async function updateExpense(expenseId, expense) {
   const amountCents = expenseDollarsToCents(expense.amount);
   if (amountCents == null || amountCents <= 0) {
-    return { data: null, error: new Error('Enter an amount.') };
+    return {
+      data: null,
+      error: new Error(i18n.t('expenses.enterAnAmount', { defaultValue: 'Enter an amount.' })),
+    };
   }
 
   const { data, error } = await supabase

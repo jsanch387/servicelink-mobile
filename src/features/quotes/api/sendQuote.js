@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { quotesDebugError } from '../utils/quotesDebug';
@@ -59,27 +60,27 @@ function readRequestIdHeader(headers) {
 export function mapSendQuoteHttpError(httpStatus, serverMessage) {
   const fallback = serverMessage?.trim() || null;
   if (httpStatus === 401) {
-    return 'Sign in to send quotes.';
+    return i18n.t('quotes.signInToSendQuotes');
   }
   if (httpStatus === 403) {
-    return "You don't have permission to send quotes for this business.";
+    return i18n.t('quotes.noPermissionToSendQuotes');
   }
   if (httpStatus === 404) {
-    return 'Not found. Your business may not be set up on the server yet, or this quote may have been deleted.';
+    return i18n.t('quotes.quoteOrBusinessNotFound');
   }
   if (httpStatus === 409) {
-    return 'This quote was already sent. Edit it on the web app if you need to change details.';
+    return i18n.t('quotes.quoteAlreadySent');
   }
   if (httpStatus === 400) {
-    return fallback || 'Check the form and try again.';
+    return fallback || i18n.t('quotes.checkFormAndTryAgain');
   }
   if (httpStatus === 500) {
-    return fallback || 'Something went wrong on the server. Try again in a moment.';
+    return fallback || i18n.t('quotes.serverErrorTryAgain');
   }
   if (httpStatus === 0) {
-    return fallback || 'Network error. Check your connection and try again.';
+    return fallback || i18n.t('quotes.networkErrorTryAgain');
   }
-  return fallback || `Could not send quote (${httpStatus}).`;
+  return fallback || i18n.t('quotes.couldNotSendQuoteStatus', { status: httpStatus });
 }
 
 /**
@@ -97,7 +98,7 @@ export async function postSendNewQuote(accessToken, body) {
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('quotes.signInToSendQuotes')), httpStatus: 0 };
   }
 
   const requestId = createRequestId();
@@ -153,11 +154,11 @@ export async function postSendExistingQuote(accessToken, quoteId, body) {
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('quotes.signInToSendQuotes')), httpStatus: 0 };
   }
   const id = String(quoteId ?? '').trim();
   if (!id) {
-    return { ok: false, error: new Error('Missing quote id'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('quotes.missingQuoteId')), httpStatus: 0 };
   }
 
   const requestId = createRequestId();

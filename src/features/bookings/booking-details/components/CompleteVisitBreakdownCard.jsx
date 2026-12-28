@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Divider, SurfaceCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -22,6 +23,7 @@ export function CompleteVisitBreakdownCard({
   tipAmount = 0,
   formatUsd,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const grouped = useMemo(
     () => groupCompleteVisitBreakdown({ lineItems, adjustments }),
@@ -168,7 +170,9 @@ export function CompleteVisitBreakdownCard({
               <Divider />
             </View>
           ) : null}
-          <AppText style={styles.sectionLabel}>Fees & discounts</AppText>
+          <AppText style={styles.sectionLabel}>
+            {t('bookings.complete.feesAndDiscounts', { defaultValue: 'Fees & discounts' })}
+          </AppText>
           {feeLines.map((item) => (
             <BreakdownLine
               key={item.id}
@@ -211,11 +215,15 @@ export function CompleteVisitBreakdownCard({
           />
         ) : null}
         {tipAmount > 0 ? (
-          <BreakdownLine amountLabel={formatUsd(tipAmount)} label="Tip" styles={styles} />
+          <BreakdownLine
+            amountLabel={formatUsd(tipAmount)}
+            label={t('bookings.complete.tip')}
+            styles={styles}
+          />
         ) : null}
         <View style={styles.totalRow}>
           <View style={styles.labelCol}>
-            <AppText style={styles.totalTitle}>Total</AppText>
+            <AppText style={styles.totalTitle}>{t('bookings.total')}</AppText>
           </View>
           <View style={styles.amountCol}>
             <AppText style={styles.totalAmount}>{formatUsd(total)}</AppText>

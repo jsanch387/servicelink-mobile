@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { COMPLETE_VISIT_SHOW_CUSTOMER_NOTIFICATION_COPY } from './markCompleteFeatureFlags';
 
 /**
@@ -26,8 +27,8 @@ export function getCompleteVisitFollowUpMessage(p) {
     return {
       visible: true,
       message: includesReviewLink
-        ? "We'll text your customer a receipt and a link to leave a review."
-        : "We'll text your customer their receipt.",
+        ? i18n.t('bookings.complete.wellTextReceiptReview')
+        : i18n.t('bookings.complete.wellTextReceipt'),
       iconName: 'chatbubble-ellipses-outline',
     };
   }
@@ -36,8 +37,8 @@ export function getCompleteVisitFollowUpMessage(p) {
     return {
       visible: true,
       message: includesReviewLink
-        ? "We'll email your customer a receipt and a link to leave a review."
-        : "We'll email your customer their receipt.",
+        ? i18n.t('bookings.complete.wellEmailReceiptReview')
+        : i18n.t('bookings.complete.wellEmailReceipt'),
       iconName: 'mail-outline',
     };
   }
@@ -45,14 +46,14 @@ export function getCompleteVisitFollowUpMessage(p) {
   if (p.smsOptedOut) {
     return {
       visible: true,
-      message: 'This customer opted out of texts — they won’t be notified automatically.',
+      message: i18n.t('bookings.complete.optedOutWontNotify'),
       iconName: 'information-circle-outline',
     };
   }
 
   return {
     visible: true,
-    message: "No phone or email on this booking — your customer won't be notified automatically.",
+    message: i18n.t('bookings.complete.noContactWontNotify'),
     iconName: 'information-circle-outline',
   };
 }
@@ -65,7 +66,7 @@ export function getCompleteVisitFollowUpMessage(p) {
  * @returns {string}
  */
 export function getCompleteVisitSuccessDetail() {
-  return 'This appointment is complete and saved to your calendar.';
+  return i18n.t('bookings.complete.successDetail');
 }
 
 /**
@@ -84,34 +85,34 @@ export function getCompleteVisitPaymentSettledBanner(p) {
 
   if (p.isMembershipVisit && !sessionCollected && paidOnline <= 0) {
     return {
-      title: 'Paid in full',
-      detail: 'No payment due for this service.',
+      title: i18n.t('bookings.complete.paidInFull'),
+      detail: i18n.t('bookings.complete.noPaymentDue'),
     };
   }
 
   if (sessionCollected && paidOnline > 0) {
     return {
-      title: 'Paid in full',
-      detail: 'Balance collected for this service.',
+      title: i18n.t('bookings.complete.paidInFull'),
+      detail: i18n.t('bookings.complete.balanceCollected'),
     };
   }
 
   if (sessionCollected) {
     return {
-      title: 'Paid in full',
-      detail: 'Payment collected for this service.',
+      title: i18n.t('bookings.complete.paidInFull'),
+      detail: i18n.t('bookings.complete.paymentCollected'),
     };
   }
 
   if (paidOnline > 0) {
     return {
-      title: 'Paid in full',
-      detail: 'Paid online before this service.',
+      title: i18n.t('bookings.complete.paidInFull'),
+      detail: i18n.t('bookings.complete.paidOnlineBefore'),
     };
   }
 
   return {
-    title: 'Paid in full',
-    detail: 'No payment due for this service.',
+    title: i18n.t('bookings.complete.paidInFull'),
+    detail: i18n.t('bookings.complete.noPaymentDue'),
   };
 }

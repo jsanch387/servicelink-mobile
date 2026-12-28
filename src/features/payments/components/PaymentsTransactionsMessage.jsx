@@ -1,16 +1,15 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Button } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
 import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
 
-function friendlyDetail(detail) {
-  const safe = safeUserFacingMessage(detail, {
-    fallback: 'Check your connection and try again.',
-  });
+function friendlyDetail(detail, fallback) {
+  const safe = safeUserFacingMessage(detail, { fallback });
   if (/pull down to refresh/i.test(safe)) {
-    return 'Check your connection and try again.';
+    return fallback;
   }
   return safe;
 }
@@ -38,8 +37,10 @@ export function PaymentsTransactionsMessage({
   onAction,
   compact = false,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
-  const safeDetail = detail ? friendlyDetail(detail) : '';
+  const fallback = t('payments.checkConnectionTryAgain');
+  const safeDetail = detail ? friendlyDetail(detail, fallback) : '';
 
   const styles = useMemo(
     () =>
