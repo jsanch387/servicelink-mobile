@@ -1,10 +1,73 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Clipboard from 'expo-clipboard';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, Share, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { AppText, SurfaceCard } from '../../../components/ui';
+import { BOOKING_LINK_HOST } from '../../home/utils/bookingLink';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
+
+function BookingLinkAction({ disabled, icon, label, onPress }) {
+  const { colors } = useTheme();
+
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        hit: {
+          flex: 1,
+          minWidth: 0,
+        },
+        action: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: 6,
+          justifyContent: 'center',
+          minHeight: 44,
+          paddingHorizontal: 4,
+        },
+        pressed: {
+          opacity: 0.7,
+        },
+        disabled: {
+          opacity: 0.4,
+        },
+        label: {
+          color: colors.text,
+          fontFamily: FONT_FAMILIES.medium,
+          fontSize: 13,
+          fontWeight: '500',
+          letterSpacing: -0.1,
+        },
+      }),
+    [colors],
+  );
+
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={styles.hit}
+    >
+      {({ pressed }) => (
+        <View
+          style={[
+            styles.action,
+            pressed && !disabled && styles.pressed,
+            disabled && styles.disabled,
+          ]}
+        >
+          <Ionicons color={colors.text} name={icon} size={14} />
+          <AppText numberOfLines={1} style={styles.label}>
+            {label}
+          </AppText>
+        </View>
+      )}
+    </Pressable>
+  );
+}
 
 export function AccountBookingLinkCard({
   hasSlug,
@@ -13,76 +76,58 @@ export function AccountBookingLinkCard({
   canEditSlug,
   onChangeLink,
 }) {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const slug = hasSlug ? String(displayLink ?? '').replace(`${BOOKING_LINK_HOST}/`, '') : '';
 
   const styles = useMemo(
     () =>
       StyleSheet.create({
         card: {
-          gap: 12,
+          overflow: 'hidden',
+          paddingHorizontal: 0,
+          paddingVertical: 0,
         },
-        linkDescription: {
+        linkWrap: {
+          paddingHorizontal: 18,
+          paddingVertical: 18,
+        },
+        host: {
           color: colors.textMuted,
           fontFamily: FONT_FAMILIES.medium,
           fontSize: 14,
-          letterSpacing: -0.05,
-          lineHeight: 20,
+          letterSpacing: -0.2,
         },
-        copyRow: {
-          alignItems: 'center',
-          backgroundColor: isDark ? colors.surface : colors.shellElevated,
-          borderColor: colors.border,
-          borderRadius: 12,
-          borderWidth: 1,
-          flexDirection: 'row',
-          paddingHorizontal: 14,
-          paddingVertical: 13,
-          width: '100%',
-        },
-        copyPressed: {
-          opacity: 0.88,
-        },
-        copyDisabled: {
-          opacity: 0.45,
-        },
-        linkCol: {
-          flex: 1,
-          justifyContent: 'center',
-          minWidth: 0,
-          paddingRight: 10,
-        },
-        linkUrl: {
+        slug: {
           color: colors.text,
+          fontFamily: FONT_FAMILIES.semibold,
+          fontSize: 14,
+          fontWeight: '600',
+          letterSpacing: -0.2,
+        },
+        empty: {
+          color: colors.textMuted,
           fontFamily: FONT_FAMILIES.medium,
           fontSize: 14,
           letterSpacing: -0.1,
         },
-        copyIconCol: {
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: 22,
-        },
-        editRow: {
-          alignItems: 'flex-end',
+        divider: {
+          backgroundColor: colors.border,
+          height: StyleSheet.hairlineWidth,
           width: '100%',
         },
-        editHit: {
-          paddingVertical: 2,
+        actions: {
+          alignItems: 'stretch',
+          flexDirection: 'row',
         },
-        editLabel: {
-          color: colors.textMuted,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 13,
-          textDecorationLine: 'underline',
-          textDecorationColor: colors.textMuted,
-        },
-        editDisabled: {
-          opacity: 0.4,
+        actionDivider: {
+          alignSelf: 'stretch',
+          backgroundColor: colors.border,
+          width: StyleSheet.hairlineWidth,
         },
       }),
-    [colors, isDark],
+    [colors],
   );
 
   const handleCopyLink = useCallback(async () => {
@@ -92,60 +137,51 @@ export function AccountBookingLinkCard({
     setTimeout(() => setCopied(false), 2000);
   }, [httpsUrl]);
 
+  const handleShareLink = useCallback(async () => {
+    if (!httpsUrl) return;
+    await Share.share({ message: httpsUrl, url: httpsUrl });
+  }, [httpsUrl]);
+
   return (
-    <SurfaceCard style={styles.card}>
-      <AppText style={styles.linkDescription}>{t('account.shareLinkHint')}</AppText>
-
-      <Pressable
-        accessibilityLabel={copied ? t('home.linkCopied') : t('home.copyBookingLink')}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: !hasSlug }}
-        disabled={!hasSlug}
-        onPress={() => {
-          void handleCopyLink();
-        }}
-      >
-        {({ pressed }) => (
-          <View
-            style={[
-              styles.copyRow,
-              pressed && hasSlug && styles.copyPressed,
-              !hasSlug && styles.copyDisabled,
-            ]}
-          >
-            <View style={styles.linkCol}>
-              <AppText numberOfLines={2} selectable style={styles.linkUrl}>
-                {hasSlug ? displayLink : t('account.addPathToPublish')}
-              </AppText>
-            </View>
-            <View style={styles.copyIconCol}>
-              <Ionicons
-                color={copied ? colors.textSuccess : colors.textMuted}
-                name={copied ? 'checkmark' : 'copy-outline'}
-                size={18}
-              />
-            </View>
-          </View>
+    <SurfaceCard padding="none" style={styles.card}>
+      <View style={styles.linkWrap}>
+        {hasSlug ? (
+          <AppText numberOfLines={2} selectable>
+            <AppText style={styles.host}>{`${BOOKING_LINK_HOST}/`}</AppText>
+            <AppText style={styles.slug}>{slug}</AppText>
+          </AppText>
+        ) : (
+          <AppText style={styles.empty}>{t('account.addPathToPublish')}</AppText>
         )}
-      </Pressable>
-
-      <View style={styles.editRow}>
-        <Pressable
-          accessibilityLabel={t('account.editBookingLink')}
-          accessibilityRole="button"
+      </View>
+      <View style={styles.divider} />
+      <View style={styles.actions}>
+        <BookingLinkAction
+          disabled={!hasSlug}
+          icon={copied ? 'checkmark' : 'copy-outline'}
+          label={copied ? t('common.copied') : t('common.copy')}
+          onPress={() => {
+            void handleCopyLink();
+          }}
+        />
+        <View style={styles.actionDivider} />
+        <BookingLinkAction
+          disabled={!hasSlug}
+          icon="share-outline"
+          label={t('common.share')}
+          onPress={() => {
+            void handleShareLink();
+          }}
+        />
+        <View style={styles.actionDivider} />
+        <BookingLinkAction
           disabled={!canEditSlug}
+          icon="pencil-outline"
+          label={t('common.edit')}
           onPress={() => {
             if (canEditSlug) onChangeLink?.();
           }}
-        >
-          {({ pressed }) => (
-            <View style={[styles.editHit, pressed && canEditSlug && { opacity: 0.7 }]}>
-              <AppText style={[styles.editLabel, !canEditSlug && styles.editDisabled]}>
-                {t('account.editLink')}
-              </AppText>
-            </View>
-          )}
-        </Pressable>
+        />
       </View>
     </SurfaceCard>
   );

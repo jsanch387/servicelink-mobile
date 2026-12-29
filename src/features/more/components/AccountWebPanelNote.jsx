@@ -55,6 +55,8 @@ export function AccountWebPanelNote() {
           accessibilityHint={t('account.opensPlanOnWeb')}
           accessibilityLabel={t('account.managePlan')}
           fullWidth
+          iconName="open-outline"
+          iconPosition="right"
           style={styles.openButton}
           title={t('account.managePlan')}
           variant="secondary"

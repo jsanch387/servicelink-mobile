@@ -14,6 +14,7 @@ const CHEVRON_W = 22;
  * Label is wrapped in a View so `flex` layout stays stable (Text + flex in a row is unreliable in RN).
  */
 export function SettingsNavRow({
+  accessibilityLabel,
   disabled = false,
   icon,
   /** `'ionicons'` (default) or `'material-community'`. */
@@ -22,6 +23,7 @@ export function SettingsNavRow({
   labelAccessory,
   onPress,
   showDividerBelow = true,
+  value,
 }) {
   const { colors } = useTheme();
 
@@ -75,6 +77,18 @@ export function SettingsNavRow({
           fontSize: 16,
           letterSpacing: -0.2,
         },
+        valueCol: {
+          flexShrink: 1,
+          justifyContent: 'center',
+          marginLeft: 12,
+          maxWidth: '42%',
+        },
+        value: {
+          color: colors.textMuted,
+          fontSize: 16,
+          letterSpacing: -0.2,
+          textAlign: 'right',
+        },
         chevronCol: {
           alignItems: 'center',
           height: CHEVRON_W,
@@ -98,7 +112,12 @@ export function SettingsNavRow({
 
   return (
     <View style={styles.root}>
-      <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}>
+      <Pressable
+        accessibilityLabel={accessibilityLabel}
+        accessibilityRole="button"
+        disabled={disabled}
+        onPress={onPress}
+      >
         {({ pressed }) => (
           <View
             style={[
@@ -124,6 +143,13 @@ export function SettingsNavRow({
                 {labelAccessory}
               </View>
             </View>
+            {value ? (
+              <View style={styles.valueCol}>
+                <AppText numberOfLines={1} style={styles.value}>
+                  {value}
+                </AppText>
+              </View>
+            ) : null}
             <View style={styles.chevronCol}>
               <Ionicons color={colors.textMuted} name="chevron-forward" size={18} />
             </View>

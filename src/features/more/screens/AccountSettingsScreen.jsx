@@ -1,17 +1,8 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Alert,
-  Linking,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import {
   AppText,
   AppVersionFootnote,
@@ -21,7 +12,6 @@ import {
   SurfaceCard,
   ValueNavRow,
 } from '../../../components/ui';
-import { APP_LANGUAGE_ES, APP_LANGUAGE_SWITCH_ENABLED, useAppLanguage } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
@@ -31,7 +21,6 @@ import { AccountSettingsScreenSkeleton } from '../components/AccountSettingsScre
 import { AccountWebPanelNote } from '../components/AccountWebPanelNote';
 import { ChangeBusinessSlugSheet } from '../components/ChangeBusinessSlugSheet';
 import { DeleteAccountConfirmSheet } from '../components/DeleteAccountConfirmSheet';
-import { LanguagePickerSheet } from '../components/LanguagePickerSheet';
 import { useShopAccess } from '../../shop';
 import { useAccountSettings } from '../hooks/useAccountSettings';
 import { buildBookingLinkCardModel } from '../utils/accountSettingsModel';
@@ -40,13 +29,11 @@ import { SCREEN_GUTTER } from '../../../constants/layout';
 export function AccountSettingsScreen() {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const { language, setLanguage } = useAppLanguage();
   const navigation = useNavigation();
   const { user, signOut } = useAuth();
   const tabBarHeight = useBottomTabBarHeight();
   const scrollBottomPad = 28 + Math.max(tabBarHeight, 72);
   const [slugSheetVisible, setSlugSheetVisible] = useState(false);
-  const [languageSheetVisible, setLanguageSheetVisible] = useState(false);
   const [deleteSheetVisible, setDeleteSheetVisible] = useState(false);
   const [deleteEmailConfirmed, setDeleteEmailConfirmed] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -99,6 +86,9 @@ export function AccountSettingsScreen() {
         sectionFirst: {
           marginTop: 0,
         },
+        emailCard: {
+          borderRadius: 12,
+        },
         sectionTitleRow: {
           alignItems: 'center',
           flexDirection: 'row',
@@ -111,20 +101,6 @@ export function AccountSettingsScreen() {
           fontSize: 15,
           fontWeight: '600',
           letterSpacing: -0.2,
-        },
-        sectionTitleInRow: {
-          flex: 1,
-          marginRight: 8,
-        },
-        iconHit: {
-          alignItems: 'center',
-          height: 32,
-          justifyContent: 'center',
-          marginLeft: 8,
-          width: 32,
-        },
-        iconHitDisabled: {
-          opacity: 0.35,
         },
         loadErrorRetry: {
           marginTop: 12,
@@ -186,11 +162,6 @@ export function AccountSettingsScreen() {
     }
   }, [signOut, t]);
 
-  const handleOpenBookingPage = useCallback(() => {
-    if (!linkModel.httpsUrl) return;
-    void Linking.openURL(linkModel.httpsUrl);
-  }, [linkModel.httpsUrl]);
-
   const refreshControl = useMemo(
     () => (
       <RefreshControl
@@ -210,28 +181,13 @@ export function AccountSettingsScreen() {
     [colors.accent, isManualRefreshing, refetch],
   );
 
-  const languageValue =
-    language === APP_LANGUAGE_ES ? t('account.languageSpanish') : t('account.languageEnglish');
-
   const signedInSection = (
-    <SettingsSection first title={t('account.sectionAccount')}>
+    <SettingsSection cardStyle={styles.emailCard} first title={t('account.sectionAccount')}>
       <ValueNavRow
-        accessibilityLabel={`${t('common.email')}, ${signedInEmail}`}
-        label={t('common.email')}
-        showDividerBelow={APP_LANGUAGE_SWITCH_ENABLED}
-        value={signedInEmail}
-        valueNumberOfLines={2}
+        accessibilityLabel={signedInEmail}
+        label={signedInEmail}
+        showDividerBelow={false}
       />
-      {APP_LANGUAGE_SWITCH_ENABLED ? (
-        <ValueNavRow
-          accessibilityHint={t('account.languageA11y', { value: languageValue })}
-          accessibilityLabel={t('account.languageA11y', { value: languageValue })}
-          label={t('account.language')}
-          showDividerBelow={false}
-          value={languageValue}
-          onPress={() => setLanguageSheetVisible(true)}
-        />
-      ) : null}
     </SettingsSection>
   );
 
@@ -346,20 +302,7 @@ export function AccountSettingsScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionTitleRow}>
-            <AppText style={[styles.sectionTitle, styles.sectionTitleInRow]}>
-              {t('account.sectionBookingLink')}
-            </AppText>
-            <Pressable
-              accessibilityLabel={t('account.openPublicBookingPage')}
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !linkModel.hasSlug }}
-              disabled={!linkModel.hasSlug}
-              hitSlop={8}
-              style={[styles.iconHit, !linkModel.hasSlug && styles.iconHitDisabled]}
-              onPress={handleOpenBookingPage}
-            >
-              <Ionicons color={colors.textMuted} name="open-outline" size={22} />
-            </Pressable>
+            <AppText style={styles.sectionTitle}>{t('account.sectionBookingLink')}</AppText>
           </View>
           <AccountBookingLinkCard
             canEditSlug={canEditSlug}
@@ -405,15 +348,6 @@ export function AccountSettingsScreen() {
     <View style={styles.root}>
       {settingsBody}
 
-      <LanguagePickerSheet
-        language={language}
-        visible={languageSheetVisible}
-        onRequestClose={() => setLanguageSheetVisible(false)}
-        onSelect={(next) => {
-          void setLanguage(next);
-          setLanguageSheetVisible(false);
-        }}
-      />
       <ChangeBusinessSlugSheet
         initialSlug={linkModel.slug}
         isSaving={isSavingSlug}

@@ -1,6 +1,6 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,6 +11,7 @@ import {
   SettingsNavRow,
   SettingsSection,
 } from '../../../components/ui';
+import { APP_LANGUAGE_ES, APP_LANGUAGE_SWITCH_ENABLED, useAppLanguage } from '../../../i18n';
 import { resetAppUpdatesForDev } from '../../appUpdates';
 import { clearTapToPayEducationSeen } from '../../tap-to-pay/native/presentTapToPayEducation';
 import { resetNextUpCoachTipsForDev } from '../../home/dev/resetNextUpCoachTipsForDev';
@@ -18,6 +19,7 @@ import { resetOwnerPaymentFailedNoticeForDev } from '../../subscription/dev/rese
 import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
 import { SCREEN_GUTTER } from '../../../constants/layout';
+import { LanguagePickerSheet } from '../components/LanguagePickerSheet';
 import { useShopAccess } from '../../shop';
 import { useInvoiceAccess } from '../../invoicing/hooks/useInvoiceAccess';
 import { useSubscriptionsAccess } from '../../subscriptions/hooks/useSubscriptionsAccess';
@@ -27,6 +29,7 @@ import { useTeamMembers } from '../../team';
 export function MoreScreen() {
   const { colors } = useTheme();
   const { t } = useTranslation();
+  const { language, setLanguage } = useAppLanguage();
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
   const subscriptionsAccess = useSubscriptionsAccess();
@@ -35,6 +38,9 @@ export function MoreScreen() {
   const showInvoices = invoicesAccess.canSeeInvoices;
   const team = useTeamMembers();
   const scrollBottomPad = 28 + Math.max(tabBarHeight, 72);
+  const [languageSheetVisible, setLanguageSheetVisible] = useState(false);
+  const languageValue =
+    language === APP_LANGUAGE_ES ? t('account.languageSpanish') : t('account.languageEnglish');
 
   const styles = useMemo(
     () =>
@@ -188,6 +194,15 @@ export function MoreScreen() {
             label={t('nav.account')}
             onPress={() => navigation.navigate(ROUTES.ACCOUNT_SETTINGS)}
           />
+          {APP_LANGUAGE_SWITCH_ENABLED ? (
+            <SettingsNavRow
+              accessibilityLabel={t('account.languageA11y', { value: languageValue })}
+              icon="globe-outline"
+              label={t('account.language')}
+              value={languageValue}
+              onPress={() => setLanguageSheetVisible(true)}
+            />
+          ) : null}
           <SettingsNavRow
             icon="notifications-outline"
             label={t('nav.notifications')}
@@ -229,6 +244,15 @@ export function MoreScreen() {
           <AppVersionFootnote />
         )}
       </ScrollView>
+      <LanguagePickerSheet
+        language={language}
+        visible={languageSheetVisible}
+        onRequestClose={() => setLanguageSheetVisible(false)}
+        onSelect={(next) => {
+          void setLanguage(next);
+          setLanguageSheetVisible(false);
+        }}
+      />
     </SafeAreaView>
   );
 }

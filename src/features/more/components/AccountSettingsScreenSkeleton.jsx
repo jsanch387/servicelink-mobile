@@ -13,7 +13,7 @@ export function AccountSettingsScreenSkeleton() {
         <View style={styles.sectionTitleRow}>
           <SkeletonBox borderRadius={6} height={15} pulse width={64} />
         </View>
-        <SurfaceCard padding="sm">
+        <SurfaceCard padding="sm" style={styles.emailCard}>
           <SkeletonBox borderRadius={6} height={16} pulse width="72%" />
         </SurfaceCard>
       </View>
@@ -21,14 +21,15 @@ export function AccountSettingsScreenSkeleton() {
       <View style={styles.section}>
         <View style={styles.sectionTitleRow}>
           <SkeletonBox borderRadius={6} height={15} pulse width={88} />
-          <SkeletonBox borderRadius={8} height={28} pulse width={28} />
         </View>
-        <SurfaceCard style={styles.card}>
-          <SkeletonBox borderRadius={8} height={14} pulse width="100%" />
-          <SkeletonBox borderRadius={8} height={14} pulse style={{ marginTop: 6 }} width="78%" />
-          <SkeletonBox borderRadius={12} height={48} pulse style={{ marginTop: 12 }} width="100%" />
-          <View style={styles.editRow}>
-            <SkeletonBox borderRadius={6} height={13} pulse width={64} />
+        <SurfaceCard padding="none" style={styles.card}>
+          <View style={styles.linkPreview}>
+            <SkeletonBox borderRadius={6} height={16} pulse width="78%" />
+          </View>
+          <View style={styles.actionPreview}>
+            <SkeletonBox borderRadius={6} height={14} pulse width={56} />
+            <SkeletonBox borderRadius={6} height={14} pulse width={56} />
+            <SkeletonBox borderRadius={6} height={14} pulse width={48} />
           </View>
         </SurfaceCard>
       </View>
@@ -62,13 +63,22 @@ const styles = StyleSheet.create({
   card: {
     gap: 0,
   },
+  emailCard: {
+    borderRadius: 12,
+  },
   column: {
     alignSelf: 'stretch',
     width: '100%',
   },
-  editRow: {
-    alignItems: 'flex-end',
-    marginTop: 12,
+  linkPreview: {
+    paddingHorizontal: 18,
+    paddingVertical: 18,
+  },
+  actionPreview: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
   },
   section: {
     marginTop: 22,
