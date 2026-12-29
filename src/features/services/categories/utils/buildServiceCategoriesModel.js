@@ -1,4 +1,4 @@
-import { UNCATEGORIZED_CATEGORY_OPTION } from '../constants/categoryCatalogUi';
+import { getUncategorizedCategoryOption } from '../constants/categoryCatalogUi';
 
 function numberOrNull(value) {
   const n = Number(value);
@@ -85,5 +85,5 @@ export function buildCategorySelectOptions(categories) {
  * @param {{ id: string; name: string }[]} categories
  */
 export function buildCategorySelectOptionsWithNone(categories) {
-  return [UNCATEGORIZED_CATEGORY_OPTION, ...buildCategorySelectOptions(categories)];
+  return [getUncategorizedCategoryOption(), ...buildCategorySelectOptions(categories)];
 }

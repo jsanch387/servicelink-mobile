@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getSession } from '../../auth';
-import { ASSISTANT_CHAT_PRO_MESSAGE, ASSISTANT_CHAT_PRO_TITLE } from '../constants/assistantCopy';
+import { getAssistantCopy } from '../constants/assistantCopy';
 import { showWebAccountFeatureAlert, useSubscription } from '../../subscription';
 import { AssistantChatError, streamAssistantChat } from '../utils/assistantChatStream';
 
@@ -36,9 +36,10 @@ export function useAssistantChat() {
       const text = String(raw ?? '').trim();
       if (!text || busy || limitReached) return false;
       if (isOwnerProfileLoaded && !hasProAccess) {
+        const copy = getAssistantCopy();
         showWebAccountFeatureAlert({
-          title: ASSISTANT_CHAT_PRO_TITLE,
-          message: ASSISTANT_CHAT_PRO_MESSAGE,
+          title: copy.chatProTitle,
+          message: copy.chatProMessage,
         });
         return false;
       }
@@ -68,20 +69,21 @@ export function useAssistantChat() {
           },
         });
         if (!String(reply ?? '').trim()) {
-          setErrorMessage('No answer came back. Try again.');
+          setErrorMessage(getAssistantCopy().noAnswer);
         }
         return true;
       } catch (err) {
         if (err instanceof Error && err.name === 'AbortError') return false;
+        const copy = getAssistantCopy();
         const chatError = err instanceof AssistantChatError ? err : null;
         if (chatError?.proRequired) {
           showWebAccountFeatureAlert({
-            title: ASSISTANT_CHAT_PRO_TITLE,
-            message: ASSISTANT_CHAT_PRO_MESSAGE,
+            title: copy.chatProTitle,
+            message: copy.chatProMessage,
           });
         }
         if (chatError?.disableSend) setLimitReached(true);
-        setErrorMessage(chatError?.userMessage || 'Something went wrong. Try again.');
+        setErrorMessage(chatError?.userMessage || copy.genericError);
         return true;
       } finally {
         if (abortRef.current === controller) abortRef.current = null;

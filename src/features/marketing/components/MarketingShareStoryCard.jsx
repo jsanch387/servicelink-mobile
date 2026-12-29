@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { forwardRef, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { MARKETING_CAMPAIGN_KIND } from '../constants';
@@ -59,6 +60,7 @@ export const MarketingShareStoryCard = forwardRef(function MarketingShareStoryCa
   { campaign, businessName, bookingLinkDisplay = '', width },
   ref,
 ) {
+  const { t } = useTranslation();
   const height = Math.round(width / MARKETING_STORY_ASPECT);
   const isPromo = campaign.kind === MARKETING_CAMPAIGN_KIND.PROMO_CODE;
   const discountLabel = formatMarketingDiscountLabel(campaign);
@@ -69,7 +71,7 @@ export const MarketingShareStoryCard = forwardRef(function MarketingShareStoryCa
     ? formatMarketingDateRangeShort(campaign.startDateYyyyMmDd, campaign.endDateYyyyMmDd)
     : '';
   const linkText = String(bookingLinkDisplay ?? '').trim() || 'myservicelink.app';
-  const businessLabel = String(businessName ?? '').trim() || 'Your business';
+  const businessLabel = String(businessName ?? '').trim() || t('home.yourBusiness');
 
   const styles = useMemo(() => {
     const scale = width / 360;
@@ -232,7 +234,9 @@ export const MarketingShareStoryCard = forwardRef(function MarketingShareStoryCa
 
       <View style={styles.content}>
         <View style={styles.middleBlock}>
-          <AppText style={styles.eyebrow}>Limited time offer</AppText>
+          <AppText style={styles.eyebrow}>
+            {t('marketing.limitedTimeOffer', { defaultValue: 'Limited time offer' })}
+          </AppText>
           <AppText
             adjustsFontSizeToFit
             minimumFontScale={0.55}
@@ -245,7 +249,9 @@ export const MarketingShareStoryCard = forwardRef(function MarketingShareStoryCa
           {headline ? (
             isPromo ? (
               <View style={styles.codeBlock}>
-                <AppText style={styles.codeLabel}>Use code</AppText>
+                <AppText style={styles.codeLabel}>
+                  {t('marketing.useCode', { defaultValue: 'Use code' })}
+                </AppText>
                 <AppText
                   adjustsFontSizeToFit
                   minimumFontScale={0.55}
@@ -277,7 +283,9 @@ export const MarketingShareStoryCard = forwardRef(function MarketingShareStoryCa
 
       <View style={styles.bookBlock}>
         <View style={styles.bookDivider} />
-        <AppText style={styles.bookLabel}>Book at</AppText>
+        <AppText style={styles.bookLabel}>
+          {t('marketing.bookAt', { defaultValue: 'Book at' })}
+        </AppText>
         <AppText numberOfLines={2} style={styles.linkValue}>
           {linkText}
         </AppText>

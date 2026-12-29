@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { serviceDurationHHmmToMinutes } from '../../../components/ui/durationTime';
+import { i18n } from '../../../i18n';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
 import { insertServiceAddon, updateServiceAddon } from '../api/services';
 import {
@@ -33,11 +34,21 @@ export function useMutateServiceAddon({ businessId, userId, serviceId: _serviceI
           durationMinutes,
           description,
         });
-        if (error) throw new Error(error.message ?? 'Could not create add-on');
-        if (!data) throw new Error('Could not create add-on');
+        if (error)
+          throw new Error(
+            error.message ??
+              i18n.t('services.couldNotCreateAddon', { defaultValue: 'Could not create add-on' }),
+          );
+        if (!data)
+          throw new Error(
+            i18n.t('services.couldNotCreateAddon', { defaultValue: 'Could not create add-on' }),
+          );
         return { addon: mapServiceAddonRowToEditorOption(data) };
       }
-      if (!addonId) throw new Error('Missing add-on id');
+      if (!addonId)
+        throw new Error(
+          i18n.t('services.missingAddonId', { defaultValue: 'Missing add-on id' }),
+        );
       const { data, error } = await updateServiceAddon({
         businessId,
         addonId,
@@ -46,8 +57,15 @@ export function useMutateServiceAddon({ businessId, userId, serviceId: _serviceI
         durationMinutes,
         description,
       });
-      if (error) throw new Error(error.message ?? 'Could not update add-on');
-      if (!data) throw new Error('Could not update add-on');
+      if (error)
+        throw new Error(
+          error.message ??
+            i18n.t('services.couldNotUpdateAddon', { defaultValue: 'Could not update add-on' }),
+        );
+      if (!data)
+        throw new Error(
+          i18n.t('services.couldNotUpdateAddon', { defaultValue: 'Could not update add-on' }),
+        );
       return { addon: mapServiceAddonRowToEditorOption(data) };
     },
     onSuccess: async (data) => {

@@ -1,13 +1,10 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Button, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  TEAM_MEMBERS_ADD_BUTTON,
-  TEAM_MEMBERS_EMPTY_BODY,
-  TEAM_MEMBERS_EMPTY_TITLE,
-} from '../constants/teamMembersCopy';
+import { getTeamMembersCopy } from '../constants/teamMembersCopy';
 import { TeamHowItWorks } from './TeamHowItWorks';
 
 /**
@@ -15,6 +12,8 @@ import { TeamHowItWorks } from './TeamHowItWorks';
  */
 export function TeamMembersEmptyState({ onAdd }) {
   const { colors } = useTheme();
+  useTranslation();
+  const copy = getTeamMembersCopy();
 
   const styles = useMemo(
     () =>
@@ -82,14 +81,14 @@ export function TeamMembersEmptyState({ onAdd }) {
             size={30}
           />
         </View>
-        <AppText style={styles.title}>{TEAM_MEMBERS_EMPTY_TITLE}</AppText>
-        <AppText style={styles.body}>{TEAM_MEMBERS_EMPTY_BODY}</AppText>
+        <AppText style={styles.title}>{copy.emptyTitle}</AppText>
+        <AppText style={styles.body}>{copy.emptyBody}</AppText>
         {onAdd ? (
           <View style={styles.action}>
             <Button
-              accessibilityLabel={TEAM_MEMBERS_ADD_BUTTON}
+              accessibilityLabel={copy.addButton}
               fullWidth
-              title={TEAM_MEMBERS_ADD_BUTTON}
+              title={copy.addButton}
               variant="surfaceLight"
               onPress={onAdd}
             />

@@ -1,6 +1,7 @@
 import * as MediaLibrary from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
+import { i18n } from '../../../i18n';
 
 /** Instagram Stories native canvas size. */
 export const MARKETING_STORY_CAPTURE_WIDTH = 1080;
@@ -12,7 +13,9 @@ export const MARKETING_STORY_CAPTURE_HEIGHT = 1920;
  */
 export async function captureMarketingShareStory(viewRef) {
   if (!viewRef?.current) {
-    throw new Error('Story preview is not ready yet.');
+    throw new Error(
+      i18n.t('marketing.storyNotReady', { defaultValue: 'Story preview is not ready yet.' }),
+    );
   }
 
   const uri = await captureRef(viewRef, {
@@ -24,7 +27,9 @@ export async function captureMarketingShareStory(viewRef) {
   });
 
   if (!uri) {
-    throw new Error('Could not create the image.');
+    throw new Error(
+      i18n.t('marketing.couldNotCreateImage', { defaultValue: 'Could not create the image.' }),
+    );
   }
 
   return uri;
@@ -36,12 +41,16 @@ export async function captureMarketingShareStory(viewRef) {
 export async function shareMarketingShareStory(uri) {
   const available = await Sharing.isAvailableAsync();
   if (!available) {
-    throw new Error('Sharing is not available on this device.');
+    throw new Error(
+      i18n.t('marketing.sharingUnavailable', {
+        defaultValue: 'Sharing is not available on this device.',
+      }),
+    );
   }
   await Sharing.shareAsync(uri, {
     mimeType: 'image/png',
     UTI: 'public.png',
-    dialogTitle: 'Share',
+    dialogTitle: i18n.t('common.share'),
   });
 }
 
@@ -52,7 +61,11 @@ export async function shareMarketingShareStory(uri) {
 export async function saveMarketingShareStoryToLibrary(uri) {
   const permission = await MediaLibrary.requestPermissionsAsync(true);
   if (!permission.granted) {
-    throw new Error('Photo library access is needed to save the image.');
+    throw new Error(
+      i18n.t('marketing.photoLibraryNeeded', {
+        defaultValue: 'Photo library access is needed to save the image.',
+      }),
+    );
   }
   return (await MediaLibrary.createAssetAsync(uri)).id;
 }

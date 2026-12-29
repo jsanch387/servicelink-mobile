@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -19,17 +20,21 @@ export function ReviewsSummarySection({
   compact = false,
   collapsible = false,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [expanded, setExpanded] = useState(false);
   const showBreakdown = !collapsible || expanded;
 
   const averageLabel = useMemo(() => averageRating.toFixed(1), [averageRating]);
 
-  const reviewCountLabel = useMemo(() => {
-    if (totalCount === 0) return '0 reviews';
-    if (totalCount === 1) return '1 review';
-    return `${totalCount} reviews`;
-  }, [totalCount]);
+  const reviewCountLabel = useMemo(
+    () =>
+      t('reviews.reviewCount', {
+        count: totalCount,
+        defaultValue: totalCount === 1 ? '{{count}} review' : '{{count}} reviews',
+      }),
+    [t, totalCount],
+  );
 
   const styles = useMemo(
     () =>
@@ -131,7 +136,7 @@ export function ReviewsSummarySection({
     <View>
       {collapsible ? (
         <Pressable
-          accessibilityLabel="Rating breakdown"
+          accessibilityLabel={t('reviews.ratingBreakdown', { defaultValue: 'Rating breakdown' })}
           accessibilityRole="button"
           accessibilityState={{ expanded }}
           onPress={() => setExpanded((open) => !open)}

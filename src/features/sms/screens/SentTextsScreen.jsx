@@ -1,5 +1,6 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText, Button, InlineCardError, LoadMoreLink } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
@@ -9,12 +10,15 @@ import { groupRecentNotificationsByDay } from '../../notifications/utils/groupRe
 import { SentTextRow } from '../components/SentTextRow';
 import { SentTextsEmptyState } from '../components/SentTextsEmptyState';
 import { SentTextsListSkeleton } from '../components/SentTextsListSkeleton';
+import { getSmsCopy } from '../constants/smsCopy';
 import { useBusinessSmsMessages } from '../hooks/useBusinessSmsMessages';
 
 /** Outbound customer SMS timeline from `sms_messages`. */
 export function SentTextsScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { user } = useAuth();
+  const copy = getSmsCopy();
   const tabBarHeight = useBottomTabBarHeight();
   const scrollBottomPad = 28 + Math.max(tabBarHeight, 72);
   const {
@@ -124,10 +128,10 @@ export function SentTextsScreen() {
         >
           <InlineCardError message={businessError || listError} />
           <Button
-            accessibilityLabel="Try again"
+            accessibilityLabel={t('common.tryAgain')}
             fullWidth
             loading={isManualRefreshing}
-            title="Try again"
+            title={t('common.tryAgain')}
             variant="secondary"
             onPress={() => void onRefresh()}
           />
@@ -139,10 +143,7 @@ export function SentTextsScreen() {
   if (showBusinessMissing) {
     return (
       <View style={styles.root}>
-        <SentTextsEmptyState
-          detail="Finish setting up your business profile to track customer messages."
-          title="No business profile"
-        />
+        <SentTextsEmptyState detail={copy.noBusinessDetail} title={copy.noBusinessProfile} />
       </View>
     );
   }
@@ -170,17 +171,15 @@ export function SentTextsScreen() {
         ListHeaderComponent={
           showingDesignPreview ? (
             <View style={styles.previewBanner}>
-              <AppText style={styles.previewTitle}>
-                Preview sample messages — real sends will replace these.
-              </AppText>
+              <AppText style={styles.previewTitle}>{copy.previewBanner}</AppText>
             </View>
           ) : null
         }
         ListFooterComponent={
           hasNextPage ? (
             <LoadMoreLink
-              accessibilityHint="Loads older messages sent to customers"
-              label="Load older"
+              accessibilityHint={copy.loadOlderHint}
+              label={copy.loadOlder}
               loading={isFetchingNextPage}
               onPress={loadMore}
             />

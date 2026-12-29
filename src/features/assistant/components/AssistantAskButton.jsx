@@ -1,15 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import { ASSISTANT_ASK_LABEL } from '../constants/assistantCopy';
+import { getAssistantCopy } from '../constants/assistantCopy';
 
 const BAR_HEIGHT = 52;
 
 /** Capsule that opens chat. A filled button, same language as the other actions. */
 export function AssistantAskButton({ onPress }) {
   const { colors } = useTheme();
+  useTranslation();
+  const copy = getAssistantCopy();
 
   const styles = useMemo(
     () =>
@@ -56,7 +59,7 @@ export function AssistantAskButton({ onPress }) {
 
   return (
     <Pressable
-      accessibilityLabel={ASSISTANT_ASK_LABEL}
+      accessibilityLabel={copy.askLabel}
       accessibilityRole="button"
       onPress={onPress}
     >
@@ -68,7 +71,7 @@ export function AssistantAskButton({ onPress }) {
             </View>
             <View style={styles.labelCol}>
               <AppText numberOfLines={1} style={styles.label}>
-                {ASSISTANT_ASK_LABEL}
+                {copy.askLabel}
               </AppText>
             </View>
           </View>

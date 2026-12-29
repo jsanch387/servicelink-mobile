@@ -1,8 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { AppText, BottomSheetModal, Button, SkeletonBox } from '../../../components/ui';
-import { formatAddonDurationFromHHmm } from '../../../components/ui/durationTime';
 import { useTheme } from '../../../theme';
+import { formatCatalogAddonDurationFromHHmm } from '../utils/formatCatalogDuration';
+import { formatAddonCount } from '../utils/serviceCountCopy';
+import { i18n } from '../../../i18n';
 
 function SheetListSkeleton({ rows = 5 }) {
   return (
@@ -32,7 +35,7 @@ function pendingAddonMeta(addon) {
   const price = String(addon?.price ?? '').trim();
   return {
     price: price ? `+$${price}` : '',
-    duration: formatAddonDurationFromHHmm(addon?.durationHHmm),
+    duration: formatCatalogAddonDurationFromHHmm(addon?.durationHHmm),
   };
 }
 
@@ -42,15 +45,15 @@ export function summarizeSelectedAddons({ catalogAddons, pendingAddons, selected
   ).length;
   const pendingCount = (pendingAddons ?? []).filter((addon) => addon.selected).length;
   const count = catalogCount + pendingCount;
-  if (count === 0) return 'None';
-  if (count === 1) return '1 add-on';
-  return `${count} add-ons`;
+  if (count === 0) return i18n.t('services.none');
+  return formatAddonCount(count);
 }
 
 /**
  * One row on the new-service screen. Opens the add-on picker.
  */
 export function ServiceAddonSummaryRow({ summary, onPress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   return (
@@ -60,7 +63,9 @@ export function ServiceAddonSummaryRow({ summary, onPress }) {
           style={[styles.summaryRow, pressed && { backgroundColor: colors.buttonGhostPressed }]}
         >
           <View style={styles.summaryLabelCol}>
-            <AppText style={[styles.summaryTitle, { color: colors.text }]}>Add-ons</AppText>
+            <AppText style={[styles.summaryTitle, { color: colors.text }]}>
+              {t('services.addons')}
+            </AppText>
             <AppText numberOfLines={1} style={[styles.summaryMeta, { color: colors.textMuted }]}>
               {summary}
             </AppText>
@@ -141,6 +146,7 @@ export function ServiceAddonPickerSheet({
   onAdd,
   onRequestClose,
 }) {
+  const { t } = useTranslation();
   const addons = catalogAddons ?? [];
   const pending = pendingAddons ?? [];
   const rowCount = addons.length + pending.length;
@@ -150,7 +156,7 @@ export function ServiceAddonPickerSheet({
       allowBackdropClose
       sheetHeightPercent={68}
       stickyFooter
-      title="Add-ons"
+      title={t('services.addons')}
       visible={visible}
       footer={
         <View style={styles.listActions}>
@@ -158,14 +164,14 @@ export function ServiceAddonPickerSheet({
             disabled={loading}
             fullWidth
             iconName="add"
-            title="Add an add-on"
+            title={t('services.addAnAddon')}
             variant="secondary"
             onPress={onAdd}
           />
           <Button
             disabled={loading}
             fullWidth
-            title="Done"
+            title={t('common.done')}
             variant="surfaceLight"
             onPress={onRequestClose}
           />

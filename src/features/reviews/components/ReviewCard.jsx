@@ -1,15 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard, SurfaceTextField } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import {
-  REVIEW_REPLY_BUTTON_LABEL,
-  REVIEW_REPLY_CANCEL_LABEL,
-  REVIEW_REPLY_COLLAPSED_MAX_CHARS,
-  REVIEW_REPLY_MAX_LENGTH,
-  REVIEW_REPLY_PLACEHOLDER,
-  REVIEW_REPLY_SUBMIT_LABEL,
-} from '../constants';
+import { REVIEW_REPLY_COLLAPSED_MAX_CHARS, REVIEW_REPLY_MAX_LENGTH } from '../constants';
 import { ReviewBodyText } from './ReviewBodyText';
 import { GoogleMark } from './GoogleMark';
 import { StarRating } from './StarRating';
@@ -41,6 +35,7 @@ export function ReviewCard({
   onComposerClose,
   onReplySubmit,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [composing, setComposing] = useState(false);
   const [draft, setDraft] = useState('');
@@ -78,10 +73,12 @@ export function ReviewCard({
       await onReplySubmit?.(validation.value);
     } catch (error) {
       const message =
-        error instanceof Error && error.message ? error.message : 'Could not post reply.';
+        error instanceof Error && error.message
+          ? error.message
+          : t('reviews.couldNotPostReply', { defaultValue: 'Could not post reply.' });
       setSubmitError(message);
     }
-  }, [draft, onReplySubmit]);
+  }, [draft, onReplySubmit, t]);
 
   const handleCancel = useCallback(() => {
     setComposing(false);
@@ -228,7 +225,11 @@ export function ReviewCard({
   return (
     <SurfaceCard padding="md" style={styles.card}>
       <Pressable
-        accessibilityHint={canToggleReply ? 'Shows your reply' : undefined}
+        accessibilityHint={
+          canToggleReply
+            ? t('reviews.showsYourReply', { defaultValue: 'Shows your reply' })
+            : undefined
+        }
         accessibilityRole={canToggleReply ? 'button' : undefined}
         accessibilityState={canToggleReply ? { expanded: replyExpanded } : undefined}
         disabled={!canToggleReply}
@@ -248,7 +249,7 @@ export function ReviewCard({
                 {source === 'google' ? (
                   <View style={styles.googleRow}>
                     <GoogleMark size={11} />
-                    <AppText style={styles.googleLabel}>Google</AppText>
+                    <AppText style={styles.googleLabel}>{t('reviews.google')}</AppText>
                   </View>
                 ) : null}
               </View>
@@ -280,7 +281,9 @@ export function ReviewCard({
               errorText={submitError || undefined}
               maxLength={REVIEW_REPLY_MAX_LENGTH}
               multiline
-              placeholder={REVIEW_REPLY_PLACEHOLDER}
+              placeholder={t('reviews.replyPlaceholder', {
+                defaultValue: 'Write a public reply…',
+              })}
               style={styles.composerField}
               textAlignVertical="top"
               value={draft}
@@ -303,7 +306,7 @@ export function ReviewCard({
                 onPress={handleCancel}
               >
                 <AppText style={[styles.actionText, styles.actionMuted]}>
-                  {REVIEW_REPLY_CANCEL_LABEL}
+                  {t('common.cancel')}
                 </AppText>
               </Pressable>
               <Pressable
@@ -321,7 +324,7 @@ export function ReviewCard({
                     canSubmit ? styles.actionPrimary : styles.actionDisabled,
                   ]}
                 >
-                  {REVIEW_REPLY_SUBMIT_LABEL}
+                  {t('reviews.submit', { defaultValue: 'Submit' })}
                 </AppText>
               </Pressable>
             </View>
@@ -333,7 +336,9 @@ export function ReviewCard({
             onPress={openComposer}
             style={styles.replyLink}
           >
-            <AppText style={styles.replyLinkText}>{REVIEW_REPLY_BUTTON_LABEL}</AppText>
+            <AppText style={styles.replyLinkText}>
+              {t('reviews.reply', { defaultValue: 'Reply' })}
+            </AppText>
           </Pressable>
         )
       ) : null}

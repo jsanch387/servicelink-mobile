@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { API_ROUTES } from '../constants/reviewsApiRoutes';
@@ -35,7 +36,11 @@ export async function fetchReviewSettings(accessToken) {
   if (!token) {
     return {
       ok: false,
-      error: new Error('Sign in again to load review settings.'),
+      error: new Error(
+        i18n.t('reviews.signInAgainToLoadSettings', {
+          defaultValue: 'Sign in again to load review settings.',
+        }),
+      ),
       httpStatus: 401,
     };
   }
@@ -49,10 +54,12 @@ export async function fetchReviewSettings(accessToken) {
         Authorization: `Bearer ${token}`,
       },
     });
-  } catch (err) {
+  } catch {
     return {
       ok: false,
-      error: err instanceof Error ? err : new Error('Network request failed'),
+      error: new Error(
+        i18n.t('reviews.networkRequestFailed', { defaultValue: 'Network request failed' }),
+      ),
       httpStatus: 0,
     };
   }
@@ -71,7 +78,9 @@ export async function fetchReviewSettings(accessToken) {
       typeof payload.error === 'string' &&
       payload.error.trim()
         ? payload.error.trim()
-        : 'Could not load review settings.';
+        : i18n.t('reviews.couldNotLoadSettings', {
+            defaultValue: 'Could not load review settings.',
+          });
     return { ok: false, error: new Error(message), httpStatus: res.status };
   }
 
@@ -79,7 +88,11 @@ export async function fetchReviewSettings(accessToken) {
   if (!settings) {
     return {
       ok: false,
-      error: new Error('Could not load review settings.'),
+      error: new Error(
+        i18n.t('reviews.couldNotLoadSettings', {
+          defaultValue: 'Could not load review settings.',
+        }),
+      ),
       httpStatus: res.status,
     };
   }

@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { CONTACT_TOPIC_VALUES } from '../constants/contactTopics';
 
 export const CONTACT_NAME_MAX = 120;
@@ -15,18 +16,27 @@ export function validateContactForm(fields) {
   const message = String(fields.message ?? '').trim();
 
   if (!CONTACT_TOPIC_VALUES.includes(topic)) {
-    return { ok: false, error: 'Choose a topic.' };
+    return {
+      ok: false,
+      error: i18n.t('contact.chooseTopicError', { defaultValue: 'Choose a topic.' }),
+    };
   }
   if (message.length < CONTACT_MESSAGE_MIN) {
     return {
       ok: false,
-      error: `Message must be at least ${CONTACT_MESSAGE_MIN} characters.`,
+      error: i18n.t('contact.messageMin', {
+        count: CONTACT_MESSAGE_MIN,
+        defaultValue: 'Message must be at least {{count}} characters.',
+      }),
     };
   }
   if (message.length > CONTACT_MESSAGE_MAX) {
     return {
       ok: false,
-      error: `Message must be ${CONTACT_MESSAGE_MAX} characters or fewer.`,
+      error: i18n.t('contact.messageMax', {
+        count: CONTACT_MESSAGE_MAX,
+        defaultValue: 'Message must be {{count}} characters or fewer.',
+      }),
     };
   }
 

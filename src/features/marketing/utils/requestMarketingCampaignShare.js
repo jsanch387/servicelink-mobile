@@ -1,4 +1,5 @@
 import { Alert } from 'react-native';
+import { i18n } from '../../../i18n';
 import { getMarketingCampaignDisplayStatus } from './marketingCampaignModel';
 
 /**
@@ -27,14 +28,24 @@ export function requestMarketingCampaignShare(campaign, onShare) {
   }
 
   const status = getMarketingCampaignDisplayStatus(campaign);
-  const title = status === 'ended' ? 'Offer ended' : 'Offer is off';
+  const title =
+    status === 'ended'
+      ? i18n.t('marketing.offerEnded', { defaultValue: 'Offer ended' })
+      : i18n.t('marketing.offerIsOff', { defaultValue: 'Offer is off' });
   const message =
     status === 'ended'
-      ? 'This offer has ended. Share the graphic anyway?'
-      : 'This offer is turned off. Share the graphic anyway?';
+      ? i18n.t('marketing.shareEndedAnyway', {
+          defaultValue: 'This offer has ended. Share the graphic anyway?',
+        })
+      : i18n.t('marketing.shareOffAnyway', {
+          defaultValue: 'This offer is turned off. Share the graphic anyway?',
+        });
 
   Alert.alert(title, message, [
-    { text: 'Cancel', style: 'cancel' },
-    { text: 'Share anyway', onPress: onShare },
+    { text: i18n.t('common.cancel'), style: 'cancel' },
+    {
+      text: i18n.t('marketing.shareAnyway', { defaultValue: 'Share anyway' }),
+      onPress: onShare,
+    },
   ]);
 }

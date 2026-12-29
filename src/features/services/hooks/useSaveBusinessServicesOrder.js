@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
 import { saveBusinessServicesSortOrder } from '../api/services';
 import { SERVICES_QUERY_ROOT, servicesCatalogQueryKey } from '../queryKeys';
@@ -12,7 +13,13 @@ export function useSaveBusinessServicesOrder({ businessId, userId }) {
         businessId,
         orderedServiceIds,
       });
-      if (error) throw new Error(error.message ?? 'Could not save service order');
+      if (error)
+        throw new Error(
+          error.message ??
+            i18n.t('services.couldNotSaveServiceOrder', {
+              defaultValue: 'Could not save service order',
+            }),
+        );
     },
     onSuccess: async () => {
       await Promise.all([

@@ -1,8 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Animated, Easing, Platform, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
+import { getSmsExampleTextA11y } from '../constants/smsCopy';
 import { buildCustomerSmsPreviewMessages } from '../utils/buildCustomerSmsPreviewMessages';
 import {
   smsMessageTypeIcon,
@@ -31,6 +33,7 @@ export function RotatingCustomerSmsBubble({
   messages: messagesProp,
   compact = false,
 }) {
+  useTranslation();
   const { colors, isDark } = useTheme();
   const messages = useMemo(() => {
     if (Array.isArray(messagesProp) && messagesProp.length > 0) {
@@ -178,7 +181,7 @@ export function RotatingCustomerSmsBubble({
   return (
     <View style={styles.bubbleSlot}>
       <Animated.View
-        accessibilityLabel={`Example text message: ${currentBody}`}
+        accessibilityLabel={getSmsExampleTextA11y(currentBody)}
         accessibilityLiveRegion="polite"
         accessibilityRole="text"
         style={[styles.bubbleRow, { opacity, transform: [{ translateY }] }]}

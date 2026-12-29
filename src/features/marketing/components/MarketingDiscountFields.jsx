@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, SurfaceTextField } from '../../../components/ui';
 import { DEPOSIT_AMOUNT_MODE } from '../../payments/constants/depositAmount';
@@ -24,6 +25,7 @@ export function MarketingDiscountFields({
   onDiscountAmountChange,
   errorText,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const isPercent = discountMode === DEPOSIT_AMOUNT_MODE.PERCENTAGE;
 
@@ -52,7 +54,9 @@ export function MarketingDiscountFields({
 
   return (
     <View>
-      <AppText style={styles.label}>Discount</AppText>
+      <AppText style={styles.label}>
+        {t('marketing.discount', { defaultValue: 'Discount' })}
+      </AppText>
       <View style={styles.row}>
         <PaymentDepositUnitSegment value={discountMode} onChange={onDiscountModeChange} />
         <View style={styles.amountGrow}>

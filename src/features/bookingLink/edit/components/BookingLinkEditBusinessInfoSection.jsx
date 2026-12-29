@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import {
   AppText,
@@ -22,15 +23,18 @@ export function BookingLinkEditBusinessInfoSection({
   onSpecialtiesChange,
   specialtyError,
 }) {
+  const { t } = useTranslation();
   const specialtyOptions = typeInput ? getSpecialtiesForBusinessType(typeInput) : [];
 
   return (
     <View style={[styles.infoSection, rootStyle]}>
-      <AppText style={styles.sectionTitle}>Business Information</AppText>
+      <AppText style={styles.sectionTitle}>
+        {t('bookingLink.businessInformation')}
+      </AppText>
       <SurfaceCard style={styles.editSectionCard} padding="md">
         <SurfaceTextField
           containerStyle={styles.infoField}
-          label="Business Name *"
+          label={t('bookingLink.businessNameRequired', 'Business Name *')}
           value={nameInput}
           onChangeText={onNameInputChange}
         />
@@ -38,7 +42,7 @@ export function BookingLinkEditBusinessInfoSection({
         <View style={styles.infoFieldLast}>
           <SelectField
             fieldStyle={styles.infoSelectFieldFlushTop}
-            label="Business type"
+            label={t('bookingLink.businessType', { defaultValue: 'Business type' })}
             options={businessTypeOptions}
             presentation="wheel"
             value={typeInput}
@@ -59,17 +63,23 @@ export function BookingLinkEditBusinessInfoSection({
 }
 
 export function BookingLinkEditBioSection({ styles, bioInput, onBioInputChange }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   return (
     <View style={styles.bioSection}>
-      <AppText style={styles.sectionTitle}>Business Bio (Optional)</AppText>
+      <AppText style={styles.sectionTitle}>
+        {t('bookingLink.businessBioOptional')}
+      </AppText>
       <View style={[styles.multilineInputShell, styles.bioFieldWrap]}>
         <AppTextInput
-          accessibilityLabel="Business bio"
+          accessibilityLabel={t('bookingLink.businessBio', 'Business bio')}
           multiline
           nestedScrollEnabled
-          placeholder="Tell customers about your business"
+          placeholder={t(
+            'bookingLink.bioPlaceholder',
+            'Tell customers about your business',
+          )}
           placeholderTextColor={colors.placeholder}
           scrollEnabled
           style={styles.multilineInput}

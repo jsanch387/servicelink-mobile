@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Button } from '../../../components/ui';
@@ -9,6 +10,7 @@ import { getWebAccountAdminUrl } from '../../../lib/webAppOrigin';
 import { useTheme } from '../../../theme';
 import { useAccountSettings } from '../../more/hooks/useAccountSettings';
 import { RotatingCustomerSmsBubble } from '../components/RotatingCustomerSmsBubble';
+import { getSmsCopy } from '../constants/smsCopy';
 
 const IMESSAGE_BLUE = '#0a84ff';
 
@@ -19,6 +21,8 @@ const IMESSAGE_BLUE = '#0a84ff';
  * finished → receipt/review), instead of copy alone.
  */
 export function CustomerSmsUpsellScreen() {
+  useTranslation();
+  const copy = getSmsCopy();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { business } = useAccountSettings();
@@ -95,16 +99,16 @@ export function CustomerSmsUpsellScreen() {
           </LinearGradient>
         </View>
 
-        <AppText style={styles.title}>We text your customers for you</AppText>
+        <AppText style={styles.title}>{copy.upsellTitle}</AppText>
 
         <RotatingCustomerSmsBubble businessName={businessName} />
 
         <View style={styles.actions}>
           <Button
-            accessibilityHint="Opens ServiceLink on the web to manage your subscription"
-            accessibilityLabel="Subscribe"
+            accessibilityHint={copy.subscribeHint}
+            accessibilityLabel={copy.subscribe}
             fullWidth
-            title="Subscribe"
+            title={copy.subscribe}
             onPress={() => {
               void Linking.openURL(getWebAccountAdminUrl());
             }}

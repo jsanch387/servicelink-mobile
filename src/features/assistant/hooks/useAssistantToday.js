@@ -1,12 +1,15 @@
 import { useFocusEffect } from '@react-navigation/native';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { getSession } from '../../auth';
 import { fetchAssistantToday } from '../api/fetchAssistantToday';
+import { getAssistantCopy } from '../constants/assistantCopy';
 import { ASSISTANT_TODAY_QUERY_KEY } from '../queryKeys';
 import { presentAssistantToday } from '../utils/presentAssistantToday';
 
 export function useAssistantToday() {
+  useTranslation();
   const queryClient = useQueryClient();
 
   useFocusEffect(
@@ -43,7 +46,9 @@ export function useAssistantToday() {
     usage: query.data?.usage ?? null,
     isPending: query.isPending,
     isRefreshing: query.isRefetching && !query.isPending,
-    errorMessage: query.isError ? (query.error?.message ?? 'Could not load your assistant.') : null,
+    errorMessage: query.isError
+      ? (query.error?.message ?? getAssistantCopy().loadError)
+      : null,
     refetch: query.refetch,
   };
 }

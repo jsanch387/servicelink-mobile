@@ -1,7 +1,6 @@
-import {
-  formatAddonDurationMinutes,
-  minutesToServiceDurationHHmm,
-} from '../../../components/ui/durationTime';
+import { minutesToServiceDurationHHmm } from '../../../components/ui/durationTime';
+import { i18n } from '../../../i18n';
+import { formatCatalogAddonDuration } from './formatCatalogDuration';
 
 function pick(row, keys) {
   for (const key of keys) {
@@ -33,7 +32,10 @@ function centsToDisplay(cents) {
  */
 export function mapServiceAddonRowToEditorOption(row) {
   const id = String(pick(row, ['id']) ?? '');
-  const name = String(pick(row, ['name', 'addon_name', 'title']) ?? 'Add-on').trim();
+  const name = String(
+    pick(row, ['name', 'addon_name', 'title']) ??
+      i18n.t('services.addonFallback', { defaultValue: 'Add-on' }),
+  ).trim();
   const durationM = pick(row, ['duration_minutes', 'durationMinutes']);
   const priceCents = pick(row, ['price_cents', 'priceCents']);
   const durationHHmm = minutesToServiceDurationHHmm(durationM) || '';
@@ -42,7 +44,7 @@ export function mapServiceAddonRowToEditorOption(row) {
     id,
     name,
     description: String(pick(row, ['description', 'details']) ?? '').trim(),
-    durationLabel: formatAddonDurationMinutes(durationM),
+    durationLabel: formatCatalogAddonDuration(durationM),
     priceLabel: centsToDisplay(priceCents),
     price: centsToInput(priceCents),
     durationHHmm,

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../../theme';
 import { REVIEW_STAR_COLOR } from '../constants';
@@ -10,6 +11,7 @@ const STAR_COUNT = 5;
  * @param {{ rating: number; size?: number; gap?: number }} props
  */
 export function StarRating({ rating, size = 16, gap = 2 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const filledCount = useMemo(() => {
@@ -29,7 +31,14 @@ export function StarRating({ rating, size = 16, gap = 2 }) {
   );
 
   return (
-    <View accessibilityLabel={`${filledCount} out of ${STAR_COUNT} stars`} style={styles.row}>
+    <View
+      accessibilityLabel={t('reviews.starRatingA11y', {
+        filled: filledCount,
+        total: STAR_COUNT,
+        defaultValue: '{{filled}} out of {{total}} stars',
+      })}
+      style={styles.row}
+    >
       {Array.from({ length: STAR_COUNT }, (_, index) => {
         const filled = index < filledCount;
         return (

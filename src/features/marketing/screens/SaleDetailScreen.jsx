@@ -1,6 +1,7 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useLayoutEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText, Button, DeleteButton, InfoSection, SurfaceCard } from '../../../components/ui';
@@ -16,6 +17,7 @@ import {
 } from '../utils/marketingCampaignModel';
 
 export function SaleDetailScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
@@ -27,9 +29,9 @@ export function SaleDetailScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: sale?.name ?? 'Sale',
+      title: sale?.name ?? t('marketing.sale', { defaultValue: 'Sale' }),
     });
-  }, [navigation, sale?.name]);
+  }, [navigation, sale?.name, t]);
 
   const styles = useMemo(
     () =>
@@ -81,7 +83,9 @@ export function SaleDetailScreen() {
     return (
       <SafeAreaView edges={['left', 'right']} style={styles.root}>
         <View style={styles.notFound}>
-          <AppText style={styles.notFoundText}>This sale could not be found.</AppText>
+          <AppText style={styles.notFoundText}>
+            {t('marketing.saleNotFound', { defaultValue: 'This sale could not be found.' })}
+          </AppText>
         </View>
       </SafeAreaView>
     );
@@ -90,22 +94,32 @@ export function SaleDetailScreen() {
   const status = getMarketingCampaignDisplayStatus(sale);
 
   function handleDelete() {
-    Alert.alert('Delete sale?', `Remove "${sale.name}" permanently?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          void deleteSale(sale.id).then(({ error }) => {
-            if (error) {
-              Alert.alert('Could not delete', error.message ?? 'Try again.');
-              return;
-            }
-            navigation.goBack();
-          });
+    Alert.alert(
+      t('marketing.deleteSaleTitle', { defaultValue: 'Delete sale?' }),
+      t('marketing.removeSaleQuotedPermanently', {
+        name: sale.name,
+        defaultValue: 'Remove "{{name}}" permanently?',
+      }),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.delete'),
+          style: 'destructive',
+          onPress: () => {
+            void deleteSale(sale.id).then(({ error }) => {
+              if (error) {
+                Alert.alert(
+                  t('marketing.couldNotDelete', { defaultValue: 'Could not delete' }),
+                  error.message ?? t('common.tryAgain'),
+                );
+                return;
+              }
+              navigation.goBack();
+            });
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
   return (
@@ -130,19 +144,22 @@ export function SaleDetailScreen() {
               value: formatMarketingDateRangeShort(sale.startDateYyyyMmDd, sale.endDateYyyyMmDd),
             },
           ]}
-          title="Details"
+          title={t('marketing.details', { defaultValue: 'Details' })}
         />
 
         <View style={styles.actions}>
           <Button
             fullWidth
             iconName="create-outline"
-            title="Edit sale"
+            title={t('marketing.editSale', { defaultValue: 'Edit sale' })}
             variant="primary"
             onPress={() => setEditVisible(true)}
           />
           <View style={styles.danger}>
-            <DeleteButton title="Delete sale" onPress={handleDelete} />
+            <DeleteButton
+              title={t('marketing.deleteSale', { defaultValue: 'Delete sale' })}
+              onPress={handleDelete}
+            />
           </View>
         </View>
       </ScrollView>
@@ -155,7 +172,10 @@ export function SaleDetailScreen() {
         onUpdated={async (updated) => {
           const { error } = await updateSale(updated.id, updated);
           if (error) {
-            throw new Error(error.message ?? 'Could not update sale.');
+            throw new Error(
+              error.message ??
+                t('marketing.couldNotUpdateSale', { defaultValue: 'Could not update sale.' }),
+            );
           }
           setEditVisible(false);
         }}

@@ -1,20 +1,18 @@
+import { useTranslation } from 'react-i18next';
 import { CatalogFeatureHowItWorksSheet } from '../../components/CatalogFeatureHowItWorksSheet';
-import {
-  SERVICE_CATEGORIES_HOW_IT_WORKS_DISMISS_LABEL,
-  SERVICE_CATEGORIES_HOW_IT_WORKS_INTRO,
-  SERVICE_CATEGORIES_HOW_IT_WORKS_ITEMS,
-  SERVICE_CATEGORIES_HOW_IT_WORKS_OPTIONAL_NOTE,
-  SERVICE_CATEGORIES_HOW_IT_WORKS_TITLE,
-} from '../constants/serviceCategoriesHowItWorksCopy';
+import { getServiceCategoriesHowItWorksCopy } from '../constants/serviceCategoriesHowItWorksCopy';
 
 export function ServiceCategoriesHowItWorksSheet({ visible, onRequestClose }) {
+  useTranslation();
+  const copy = getServiceCategoriesHowItWorksCopy();
+
   return (
     <CatalogFeatureHowItWorksSheet
-      dismissLabel={SERVICE_CATEGORIES_HOW_IT_WORKS_DISMISS_LABEL}
-      intro={SERVICE_CATEGORIES_HOW_IT_WORKS_INTRO}
-      items={SERVICE_CATEGORIES_HOW_IT_WORKS_ITEMS}
-      optionalNote={SERVICE_CATEGORIES_HOW_IT_WORKS_OPTIONAL_NOTE}
-      title={SERVICE_CATEGORIES_HOW_IT_WORKS_TITLE}
+      dismissLabel={copy.dismissLabel}
+      intro={copy.intro}
+      items={copy.items}
+      optionalNote={copy.optionalNote}
+      title={copy.title}
       visible={visible}
       onRequestClose={onRequestClose}
     />

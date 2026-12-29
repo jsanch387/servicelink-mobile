@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /**
  * Plain-language checks for the new-service screen.
  * Returns a message to show, or null when the draft can be saved.
@@ -18,18 +20,28 @@ export function validateNewServiceDraft({
   durationHHmm,
   pricingOptions,
 }) {
-  if (!String(name ?? '').trim()) return 'Add a service name.';
+  if (!String(name ?? '').trim()) return i18n.t('services.addServiceName');
   if (!String(description ?? '').trim()) {
-    return 'Add a short description of what customers get.';
+    return i18n.t('services.addShortDescription');
   }
-  if (!String(price ?? '').trim()) return 'Add a price.';
-  if (!String(durationHHmm ?? '').trim()) return 'Choose how long it takes.';
+  if (!String(price ?? '').trim()) return i18n.t('services.addAPriceError');
+  if (!String(durationHHmm ?? '').trim()) return i18n.t('services.chooseDuration');
 
   for (const option of pricingOptions ?? []) {
     const label = String(option?.label ?? '').trim();
-    if (!label) return 'Each other price needs a name.';
-    if (!String(option?.price ?? '').trim()) return `Add a price for ${label}.`;
-    if (!String(option?.durationHHmm ?? '').trim()) return `Choose how long ${label} takes.`;
+    if (!label) return i18n.t('services.eachPriceNeedsName');
+    if (!String(option?.price ?? '').trim()) {
+      return i18n.t('services.addPriceFor', {
+        label,
+        defaultValue: 'Add a price for {{label}}.',
+      });
+    }
+    if (!String(option?.durationHHmm ?? '').trim()) {
+      return i18n.t('services.chooseDurationFor', {
+        label,
+        defaultValue: 'Choose how long {{label}} takes.',
+      });
+    }
   }
 
   return null;

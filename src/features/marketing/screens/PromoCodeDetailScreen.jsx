@@ -2,6 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useLayoutEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText, Button, DeleteButton, InfoSection, SurfaceCard } from '../../../components/ui';
@@ -17,6 +18,7 @@ import {
 } from '../utils/marketingCampaignModel';
 
 export function PromoCodeDetailScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
@@ -29,9 +31,9 @@ export function PromoCodeDetailScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: promo?.code ?? 'Promo code',
+      title: promo?.code ?? t('marketing.promoCode', { defaultValue: 'Promo code' }),
     });
-  }, [navigation, promo?.code]);
+  }, [navigation, promo?.code, t]);
 
   const styles = useMemo(
     () =>
@@ -90,7 +92,9 @@ export function PromoCodeDetailScreen() {
     return (
       <SafeAreaView edges={['left', 'right']} style={styles.root}>
         <View style={styles.notFound}>
-          <AppText style={styles.notFoundText}>This promo code could not be found.</AppText>
+          <AppText style={styles.notFoundText}>
+            {t('marketing.promoNotFound', { defaultValue: 'This promo code could not be found.' })}
+          </AppText>
         </View>
       </SafeAreaView>
     );
@@ -106,22 +110,32 @@ export function PromoCodeDetailScreen() {
   }
 
   function handleDelete() {
-    Alert.alert('Delete promo code?', `Remove ${promo.code} permanently?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          void deletePromo(promo.id).then(({ error }) => {
-            if (error) {
-              Alert.alert('Could not delete', error.message ?? 'Try again.');
-              return;
-            }
-            navigation.goBack();
-          });
+    Alert.alert(
+      t('marketing.deletePromoCodeTitle', { defaultValue: 'Delete promo code?' }),
+      t('marketing.removeCodePermanently', {
+        code: promo.code,
+        defaultValue: 'Remove {{code}} permanently?',
+      }),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.delete'),
+          style: 'destructive',
+          onPress: () => {
+            void deletePromo(promo.id).then(({ error }) => {
+              if (error) {
+                Alert.alert(
+                  t('marketing.couldNotDelete', { defaultValue: 'Could not delete' }),
+                  error.message ?? t('common.tryAgain'),
+                );
+                return;
+              }
+              navigation.goBack();
+            });
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
   return (
@@ -149,29 +163,39 @@ export function PromoCodeDetailScreen() {
             },
             {
               icon: 'people-outline',
-              value: `${promo.currentUseCount ?? 0} uses`,
+              value: t('marketing.usesCount', {
+                count: promo.currentUseCount ?? 0,
+                defaultValue: '{{count}} uses',
+              }),
             },
           ]}
-          title="Details"
+          title={t('marketing.details', { defaultValue: 'Details' })}
         />
 
         <View style={styles.actions}>
           <Button
             fullWidth
             iconName={copied ? 'checkmark-circle-outline' : 'copy-outline'}
-            title={copied ? 'Copied' : 'Copy code'}
+            title={
+              copied
+                ? t('marketing.copied', { defaultValue: 'Copied' })
+                : t('marketing.copyCode', { defaultValue: 'Copy code' })
+            }
             variant="secondary"
             onPress={handleCopy}
           />
           <Button
             fullWidth
             iconName="create-outline"
-            title="Edit"
+            title={t('common.edit')}
             variant="primary"
             onPress={() => setEditVisible(true)}
           />
           <View style={styles.danger}>
-            <DeleteButton title="Delete code" onPress={handleDelete} />
+            <DeleteButton
+              title={t('marketing.deleteCode', { defaultValue: 'Delete code' })}
+              onPress={handleDelete}
+            />
           </View>
         </View>
       </ScrollView>
@@ -184,7 +208,12 @@ export function PromoCodeDetailScreen() {
         onUpdated={async (updated) => {
           const { error } = await updatePromo(updated.id, updated);
           if (error) {
-            throw new Error(error.message ?? 'Could not update promo code.');
+            throw new Error(
+              error.message ??
+                t('marketing.couldNotUpdatePromo', {
+                  defaultValue: 'Could not update promo code.',
+                }),
+            );
           }
           setEditVisible(false);
         }}

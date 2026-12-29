@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -30,6 +31,7 @@ export function CatalogEntityCard({
   onDragStart,
   isDragActive = false,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const hasPrice = Boolean(priceLabel?.trim());
   const dragPulse = useRef(new Animated.Value(0.72)).current;
@@ -73,7 +75,7 @@ export function CatalogEntityCard({
             <Animated.View style={{ opacity: dragPulse }}>
               <Ionicons color="#22c55e" name="reorder-three-outline" size={18} />
             </Animated.View>
-            <AppText style={styles.dragLabel}>Hold</AppText>
+            <AppText style={styles.dragLabel}>{t('services.hold', { defaultValue: 'Hold' })}</AppText>
           </View>
         </View>
       ) : null}
@@ -106,8 +108,10 @@ export function CatalogEntityCard({
               onPress={onEdit}
               style={[styles.actionButton, { borderColor: 'rgba(255,255,255,0.2)' }]}
             >
-              <Ionicons color={EDIT_ACCENT} name="create-outline" size={16} />
-              <AppText style={[styles.actionText, { color: EDIT_ACCENT }]}>Edit</AppText>
+              <View style={styles.actionFace}>
+                <Ionicons color={EDIT_ACCENT} name="create-outline" size={16} />
+                <AppText style={[styles.actionText, { color: EDIT_ACCENT }]}>{t('common.edit')}</AppText>
+              </View>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -119,8 +123,12 @@ export function CatalogEntityCard({
                 deleteDisabled && styles.actionButtonDisabled,
               ]}
             >
-              <Ionicons color={DELETE_ACCENT} name="trash-outline" size={16} />
-              <AppText style={[styles.actionText, { color: DELETE_ACCENT }]}>Delete</AppText>
+              <View style={styles.actionFace}>
+                <Ionicons color={DELETE_ACCENT} name="trash-outline" size={16} />
+                <AppText style={[styles.actionText, { color: DELETE_ACCENT }]}>
+                  {t('common.delete')}
+                </AppText>
+              </View>
             </Pressable>
           </View>
         ) : null}
@@ -233,14 +241,17 @@ const styles = StyleSheet.create({
     marginTop: 12,
   },
   actionButton: {
-    alignItems: 'center',
     borderRadius: 12,
     borderWidth: 1,
     flex: 1,
+    minHeight: 38,
+    paddingHorizontal: 12,
+  },
+  actionFace: {
+    alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'center',
     minHeight: 38,
-    paddingHorizontal: 12,
   },
   actionButtonDisabled: {
     opacity: 0.4,

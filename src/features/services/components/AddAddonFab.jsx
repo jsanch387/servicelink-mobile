@@ -1,10 +1,12 @@
+import { useTranslation } from 'react-i18next';
 import { FloatingActionButton } from '../../../components/ui';
 
 export function AddAddonFab({ onPress, bottom = 30 }) {
+  const { t } = useTranslation();
   return (
     <FloatingActionButton
-      accessibilityHint="Opens a form to add a new add-on"
-      accessibilityLabel="Add add-on"
+      accessibilityHint={t('services.addAddonHint')}
+      accessibilityLabel={t('services.addAddon')}
       bottom={bottom}
       iconName="add"
       showBadge={false}

@@ -1,5 +1,6 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { AppText } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
 
@@ -11,19 +12,26 @@ export function ServiceCatalogMetaRow({
   showReorder,
   disabled,
   onReorder,
-  reorderAccessibilityLabel = 'Reorder services',
-  reorderLabel = 'Reorder',
+  reorderAccessibilityLabel,
+  reorderLabel,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const resolvedReorderLabel =
+    reorderLabel ?? t('services.reorder', { defaultValue: 'Reorder' });
+  const resolvedReorderA11y =
+    reorderAccessibilityLabel ?? t('services.reorderServices');
 
   if (!countLabel && !showReorder) return null;
 
   return (
     <View style={styles.row}>
-      <AppText style={[styles.count, { color: colors.textMuted }]}>{countLabel}</AppText>
+      <View style={styles.countCol}>
+        <AppText style={[styles.count, { color: colors.textMuted }]}>{countLabel}</AppText>
+      </View>
       {showReorder ? (
         <Pressable
-          accessibilityLabel={reorderAccessibilityLabel}
+          accessibilityLabel={resolvedReorderA11y}
           accessibilityRole="button"
           disabled={disabled}
           hitSlop={{ bottom: 8, left: 8, right: 8, top: 8 }}
@@ -36,7 +44,7 @@ export function ServiceCatalogMetaRow({
           <View style={styles.reorderRow}>
             <Ionicons color={colors.textSecondary} name="swap-vertical-outline" size={15} />
             <AppText style={[styles.reorderLink, { color: colors.textSecondary }]}>
-              {reorderLabel}
+              {resolvedReorderLabel}
             </AppText>
           </View>
         </Pressable>
@@ -54,12 +62,15 @@ const styles = StyleSheet.create({
     marginTop: 0,
     minHeight: 22,
   },
-  count: {
+  countCol: {
     flex: 1,
+    minWidth: 0,
+    marginRight: 12,
+  },
+  count: {
     fontSize: 13,
     fontWeight: '600',
     letterSpacing: -0.1,
-    marginRight: 12,
   },
   reorderHit: {
     paddingVertical: 2,

@@ -1,8 +1,10 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
+import { getAssistantUsageLabel } from '../constants/assistantCopy';
 
 const RING_SIZE = 18;
 const RING_STROKE = 2.5;
@@ -20,6 +22,7 @@ const RING_STROKE = 2.5;
  */
 export function AssistantTextUsage({ usage, style, variant = 'text', unit = 'text' }) {
   const { colors } = useTheme();
+  useTranslation();
   const spent = Number(usage?.sent ?? usage?.used);
   const limit = Number(usage?.limit);
   const remaining = Number(usage?.remaining);
@@ -29,15 +32,7 @@ export function AssistantTextUsage({ usage, style, variant = 'text', unit = 'tex
     ? Math.max(0, Math.floor(remaining))
     : Math.max(0, Math.floor(limit - (Number.isFinite(spent) ? spent : 0)));
   const used = visible ? Math.min(limit, Math.max(0, limit - left)) : 0;
-  const singular = unit === 'question' ? 'question' : 'text';
-  const plural = unit === 'question' ? 'questions' : 'texts';
-  const label = !visible
-    ? ''
-    : left === 0
-      ? `No ${plural} left this month`
-      : left === 1
-        ? `1 ${singular} left this month`
-        : `${left} ${plural} left this month`;
+  const label = visible ? getAssistantUsageLabel(left, unit) : '';
   const radius = (RING_SIZE - RING_STROKE) / 2;
   const center = RING_SIZE / 2;
   const circumference = 2 * Math.PI * radius;

@@ -1,17 +1,19 @@
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { ASSISTANT_API_ROUTES } from '../constants/assistantApiRoutes';
+import { getAssistantCopy } from '../constants/assistantCopy';
 
 /**
  * @param {number} httpStatus
  * @param {string | null} serverMessage
  */
 function mapAssistantUsageError(httpStatus, serverMessage) {
+  const copy = getAssistantCopy();
   const message = serverMessage?.trim() || '';
-  if (httpStatus === 401) return message || 'Sign in again to use the assistant.';
-  if (httpStatus === 403) return message || "You don't have access to customers.";
-  if (httpStatus === 0) return message || 'Network error. Check your connection and try again.';
-  return message || 'Could not load Assistant usage.';
+  if (httpStatus === 401) return message || copy.signInAgain;
+  if (httpStatus === 403) return message || copy.noAccessToCustomers;
+  if (httpStatus === 0) return message || copy.networkError;
+  return message || copy.usageLoadError;
 }
 
 /**
@@ -123,7 +125,7 @@ export async function fetchAssistantUsage(accessToken) {
   if (!res.ok || !payload || payload.success !== true) {
     return {
       ok: false,
-      error: new Error(serverMessage || 'Could not load Assistant usage.'),
+      error: new Error(serverMessage || getAssistantCopy().usageLoadError),
       httpStatus: res.status,
       userMessage: mapAssistantUsageError(res.status, serverMessage),
     };

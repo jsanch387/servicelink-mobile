@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppText, SettingsNavRow, SettingsSection } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
 import { useTheme } from '../../../theme';
 import { TapToPayHowItWorksSheet } from '../../tap-to-pay/components/TapToPayHowItWorksSheet';
 import { isTapToPayPlatformSupported } from '../../tap-to-pay/constants/tapToPayFeatureFlags';
-import { HELP_EMPTY_STATE, HELP_TAP_TO_PAY_ROW_LABEL } from '../constants/helpCopy';
+import { getHelpEmptyState, getHelpTapToPayRowLabel } from '../constants/helpCopy';
 
 export function HelpScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [tapToPayGuideVisible, setTapToPayGuideVisible] = useState(false);
   const showTapToPayGuide = isTapToPayPlatformSupported();
@@ -50,16 +52,16 @@ export function HelpScreen() {
         style={styles.scroll}
       >
         {showTapToPayGuide ? (
-          <SettingsSection first title="Payments">
+          <SettingsSection first title={t('nav.payments')}>
             <SettingsNavRow
               icon="phone-portrait-outline"
-              label={HELP_TAP_TO_PAY_ROW_LABEL}
+              label={getHelpTapToPayRowLabel()}
               showDividerBelow={false}
               onPress={() => setTapToPayGuideVisible(true)}
             />
           </SettingsSection>
         ) : (
-          <AppText style={styles.empty}>{HELP_EMPTY_STATE}</AppText>
+          <AppText style={styles.empty}>{getHelpEmptyState()}</AppText>
         )}
       </ScrollView>
       <TapToPayHowItWorksSheet

@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useTranslation } from 'react-i18next';
 import { Image, Linking, Pressable, View } from 'react-native';
 import { AppText, DashedBorderFrame } from '../../../../components/ui';
 import { BookingImage } from '../../components/BookingImage';
@@ -21,21 +22,32 @@ export function BookingLinkEditGallerySection({
   galleryTileStyle,
   showFreeGalleryLimitHint,
 }) {
+  const { t } = useTranslation();
   const addDisabled = !canAddGalleryImage;
   const hasGalleryImages = visiblePortfolioImages.length + localGalleryUris.length > 0;
   const limitCopy = bookingLinkGalleryAccessCopy();
 
   const addPhotoSubtitle = addDisabled
     ? hasProAccess
-      ? `You already have ${galleryMaxImages} photos. Remove one to add another.`
+      ? t('bookingLink.galleryProFull', {
+          limit: galleryMaxImages,
+          defaultValue: 'You already have {{limit}} photos. Remove one to add another.',
+        })
       : limitCopy.addFullSubtitle
-    : `${galleryImageCount} of ${galleryMaxImages} used — select photos to add to your gallery.`;
+    : t('bookingLink.galleryUsedCount', {
+        used: galleryImageCount,
+        limit: galleryMaxImages,
+        defaultValue: '{{used}} of {{limit}} used — select photos to add to your gallery.',
+      });
 
   return (
     <View style={styles.gallerySection}>
-      <AppText style={styles.sectionTitle}>Gallery</AppText>
+      <AppText style={styles.sectionTitle}>{t('bookingLink.gallery')}</AppText>
       <AppText style={styles.sectionBody}>
-        Add up to {galleryMaxImages} images so customers can see your work.
+        {t('bookingLink.galleryAddUpTo', {
+          limit: galleryMaxImages,
+          defaultValue: 'Add up to {{limit}} images so customers can see your work.',
+        })}
       </AppText>
 
       {showFreeGalleryLimitHint ? (
@@ -49,18 +61,22 @@ export function BookingLinkEditGallerySection({
           ]}
         >
           <Ionicons color={colors.textMuted} name="information-circle-outline" size={18} />
-          <AppText style={[styles.freeTierGalleryHintText, { color: colors.textMuted }]}>
-            {limitCopy.inlineHint}{' '}
-            <Pressable
-              accessibilityRole="link"
-              hitSlop={6}
-              onPress={() => {
-                void Linking.openURL(getWebAccountAdminUrl());
-              }}
-            >
-              <AppText style={styles.freeTierGalleryHintLink}>{limitCopy.inlineHintAction}</AppText>
-            </Pressable>
-          </AppText>
+          <View style={styles.freeTierGalleryHintTextCol}>
+            <AppText style={[styles.freeTierGalleryHintText, { color: colors.textMuted }]}>
+              {limitCopy.inlineHint}{' '}
+              <Pressable
+                accessibilityRole="link"
+                hitSlop={6}
+                onPress={() => {
+                  void Linking.openURL(getWebAccountAdminUrl());
+                }}
+              >
+                <AppText style={styles.freeTierGalleryHintLink}>
+                  {limitCopy.inlineHintAction}
+                </AppText>
+              </Pressable>
+            </AppText>
+          </View>
         </View>
       ) : null}
 
@@ -74,10 +90,13 @@ export function BookingLinkEditGallerySection({
         <Pressable
           accessibilityHint={
             addDisabled
-              ? `Remove photos to add more (maximum ${galleryMaxImages}).`
-              : 'Choose an existing photo or take a new one'
+              ? t('bookingLink.removeToAddMore', {
+                  limit: galleryMaxImages,
+                  defaultValue: 'Remove photos to add more (maximum {{limit}}).',
+                })
+              : t('bookingLink.choosePhotoOrTake', 'Choose an existing photo or take a new one')
           }
-          accessibilityLabel="Add gallery photo"
+          accessibilityLabel={t('bookingLink.addGalleryPhoto', 'Add gallery photo')}
           accessibilityRole="button"
           accessibilityState={{ disabled: addDisabled }}
           disabled={addDisabled}
@@ -90,7 +109,9 @@ export function BookingLinkEditGallerySection({
           <View style={styles.galleryAddStack}>
             <Ionicons name="camera-outline" size={32} color={colors.textMuted} />
             <AppText style={styles.addPhotoTitle}>
-              {addDisabled ? 'Gallery full' : 'Add photo'}
+              {addDisabled
+                ? t('bookingLink.galleryFull', 'Gallery full')
+                : t('bookingLink.addPhoto', 'Add photo')}
             </AppText>
             <AppText style={styles.addPhotoSubtitle}>{addPhotoSubtitle}</AppText>
           </View>
@@ -99,7 +120,9 @@ export function BookingLinkEditGallerySection({
 
       {hasGalleryImages ? (
         <>
-          <AppText style={styles.galleryImagesHeading}>Your gallery</AppText>
+          <AppText style={styles.galleryImagesHeading}>
+            {t('bookingLink.yourGallery')}
+          </AppText>
           <View style={styles.portfolioGrid}>
             {visiblePortfolioImages.map((image) => (
               <View
@@ -113,8 +136,11 @@ export function BookingLinkEditGallerySection({
                   variant="thumb"
                 />
                 <Pressable
-                  accessibilityHint="Removes this image from your gallery"
-                  accessibilityLabel="Remove photo"
+                  accessibilityHint={t(
+                    'bookingLink.removePhotoHint',
+                    'Removes this image from your gallery',
+                  )}
+                  accessibilityLabel={t('bookingLink.removePhoto', 'Remove photo')}
                   hitSlop={10}
                   style={styles.portfolioRemove}
                   onPress={() => onRemovePortfolioImage(image)}
@@ -127,8 +153,11 @@ export function BookingLinkEditGallerySection({
               <View key={item.id} style={[styles.portfolioTileWrap, galleryTileStyle]}>
                 <Image source={{ uri: item.uri }} style={styles.portfolioTileImage} />
                 <Pressable
-                  accessibilityHint="Removes this image from your gallery"
-                  accessibilityLabel="Remove photo"
+                  accessibilityHint={t(
+                    'bookingLink.removePhotoHint',
+                    'Removes this image from your gallery',
+                  )}
+                  accessibilityLabel={t('bookingLink.removePhoto', 'Remove photo')}
                   hitSlop={10}
                   style={styles.portfolioRemove}
                   onPress={() => onRemoveLocalGalleryItem(item.id)}

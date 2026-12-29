@@ -1,28 +1,38 @@
-export const SERVICE_CATEGORIES_HOW_IT_WORKS_TITLE = 'How categories work';
-export const SERVICE_CATEGORIES_HOW_IT_WORKS_LINK_LABEL = 'How categories work?';
-export const SERVICE_CATEGORIES_HOW_IT_WORKS_TAB_LINK_LABEL = 'How it works';
-export const SERVICE_CATEGORIES_HOW_IT_WORKS_DISMISS_LABEL = 'Got it';
+import { i18n } from '../../../../i18n';
 
-export const SERVICE_CATEGORIES_HOW_IT_WORKS_INTRO =
-  'Groups help customers browse your services on your booking link.';
+export function getServiceCategoriesHowItWorksCopy() {
+  return {
+    title: i18n.t('services.howCategoriesWork'),
+    intro: i18n.t('services.categoriesIntro'),
+    items: [
+      {
+        icon: 'albums-outline',
+        title: i18n.t('services.createGroups'),
+        body: i18n.t('services.createGroupsBody'),
+      },
+      {
+        icon: 'pricetag-outline',
+        title: i18n.t('services.pickOnePerService'),
+        body: i18n.t('services.pickOnePerServiceBody'),
+      },
+      {
+        icon: 'phone-portrait-outline',
+        title: i18n.t('services.customersSeeTabs'),
+        body: i18n.t('services.customersSeeTabsBody'),
+      },
+    ],
+    optionalNote: i18n.t('services.categoriesOptionalNote'),
+    linkLabel: i18n.t('services.howCategoriesWorkQ'),
+    dismissLabel: i18n.t('common.gotIt'),
+  };
+}
 
-export const SERVICE_CATEGORIES_HOW_IT_WORKS_ITEMS = [
-  {
-    icon: 'albums-outline',
-    title: 'Create groups',
-    body: 'Name them for your business — like Basic, Premium, or Commercial.',
-  },
-  {
-    icon: 'checkmark-circle-outline',
-    title: 'Pick one per service',
-    body: 'When you edit a service, choose which group it belongs to.',
-  },
-  {
-    icon: 'link-outline',
-    title: 'Customers see tabs',
-    body: 'Your link shows tabs so people find the right service faster.',
-  },
-];
-
-export const SERVICE_CATEGORIES_HOW_IT_WORKS_OPTIONAL_NOTE =
-  'Optional. Without groups, all services show in one list.';
+export const SERVICE_CATEGORIES_HOW_IT_WORKS_TITLE = i18n.t('services.howCategoriesWork');
+export const SERVICE_CATEGORIES_HOW_IT_WORKS_INTRO = i18n.t('services.categoriesIntro');
+export const SERVICE_CATEGORIES_HOW_IT_WORKS_ITEMS = getServiceCategoriesHowItWorksCopy().items;
+export const SERVICE_CATEGORIES_HOW_IT_WORKS_OPTIONAL_NOTE = i18n.t(
+  'services.categoriesOptionalNote',
+);
+export const SERVICE_CATEGORIES_HOW_IT_WORKS_LINK_LABEL = i18n.t('services.howCategoriesWorkQ');
+export const SERVICE_CATEGORIES_HOW_IT_WORKS_TAB_LINK_LABEL = i18n.t('common.howItWorks');
+export const SERVICE_CATEGORIES_HOW_IT_WORKS_DISMISS_LABEL = i18n.t('common.gotIt');

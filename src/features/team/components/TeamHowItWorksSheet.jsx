@@ -1,21 +1,20 @@
+import { useTranslation } from 'react-i18next';
 import { CatalogFeatureHowItWorksSheet } from '../../services/components/CatalogFeatureHowItWorksSheet';
-import {
-  TEAM_HOW_IT_WORKS_DISMISS_LABEL,
-  TEAM_HOW_IT_WORKS_INTRO,
-  TEAM_HOW_IT_WORKS_ITEMS,
-  TEAM_HOW_IT_WORKS_TITLE,
-} from '../constants/teamHowItWorksCopy';
+import { getTeamHowItWorksCopy } from '../constants/teamHowItWorksCopy';
 
 /**
  * @param {{ visible: boolean; onRequestClose: () => void }} props
  */
 export function TeamHowItWorksSheet({ visible, onRequestClose }) {
+  useTranslation();
+  const copy = getTeamHowItWorksCopy();
+
   return (
     <CatalogFeatureHowItWorksSheet
-      dismissLabel={TEAM_HOW_IT_WORKS_DISMISS_LABEL}
-      intro={TEAM_HOW_IT_WORKS_INTRO}
-      items={TEAM_HOW_IT_WORKS_ITEMS}
-      title={TEAM_HOW_IT_WORKS_TITLE}
+      dismissLabel={copy.dismissLabel}
+      intro={copy.intro}
+      items={copy.items}
+      title={copy.title}
       visible={visible}
       onRequestClose={onRequestClose}
     />

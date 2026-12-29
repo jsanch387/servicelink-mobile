@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { AppText, SelectField } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
 
@@ -17,10 +18,12 @@ export function ServiceCategoryPickerField({
   options,
   value,
   onValueChange,
-  label = 'Category',
+  label,
   hint = null,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const resolvedLabel = label === null ? undefined : (label ?? t('services.category'));
 
   if (!options?.length) return null;
 
@@ -28,11 +31,11 @@ export function ServiceCategoryPickerField({
     <View style={styles.root}>
       <SelectField
         fieldStyle={styles.pickerField}
-        label={label || undefined}
+        label={resolvedLabel}
         options={options}
-        placeholder="None"
+        placeholder={t('services.none')}
         presentation="wheel"
-        title="Category"
+        title={t('services.category')}
         value={value || ''}
         onValueChange={onValueChange}
       />

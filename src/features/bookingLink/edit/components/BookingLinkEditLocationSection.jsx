@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../../components/ui';
 import { ServiceAreaFields } from '../../../location';
@@ -12,9 +13,10 @@ export function BookingLinkEditLocationSection({
   onLocationSelect,
   onRadiusChange,
 }) {
+  const { t } = useTranslation();
   return (
     <View style={[styles.infoSection, styles.locationSection]}>
-      <AppText style={styles.sectionTitle}>Location</AppText>
+      <AppText style={styles.sectionTitle}>{t('bookingLink.location')}</AppText>
       <SurfaceCard padding="md" style={[styles.editSectionCard, styles.locationSectionCard]}>
         <ServiceAreaFields
           footer="none"

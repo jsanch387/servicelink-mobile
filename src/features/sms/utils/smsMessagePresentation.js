@@ -1,11 +1,11 @@
 import { formatNotificationRelativeTime } from '../../notifications/utils/notificationInboxPresentation';
 import { formatPhoneForDisplay } from '../../../utils/phone';
+import { getSmsMessageTypeLabels, getSmsStatusLabel, getSmsCopy } from '../constants/smsCopy';
 import {
   SMS_MESSAGE_TYPE_BOOKING_CONFIRMATION,
   SMS_MESSAGE_TYPE_INVOICE,
   SMS_MESSAGE_TYPE_JOB_COMPLETED,
   SMS_MESSAGE_TYPE_JOB_STARTED,
-  SMS_MESSAGE_TYPE_LABELS,
   SMS_MESSAGE_TYPE_ON_THE_WAY,
   SMS_MESSAGE_TYPE_REMINDER,
   SMS_MESSAGE_TYPE_WORK_FINISHED,
@@ -18,10 +18,11 @@ import {
 export function smsMessageTypeLabel(type) {
   const key = typeof type === 'string' ? type.trim() : '';
   if (!key) {
-    return 'Text message';
+    return getSmsCopy().textMessage;
   }
-  if (SMS_MESSAGE_TYPE_LABELS[key]) {
-    return SMS_MESSAGE_TYPE_LABELS[key];
+  const labels = getSmsMessageTypeLabels();
+  if (labels[key]) {
+    return labels[key];
   }
   return key
     .split('_')
@@ -87,25 +88,20 @@ export function smsMessageTypeIconBackground(type) {
  */
 export function smsMessageStatusPresentation(status) {
   const key = typeof status === 'string' ? status.trim().toLowerCase() : '';
+  const label = getSmsStatusLabel(status);
   if (key === 'delivered' || key === 'sent') {
-    return { label: key === 'delivered' ? 'Delivered' : 'Sent', tone: 'success' };
+    return { label, tone: 'success' };
   }
   if (key === 'queued') {
-    return { label: 'Queued', tone: 'info' };
+    return { label, tone: 'info' };
   }
   if (key === 'failed' || key === 'undelivered') {
-    return { label: key === 'undelivered' ? 'Undelivered' : 'Failed', tone: 'danger' };
+    return { label, tone: 'danger' };
   }
   if (key === 'skipped_opt_out') {
-    return { label: 'Opted out', tone: 'muted' };
+    return { label, tone: 'muted' };
   }
-  if (!key) {
-    return { label: 'Unknown', tone: 'muted' };
-  }
-  return {
-    label: key.charAt(0).toUpperCase() + key.slice(1),
-    tone: 'muted',
-  };
+  return { label, tone: 'muted' };
 }
 
 /**
@@ -154,10 +150,11 @@ export function mapSmsMessageRowToTimelineItem(row) {
     '';
   const status = typeof row?.status === 'string' ? row.status : '';
   const statusPresentation = smsMessageStatusPresentation(status);
-  const phoneDisplay = formatPhoneForDisplay(row?.to_phone) || 'Phone unavailable';
+  const copy = getSmsCopy();
+  const phoneDisplay = formatPhoneForDisplay(row?.to_phone) || copy.phoneUnavailable;
   let body = stripSmsOptOutFooterForDisplay(row?.body);
   if (!body && status.trim().toLowerCase() === 'skipped_opt_out') {
-    body = 'Not sent — this customer opted out of texts.';
+    body = copy.optedOutBody;
   }
   const type = typeof row?.type === 'string' ? row.type : '';
 

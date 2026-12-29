@@ -1,5 +1,6 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -26,7 +27,11 @@ import { ReviewsListSkeleton } from '../components/ReviewsListSkeleton';
 import { ReviewsScreenTabs } from '../components/ReviewsScreenTabs';
 import { ReviewsSettingsPanel } from '../components/ReviewsSettingsPanel';
 import { ReviewsSummaryCard } from '../components/ReviewsSummaryCard';
-import { REVIEWS_FILTER_NEEDS_REPLY, REVIEWS_FILTER_OPTIONS } from '../constants';
+import {
+  REVIEWS_FILTER_ALL,
+  REVIEWS_FILTER_NEEDS_REPLY,
+  getReviewsFilterOptions,
+} from '../constants';
 import { REVIEWS_SCREEN_TAB } from '../constants/reviewsScreenTabs';
 import { useReviewsInbox } from '../hooks/useReviewsInbox';
 import { useSubmitReviewReply } from '../hooks/useSubmitReviewReply';
@@ -36,12 +41,14 @@ const KEYBOARD_SCROLL_INSET = 24;
 const IOS_KEYBOARD_VERTICAL_OFFSET = 88;
 
 export function ReviewsScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const tabBarHeight = useBottomTabBarHeight();
   const inbox = useReviewsInbox();
   const submitReply = useSubmitReviewReply();
+  const filterOptions = getReviewsFilterOptions();
   const [screenTab, setScreenTab] = useState(REVIEWS_SCREEN_TAB.REVIEWS);
-  const [filterKey, setFilterKey] = useState(REVIEWS_FILTER_OPTIONS[0].key);
+  const [filterKey, setFilterKey] = useState(REVIEWS_FILTER_ALL);
   const [submittingReviewId, setSubmittingReviewId] = useState(/** @type {string | null} */ (null));
   const [keyboardHeight, setKeyboardHeight] = useState(0);
 
@@ -64,24 +71,37 @@ export function ReviewsScreen() {
   const countLabel = useMemo(() => {
     if (filterKey !== REVIEWS_FILTER_NEEDS_REPLY) {
       if (feedCount > loadedCount) {
-        return `Showing ${loadedCount} of ${feedCount} reviews`;
+        return t('reviews.showingOf', {
+          loaded: loadedCount,
+          total: feedCount,
+          defaultValue: 'Showing {{loaded}} of {{total}} reviews',
+        });
       }
       const count = feedCount || loadedCount;
-      return `${count} review${count === 1 ? '' : 's'}`;
+      return t('reviews.reviewCount', {
+        count,
+        defaultValue: count === 1 ? '{{count}} review' : '{{count}} reviews',
+      });
     }
-    return `Showing ${showingCount} of ${loadedCount} reviews`;
-  }, [feedCount, filterKey, loadedCount, showingCount]);
+    return t('reviews.showingOf', {
+      loaded: showingCount,
+      total: loadedCount,
+      defaultValue: 'Showing {{loaded}} of {{total}} reviews',
+    });
+  }, [feedCount, filterKey, loadedCount, showingCount, t]);
 
   const emptyFilterCopy = useMemo(() => {
     if (!hasReviews) return null;
     if (filterKey === REVIEWS_FILTER_NEEDS_REPLY) {
       return {
-        title: 'No reviews need a reply',
-        body: 'When a customer leaves a review without a response, it will show up here.',
+        title: t('reviews.noReviewsNeedReply', { defaultValue: 'No reviews need a reply' }),
+        body: t('reviews.noReviewsNeedReplyBody', {
+          defaultValue: 'When a customer leaves a review without a response, it will show up here.',
+        }),
       };
     }
     return null;
-  }, [filterKey, hasReviews]);
+  }, [filterKey, hasReviews, t]);
 
   const scrollToReviewComposer = useCallback((reviewId) => {
     const cardOffset = cardOffsetRef.current[reviewId];
@@ -273,7 +293,7 @@ export function ReviewsScreen() {
                   {hasReviews ? (
                     <View style={styles.filtersBlock}>
                       <FilterPills
-                        options={REVIEWS_FILTER_OPTIONS}
+                        options={filterOptions}
                         selectedKey={filterKey}
                         onSelect={setFilterKey}
                       />
@@ -319,8 +339,10 @@ export function ReviewsScreen() {
 
                   {inbox.hasMore ? (
                     <LoadMoreLink
-                      accessibilityHint="Loads the next reviews"
-                      label="Load more"
+                      accessibilityHint={t('reviews.loadMoreHint', {
+                        defaultValue: 'Loads the next reviews',
+                      })}
+                      label={t('reviews.loadMore', { defaultValue: 'Load more' })}
                       loading={inbox.isLoadingMore}
                       onPress={() => {
                         void inbox.loadMore();

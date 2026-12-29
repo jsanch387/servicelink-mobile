@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
@@ -21,7 +22,9 @@ export function useQrCodeBookingLink() {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(
+          error.message ?? i18n.t('qrCode.couldNotLoadBusiness', 'Could not load business'),
+        );
       }
       return data;
     },
@@ -43,7 +46,7 @@ export function useQrCodeBookingLink() {
       errorMessage:
         businessQ.error instanceof Error
           ? businessQ.error.message
-          : 'Could not load your booking link.',
+          : i18n.t('qrCode.loadError', 'Could not load your booking link.'),
       refetch: businessQ.refetch,
     };
   }, [

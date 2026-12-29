@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { API_ROUTES } from '../constants/reviewsApiRoutes';
@@ -62,7 +63,11 @@ export async function fetchGoogleReviewConnectionStatus(accessToken) {
   if (!token) {
     return {
       ok: false,
-      error: new Error('Sign in again to load Google reviews.'),
+      error: new Error(
+        i18n.t('reviews.signInAgainToLoadGoogle', {
+          defaultValue: 'Sign in again to load Google reviews.',
+        }),
+      ),
       httpStatus: 401,
     };
   }
@@ -76,10 +81,12 @@ export async function fetchGoogleReviewConnectionStatus(accessToken) {
         Authorization: `Bearer ${token}`,
       },
     });
-  } catch (err) {
+  } catch {
     return {
       ok: false,
-      error: err instanceof Error ? err : new Error('Network request failed'),
+      error: new Error(
+        i18n.t('reviews.networkRequestFailed', { defaultValue: 'Network request failed' }),
+      ),
       httpStatus: 0,
     };
   }
@@ -98,7 +105,9 @@ export async function fetchGoogleReviewConnectionStatus(accessToken) {
       typeof payload.error === 'string' &&
       payload.error.trim()
         ? payload.error.trim()
-        : 'Could not load Google connection.';
+        : i18n.t('reviews.couldNotLoadGoogle', {
+            defaultValue: 'Could not load Google connection.',
+          });
     return { ok: false, error: new Error(message), httpStatus: res.status };
   }
 
@@ -106,7 +115,11 @@ export async function fetchGoogleReviewConnectionStatus(accessToken) {
   if (!status) {
     return {
       ok: false,
-      error: new Error('Could not load Google connection.'),
+      error: new Error(
+        i18n.t('reviews.couldNotLoadGoogle', {
+          defaultValue: 'Could not load Google connection.',
+        }),
+      ),
       httpStatus: res.status,
     };
   }

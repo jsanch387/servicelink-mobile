@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useState } from 'react';
+import { i18n } from '../../../i18n';
 import { getSession, useAuth } from '../../auth';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
@@ -29,7 +30,10 @@ export function useReviewsInbox() {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(
+          error.message ??
+            i18n.t('reviews.couldNotLoadBusiness', { defaultValue: 'Could not load business' }),
+        );
       }
       return data;
     },
@@ -96,9 +100,13 @@ export function useReviewsInbox() {
   }, [isLoadingMore, queryClient, userId]);
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ??
+      i18n.t('reviews.couldNotLoadBusiness', { defaultValue: 'Could not load business' }))
     : null;
-  const listError = listQ.isError ? (listQ.error?.message ?? 'Could not load reviews') : null;
+  const listError = listQ.isError
+    ? (listQ.error?.message ??
+      i18n.t('reviews.couldNotLoadReviews', { defaultValue: 'Could not load reviews' }))
+    : null;
 
   const refetch = useCallback(async () => {
     await queryClient.refetchQueries({ queryKey: REVIEWS_QUERY_ROOT });

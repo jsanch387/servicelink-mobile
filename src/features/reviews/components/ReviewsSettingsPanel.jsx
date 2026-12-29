@@ -1,6 +1,7 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -18,28 +19,8 @@ import {
   fireSuccessHaptic,
 } from '../../../utils/feedbackHaptics';
 import { useAuth } from '../../auth';
-import { GOOGLE_CONNECT_CONNECTING_LABEL } from '../constants/googleConnectCopy';
-import {
-  REVIEWS_SETTINGS_DESTINATION_GOOGLE,
-  REVIEWS_SETTINGS_DESTINATION_GOOGLE_HINT,
-  REVIEWS_SETTINGS_DESTINATION_SERVICELINK,
-  REVIEWS_SETTINGS_DESTINATION_SERVICELINK_HINT,
-  REVIEWS_SETTINGS_GOOGLE_CONNECT,
-  REVIEWS_SETTINGS_GOOGLE_CONNECTED,
-  REVIEWS_SETTINGS_GOOGLE_COPIED,
-  REVIEWS_SETTINGS_GOOGLE_COPY,
-  REVIEWS_SETTINGS_GOOGLE_DISCONNECT,
-  REVIEWS_SETTINGS_GOOGLE_DISCONNECT_BODY,
-  REVIEWS_SETTINGS_GOOGLE_DISCONNECT_TITLE,
-  REVIEWS_SETTINGS_GOOGLE_DISCONNECTING,
-  REVIEWS_SETTINGS_GOOGLE_DISCONNECTED_LEAD,
-  REVIEWS_SETTINGS_GOOGLE_DISCONNECTED_TITLE,
-  REVIEWS_SETTINGS_GOOGLE_OPEN,
-  REVIEWS_SETTINGS_GOOGLE_REVIEW_LINK,
-  REVIEWS_SETTINGS_GOOGLE_TITLE,
-  REVIEWS_SETTINGS_REQUESTS_LEAD,
-  REVIEWS_SETTINGS_REQUESTS_TITLE,
-} from '../constants/reviewsSettingsCopy';
+import { getGoogleConnectCopy } from '../constants/googleConnectCopy';
+import { getReviewsSettingsCopy } from '../constants/reviewsSettingsCopy';
 import { useGoogleReviewConnection } from '../hooks/useGoogleReviewConnection';
 import { useReviewSettings } from '../hooks/useReviewSettings';
 import {
@@ -70,12 +51,15 @@ const skeletonStyles = StyleSheet.create({
  * Review settings. Destination changes and Google disconnect save through the server.
  */
 export function ReviewsSettingsPanel() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { user } = useAuth();
   const userId = user?.id;
   const google = useGoogleReviewConnection(userId);
   const settings = useReviewSettings(userId);
   const toast = useToast();
+  const copy = getReviewsSettingsCopy();
+  const googleCopy = getGoogleConnectCopy();
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef(/** @type {ReturnType<typeof setTimeout> | null} */ (null));
 
@@ -297,10 +281,10 @@ export function ReviewsSettingsPanel() {
 
   const confirmDisconnect = () => {
     if (google.disconnectLoading) return;
-    Alert.alert(REVIEWS_SETTINGS_GOOGLE_DISCONNECT_TITLE, REVIEWS_SETTINGS_GOOGLE_DISCONNECT_BODY, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(copy.googleDisconnectTitle, copy.googleDisconnectBody, [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: REVIEWS_SETTINGS_GOOGLE_DISCONNECT,
+        text: copy.googleDisconnect,
         style: 'destructive',
         onPress: () => {
           void google.disconnect().then((result) => {
@@ -324,14 +308,18 @@ export function ReviewsSettingsPanel() {
     void settings.saveDestination(destination).catch((error) => {
       fireErrorHaptic();
       toast.error(
-        error instanceof Error && error.message ? error.message : 'Could not save review settings.',
+        error instanceof Error && error.message
+          ? error.message
+          : t('reviews.couldNotSaveSettings', {
+              defaultValue: 'Could not save review settings.',
+            }),
       );
     });
   };
 
   return (
     <View style={styles.root}>
-      <SettingsSection first title={REVIEWS_SETTINGS_GOOGLE_TITLE}>
+      <SettingsSection first title={copy.googleTitle}>
         {google.isLoading ? (
           <View style={styles.cardBody}>
             <SettingsBlockSkeleton />
@@ -345,7 +333,7 @@ export function ReviewsSettingsPanel() {
             <View style={styles.connectedRow}>
               <View accessibilityRole="text" style={styles.connectedPill}>
                 <GoogleMark size={16} />
-                <AppText style={styles.connectedLabel}>{REVIEWS_SETTINGS_GOOGLE_CONNECTED}</AppText>
+                <AppText style={styles.connectedLabel}>{copy.googleConnected}</AppText>
               </View>
               <Pressable
                 accessibilityRole="button"
@@ -358,17 +346,13 @@ export function ReviewsSettingsPanel() {
                 onPress={confirmDisconnect}
               >
                 <AppText style={styles.disconnectLabel}>
-                  {google.disconnectLoading
-                    ? REVIEWS_SETTINGS_GOOGLE_DISCONNECTING
-                    : REVIEWS_SETTINGS_GOOGLE_DISCONNECT}
+                  {google.disconnectLoading ? copy.googleDisconnecting : copy.googleDisconnect}
                 </AppText>
               </Pressable>
             </View>
             {google.googleReviewUrl ? (
               <View style={styles.reviewLinkBlock}>
-                <AppText style={styles.reviewLinkLabel}>
-                  {REVIEWS_SETTINGS_GOOGLE_REVIEW_LINK}
-                </AppText>
+                <AppText style={styles.reviewLinkLabel}>{copy.googleReviewLink}</AppText>
                 <View style={styles.reviewLinkField}>
                   <View style={styles.reviewLinkTextCol}>
                     <AppText numberOfLines={1} style={styles.reviewLinkUrl}>
@@ -376,9 +360,7 @@ export function ReviewsSettingsPanel() {
                     </AppText>
                   </View>
                   <Pressable
-                    accessibilityLabel={
-                      copied ? REVIEWS_SETTINGS_GOOGLE_COPIED : REVIEWS_SETTINGS_GOOGLE_COPY
-                    }
+                    accessibilityLabel={copied ? copy.googleCopied : copy.googleCopy}
                     accessibilityRole="button"
                     hitSlop={6}
                     style={styles.linkIconHit}
@@ -393,7 +375,7 @@ export function ReviewsSettingsPanel() {
                     />
                   </Pressable>
                   <Pressable
-                    accessibilityLabel={REVIEWS_SETTINGS_GOOGLE_OPEN}
+                    accessibilityLabel={copy.googleOpen}
                     accessibilityRole="button"
                     hitSlop={6}
                     style={styles.linkIconHit}
@@ -407,8 +389,8 @@ export function ReviewsSettingsPanel() {
           </View>
         ) : (
           <View style={styles.cardBody}>
-            <AppText style={styles.title}>{REVIEWS_SETTINGS_GOOGLE_DISCONNECTED_TITLE}</AppText>
-            <AppText style={styles.body}>{REVIEWS_SETTINGS_GOOGLE_DISCONNECTED_LEAD}</AppText>
+            <AppText style={styles.title}>{copy.googleDisconnectedTitle}</AppText>
+            <AppText style={styles.body}>{copy.googleDisconnectedLead}</AppText>
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ busy: google.connectLoading, disabled: google.connectLoading }}
@@ -430,9 +412,7 @@ export function ReviewsSettingsPanel() {
                     <GoogleMark size={14} />
                   )}
                   <AppText style={styles.connectLabel}>
-                    {google.connectLoading
-                      ? GOOGLE_CONNECT_CONNECTING_LABEL
-                      : REVIEWS_SETTINGS_GOOGLE_CONNECT}
+                    {google.connectLoading ? googleCopy.connectingLabel : copy.googleConnect}
                   </AppText>
                 </View>
               )}
@@ -449,9 +429,9 @@ export function ReviewsSettingsPanel() {
       <View>
         <View style={styles.requestsHeader}>
           <AppText accessibilityRole="header" style={styles.sectionTitle}>
-            {REVIEWS_SETTINGS_REQUESTS_TITLE}
+            {copy.requestsTitle}
           </AppText>
-          <AppText style={styles.requestsLead}>{REVIEWS_SETTINGS_REQUESTS_LEAD}</AppText>
+          <AppText style={styles.requestsLead}>{copy.requestsLead}</AppText>
         </View>
         {settings.isLoading || google.isLoading ? (
           <SurfaceCard padding="md">
@@ -464,8 +444,8 @@ export function ReviewsSettingsPanel() {
         ) : (
           <View style={styles.optionList}>
             <DestinationOption
-              hint={REVIEWS_SETTINGS_DESTINATION_SERVICELINK_HINT}
-              label={REVIEWS_SETTINGS_DESTINATION_SERVICELINK}
+              hint={copy.destinationServiceLinkHint}
+              label={copy.destinationServiceLink}
               saving={settings.isSaving}
               selected={selectedDestination === 'servicelink'}
               styles={styles}
@@ -473,8 +453,8 @@ export function ReviewsSettingsPanel() {
             />
             <DestinationOption
               disabled={!googleEnabled}
-              hint={REVIEWS_SETTINGS_DESTINATION_GOOGLE_HINT}
-              label={REVIEWS_SETTINGS_DESTINATION_GOOGLE}
+              hint={copy.destinationGoogleHint}
+              label={copy.destinationGoogle}
               saving={settings.isSaving}
               selected={selectedDestination === 'google'}
               styles={styles}

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../../../../components/ui';
@@ -24,6 +25,7 @@ function chunkRows(items, size) {
  * }} props
  */
 export function TimeSlotGrid({ timeSlots, selectedTime, onSelectTime, horizontalPadding = 40 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -82,7 +84,13 @@ export function TimeSlotGrid({ timeSlots, selectedTime, onSelectTime, horizontal
   );
 
   if (!timeSlots.length) {
-    return <AppText style={styles.empty}>No open times on this day. Try another date.</AppText>;
+    return (
+      <AppText style={styles.empty}>
+        {t('availability.noOpenTimes', {
+          defaultValue: 'No open times on this day. Try another date.',
+        })}
+      </AppText>
+    );
   }
 
   return (

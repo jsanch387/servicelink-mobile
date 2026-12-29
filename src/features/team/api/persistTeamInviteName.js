@@ -1,5 +1,6 @@
 import { supabase } from '../../../lib/supabase';
 import { normalizeEmailForDedupe } from '../../../utils/email';
+import { getTeamMembersCopy } from '../constants/teamMembersCopy';
 
 /**
  * Owners can update their shop's invites. Saves the name the owner typed
@@ -58,7 +59,7 @@ export async function persistTeamInviteName(shopId, email, name) {
 export async function updateTeamMemberDisplayName(shopId, member, name) {
   const inviteName = String(name ?? '').trim();
   if (!inviteName) {
-    throw new Error('Enter their name.');
+    throw new Error(getTeamMembersCopy().invalidName);
   }
 
   if (member?.source === 'invite' && member?.id) {

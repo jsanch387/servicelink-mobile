@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Pressable, StyleSheet, Vibration } from 'react-native';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
 import { useTheme } from '../../../../theme';
@@ -13,6 +14,7 @@ const FAB_SIZE = 56;
  * Single action: enter booking-link edit mode.
  */
 export function BookingLinkEditFab({ onPress, bottom = 30 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const scale = useRef(new Animated.Value(1)).current;
 
@@ -65,8 +67,11 @@ export function BookingLinkEditFab({ onPress, bottom = 30 }) {
   return (
     <Animated.View style={[styles.fab, { transform: [{ scale }] }]}>
       <Pressable
-        accessibilityHint="Opens the editor for your public booking page"
-        accessibilityLabel="Edit booking link"
+        accessibilityHint={t(
+          'bookingLink.editFabHint',
+          'Opens the editor for your public booking page',
+        )}
+        accessibilityLabel={t('bookingLink.editBookingLink', 'Edit booking link')}
         accessibilityRole="button"
         style={styles.fabPress}
         onPress={handlePress}

@@ -1,12 +1,9 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button, InlineCardError } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  TEAM_REMOVE_CONFIRM_BUTTON,
-  TEAM_REMOVE_SHEET_BODY,
-  TEAM_REMOVE_SHEET_TITLE,
-} from '../constants/teamMembersCopy';
+import { getTeamMembersCopy } from '../constants/teamMembersCopy';
 
 /**
  * Confirm remove — same copy as web. Caller owns the server action.
@@ -19,6 +16,8 @@ export function RemoveTeamMemberSheet({
   onConfirm,
 }) {
   const { colors } = useTheme();
+  useTranslation();
+  const copy = getTeamMembersCopy();
   const visible = Boolean(member);
 
   const styles = useMemo(
@@ -65,19 +64,19 @@ export function RemoveTeamMemberSheet({
               <Button
                 disabled={isRemoving}
                 fullWidth
-                title="Cancel"
+                title={copy.cancelButton}
                 variant="secondary"
                 onPress={onRequestClose}
               />
             </View>
             <View style={styles.rowGrow}>
               <Button
-                accessibilityHint={`Removes ${member?.email ?? 'this team member'}`}
-                accessibilityLabel={TEAM_REMOVE_CONFIRM_BUTTON}
+                accessibilityHint={copy.removeA11y(member?.email)}
+                accessibilityLabel={copy.removeConfirmButton}
                 disabled={isRemoving}
                 fullWidth
                 loading={isRemoving}
-                title={TEAM_REMOVE_CONFIRM_BUTTON}
+                title={copy.removeConfirmButton}
                 variant="danger"
                 onPress={() => {
                   if (member && !isRemoving) onConfirm?.(member);
@@ -88,13 +87,13 @@ export function RemoveTeamMemberSheet({
         </View>
       }
       allowBackdropClose={!isRemoving}
-      title={TEAM_REMOVE_SHEET_TITLE}
+      title={copy.removeSheetTitle}
       visible={visible}
       onRequestClose={isRemoving ? () => {} : onRequestClose}
     >
       <View style={styles.copy}>
         {errorMessage ? <InlineCardError message={errorMessage} /> : null}
-        <AppText style={styles.body}>{TEAM_REMOVE_SHEET_BODY}</AppText>
+        <AppText style={styles.body}>{copy.removeSheetBody}</AppText>
         {member?.email ? (
           <AppText numberOfLines={1} style={styles.email}>
             {member.email}

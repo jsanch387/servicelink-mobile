@@ -1,6 +1,7 @@
 import { useNavigation } from '@react-navigation/native';
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button } from '../../../components/ui';
 import { useAuth } from '../../auth';
@@ -20,6 +21,7 @@ import { shopAddressPromptQueryKey } from '../queryKeys';
  * Opens booking-link edit on the Booking tab.
  */
 export function ShopAddressUpdatePrompt({ locationPromptVisible = false }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { user } = useAuth();
   const navigation = useNavigation();
@@ -89,20 +91,28 @@ export function ShopAddressUpdatePrompt({ locationPromptVisible = false }) {
         <View style={styles.footer}>
           <Button
             fullWidth
-            title="Update shop address"
+            title={t('bookingLink.updateShopAddress')}
             variant="primary"
             onPress={openShopAddress}
           />
-          <Button fullWidth title="Later" variant="secondary" onPress={dismiss} />
+          <Button
+            fullWidth
+            title={t('bookingLink.later')}
+            variant="secondary"
+            onPress={dismiss}
+          />
         </View>
       }
       sheetHeightPercent={38}
-      title="Update your shop address"
+      title={t('bookingLink.updateYourShopAddress')}
       visible={visible}
       onRequestClose={dismiss}
     >
       <AppText style={styles.body}>
-        Add the street address for your shop so customers know where to go.
+        {t(
+          'bookingLink.updateShopAddressBody',
+          'Add the street address for your shop so customers know where to go.',
+        )}
       </AppText>
     </BottomSheetModal>
   );

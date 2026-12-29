@@ -1,5 +1,6 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Linking, ScrollView, StyleSheet, View } from 'react-native';
 import { SettingsNavRow, SettingsSection } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
@@ -8,6 +9,7 @@ import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
 import { useTheme } from '../../../theme';
 
 export function LegalScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const tabBarHeight = useBottomTabBarHeight();
   const scrollBottomPad = 28 + Math.max(tabBarHeight, 72);
@@ -36,12 +38,12 @@ export function LegalScreen() {
     try {
       const supported = await Linking.canOpenURL(url);
       if (!supported) {
-        Alert.alert('Unable to open link', `Could not open ${label}.`);
+        Alert.alert(t('legal.unableToOpenLink'), t('legal.couldNotOpen', { label }));
         return;
       }
       await Linking.openURL(url);
     } catch (error) {
-      Alert.alert('Unable to open link', safeUserFacingMessage(error));
+      Alert.alert(t('legal.unableToOpenLink'), safeUserFacingMessage(error));
     }
   };
 
@@ -53,20 +55,20 @@ export function LegalScreen() {
         showsVerticalScrollIndicator={false}
         style={styles.scroll}
       >
-        <SettingsSection first title="Documents">
+        <SettingsSection first title={t('legal.documents')}>
           <SettingsNavRow
             icon="shield-checkmark-outline"
-            label="Privacy policy"
+            label={t('legal.privacyPolicy')}
             onPress={() => {
-              void handleOpenExternal(getWebPrivacyPolicyUrl(), 'Privacy policy');
+              void handleOpenExternal(getWebPrivacyPolicyUrl(), t('legal.privacyPolicy'));
             }}
           />
           <SettingsNavRow
             icon="reader-outline"
-            label="Terms of service"
+            label={t('legal.termsOfService')}
             showDividerBelow={false}
             onPress={() => {
-              void handleOpenExternal(getWebTermsOfServiceUrl(), 'Terms of service');
+              void handleOpenExternal(getWebTermsOfServiceUrl(), t('legal.termsOfService'));
             }}
           />
         </SettingsSection>

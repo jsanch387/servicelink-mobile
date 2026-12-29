@@ -1,6 +1,7 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   Keyboard,
@@ -28,7 +29,7 @@ import { serviceDurationHHmmToMinutes } from '../../../components/ui/durationTim
 import { useAuth } from '../../auth';
 import { useShopToolAccess } from '../../shop';
 import { useSubscription, showWebAccountFeatureAlert } from '../../subscription';
-import { serviceMultiplePricingAccessCopy } from '../constants/servicePricingAccessCopy';
+import { getServicePricingAccessCopy } from '../constants/servicePricingAccessCopy';
 import { AddonEditorSheet } from '../components/AddonEditorSheet';
 import { ServiceCategoryPickerField } from '../categories';
 import {
@@ -135,41 +136,54 @@ function validateEditorInput({
   durationHHmm,
   pricingOptions,
   skipPricingOptionValidation,
+  t,
 }) {
-  if (!String(serviceName ?? '').trim()) return 'Service name is required.';
-  if (!String(description ?? '').trim()) return 'Service description is required.';
-  if (!String(price ?? '').trim()) return 'Service price is required.';
-  if (!String(durationHHmm ?? '').trim()) return 'Service duration is required.';
+  if (!String(serviceName ?? '').trim()) return t('services.serviceNameRequired');
+  if (!String(description ?? '').trim()) return t('services.serviceDescriptionRequired');
+  if (!String(price ?? '').trim()) return t('services.servicePriceRequired');
+  if (!String(durationHHmm ?? '').trim()) return t('services.serviceDurationRequired');
 
   if (skipPricingOptionValidation) return null;
 
   for (const option of pricingOptions ?? []) {
-    if (!String(option.label ?? '').trim()) return 'Each pricing option requires a name.';
-    if (!String(option.price ?? '').trim())
-      return `Price is required for "${option.label || 'option'}".`;
+    if (!String(option.label ?? '').trim()) return t('services.eachOptionNeedsName');
+    if (!String(option.price ?? '').trim()) {
+      return t('services.priceRequiredFor', {
+        label: option.label || t('services.optionFallback'),
+      });
+    }
     if (!String(option.durationHHmm ?? '').trim()) {
-      return `Duration is required for "${option.label || 'option'}".`;
+      return t('services.durationRequiredFor', {
+        label: option.label || t('services.optionFallback'),
+      });
     }
   }
 
   return null;
 }
 
-function validateAddonInput(addonOptions) {
+function validateAddonInput(addonOptions, t) {
   for (const addon of addonOptions ?? []) {
-    if (!String(addon.name ?? '').trim()) return 'Each add-on requires a name.';
-    if (!String(addon.price ?? '').trim())
-      return `Price is required for "${addon.name || 'add-on'}".`;
+    if (!String(addon.name ?? '').trim()) return t('services.eachAddonNeedsName');
+    if (!String(addon.price ?? '').trim()) {
+      return t('services.priceRequiredFor', {
+        label: addon.name || t('services.addonFallback'),
+      });
+    }
   }
 
   return null;
 }
 
+const SAVE_FEEDBACK_SAVED = '__saved__';
+
 /** How long save-time validation / error banners stay visible before auto-clearing. */
 const TRANSIENT_SAVE_FEEDBACK_MS = 5000;
 
 export function ServiceEditScreen({ route }) {
+  const { t } = useTranslation();
   const navigation = useNavigation();
+  const pricingAccessCopy = getServicePricingAccessCopy();
   const { user } = useAuth();
   const { isReady: subscriptionReady } = useSubscription();
   const { canUseShopTools } = useShopToolAccess();
@@ -325,25 +339,25 @@ export function ServiceEditScreen({ route }) {
       navigation.goBack();
     } catch (err) {
       Alert.alert(
-        'Could not delete',
-        safeUserFacingMessage(err, { fallback: 'Please try again.' }),
+        t('services.couldNotDelete'),
+        safeUserFacingMessage(err, { fallback: t('services.pleaseTryAgain') }),
       );
     }
-  }, [businessId, deleteService, isDeletingService, navigation, routeServiceId]);
+  }, [businessId, deleteService, isDeletingService, navigation, routeServiceId, t]);
 
   const confirmDeleteService = useCallback(() => {
     if (isDeletingService) return;
-    Alert.alert('Remove service?', 'This service will be deleted. This cannot be undone.', [
-      { style: 'cancel', text: 'Cancel' },
+    Alert.alert(t('services.removeServiceTitle'), t('services.removeServiceBody'), [
+      { style: 'cancel', text: t('common.cancel') },
       {
         style: 'destructive',
-        text: 'Delete',
+        text: t('common.delete'),
         onPress: () => {
           void handleDeleteService();
         },
       },
     ]);
-  }, [handleDeleteService, isDeletingService]);
+  }, [handleDeleteService, isDeletingService, t]);
 
   const confirmDeleteServiceRef = useRef(confirmDeleteService);
   confirmDeleteServiceRef.current = confirmDeleteService;
@@ -461,7 +475,7 @@ export function ServiceEditScreen({ route }) {
 
   async function handleAddonSheetSave({ name, price, durationHHmm, description }) {
     if (!businessId) {
-      setAddonSheetError('Missing business context.');
+      setAddonSheetError(t('services.missingBusinessContext'));
       return;
     }
     try {
@@ -506,7 +520,9 @@ export function ServiceEditScreen({ route }) {
       setAddonSheetOpen(false);
       setEditingAddonId(null);
     } catch (err) {
-      setAddonSheetError(safeUserFacingMessage(err, { fallback: 'Could not save add-on' }));
+      setAddonSheetError(
+        safeUserFacingMessage(err, { fallback: t('services.couldNotSaveAddon') }),
+      );
     }
   }
 
@@ -518,19 +534,20 @@ export function ServiceEditScreen({ route }) {
       durationHHmm,
       pricingOptions,
       skipPricingOptionValidation: pricingLocked,
+      t,
     });
     if (validationError) {
       showTransientSaveFeedback(validationError);
       return;
     }
-    const addonValidationError = validateAddonInput(addonOptions);
+    const addonValidationError = validateAddonInput(addonOptions, t);
     if (addonValidationError) {
       showTransientSaveFeedback(addonValidationError);
       return;
     }
 
     if (!businessId || !routeServiceId) {
-      showTransientSaveFeedback('Missing service context. Please reopen this screen.');
+      showTransientSaveFeedback(t('services.missingServiceContext'));
       return;
     }
 
@@ -578,11 +595,11 @@ export function ServiceEditScreen({ route }) {
         selectedAddonIds,
       });
       setInitialSnapshot(nextSnapshot);
-      setSaveFeedback('Saved');
+      setSaveFeedback(SAVE_FEEDBACK_SAVED);
       setTimeout(() => setSaveFeedback(''), 1500);
     } catch (error) {
       showTransientSaveFeedback(
-        safeUserFacingMessage(error, { fallback: 'Could not save changes.' }),
+        safeUserFacingMessage(error, { fallback: t('services.couldNotSaveChanges') }),
       );
     }
   }
@@ -713,12 +730,12 @@ export function ServiceEditScreen({ route }) {
             <SurfaceCard style={styles.loadErrorCard}>
               <InlineCardError message={editorErrorMessage} />
               <Button
-                accessibilityHint="Attempts to load service details again"
-                accessibilityLabel="Try again"
+                accessibilityHint={t('services.retryLoadHint')}
+                accessibilityLabel={t('common.tryAgain')}
                 fullWidth
                 loading={editorManualRefreshing}
                 style={styles.loadErrorRetry}
-                title="Try again"
+                title={t('common.tryAgain')}
                 variant="secondary"
                 onPress={() => void refetchServiceEditor()}
               />
@@ -729,9 +746,9 @@ export function ServiceEditScreen({ route }) {
             <SurfaceTextField
               compact
               containerStyle={styles.field}
-              label="Service name"
+              label={t('services.serviceName')}
               onChangeText={setServiceName}
-              placeholder="Full detail"
+              placeholder={t('services.fullDetail')}
               value={serviceName}
             />
 
@@ -739,20 +756,20 @@ export function ServiceEditScreen({ route }) {
               <SurfaceTextField
                 compact
                 containerStyle={styles.descriptionField}
-                label="Description"
+                label={t('services.description')}
                 maxLength={DESCRIPTION_MAX_LENGTH}
                 multiline
                 onChangeText={(text) =>
                   setDescription(String(text ?? '').slice(0, DESCRIPTION_MAX_LENGTH))
                 }
-                placeholder="What customers get with this service"
+                placeholder={t('services.descriptionPlaceholder')}
                 style={styles.descriptionInput}
                 textAlignVertical="top"
                 value={description}
               />
               <View style={styles.descriptionToolbar}>
                 <Pressable
-                  accessibilityLabel="Insert bullet point"
+                  accessibilityLabel={t('services.insertBullet')}
                   accessibilityRole="button"
                   hitSlop={8}
                   onPress={insertBulletPoint}
@@ -776,14 +793,14 @@ export function ServiceEditScreen({ route }) {
                 compact
                 containerStyle={styles.priceField}
                 keyboardType="decimal-pad"
-                label="Price"
+                label={t('services.price')}
                 onChangeText={(text) => setPrice(normalizePriceInput(text))}
                 value={`$${price}`}
               />
               <DurationSelectField
                 compact
                 containerStyle={styles.priceField}
-                label="Duration"
+                label={t('services.duration')}
                 onValueChange={setDurationHHmm}
                 value={durationHHmm}
               />
@@ -803,19 +820,19 @@ export function ServiceEditScreen({ route }) {
 
           {pricingAccessPending ? null : pricingLocked ? (
             <View style={styles.group}>
-              <SettingsSection first title="Pricing options">
+              <SettingsSection first title={t('services.pricingOptions')}>
                 <View style={styles.lockedBlock}>
                   <AppText style={[styles.lockedHint, { color: colors.textMuted }]}>
-                    {serviceMultiplePricingAccessCopy.hint}
+                    {pricingAccessCopy.hint}
                   </AppText>
                   <Button
                     fullWidth
-                    title={serviceMultiplePricingAccessCopy.buttonTitle}
+                    title={pricingAccessCopy.buttonTitle}
                     variant="secondary"
                     onPress={() =>
                       showWebAccountFeatureAlert({
-                        title: serviceMultiplePricingAccessCopy.alertTitle,
-                        message: serviceMultiplePricingAccessCopy.alertMessage,
+                        title: pricingAccessCopy.alertTitle,
+                        message: pricingAccessCopy.alertMessage,
                       })
                     }
                   />
@@ -859,7 +876,9 @@ export function ServiceEditScreen({ route }) {
               disabled={!hasChanges || isSaving}
               fullWidth
               loading={isSaving}
-              title={saveFeedback === 'Saved' ? 'Saved' : 'Save changes'}
+              title={
+                saveFeedback === SAVE_FEEDBACK_SAVED ? t('services.saved') : t('services.saveChanges')
+              }
               onPress={handleSaveChanges}
               variant="surfaceLight"
             />
@@ -874,9 +893,9 @@ export function ServiceEditScreen({ route }) {
         initialName={editingAddon?.name ?? ''}
         initialPrice={editingAddon?.price ?? ''}
         isSaving={isSavingAddon}
-        primaryButtonTitle={editingAddonId ? 'Save' : 'Add add-on'}
+        primaryButtonTitle={editingAddonId ? t('common.save') : t('services.addAddon')}
         submitError={addonSheetError}
-        title={editingAddonId ? 'Edit add-on' : 'New add-on'}
+        title={editingAddonId ? t('services.editAddon') : t('services.newAddon')}
         visible={addonSheetOpen}
         onRequestClose={() => {
           setAddonSheetOpen(false);
@@ -914,11 +933,11 @@ export function ServiceEditScreen({ route }) {
         onToggleCatalog={toggleAddon}
       />
 
-      {(saveFeedback && saveFeedback !== 'Saved') || saveError ? (
+      {(saveFeedback && saveFeedback !== SAVE_FEEDBACK_SAVED) || saveError ? (
         <View style={[styles.saveFeedbackWrap, { backgroundColor: 'rgba(127,29,29,0.9)' }]}>
           <AppText style={styles.saveFeedbackText}>
             {safeUserFacingMessage(saveError || saveFeedback, {
-              fallback: 'Something went wrong. Please try again.',
+              fallback: t('common.somethingWentWrong'),
             })}
           </AppText>
         </View>

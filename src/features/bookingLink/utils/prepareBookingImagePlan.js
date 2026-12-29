@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /** Longest edge stored for a new logo. The preview still requests 256. */
 export const STORED_LOGO_MAX_EDGE = 512;
 /** Longest edge stored for a new cover or gallery photo. The preview still requests a smaller size. */
@@ -7,10 +9,24 @@ export const STORED_GALLERY_MAX_EDGE = 1600;
 export const STORED_JPEG_QUALITY = 0.85;
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
-export const PREPARE_IMAGE_ERROR =
-  'Could not prepare this image for upload. Try a different photo.';
-export const FILE_TOO_LARGE_ERROR = 'This photo is over 10MB. Choose a smaller one.';
-export const UNSUPPORTED_IMAGE_ERROR = 'Use a JPEG, PNG, WebP, or HEIC photo.';
+export function getPrepareImageError() {
+  return i18n.t(
+    'bookingLink.prepareImageError',
+    'Could not prepare this image for upload. Try a different photo.',
+  );
+}
+
+export function getFileTooLargeError() {
+  return i18n.t('bookingLink.photoTooLarge', 'This photo is over 10MB. Choose a smaller one.');
+}
+
+export function getUnsupportedImageError() {
+  return i18n.t('bookingLink.unsupportedImage', 'Use a JPEG, PNG, WebP, or HEIC photo.');
+}
+
+export const PREPARE_IMAGE_ERROR = getPrepareImageError();
+export const FILE_TOO_LARGE_ERROR = getFileTooLargeError();
+export const UNSUPPORTED_IMAGE_ERROR = getUnsupportedImageError();
 
 /**
  * @param {string | null | undefined} mimeType

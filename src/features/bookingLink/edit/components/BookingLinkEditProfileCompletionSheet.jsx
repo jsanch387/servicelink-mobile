@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -12,7 +13,9 @@ function ChecklistRow({ complete, label, styles, colors }) {
         name={complete ? 'checkmark-circle' : 'ellipse-outline'}
         size={22}
       />
-      <AppText style={[styles.rowLabel, complete && styles.rowLabelComplete]}>{label}</AppText>
+      <View style={styles.rowLabelCol}>
+        <AppText style={[styles.rowLabel, complete && styles.rowLabelComplete]}>{label}</AppText>
+      </View>
     </View>
   );
 }
@@ -23,6 +26,7 @@ export function BookingLinkEditProfileCompletionSheet({
   percent = 0,
   items = [],
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const dismiss = onRequestClose ?? (() => {});
 
@@ -49,13 +53,15 @@ export function BookingLinkEditProfileCompletionSheet({
           minHeight: 44,
           paddingVertical: 6,
         },
+        rowLabelCol: {
+          flex: 1,
+          minWidth: 0,
+        },
         rowLabel: {
           color: colors.textMuted,
-          flex: 1,
           fontSize: 15,
           fontWeight: '500',
           letterSpacing: -0.1,
-          minWidth: 0,
         },
         rowLabelComplete: {
           color: colors.text,
@@ -72,17 +78,22 @@ export function BookingLinkEditProfileCompletionSheet({
       fitContent
       footer={
         <View style={styles.footer}>
-          <Button fullWidth title="Done" variant="secondary" onPress={dismiss} />
+          <Button fullWidth title={t('common.done')} variant="secondary" onPress={dismiss} />
         </View>
       }
-      title="Profile completion"
+      title={t('bookingLink.profileCompletion')}
       visible={visible}
       onRequestClose={dismiss}
     >
       <AppText style={styles.summary}>
         {clampedPercent >= 100
-          ? 'Your profile is complete.'
-          : `${completeCount} of ${items.length} complete · ${clampedPercent}%`}
+          ? t('bookingLink.profileComplete', 'Your profile is complete.')
+          : t('bookingLink.completeCount', {
+              complete: completeCount,
+              total: items.length,
+              percent: clampedPercent,
+              defaultValue: '{{complete}} of {{total}} complete · {{percent}}%',
+            })}
       </AppText>
 
       <View style={styles.list}>

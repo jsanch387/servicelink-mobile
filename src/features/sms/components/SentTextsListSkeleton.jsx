@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBox } from '../../../components/ui';
 import { useTheme } from '../../../theme';
+import { getSmsCopy } from '../constants/smsCopy';
 
 /** Compact collapsed-row skeleton (title + status/phone; no message body). */
 function SkeletonDayBlock({ dividerColor, rowCount }) {
@@ -63,12 +65,14 @@ const styles = StyleSheet.create({
 });
 
 export function SentTextsListSkeleton() {
+  useTranslation();
+  const copy = getSmsCopy();
   const { colors } = useTheme();
 
   const dividerColor = useMemo(() => colors.border, [colors.border]);
 
   return (
-    <View accessibilityLabel="Loading sent messages" style={styles.root}>
+    <View accessibilityLabel={copy.loadingSent} style={styles.root}>
       <SkeletonDayBlock dividerColor={dividerColor} rowCount={2} />
       <SkeletonDayBlock dividerColor={dividerColor} rowCount={1} />
     </View>

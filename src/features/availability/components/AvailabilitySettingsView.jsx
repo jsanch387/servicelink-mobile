@@ -1,12 +1,10 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
 import { BookingWindowsSection } from './BookingWindowsSection';
 import { TimeOffSection } from './TimeOffSection';
-
-const AUTO_CONFIRM_ON_HINT = 'New bookings are automatically confirmed when submitted.';
-const AUTO_CONFIRM_OFF_HINT = 'New bookings wait until you approve them.';
 
 /**
  * Settings tab: accept bookings, auto-confirm, time off, lead time, and buffer time.
@@ -40,6 +38,7 @@ export function AvailabilitySettingsView({
   bufferTime,
   onBufferTimeChange,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -80,22 +79,36 @@ export function AvailabilitySettingsView({
     [colors],
   );
 
+  const acceptLabel = t('availability.acceptBookingRequests', {
+    defaultValue: 'Accept booking requests',
+  });
+  const autoConfirmLabel = t('availability.autoConfirmBookings', {
+    defaultValue: 'Auto-confirm bookings',
+  });
+
   return (
     <>
       <SurfaceCard style={styles.toggleCard}>
         <View style={styles.toggleRow}>
           <View style={styles.toggleTextWrap}>
-            <AppText style={styles.toggleTitle}>Accept booking requests</AppText>
+            <AppText style={styles.toggleTitle}>{acceptLabel}</AppText>
             <AppText style={styles.toggleHint}>
               {!hasActiveDay
-                ? 'Turn on at least one day on Your schedule before you can accept booking requests.'
+                ? t('availability.acceptNeedsSchedule', {
+                    defaultValue:
+                      'Turn on at least one day on Your schedule before you can accept booking requests.',
+                  })
                 : isAcceptingRequests
-                  ? 'Turn this off to stop accepting appointments.'
-                  : 'Turn this on to start accepting appointments.'}
+                  ? t('availability.acceptOnHint', {
+                      defaultValue: 'Turn this off to stop accepting appointments.',
+                    })
+                  : t('availability.acceptOffHint', {
+                      defaultValue: 'Turn this on to start accepting appointments.',
+                    })}
             </AppText>
           </View>
           <Switch
-            accessibilityLabel="Accept booking requests"
+            accessibilityLabel={acceptLabel}
             disabled={!hasActiveDay && !isAcceptingRequests}
             onValueChange={onAcceptingChange}
             thumbColor={isAcceptingRequests ? '#f8fafc' : '#f4f4f5'}
@@ -108,13 +121,19 @@ export function AvailabilitySettingsView({
       <SurfaceCard style={styles.autoConfirmCard}>
         <View style={styles.toggleRow}>
           <View style={styles.toggleTextWrap}>
-            <AppText style={styles.toggleTitle}>Auto-confirm bookings</AppText>
+            <AppText style={styles.toggleTitle}>{autoConfirmLabel}</AppText>
             <AppText style={styles.toggleHint}>
-              {autoConfirmBookings ? AUTO_CONFIRM_ON_HINT : AUTO_CONFIRM_OFF_HINT}
+              {autoConfirmBookings
+                ? t('availability.autoConfirmOnHint', {
+                    defaultValue: 'New bookings are automatically confirmed when submitted.',
+                  })
+                : t('availability.autoConfirmOffHint', {
+                    defaultValue: 'New bookings wait until you approve them.',
+                  })}
             </AppText>
           </View>
           <Switch
-            accessibilityLabel="Auto-confirm bookings"
+            accessibilityLabel={autoConfirmLabel}
             disabled={!isAcceptingRequests}
             onValueChange={onAutoConfirmChange}
             thumbColor={autoConfirmBookings ? '#f8fafc' : '#f4f4f5'}

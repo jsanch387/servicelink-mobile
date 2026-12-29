@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { posthog } from '../../../lib/posthog';
 import { getSession, useAuth } from '../../auth';
 import { patchReviewReply } from '../api/patchReviewReply';
@@ -18,13 +19,19 @@ export function useSubmitReviewReply() {
     mutationFn: async ({ reviewId, replyText }) => {
       const id = String(reviewId ?? '').trim();
       if (!id) {
-        throw new Error('Could not post this reply.');
+        throw new Error(
+          i18n.t('reviews.couldNotPostThisReply', { defaultValue: 'Could not post this reply.' }),
+        );
       }
 
       const cached = queryClient.getQueryData(reviewsInboxQueryKey(userId));
       const existing = cached?.reviews?.find((review) => review.id === id);
       if (existing?.source === 'google') {
-        throw new Error('Replies are not available for Google reviews.');
+        throw new Error(
+          i18n.t('reviews.googleRepliesUnavailable', {
+            defaultValue: 'Replies are not available for Google reviews.',
+          }),
+        );
       }
 
       const validation = validateReviewReply(replyText);

@@ -1,5 +1,12 @@
-/** Public booking-link Reviews tab when the business has no reviews yet. */
-export const BOOKING_LINK_REVIEWS_EMPTY_COPY = {
-  title: 'No reviews yet',
-  body: 'After a completed visit, customers are invited by email to leave a review. Reviews will show up here once they’re shared.',
-};
+import { i18n } from '../../../i18n';
+
+/** Live copy — call at read time so language changes apply. */
+export function getBookingLinkReviewsCopy() {
+  return {
+    emptyTitle: i18n.t('reviews.noReviewsYet'),
+    emptyBody: i18n.t('bookingLink.noReviewsBody'),
+  };
+}
+
+export const BOOKING_LINK_REVIEWS_EMPTY_TITLE = i18n.t('reviews.noReviewsYet');
+export const BOOKING_LINK_REVIEWS_EMPTY_BODY = i18n.t('bookingLink.noReviewsBody');

@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { isValidCalendarYyyyMmDd } from '../../quotes/utils/formatScheduledDateDisplay';
 import { DEPOSIT_AMOUNT_MODE } from '../../payments/constants/depositAmount';
 import { MARKETING_CAMPAIGN_KIND } from '../constants';
@@ -153,12 +154,15 @@ export function campaignToSaleInsertPayload(campaign, opts = {}) {
 /**
  * @param {unknown} error
  */
-export function marketingErrorMessage(error, fallback = 'Something went wrong. Try again.') {
+export function marketingErrorMessage(error, fallback) {
+  const resolvedFallback = fallback || i18n.t('common.somethingWentWrong');
   const raw = error && typeof error === 'object' && 'message' in error ? String(error.message) : '';
   const msg = raw.trim();
-  if (!msg) return fallback;
+  if (!msg) return resolvedFallback;
   if (/duplicate|unique/i.test(msg)) {
-    return 'That promo code already exists. Try a different code.';
+    return i18n.t('marketing.duplicatePromoCode', {
+      defaultValue: 'That promo code already exists. Try a different code.',
+    });
   }
   return msg;
 }

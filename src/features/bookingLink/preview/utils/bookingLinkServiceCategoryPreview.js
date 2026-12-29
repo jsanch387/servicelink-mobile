@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import {
   shouldShowCategoryTabs,
   UNCATEGORIZED_TAB_LABEL,
@@ -53,7 +54,7 @@ export function buildBookingLinkCategoryFilterTabs(categories, services) {
     });
   }
 
-  return [{ id: BOOKING_LINK_ALL_CATEGORY_ID, name: 'All' }, ...tabs];
+  return [{ id: BOOKING_LINK_ALL_CATEGORY_ID, name: i18n.t('common.all') }, ...tabs];
 }
 
 /**

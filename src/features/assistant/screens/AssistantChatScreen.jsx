@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Dimensions,
   Keyboard,
@@ -20,20 +21,14 @@ import {
   useToast,
 } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
+import { appDateLocale } from '../../../i18n';
 import { useTheme } from '../../../theme';
 import { fireLightImpactHaptic } from '../../../utils/feedbackHaptics';
 import { AssistantReplyText } from '../components/AssistantReplyText';
 import { AssistantTextUsage } from '../components/AssistantTextUsage';
 import { AssistantThinkingRow } from '../components/AssistantThinkingRow';
 import { AssistantUserBubble } from '../components/AssistantUserBubble';
-import {
-  ASSISTANT_ASK_LABEL,
-  ASSISTANT_CHAT_LIMIT_MESSAGE,
-  ASSISTANT_CHAT_PROMPTS,
-  ASSISTANT_CHAT_SUBTITLE,
-  ASSISTANT_CHAT_SUGGESTIONS,
-  ASSISTANT_CHAT_TITLE,
-} from '../constants/assistantCopy';
+import { getAssistantCopy } from '../constants/assistantCopy';
 import { useAssistantChat } from '../hooks/useAssistantChat';
 import { useAssistantChatUsage } from '../hooks/useAssistantChatUsage';
 
@@ -46,6 +41,8 @@ const INPUT_FIT = 4;
 const ANDROID_KEYBOARD_CLEARANCE = 24;
 
 export function AssistantChatScreen() {
+  const { i18n } = useTranslation();
+  const copy = getAssistantCopy();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
@@ -110,8 +107,8 @@ export function AssistantChatScreen() {
   useEffect(() => {
     if (!limitReached || toldLimit.current) return;
     toldLimit.current = true;
-    toast.info(ASSISTANT_CHAT_LIMIT_MESSAGE);
-  }, [limitReached, toast]);
+    toast.info(copy.chatLimitMessage);
+  }, [copy.chatLimitMessage, limitReached, toast]);
 
   const styles = useMemo(
     () =>
@@ -301,7 +298,10 @@ export function AssistantChatScreen() {
   };
 
   const stamp = startedAt
-    ? `Today ${startedAt.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`
+    ? `${copy.today} ${startedAt.toLocaleTimeString(appDateLocale(i18n.language), {
+        hour: 'numeric',
+        minute: '2-digit',
+      })}`
     : '';
 
   return (
@@ -319,11 +319,11 @@ export function AssistantChatScreen() {
         >
           {messages.length === 0 ? (
             <View>
-              <AppText style={styles.title}>{ASSISTANT_CHAT_TITLE}</AppText>
-              <AppText style={styles.subtitle}>{ASSISTANT_CHAT_SUBTITLE}</AppText>
-              <AppText style={styles.suggestionsLabel}>{ASSISTANT_CHAT_SUGGESTIONS}</AppText>
+              <AppText style={styles.title}>{copy.chatTitle}</AppText>
+              <AppText style={styles.subtitle}>{copy.chatSubtitle}</AppText>
+              <AppText style={styles.suggestionsLabel}>{copy.chatSuggestions}</AppText>
               <View style={styles.prompts}>
-                {ASSISTANT_CHAT_PROMPTS.map((prompt) => (
+                {copy.chatPrompts.map((prompt) => (
                   <Pressable
                     key={prompt}
                     accessibilityLabel={prompt}
@@ -405,11 +405,11 @@ export function AssistantChatScreen() {
             >
               <AppTextInput
                 ref={inputRef}
-                accessibilityLabel="Message"
+                accessibilityLabel={copy.message}
                 editable={!busy && !atQuestionLimit}
                 pointerEvents={atQuestionLimit ? 'none' : 'auto'}
                 multiline
-                placeholder={ASSISTANT_ASK_LABEL}
+                placeholder={copy.askLabel}
                 placeholderTextColor={colors.placeholder}
                 scrollEnabled={measuredHeight > INPUT_MAX_HEIGHT}
                 style={styles.input}
@@ -422,7 +422,7 @@ export function AssistantChatScreen() {
             </View>
             <View style={styles.sendRow}>
               <Pressable
-                accessibilityLabel="Send"
+                accessibilityLabel={copy.send}
                 accessibilityRole="button"
                 disabled={!canSend}
                 onPress={() => {

@@ -1,19 +1,22 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import { TEAM_HOW_IT_WORKS_LINK_LABEL } from '../constants/teamHowItWorksCopy';
+import { getTeamHowItWorksCopy } from '../constants/teamHowItWorksCopy';
 import { TeamHowItWorksSheet } from './TeamHowItWorksSheet';
 
 export function TeamHowItWorks() {
+  const { t } = useTranslation();
   const [sheetVisible, setSheetVisible] = useState(false);
   const { colors } = useTheme();
+  const copy = getTeamHowItWorksCopy();
 
   return (
     <>
       <Pressable
-        accessibilityHint="Opens an explanation of how team works"
-        accessibilityLabel={TEAM_HOW_IT_WORKS_LINK_LABEL}
+        accessibilityHint={t('team.howItWorksHint')}
+        accessibilityLabel={copy.linkLabel}
         accessibilityRole="button"
         hitSlop={10}
         onPress={() => setSheetVisible(true)}
@@ -23,7 +26,7 @@ export function TeamHowItWorks() {
             <AppText
               style={[styles.link, { color: colors.textSecondary, opacity: pressed ? 0.7 : 1 }]}
             >
-              {TEAM_HOW_IT_WORKS_LINK_LABEL}
+              {copy.linkLabel}
             </AppText>
           </View>
         )}

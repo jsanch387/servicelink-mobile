@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useState } from 'react';
+import { i18n } from '../../../i18n';
 import { getSession } from '../../auth';
 import { fetchGoogleReviewConnectionStatus } from '../api/fetchGoogleReviewConnectionStatus';
 import { postGoogleReviewConnect } from '../api/postGoogleReviewConnect';
 import { postGoogleReviewDisconnect } from '../api/postGoogleReviewDisconnect';
-import { GOOGLE_CONNECT_RETURN_ERROR } from '../constants/googleConnectCopy';
+import { getGoogleConnectCopy } from '../constants/googleConnectCopy';
 import { GOOGLE_REVIEWS_AUTH_RETURN_URL } from '../constants/reviewsApiRoutes';
 import { REVIEWS_QUERY_ROOT, reviewsGoogleStatusQueryKey } from '../queryKeys';
 import { parseGoogleConnectReturn } from '../utils/parseGoogleConnectReturn';
@@ -56,7 +57,9 @@ export function useGoogleReviewConnection(userId, { enabled = true } = {}) {
     } catch {
       return {
         ok: false,
-        userMessage: 'Something went wrong. Check your connection and try again.',
+        userMessage: i18n.t('reviews.connectionError', {
+          defaultValue: 'Something went wrong. Check your connection and try again.',
+        }),
       };
     } finally {
       setDisconnectLoading(false);
@@ -82,11 +85,15 @@ export function useGoogleReviewConnection(userId, { enabled = true } = {}) {
       if (authResult?.type !== 'success') return;
 
       if (parseGoogleConnectReturn(authResult.url) === 'error') {
-        setConnectError(GOOGLE_CONNECT_RETURN_ERROR);
+        setConnectError(getGoogleConnectCopy().returnError);
       }
       await queryClient.refetchQueries({ queryKey: REVIEWS_QUERY_ROOT });
     } catch {
-      setConnectError('Something went wrong. Check your connection and try again.');
+      setConnectError(
+        i18n.t('reviews.connectionError', {
+          defaultValue: 'Something went wrong. Check your connection and try again.',
+        }),
+      );
     } finally {
       setConnectLoading(false);
     }
@@ -104,7 +111,12 @@ export function useGoogleReviewConnection(userId, { enabled = true } = {}) {
     connectLoading,
     disconnectLoading,
     disconnect,
-    error: query.isError ? (query.error?.message ?? 'Could not load Google connection.') : null,
+    error: query.isError
+      ? (query.error?.message ??
+        i18n.t('reviews.couldNotLoadGoogle', {
+          defaultValue: 'Could not load Google connection.',
+        }))
+      : null,
     isLoading: enabled && Boolean(userId) && query.isPending,
     isFetching: query.isFetching,
     refetch,

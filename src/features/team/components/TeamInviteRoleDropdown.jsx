@@ -1,25 +1,24 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
 import { fireSelectionHaptic } from '../../../utils/feedbackHaptics';
-import { ASSIGNABLE_TEAM_ROLES, TEAM_ROLE_COPY } from '../constants/teamRoles';
-
-const ROLE_OPTIONS = ASSIGNABLE_TEAM_ROLES.map((role) => ({
-  value: role,
-  label: TEAM_ROLE_COPY[role].label,
-  description: TEAM_ROLE_COPY[role].description,
-}));
+import { getTeamMembersCopy } from '../constants/teamMembersCopy';
+import { getAssignableTeamRoleOptions } from '../constants/teamRoles';
 
 /**
  * Invite-sheet role menu. It opens under the field and does not present a bottom sheet.
  */
 export function TeamInviteRoleDropdown({ value, onChange, disabled = false }) {
   const { colors } = useTheme();
+  useTranslation();
+  const copy = getTeamMembersCopy();
+  const roleOptions = getAssignableTeamRoleOptions();
   const [open, setOpen] = useState(false);
   const [pressed, setPressed] = useState(false);
-  const selected = ROLE_OPTIONS.find((option) => option.value === value) ?? ROLE_OPTIONS[0];
+  const selected = roleOptions.find((option) => option.value === value) ?? roleOptions[0];
 
   const styles = useMemo(
     () =>
@@ -122,9 +121,9 @@ export function TeamInviteRoleDropdown({ value, onChange, disabled = false }) {
 
   return (
     <View>
-      <AppText style={styles.label}>Role</AppText>
+      <AppText style={styles.label}>{copy.roleSheetTitle}</AppText>
       <Pressable
-        accessibilityLabel={`Role. Currently ${selected.label}. Tap to change.`}
+        accessibilityLabel={copy.roleA11y(selected.label)}
         accessibilityRole="button"
         accessibilityState={{ disabled, expanded: open }}
         disabled={disabled}
@@ -161,7 +160,7 @@ export function TeamInviteRoleDropdown({ value, onChange, disabled = false }) {
       </Pressable>
       {open && !disabled ? (
         <View accessibilityRole="menu" style={styles.menu}>
-          {ROLE_OPTIONS.map((option) => {
+          {roleOptions.map((option) => {
             const isSelected = option.value === selected.value;
             return (
               <Pressable

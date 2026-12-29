@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Modal, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Button } from '../../../components/ui';
@@ -9,6 +10,7 @@ import { useTheme } from '../../../theme';
  * Booking link intro — short guided tour. Neutral backdrop (no blur) avoids color cast.
  */
 export function BookingLinkWelcomeModal({ visible = false, onDismiss }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const insets = useSafeAreaInsets();
   const dismiss = onDismiss ?? (() => {});
@@ -136,7 +138,7 @@ export function BookingLinkWelcomeModal({ visible = false, onDismiss }) {
     >
       <View style={styles.root}>
         <Pressable
-          accessibilityLabel="Dismiss"
+          accessibilityLabel={t('bookingLink.dismiss', 'Dismiss')}
           accessibilityRole="button"
           style={styles.backdrop}
           onPress={dismiss}
@@ -148,21 +150,19 @@ export function BookingLinkWelcomeModal({ visible = false, onDismiss }) {
             <View style={styles.iconBadge}>
               <Ionicons color={colors.text} name="link-outline" size={24} />
             </View>
-            <AppText style={styles.kicker}>Your public page</AppText>
-            <AppText style={styles.title}>This is your booking link</AppText>
-            <AppText style={styles.body}>
-              When someone uses your link, they land here to learn about you and book a time.
+            <AppText style={styles.kicker}>
+              {t('bookingLink.yourPublicPage')}
             </AppText>
+            <AppText style={styles.title}>
+              {t('bookingLink.thisIsYourBookingLink')}
+            </AppText>
+            <AppText style={styles.body}>{t('bookingLink.welcomeBody')}</AppText>
             <View style={styles.tipBox}>
-              <AppText style={styles.highlight}>
-                A cover photo, your services, and a short intro help them feel ready to book.
-              </AppText>
+              <AppText style={styles.highlight}>{t('bookingLink.welcomeTip')}</AppText>
             </View>
             <View style={styles.rule} />
-            <AppText style={styles.footnote}>
-              Tap Edit any time to change what shows on this page.
-            </AppText>
-            <Button fullWidth title="Got it" variant="primary" onPress={dismiss} />
+            <AppText style={styles.footnote}>{t('bookingLink.welcomeFootnote')}</AppText>
+            <Button fullWidth title={t('common.gotIt')} variant="primary" onPress={dismiss} />
           </View>
         </View>
       </View>

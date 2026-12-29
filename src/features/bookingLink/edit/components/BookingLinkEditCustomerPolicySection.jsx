@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Switch, View } from 'react-native';
 import { AppText, AppTextInput, SurfaceCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -11,6 +12,7 @@ export function BookingLinkEditCustomerPolicySection({
   policyInput,
   onPolicyInputChange,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const switchTrackColor = useMemo(
@@ -22,17 +24,25 @@ export function BookingLinkEditCustomerPolicySection({
 
   return (
     <View style={styles.bookingBlock}>
-      <AppText style={styles.sectionTitle}>Customer policy</AppText>
+      <AppText style={styles.sectionTitle}>
+        {t('bookingLink.customerPolicy')}
+      </AppText>
       <AppText style={[styles.sectionBody, styles.bookingPolicyHint]}>
-        Customers must agree before they can book.
+        {t('bookingLink.policyMustAgree', 'Customers must agree before they can book.')}
       </AppText>
 
       <SurfaceCard padding={policyEnabled ? 'md' : 'sm'} style={styles.editSectionCard}>
         <View style={styles.bookingLanguageRowSolo}>
-          <AppText style={styles.bookingLanguageLabel}>Require agreement</AppText>
+          <View style={styles.bookingLanguageLabelCol}>
+            <AppText style={styles.bookingLanguageLabel}>
+              {t('bookingLink.requireAgreement')}
+            </AppText>
+          </View>
           <Switch
             accessibilityLabel={
-              policyEnabled ? 'Require agreement enabled' : 'Require agreement disabled'
+              policyEnabled
+                ? t('bookingLink.requireAgreementEnabled', 'Require agreement enabled')
+                : t('bookingLink.requireAgreementDisabled', 'Require agreement disabled')
             }
             thumbColor={isDark ? '#f8fafc' : '#f4f4f5'}
             trackColor={switchTrackColor}
@@ -43,14 +53,19 @@ export function BookingLinkEditCustomerPolicySection({
 
         {policyEnabled ? (
           <View style={styles.bookingPolicyFields}>
-            <AppText style={styles.bookingPolicyLabel}>Policy</AppText>
+            <AppText style={styles.bookingPolicyLabel}>
+              {t('bookingLink.policy')}
+            </AppText>
             <View style={styles.multilineInputShell}>
               <AppTextInput
-                accessibilityLabel="Policy"
+                accessibilityLabel={t('bookingLink.policy')}
                 maxLength={BOOKING_POLICY_MAX_LENGTH}
                 multiline
                 nestedScrollEnabled
-                placeholder="Write the policy customers agree to"
+                placeholder={t(
+                  'bookingLink.policyPlaceholder',
+                  'Write the policy customers agree to',
+                )}
                 placeholderTextColor={colors.placeholder}
                 scrollEnabled
                 style={styles.multilineInput}

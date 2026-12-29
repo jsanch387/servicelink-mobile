@@ -1,23 +1,18 @@
+import {
+  getAssistantCopy,
+  getAssistantFailMany,
+  getAssistantFailNamed,
+  getAssistantFailUnnamed,
+  getAssistantMonthLimitMessage,
+  getAssistantSendBatchCapMessage,
+  getAssistantSentCountLabel,
+} from '../constants/assistantCopy';
+
 /** Server rejects more than this in one send. */
 export const ASSISTANT_SEND_BATCH_LIMIT = 10;
 
 /** Shown when the today payload has not included a limit yet. */
 export const ASSISTANT_TEXT_MONTH_LIMIT = 30;
-
-const FAIL_PHRASE = {
-  no_phone: 'is missing a phone number',
-  invalid_number: 'has a number we cannot text',
-  sms_opt_out: 'opted out of texts',
-  limit_reached: 'hit the monthly text limit',
-  invalid_body: 'had no message',
-  already_reviewed: 'already left a review',
-  no_booking: 'could not get a review link',
-  review_link_failed: 'could not get a review link',
-  duplicate: 'already got a text today',
-  not_configured: 'could not be texted',
-  not_eligible: 'could not be texted',
-  record_failed: 'may have been texted, but it was not saved',
-};
 
 /**
  * How many of the due list can go out in this tap.
@@ -48,7 +43,7 @@ export function defaultAssistantSelection(people, usage) {
  */
 export function assistantSelectionCapMessage(cap, usage) {
   if (cap <= 0) return assistantMonthLimitMessage(usage?.limit);
-  return `Send up to ${ASSISTANT_SEND_BATCH_LIMIT} texts at a time.`;
+  return getAssistantSendBatchCapMessage(ASSISTANT_SEND_BATCH_LIMIT);
 }
 
 /**
@@ -58,7 +53,7 @@ export function assistantMonthLimitMessage(limit) {
   const parsed = Number(limit);
   const shown =
     Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : ASSISTANT_TEXT_MONTH_LIMIT;
-  return `Monthly text limit reached (${shown}).`;
+  return getAssistantMonthLimitMessage(shown);
 }
 
 /**
@@ -91,25 +86,27 @@ export function toAssistantSendItems({ people, subject }) {
  * }} args
  */
 export function assistantSendResultMessage({ results, backlogLeft = false }) {
+  const copy = getAssistantCopy();
   const list = Array.isArray(results) ? results : [];
   const okCount = list.filter((row) => row?.ok).length;
   const failed = list.filter((row) => row && row.ok === false);
   /** @type {string[]} */
   const parts = [];
-  if (okCount === 1) parts.push('Sent 1 text.');
-  else if (okCount > 1) parts.push(`Sent ${okCount} texts.`);
+  if (okCount === 1) parts.push(copy.sentOneText);
+  else if (okCount > 1) parts.push(getAssistantSentCountLabel(okCount));
 
   if (failed.length === 1) {
-    const phrase = FAIL_PHRASE[String(failed[0].reason ?? '')] || "couldn't be sent";
+    const phrase =
+      copy.failPhrases[String(failed[0].reason ?? '')] || copy.failCouldntBeSent;
     const name = String(failed[0].name ?? '').trim();
-    parts.push(name ? `${name} ${phrase}.` : `1 ${phrase}.`);
+    parts.push(name ? getAssistantFailNamed(name, phrase) : getAssistantFailUnnamed(phrase));
   } else if (failed.length > 1) {
-    parts.push(`${failed.length} couldn't be sent.`);
+    parts.push(getAssistantFailMany(failed.length));
   }
 
   if (okCount > 0 && backlogLeft) {
-    parts.push('Others are still here if you want another batch.');
+    parts.push(copy.sendBacklog);
   }
-  if (parts.length === 0) return "Couldn't send those texts.";
+  if (parts.length === 0) return copy.couldntSendTexts;
   return parts.join(' ');
 }

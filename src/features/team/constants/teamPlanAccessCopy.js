@@ -1,20 +1,29 @@
-/** App Store–safe copy. Plan changes happen on the website, not in the app. */
-export const TEAM_PLAN_ACCESS_TITLE = 'Add your team';
-export const TEAM_PLAN_ACCESS_SUBTITLE =
-  'Teammates are part of the Team plan. Subscribe on the ServiceLink website with the same email you use in this app, then come back here to invite them.';
-export const TEAM_PLAN_ACCESS_CTA = 'Subscribe on web';
+import { i18n } from '../../../i18n';
 
-export const TEAM_PLAN_ACCESS_BENEFITS = [
-  {
-    lead: 'Invite by email',
-    rest: 'They join your shop and run jobs with you.',
-  },
-  {
-    lead: 'One board',
-    rest: "Everyone sees the shop's appointments.",
-  },
-  {
-    lead: 'You stay the owner',
-    rest: 'Billing, customers, and settings stay with you.',
-  },
-];
+/** App Store–safe copy. Plan changes happen on the website, not in the app. */
+export function getTeamPlanAccessCopy() {
+  return {
+    title: i18n.t('team.addYourTeam'),
+    subtitle: i18n.t('team.addYourTeamSubtitle'),
+    cta: i18n.t('common.subscribeOnWeb'),
+    benefits: [
+      {
+        lead: i18n.t('team.inviteByEmail'),
+        rest: i18n.t('team.inviteByEmailRest'),
+      },
+      {
+        lead: i18n.t('team.oneBoard'),
+        rest: i18n.t('team.oneBoardRest'),
+      },
+      {
+        lead: i18n.t('team.youStayOwner'),
+        rest: i18n.t('team.youStayOwnerRest'),
+      },
+    ],
+  };
+}
+
+export const TEAM_PLAN_ACCESS_TITLE = i18n.t('team.addYourTeam');
+export const TEAM_PLAN_ACCESS_SUBTITLE = i18n.t('team.addYourTeamSubtitle');
+export const TEAM_PLAN_ACCESS_CTA = i18n.t('common.subscribeOnWeb');
+export const TEAM_PLAN_ACCESS_BENEFITS = getTeamPlanAccessCopy().benefits;

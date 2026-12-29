@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
 import { deleteBusinessService } from '../api/services';
 import { SERVICES_QUERY_ROOT, servicesCatalogQueryKey } from '../queryKeys';
@@ -9,7 +10,11 @@ export function useDeleteBusinessService({ businessId, userId }) {
   const mutation = useMutation({
     mutationFn: async ({ serviceId }) => {
       const { error } = await deleteBusinessService({ businessId, serviceId });
-      if (error) throw new Error(error.message ?? 'Could not delete service');
+      if (error)
+        throw new Error(
+          error.message ??
+            i18n.t('services.couldNotDeleteService', { defaultValue: 'Could not delete service' }),
+        );
     },
     onSuccess: async () => {
       await Promise.all([

@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { API_ROUTES } from '../constants/reviewsApiRoutes';
@@ -9,9 +10,21 @@ import { mapDashboardSummary } from '../utils/buildReviewsSummary';
  */
 function mapReviewsInboxError(httpStatus, serverMessage) {
   const message = serverMessage?.trim() || '';
-  if (httpStatus === 401) return message || 'Sign in again to view reviews.';
-  if (httpStatus === 0) return message || 'Network error. Check your connection and try again.';
-  return message || 'Could not load reviews.';
+  if (httpStatus === 401) {
+    return (
+      message ||
+      i18n.t('reviews.signInAgainToView', { defaultValue: 'Sign in again to view reviews.' })
+    );
+  }
+  if (httpStatus === 0) {
+    return (
+      message ||
+      i18n.t('reviews.networkError', {
+        defaultValue: 'Network error. Check your connection and try again.',
+      })
+    );
+  }
+  return message || i18n.t('reviews.couldNotLoad', { defaultValue: 'Could not load reviews.' });
 }
 
 /**
@@ -76,7 +89,10 @@ export async function fetchOwnerReviewPage(accessToken, offset = 0) {
   if (!res.ok || !payload || payload.success !== true || !Array.isArray(payload.reviews)) {
     return {
       ok: false,
-      error: new Error(serverMessage || 'Could not load reviews.'),
+      error: new Error(
+        serverMessage ||
+          i18n.t('reviews.couldNotLoad', { defaultValue: 'Could not load reviews.' }),
+      ),
       httpStatus: res.status,
       userMessage: mapReviewsInboxError(res.status, serverMessage),
     };

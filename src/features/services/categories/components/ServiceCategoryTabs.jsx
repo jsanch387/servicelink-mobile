@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
 
@@ -18,16 +18,19 @@ export function ServiceCategoryTabs({ tabs, selectedTabId, onSelectTab }) {
           paddingHorizontal: 16,
         },
         tab: {
-          alignItems: 'center',
           backgroundColor: colors.cardSurface,
           borderColor: colors.border,
           borderRadius: 999,
           borderWidth: 1,
-          flexDirection: 'row',
           marginRight: 8,
           minHeight: 34,
           paddingHorizontal: 12,
           paddingVertical: 6,
+        },
+        tabRow: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          minHeight: 22,
         },
         tabActive: {
           backgroundColor: colors.accent,
@@ -77,12 +80,14 @@ export function ServiceCategoryTabs({ tabs, selectedTabId, onSelectTab }) {
             onPress={() => onSelectTab(tab.id)}
             style={[styles.tab, isSelected && styles.tabActive]}
           >
-            <AppText style={[styles.tabLabel, isSelected && styles.tabLabelActive]}>
-              {tab.name}
-            </AppText>
-            <AppText style={[styles.tabCount, isSelected && styles.tabCountActive]}>
-              {tab.count}
-            </AppText>
+            <View style={styles.tabRow}>
+              <AppText style={[styles.tabLabel, isSelected && styles.tabLabelActive]}>
+                {tab.name}
+              </AppText>
+              <AppText style={[styles.tabCount, isSelected && styles.tabCountActive]}>
+                {tab.count}
+              </AppText>
+            </View>
           </Pressable>
         );
       })}

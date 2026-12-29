@@ -1,18 +1,18 @@
+import { getAssistantCopy } from '../constants/assistantCopy';
 import { assistantMonthLimitMessage } from './assistantSend';
-
-const GENERIC = 'Something went wrong. Try again.';
 
 /**
  * @param {number} httpStatus
  * @param {{ error?: unknown; code?: unknown } | null | undefined} payload
  */
 export function mapAssistantSendError(httpStatus, payload) {
+  const copy = getAssistantCopy();
   const code = typeof payload?.code === 'string' ? payload.code : '';
 
   if (httpStatus === 401) {
     return {
       code: code || 'UNAUTHORIZED',
-      userMessage: 'Sign in again to use the assistant.',
+      userMessage: copy.signInAgain,
       proRequired: false,
       limitReached: false,
     };
@@ -23,7 +23,7 @@ export function mapAssistantSendError(httpStatus, payload) {
   if (httpStatus === 403) {
     return {
       code: code || 'forbidden',
-      userMessage: "You don't have access to send these texts.",
+      userMessage: copy.noAccessToSend,
       proRequired: false,
       limitReached: false,
     };
@@ -39,7 +39,7 @@ export function mapAssistantSendError(httpStatus, payload) {
   if (httpStatus === 400) {
     return {
       code: code || 'invalid_body',
-      userMessage: 'Those texts could not be sent. Try again.',
+      userMessage: copy.textsNotSent,
       proRequired: false,
       limitReached: false,
     };
@@ -47,14 +47,14 @@ export function mapAssistantSendError(httpStatus, payload) {
   if (httpStatus === 0) {
     return {
       code: 'network',
-      userMessage: 'Check your connection and try again.',
+      userMessage: copy.checkConnection,
       proRequired: false,
       limitReached: false,
     };
   }
   return {
     code: code || 'server_error',
-    userMessage: GENERIC,
+    userMessage: copy.genericError,
     proRequired: false,
     limitReached: false,
   };

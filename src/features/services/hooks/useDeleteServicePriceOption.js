@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
 import { deleteServicePriceOption } from '../api/services';
 import { serviceEditorQueryKey, SERVICES_QUERY_ROOT, servicesCatalogQueryKey } from '../queryKeys';
@@ -13,7 +14,13 @@ export function useDeleteServicePriceOption({ businessId, serviceId, userId }) {
         return { skippedRemote: true };
       }
       const { error } = await deleteServicePriceOption({ businessId, serviceId, optionId });
-      if (error) throw new Error(error.message ?? 'Could not delete pricing option');
+      if (error)
+        throw new Error(
+          error.message ??
+            i18n.t('services.couldNotDeletePricingOption', {
+              defaultValue: 'Could not delete pricing option',
+            }),
+        );
       return { skippedRemote: false };
     },
     onSuccess: async () => {

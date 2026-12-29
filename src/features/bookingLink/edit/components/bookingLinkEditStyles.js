@@ -141,14 +141,16 @@ export function createBookingLinkEditStyles(colors, galleryGap) {
       marginTop: 14,
       paddingTop: 14,
     },
+    bookingLanguageLabelCol: {
+      flex: 1,
+      minWidth: 0,
+      paddingRight: 12,
+    },
     bookingLanguageLabel: {
       color: colors.text,
-      flex: 1,
       fontSize: 15,
       fontWeight: '500',
       letterSpacing: -0.15,
-      minWidth: 0,
-      paddingRight: 12,
     },
     bookingPolicyHint: {
       marginBottom: 0,
@@ -442,13 +444,15 @@ export function createBookingLinkEditStyles(colors, galleryGap) {
       paddingHorizontal: 12,
       paddingVertical: 10,
     },
-    freeTierGalleryHintText: {
+    freeTierGalleryHintTextCol: {
       flex: 1,
+      minWidth: 0,
+    },
+    freeTierGalleryHintText: {
       fontSize: 13,
       fontWeight: '500',
       letterSpacing: -0.1,
       lineHeight: 19,
-      minWidth: 0,
     },
     freeTierGalleryHintLink: {
       fontSize: 13,

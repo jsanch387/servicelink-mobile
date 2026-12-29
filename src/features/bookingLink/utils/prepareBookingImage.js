@@ -1,11 +1,11 @@
 import { File } from 'expo-file-system';
 import {
-  FILE_TOO_LARGE_ERROR,
   MAX_UPLOAD_BYTES,
-  PREPARE_IMAGE_ERROR,
-  UNSUPPORTED_IMAGE_ERROR,
   detectStoredImageMime,
   extensionForStoredMime,
+  getFileTooLargeError,
+  getPrepareImageError,
+  getUnsupportedImageError,
   maxEdgeForBookingImage,
   planStoredBookingImage,
 } from './prepareBookingImagePlan';
@@ -56,14 +56,14 @@ function releaseImage(image) {
  */
 export async function prepareBookingImageForUpload(input) {
   const uri = String(input.uri ?? '').trim();
-  if (!uri) return { success: false, error: PREPARE_IMAGE_ERROR };
+  if (!uri) return { success: false, error: getPrepareImageError() };
 
   const sourceMime = detectStoredImageMime(input.mimeType, uri);
-  if (!sourceMime) return { success: false, error: UNSUPPORTED_IMAGE_ERROR };
+  if (!sourceMime) return { success: false, error: getUnsupportedImageError() };
 
   const size = resolveFileSize(uri, input.fileSize);
   if (size != null && size > MAX_UPLOAD_BYTES) {
-    return { success: false, error: FILE_TOO_LARGE_ERROR };
+    return { success: false, error: getFileTooLargeError() };
   }
 
   const hintedLong = Math.max(Number(input.width) || 0, Number(input.height) || 0);
@@ -115,7 +115,7 @@ export async function prepareBookingImageForUpload(input) {
       format: saveFormatFor(SaveFormat, plan.mimeType),
       ...(plan.quality == null ? {} : { compress: plan.quality }),
     });
-    if (!saved?.uri) return { success: false, error: PREPARE_IMAGE_ERROR };
+    if (!saved?.uri) return { success: false, error: getPrepareImageError() };
 
     return {
       success: true,
@@ -124,7 +124,7 @@ export async function prepareBookingImageForUpload(input) {
       extension: extensionForStoredMime(plan.mimeType),
     };
   } catch {
-    return { success: false, error: PREPARE_IMAGE_ERROR };
+    return { success: false, error: getPrepareImageError() };
   } finally {
     releaseImage(resized);
     releaseImage(rendered);

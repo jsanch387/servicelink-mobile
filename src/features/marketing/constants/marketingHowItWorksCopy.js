@@ -1,53 +1,81 @@
+import { i18n } from '../../../i18n';
 import { MARKETING_TAB_PROMOS, MARKETING_TAB_SALES } from '../constants';
 
-export const MARKETING_HOW_IT_WORKS_LINK_LABEL = 'How it works';
-export const MARKETING_HOW_IT_WORKS_DISMISS_LABEL = 'Got it';
-
-/** @type {Record<string, { title: string; intro: string; items: Array<{ icon: string; title: string; body: string }>; optionalNote: string }>} */
-export const MARKETING_HOW_IT_WORKS_BY_TAB = {
-  [MARKETING_TAB_PROMOS]: {
-    title: 'How promo codes work',
-    intro: 'Give customers a code to save when they book with you.',
+export function getPromoCodesHowItWorksCopy() {
+  return {
+    title: i18n.t('marketing.howPromoCodesWork'),
+    intro: i18n.t('marketing.promoIntro'),
     items: [
       {
         icon: 'ticket-outline',
-        title: 'Create a code',
-        body: 'Pick a code name, set the discount, and add dates only if you want them.',
+        title: i18n.t('marketing.createACode'),
+        body: i18n.t('marketing.createACodeBody'),
       },
       {
         icon: 'share-outline',
-        title: 'Share it anywhere',
-        body: 'Post it on social, send it in a text, or share it however you reach customers.',
+        title: i18n.t('marketing.shareItAnywhere'),
+        body: i18n.t('marketing.shareItAnywhereBody'),
       },
       {
         icon: 'keypad-outline',
-        title: 'They enter it when they book',
-        body: 'The discount applies when they use your booking link and type in the code.',
+        title: i18n.t('marketing.theyEnterIt'),
+        body: i18n.t('marketing.theyEnterItBody'),
       },
     ],
-    optionalNote:
-      'Tap New promo code below to create your first one. Turn it off anytime with the switch.',
-  },
-  [MARKETING_TAB_SALES]: {
-    title: 'How sales work',
-    intro: 'Run a discount on your booking link — no code needed.',
+    optionalNote: i18n.t('marketing.promoOptionalNote'),
+    linkLabel: i18n.t('common.howItWorks'),
+    dismissLabel: i18n.t('common.gotIt'),
+  };
+}
+
+export function getSalesHowItWorksCopy() {
+  return {
+    title: i18n.t('marketing.howSalesWork'),
+    intro: i18n.t('marketing.salesIntro'),
     items: [
       {
         icon: 'megaphone-outline',
-        title: 'Name your sale',
-        body: 'Set how much off — a dollar amount or a percent.',
+        title: i18n.t('marketing.nameYourSale'),
+        body: i18n.t('marketing.nameYourSaleBody'),
       },
       {
         icon: 'calendar-outline',
-        title: 'Dates are optional',
-        body: 'Set a start and end date, or skip dates and turn the sale on or off yourself.',
+        title: i18n.t('marketing.datesOptional'),
+        body: i18n.t('marketing.datesOptionalBody'),
       },
       {
         icon: 'link-outline',
-        title: 'Customers see it automatically',
-        body: 'Anyone on your booking link gets the deal while the sale is turned on.',
+        title: i18n.t('marketing.customersSeeIt'),
+        body: i18n.t('marketing.customersSeeItBody'),
       },
     ],
-    optionalNote: 'Tap New sale below to run your first sale.',
-  },
-};
+    optionalNote: i18n.t('marketing.salesOptionalNote'),
+    linkLabel: i18n.t('common.howItWorks'),
+    dismissLabel: i18n.t('common.gotIt'),
+  };
+}
+
+export function getMarketingHowItWorksByTab() {
+  return {
+    [MARKETING_TAB_PROMOS]: getPromoCodesHowItWorksCopy(),
+    [MARKETING_TAB_SALES]: getSalesHowItWorksCopy(),
+  };
+}
+
+export const MARKETING_HOW_IT_WORKS_LINK_LABEL = i18n.t('common.howItWorks');
+export const MARKETING_HOW_IT_WORKS_DISMISS_LABEL = i18n.t('common.gotIt');
+export const MARKETING_HOW_IT_WORKS_BY_TAB = getMarketingHowItWorksByTab();
+
+export const PROMO_CODES_HOW_IT_WORKS_TITLE = i18n.t('marketing.howPromoCodesWork');
+export const PROMO_CODES_HOW_IT_WORKS_INTRO = i18n.t('marketing.promoIntro');
+export const PROMO_CODES_HOW_IT_WORKS_ITEMS = getPromoCodesHowItWorksCopy().items;
+export const PROMO_CODES_HOW_IT_WORKS_OPTIONAL_NOTE = i18n.t('marketing.promoOptionalNote');
+export const PROMO_CODES_HOW_IT_WORKS_LINK_LABEL = i18n.t('common.howItWorks');
+export const PROMO_CODES_HOW_IT_WORKS_DISMISS_LABEL = i18n.t('common.gotIt');
+
+export const SALES_HOW_IT_WORKS_TITLE = i18n.t('marketing.howSalesWork');
+export const SALES_HOW_IT_WORKS_INTRO = i18n.t('marketing.salesIntro');
+export const SALES_HOW_IT_WORKS_ITEMS = getSalesHowItWorksCopy().items;
+export const SALES_HOW_IT_WORKS_OPTIONAL_NOTE = i18n.t('marketing.salesOptionalNote');
+export const SALES_HOW_IT_WORKS_LINK_LABEL = i18n.t('common.howItWorks');
+export const SALES_HOW_IT_WORKS_DISMISS_LABEL = i18n.t('common.gotIt');

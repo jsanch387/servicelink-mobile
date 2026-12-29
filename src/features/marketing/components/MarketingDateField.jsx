@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { SurfaceTextField } from '../../../components/ui';
 import { formatScheduledDateUserFacing } from '../../quotes/utils/formatScheduledDateDisplay';
@@ -75,6 +76,7 @@ export function MarketingDateField({
   pickerOpen,
   onPickerOpenChange,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [internalOpen, setInternalOpen] = useState(false);
   const isControlled = pickerOpen !== undefined;
@@ -149,10 +151,13 @@ export function MarketingDateField({
         editable={false}
         errorText={errorText}
         label={label}
-        placeholder="Choose a date"
+        placeholder={t('marketing.chooseADate', { defaultValue: 'Choose a date' })}
         rightAccessory={
           <Pressable
-            accessibilityLabel={`Open calendar for ${label}`}
+            accessibilityLabel={t('marketing.openCalendarFor', {
+              label,
+              defaultValue: 'Open calendar for {{label}}',
+            })}
             accessibilityRole="button"
             hitSlop={8}
             style={styles.calendarHit}

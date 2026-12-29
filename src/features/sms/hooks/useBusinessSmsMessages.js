@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback, useMemo } from 'react';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
@@ -32,7 +33,10 @@ export function useBusinessSmsMessages() {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(
+          error.message ??
+            i18n.t('sms.couldNotLoadBusiness', { defaultValue: 'Could not load business' }),
+        );
       }
       return data;
     },
@@ -82,9 +86,13 @@ export function useBusinessSmsMessages() {
   );
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ??
+      i18n.t('sms.couldNotLoadBusiness', { defaultValue: 'Could not load business' }))
     : null;
-  const listError = listQ.isError ? (listQ.error?.message ?? 'Could not load sent messages') : null;
+  const listError = listQ.isError
+    ? (listQ.error?.message ??
+      i18n.t('sms.couldNotLoadSent', { defaultValue: 'Could not load sent messages' }))
+    : null;
 
   const isPendingBusiness = Boolean(userId) && businessQ.isPending;
   const isPendingList = hasBusinessRow && listQ.isPending;

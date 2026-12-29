@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -9,8 +10,9 @@ import {
   SkeletonBox,
   SurfaceTextField,
 } from '../../../components/ui';
-import { formatServiceDurationSelectLabel } from '../../../components/ui/durationTime';
 import { useTheme } from '../../../theme';
+import { formatCatalogPickerDuration } from '../utils/formatCatalogDuration';
+import { formatPriceCount } from '../utils/serviceCountCopy';
 
 function SheetListSkeleton({ rows = 4 }) {
   return (
@@ -55,21 +57,19 @@ function priceOptionParts(option) {
   const price = String(option?.price ?? '').trim();
   return {
     price: price ? `$${price}` : '',
-    duration: formatServiceDurationSelectLabel(option?.durationHHmm),
+    duration: formatCatalogPickerDuration(option?.durationHHmm),
   };
 }
 
 export function summarizePrices(options) {
-  const count = (options ?? []).length;
-  if (count === 0) return 'None';
-  if (count === 1) return '1 price';
-  return `${count} prices`;
+  return formatPriceCount((options ?? []).length);
 }
 
 /**
  * One row on the new-service screen. Opens the price form, or the list once prices exist.
  */
 export function ServicePriceSummaryRow({ summary, onPress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   return (
@@ -77,7 +77,7 @@ export function ServicePriceSummaryRow({ summary, onPress }) {
       <View style={styles.summaryRow}>
         <View style={styles.summaryLabelCol}>
           <AppText numberOfLines={1} style={[styles.summaryTitle, { color: colors.text }]}>
-            Pricing options
+            {t('services.pricingOptions')}
           </AppText>
           <AppText numberOfLines={1} style={[styles.summaryMeta, { color: colors.textMuted }]}>
             {summary}
@@ -92,6 +92,7 @@ export function ServicePriceSummaryRow({ summary, onPress }) {
 }
 
 function PriceOptionRow({ title, price, duration, onPress, onRemove, showDivider }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   return (
@@ -127,7 +128,10 @@ function PriceOptionRow({ title, price, duration, onPress, onRemove, showDivider
           </Pressable>
         </View>
         <Pressable
-          accessibilityLabel={`Remove ${title}`}
+          accessibilityLabel={t('services.removeNamed', {
+            title,
+            defaultValue: 'Remove {{title}}',
+          })}
           accessibilityRole="button"
           android_ripple={null}
           hitSlop={6}
@@ -159,6 +163,7 @@ export function ServicePriceListSheet({
   onRemove,
   onRequestClose,
 }) {
+  const { t } = useTranslation();
   const prices = options ?? [];
   const wasVisible = useRef(false);
   const pendingStartOnForm = useRef(false);
@@ -243,22 +248,39 @@ export function ServicePriceListSheet({
   const showForm = Boolean(editor) && !loading;
 
   const footer = loading ? (
-    <Button disabled fullWidth title="Done" variant="surfaceLight" onPress={onRequestClose} />
+    <Button
+      disabled
+      fullWidth
+      title={t('common.done')}
+      variant="surfaceLight"
+      onPress={onRequestClose}
+    />
   ) : showForm ? (
     <View style={styles.formActions}>
-      <Button style={styles.formAction} title="Cancel" variant="secondary" onPress={leaveForm} />
+      <Button
+        style={styles.formAction}
+        title={t('common.cancel')}
+        variant="secondary"
+        onPress={leaveForm}
+      />
       <Button
         disabled={!canSave}
         style={styles.formAction}
-        title={editing ? 'Save' : 'Add price'}
+        title={editing ? t('common.save') : t('services.addPrice')}
         variant="surfaceLight"
         onPress={handleSave}
       />
     </View>
   ) : (
     <View style={styles.listActions}>
-      <Button fullWidth iconName="add" title="Add a price" variant="secondary" onPress={beginAdd} />
-      <Button fullWidth title="Done" variant="surfaceLight" onPress={onRequestClose} />
+      <Button
+        fullWidth
+        iconName="add"
+        title={t('services.addAPrice')}
+        variant="secondary"
+        onPress={beginAdd}
+      />
+      <Button fullWidth title={t('common.done')} variant="surfaceLight" onPress={onRequestClose} />
     </View>
   );
 
@@ -269,7 +291,13 @@ export function ServicePriceListSheet({
       liftFooterWithKeyboard={showForm}
       sheetHeightPercent={68}
       stickyFooter
-      title={showForm ? (editing ? 'Edit price' : 'Add a price') : 'Pricing options'}
+      title={
+        showForm
+          ? editing
+            ? t('services.editPrice')
+            : t('services.addAPrice')
+          : t('services.pricingOptions')
+      }
       visible={visible}
       onRequestClose={handleDismiss}
     >
@@ -277,18 +305,18 @@ export function ServicePriceListSheet({
         <SheetListSkeleton />
       ) : showForm ? (
         <View style={styles.form}>
-          <SurfaceTextField label="Name" onChangeText={setName} value={name} />
+          <SurfaceTextField label={t('services.name')} onChangeText={setName} value={name} />
           <SurfaceTextField
             keyboardType="decimal-pad"
-            label="Price"
+            label={t('services.price')}
             onChangeText={(text) => setPrice(normalizePriceInput(text))}
             value={`$${price}`}
           />
           <DurationSelectField
             containerStyle={styles.durationField}
-            label="Duration"
+            label={t('services.duration')}
             mode="service"
-            placeholder="Select duration"
+            placeholder={t('services.selectDuration')}
             value={durationHHmm}
             onValueChange={setDurationHHmm}
           />

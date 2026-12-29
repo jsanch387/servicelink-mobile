@@ -1,3 +1,5 @@
+import { i18n } from '../../i18n';
+
 /** Gold fill for review stars and rating bars (readable on light and dark shells). */
 export const REVIEW_STAR_COLOR = '#EAB308';
 
@@ -7,6 +9,16 @@ export const EMPTY_REVIEWS_LIST = Object.freeze([]);
 export const REVIEWS_FILTER_ALL = 'all';
 export const REVIEWS_FILTER_NEEDS_REPLY = 'needs_reply';
 export const REVIEWS_FILTER_REPLIED = 'replied';
+
+export function getReviewsFilterOptions() {
+  return [
+    { key: REVIEWS_FILTER_ALL, label: i18n.t('common.all') },
+    {
+      key: REVIEWS_FILTER_NEEDS_REPLY,
+      label: i18n.t('reviews.needsReply', { defaultValue: 'Needs reply' }),
+    },
+  ];
+}
 
 export const REVIEWS_FILTER_OPTIONS = [
   { key: REVIEWS_FILTER_ALL, label: 'All' },

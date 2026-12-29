@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, useWindowDimensions } from 'react-native';
+import { i18n } from '../../../../i18n';
 import { useAuth } from '../../../auth';
 import { useTheme } from '../../../../theme';
 import {
@@ -271,8 +272,11 @@ export function useBookingLinkEditController({
         });
       } else {
         Alert.alert(
-          'Gallery full',
-          `You can have up to ${galleryMaxImages} images. Remove one to add another.`,
+          i18n.t('bookingLink.galleryFull', 'Gallery full'),
+          i18n.t('bookingLink.galleryFullAlert', {
+            limit: galleryMaxImages,
+            defaultValue: 'You can have up to {{limit}} images. Remove one to add another.',
+          }),
         );
       }
       return;
@@ -576,7 +580,9 @@ export function useBookingLinkEditController({
       setShopCityInput('');
       setShopStateInput('');
       setShopZipInput('');
-      setShopAddressError('Choose a street address from the list.');
+      setShopAddressError(
+        i18n.t('bookingLink.chooseStreetFromList', 'Choose a street address from the list.'),
+      );
       return;
     }
 
@@ -806,20 +812,29 @@ export function useBookingLinkEditController({
 
   const handleSave = useCallback(async () => {
     if (!businessId || !user?.id) {
-      Alert.alert('Could not save', 'Your profile is still loading. Try again in a moment.');
+      Alert.alert(
+        i18n.t('bookingLink.couldNotSave', 'Could not save'),
+        i18n.t(
+          'bookingLink.profileStillLoading',
+          'Your profile is still loading. Try again in a moment.',
+        ),
+      );
       return;
     }
     const galleryTotal = visiblePortfolioImages.length + localGalleryUris.length;
     if (galleryTotal > galleryMaxImages) {
       Alert.alert(
-        'Too many photos',
-        `Please keep your gallery at ${galleryMaxImages} images or fewer before saving.`,
+        i18n.t('bookingLink.tooManyPhotos', 'Too many photos'),
+        i18n.t('bookingLink.tooManyPhotosBody', {
+          limit: galleryMaxImages,
+          defaultValue: 'Please keep your gallery at {{limit}} images or fewer before saving.',
+        }),
       );
       return;
     }
     const phoneErr = getPhoneInputValidationMessage(phoneInput);
     if (phoneErr) {
-      Alert.alert('Phone number', phoneErr);
+      Alert.alert(i18n.t('bookingLink.phoneNumber'), phoneErr);
       return;
     }
     const locationValidation = validateBookingLinkEditFields({
@@ -874,7 +889,7 @@ export function useBookingLinkEditController({
         const payload = buildServiceAreaPayload(locationToPersist, parseInt(radiusInput, 10));
         const result = await saveUserLocation(payload, businessId);
         if (!result.ok) {
-          throw result.error ?? new Error('Unable to save service area.');
+          throw result.error ?? new Error(i18n.t('bookingLink.unableToSaveServiceArea', 'Unable to save service area.'));
         }
         await queryClient.invalidateQueries({ queryKey: primaryServiceAreaQueryKey(businessId) });
         await recheckPromptStatus();
@@ -914,7 +929,10 @@ export function useBookingLinkEditController({
 
       onSaved?.();
     } catch (e) {
-      Alert.alert('Could not save', safeUserFacingMessage(e, { fallback: 'Please try again.' }));
+      Alert.alert(
+        i18n.t('bookingLink.couldNotSave', 'Could not save'),
+        safeUserFacingMessage(e, { fallback: i18n.t('home.pleaseTryAgain') }),
+      );
     } finally {
       setIsSavingServiceArea(false);
     }

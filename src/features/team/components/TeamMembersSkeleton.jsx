@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBox, SurfaceCard } from '../../../components/ui';
-import { TEAM_MEMBERS_LOADING } from '../constants/teamMembersCopy';
+import { getTeamMembersCopy } from '../constants/teamMembersCopy';
 
 const ROWS = [0, 1, 2];
 
@@ -9,6 +10,8 @@ const ROWS = [0, 1, 2];
  * List placeholders that match `TeamMemberCard` while the roster loads.
  */
 export function TeamMembersSkeleton() {
+  useTranslation();
+  const copy = getTeamMembersCopy();
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -49,7 +52,7 @@ export function TeamMembersSkeleton() {
   );
 
   return (
-    <View accessibilityLabel={TEAM_MEMBERS_LOADING} style={styles.list}>
+    <View accessibilityLabel={copy.loading} style={styles.list}>
       {ROWS.map((key) => (
         <SurfaceCard key={key} outlined padding="none" style={styles.card}>
           <View style={styles.row}>

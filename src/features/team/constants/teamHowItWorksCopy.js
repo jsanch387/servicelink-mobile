@@ -1,24 +1,33 @@
-export const TEAM_HOW_IT_WORKS_TITLE = 'How team works';
-export const TEAM_HOW_IT_WORKS_LINK_LABEL = 'How it works';
-export const TEAM_HOW_IT_WORKS_DISMISS_LABEL = 'Got it';
+import { i18n } from '../../../i18n';
 
-export const TEAM_HOW_IT_WORKS_INTRO =
-  'Add a teammate, assign them appointments, and they only see those jobs.';
+export function getTeamHowItWorksCopy() {
+  return {
+    title: i18n.t('team.howTeamWorks'),
+    linkLabel: i18n.t('common.howItWorks'),
+    dismissLabel: i18n.t('common.gotIt'),
+    intro: i18n.t('team.howIntro'),
+    items: [
+      {
+        icon: 'mail-outline',
+        title: i18n.t('team.inviteATeammate'),
+        body: i18n.t('team.inviteATeammateBody'),
+      },
+      {
+        icon: 'person-outline',
+        title: i18n.t('team.assignAppointments'),
+        body: i18n.t('team.assignAppointmentsBody'),
+      },
+      {
+        icon: 'eye-outline',
+        title: i18n.t('team.theySeeTheirJobs'),
+        body: i18n.t('team.theySeeTheirJobsBody'),
+      },
+    ],
+  };
+}
 
-export const TEAM_HOW_IT_WORKS_ITEMS = [
-  {
-    icon: 'mail-outline',
-    title: 'Invite a teammate',
-    body: 'Send them an invite. They join your shop from the email.',
-  },
-  {
-    icon: 'person-outline',
-    title: 'Assign appointments',
-    body: 'Open a booking and pick which teammate it is for.',
-  },
-  {
-    icon: 'eye-outline',
-    title: 'They see their jobs',
-    body: 'A teammate only sees the appointments assigned to them.',
-  },
-];
+export const TEAM_HOW_IT_WORKS_TITLE = i18n.t('team.howTeamWorks');
+export const TEAM_HOW_IT_WORKS_LINK_LABEL = i18n.t('common.howItWorks');
+export const TEAM_HOW_IT_WORKS_DISMISS_LABEL = i18n.t('common.gotIt');
+export const TEAM_HOW_IT_WORKS_INTRO = i18n.t('team.howIntro');
+export const TEAM_HOW_IT_WORKS_ITEMS = getTeamHowItWorksCopy().items;

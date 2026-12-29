@@ -1,3 +1,5 @@
+import { i18n } from '../../i18n';
+
 export const SERVICE_DURATION_MIN_MINUTES = 30;
 export const SERVICE_DURATION_MAX_MINUTES = 10 * 60 + 30;
 
@@ -47,9 +49,9 @@ export function formatServiceDurationSelectLabel(hhmm) {
   const [hs, ms] = String(hhmm ?? '').split(':');
   const h = Math.min(10, Math.max(0, parseInt(hs, 10) || 0));
   const minuteHalf = ms === '30';
-  if (h === 0 && minuteHalf) return '30 min';
-  if (!minuteHalf) return h === 1 ? '1 hr' : `${h} hrs`;
-  return h === 1 ? '1 hr 30 min' : `${h} hrs 30 min`;
+  if (h === 0 && minuteHalf) return i18n.t('common.durationMin', { count: 30 });
+  if (!minuteHalf) return i18n.t('common.durationHr', { count: h });
+  return i18n.t('common.durationHrMin', { count: h, minutes: 30 });
 }
 
 /**
@@ -64,14 +66,12 @@ export function formatAddonDurationMinutes(rawMinutes) {
   const m = minutes % 60;
 
   if (h === 0) {
-    return m === 1 ? '1 min' : `${m} min`;
+    return i18n.t('common.durationMin', { count: m });
   }
   if (m === 0) {
-    return h === 1 ? '1 hr' : `${h} hrs`;
+    return i18n.t('common.durationHr', { count: h });
   }
-  const hourPart = h === 1 ? '1 hr' : `${h} hrs`;
-  const minPart = m === 1 ? '1 min' : `${m} min`;
-  return `${hourPart} ${minPart}`;
+  return i18n.t('common.durationHrMin', { count: h, minutes: m });
 }
 
 /** Add-on label from stored `HH:mm` (half-hour grid). */

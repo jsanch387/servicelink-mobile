@@ -1,6 +1,7 @@
 import * as MediaLibrary from 'expo-media-library/legacy';
 import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
+import { i18n } from '../../../i18n';
 import { BOOKING_LINK_QR } from '../constants/bookingLinkQr';
 
 /**
@@ -9,7 +10,7 @@ import { BOOKING_LINK_QR } from '../constants/bookingLinkQr';
  */
 export async function captureBookingLinkQr(viewRef) {
   if (!viewRef?.current) {
-    throw new Error('QR code is not ready yet.');
+    throw new Error(i18n.t('qrCode.notReady', 'QR code is not ready yet.'));
   }
 
   const uri = await captureRef(viewRef, {
@@ -21,7 +22,7 @@ export async function captureBookingLinkQr(viewRef) {
   });
 
   if (!uri) {
-    throw new Error('Could not create the image.');
+    throw new Error(i18n.t('qrCode.couldNotCreateImage', 'Could not create the image.'));
   }
 
   return uri;
@@ -33,12 +34,14 @@ export async function captureBookingLinkQr(viewRef) {
 export async function shareBookingLinkQr(uri) {
   const available = await Sharing.isAvailableAsync();
   if (!available) {
-    throw new Error('Sharing is not available on this device.');
+    throw new Error(
+      i18n.t('qrCode.sharingUnavailable', 'Sharing is not available on this device.'),
+    );
   }
   await Sharing.shareAsync(uri, {
     mimeType: 'image/png',
     UTI: 'public.png',
-    dialogTitle: 'Share QR code',
+    dialogTitle: i18n.t('qrCode.shareDialogTitle', 'Share QR code'),
   });
 }
 
@@ -49,7 +52,12 @@ export async function shareBookingLinkQr(uri) {
 export async function saveBookingLinkQrToLibrary(uri) {
   const permission = await MediaLibrary.requestPermissionsAsync(true);
   if (!permission.granted) {
-    throw new Error('Photo library access is needed to save the QR code.');
+    throw new Error(
+      i18n.t(
+        'qrCode.photoLibraryNeeded',
+        'Photo library access is needed to save the QR code.',
+      ),
+    );
   }
   return (await MediaLibrary.createAssetAsync(uri)).id;
 }

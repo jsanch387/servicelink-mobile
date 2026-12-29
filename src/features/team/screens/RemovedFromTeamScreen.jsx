@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppShellGlow, AppText, Button } from '../../../components/ui';
@@ -7,15 +8,12 @@ import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
 import { useAuth } from '../../auth';
 import { AuthBrandLogo } from '../../auth/components/AuthBrandLogo';
 import { useOnboardingGate } from '../../onboarding';
-import {
-  REMOVED_FROM_TEAM_BODY,
-  REMOVED_FROM_TEAM_LOG_OUT,
-  REMOVED_FROM_TEAM_START_BUSINESS,
-  REMOVED_FROM_TEAM_TITLE,
-} from '../constants/removedFromTeamCopy';
+import { getRemovedFromTeamCopy } from '../constants/removedFromTeamCopy';
 
 export function RemovedFromTeamScreen() {
   const { colors } = useTheme();
+  useTranslation();
+  const copy = getRemovedFromTeamCopy();
   const { signOut } = useAuth();
   const { startOwnBusiness } = useOnboardingGate();
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -25,9 +23,9 @@ export function RemovedFromTeamScreen() {
     const { error } = await signOut();
     setIsSigningOut(false);
     if (error) {
-      Alert.alert('Sign out failed', safeUserFacingMessage(error));
+      Alert.alert(copy.signOutFailed, safeUserFacingMessage(error));
     }
-  }, [signOut]);
+  }, [copy.signOutFailed, signOut]);
 
   const styles = useMemo(
     () =>
@@ -85,28 +83,28 @@ export function RemovedFromTeamScreen() {
           <AuthBrandLogo />
           <View style={styles.copy}>
             <AppText accessibilityRole="header" style={styles.title}>
-              {REMOVED_FROM_TEAM_TITLE}
+              {copy.title}
             </AppText>
-            <AppText style={styles.subtitle}>{REMOVED_FROM_TEAM_BODY}</AppText>
+            <AppText style={styles.subtitle}>{copy.body}</AppText>
           </View>
         </View>
         <View style={styles.actions}>
           <Button
-            accessibilityHint="Signs you out of ServiceLink on this device"
-            accessibilityLabel={REMOVED_FROM_TEAM_LOG_OUT}
+            accessibilityHint={copy.logOutHint}
+            accessibilityLabel={copy.logOut}
             disabled={isSigningOut}
             fullWidth
             loading={isSigningOut}
-            title={REMOVED_FROM_TEAM_LOG_OUT}
+            title={copy.logOut}
             onPress={() => void handleSignOut()}
           />
           <View style={styles.buttonGap} />
           <Button
-            accessibilityHint="Starts setting up your own ServiceLink business"
-            accessibilityLabel={REMOVED_FROM_TEAM_START_BUSINESS}
+            accessibilityHint={copy.startBusinessHint}
+            accessibilityLabel={copy.startBusiness}
             disabled={isSigningOut}
             fullWidth
-            title={REMOVED_FROM_TEAM_START_BUSINESS}
+            title={copy.startBusiness}
             variant="secondary"
             onPress={startOwnBusiness}
           />
