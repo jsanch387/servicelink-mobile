@@ -23,7 +23,7 @@ describe('ReviewStep tax preview', () => {
       <ReviewStep {...baseProps} priceAfterDiscountCents={8500} taxCents={191} taxRateBps={225} />,
     );
 
-    expect(screen.getByText('Job price')).toBeTruthy();
+    expect(screen.getByText('Subtotal')).toBeTruthy();
     expect(screen.getByText('Tax (2.25%)')).toBeTruthy();
     expect(screen.getByText(/1\.91/)).toBeTruthy();
     expect(screen.getByText(/86\.91/)).toBeTruthy();
@@ -32,7 +32,7 @@ describe('ReviewStep tax preview', () => {
   it('hides the tax line when tax is off', () => {
     renderWithProviders(<ReviewStep {...baseProps} priceAfterDiscountCents={8500} taxCents={0} />);
 
-    expect(screen.queryByText('Job price')).toBeNull();
+    expect(screen.queryByText('Subtotal')).toBeNull();
     expect(screen.queryByText(/Tax/)).toBeNull();
     expect(screen.getByText('Total')).toBeTruthy();
   });

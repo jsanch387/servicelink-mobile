@@ -1,5 +1,6 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../auth';
@@ -9,7 +10,15 @@ import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
 import { fireLightImpactHaptic } from '../../../utils/feedbackHaptics';
 import { openMapsToAddress } from '../../../utils/openMapsToAddress';
-import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
+import {
+  safeUserFacingMessage,
+  showUserFacingErrorAlert,
+} from '../../../utils/safeUserFacingMessage';
+import {
+  addBookingToPhoneCalendar,
+  isCalendarModuleMissing,
+} from '../booking-details/utils/addBookingToPhoneCalendar';
+import { buildPhoneCalendarEvent } from '../booking-details/utils/buildPhoneCalendarEvent';
 import { BookingActionsMovedTip } from '../booking-details/components/BookingActionsMovedTip';
 import {
   BookingActionsHeaderButton,
@@ -181,6 +190,55 @@ export function BookingDetailsScreen({ route }) {
   }, [details.customer.id, navigation]);
 
   const notesDisplay = useMemo(() => String(details.notes ?? '').trim(), [details.notes]);
+  const addingToCalendarRef = useRef(false);
+  const handleAddToCalendar = useCallback(async () => {
+    if (addingToCalendarRef.current) {
+      return;
+    }
+    const event = buildPhoneCalendarEvent({
+      address: details.location.hasAddress ? details.location.address : '',
+      customerName: details.customer.name,
+      durationMinutes: detailsQuery.booking?.duration_minutes,
+      notes: notesDisplay,
+      scheduledDate: detailsQuery.booking?.scheduled_date,
+      serviceName: details.schedule.serviceName,
+      startTime: detailsQuery.booking?.start_time,
+    });
+    if (!event) {
+      Alert.alert(
+        'This visit needs a time',
+        'Add a date and time before saving it to your calendar.',
+      );
+      return;
+    }
+
+    addingToCalendarRef.current = true;
+    fireLightImpactHaptic();
+    try {
+      const result = await addBookingToPhoneCalendar(event);
+      if (result?.action === 'saved') {
+        toast.success('Added to your calendar');
+      }
+    } catch (error) {
+      showUserFacingErrorAlert(
+        'Could not open your calendar',
+        isCalendarModuleMissing(error) ? 'Update ServiceLink, then try again.' : error,
+        { fallback: 'Try again in a moment.' },
+      );
+    } finally {
+      addingToCalendarRef.current = false;
+    }
+  }, [
+    details.customer.name,
+    details.location.address,
+    details.location.hasAddress,
+    details.schedule.serviceName,
+    detailsQuery.booking?.duration_minutes,
+    detailsQuery.booking?.scheduled_date,
+    detailsQuery.booking?.start_time,
+    notesDisplay,
+    toast,
+  ]);
   const scheduleSubtitle = useMemo(() => {
     const time = String(details.schedule.timeRange || details.schedule.time || '').trim();
     const duration = String(details.schedule.duration || '').trim();
@@ -421,6 +479,23 @@ export function BookingDetailsScreen({ route }) {
           letterSpacing: -0.15,
           lineHeight: 21,
         },
+        addToCalendar: {
+          alignItems: 'center',
+          justifyContent: 'center',
+          marginTop: -8,
+          minHeight: 44,
+          width: '100%',
+        },
+        addToCalendarRow: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: 5,
+        },
+        addToCalendarLabel: {
+          color: colors.textMuted,
+          fontSize: 13,
+          letterSpacing: -0.1,
+        },
         requestActions: {
           columnGap: 10,
           flexDirection: 'row',
@@ -578,6 +653,20 @@ export function BookingDetailsScreen({ route }) {
               onActivityPress={handleOpenActivity}
               onNotesPress={handleOpenNotes}
             />
+            <Pressable
+              accessibilityHint="Add this visit to your phone calendar"
+              accessibilityLabel="Add to phone calendar"
+              accessibilityRole="button"
+              style={styles.addToCalendar}
+              onPress={() => {
+                void handleAddToCalendar();
+              }}
+            >
+              <View style={styles.addToCalendarRow}>
+                <Ionicons color={colors.textMuted} name="calendar-outline" size={14} />
+                <AppText style={styles.addToCalendarLabel}>Add to phone calendar</AppText>
+              </View>
+            </Pressable>
           </>
         ) : null}
       </ScrollView>

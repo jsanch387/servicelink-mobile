@@ -1,4 +1,5 @@
 import { HOME_QUERY_KEY } from '../../home/queryKeys';
+import { requestPhoneCalendarRefresh } from '../phone-calendar/phoneCalendarSyncScheduler';
 import { BOOKINGS_QUERY_ROOT, bookingsDetailsQueryKey } from '../queryKeys';
 
 /**
@@ -9,6 +10,7 @@ import { BOOKINGS_QUERY_ROOT, bookingsDetailsQueryKey } from '../queryKeys';
  * @param {string | null | undefined} [bookingId]
  */
 export function invalidateBookingCachesAfterAction(queryClient, bookingId) {
+  requestPhoneCalendarRefresh();
   const tasks = [
     queryClient.invalidateQueries({ queryKey: BOOKINGS_QUERY_ROOT }),
     queryClient.invalidateQueries({ queryKey: HOME_QUERY_KEY }),

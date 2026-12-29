@@ -5,7 +5,7 @@ import { AppText, DetailsSectionCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
 
 const CARD_RADIUS = 16;
-const BUTTON_SIZE = 48;
+const BUTTON_SIZE = 44;
 
 /**
  * Address with a directions button.
@@ -54,7 +54,7 @@ export function BookingLocationCard({ location, onOpenMaps }) {
         directions: {
           alignItems: 'center',
           backgroundColor: colors.buttonPrimaryBg,
-          borderRadius: 14,
+          borderRadius: 12,
           height: BUTTON_SIZE,
           justifyContent: 'center',
           width: BUTTON_SIZE,
@@ -84,7 +84,7 @@ export function BookingLocationCard({ location, onOpenMaps }) {
           >
             {({ pressed }) => (
               <View style={[styles.directions, pressed && styles.pressed]}>
-                <Ionicons color={colors.buttonPrimaryText} name="navigate" size={22} />
+                <Ionicons color={colors.buttonPrimaryText} name="navigate" size={18} />
               </View>
             )}
           </Pressable>

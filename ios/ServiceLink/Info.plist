@@ -63,6 +63,12 @@
     <array>
       <string>_expo._tcp</string>
     </array>
+    <key>NSCalendarsUsageDescription</key>
+    <string>ServiceLink adds your jobs to a calendar on this phone.</string>
+    <key>NSCalendarsFullAccessUsageDescription</key>
+    <string>ServiceLink adds your jobs to a calendar on this phone.</string>
+    <key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+    <string>ServiceLink adds your jobs to a calendar on this phone.</string>
     <key>NSCameraUsageDescription</key>
     <string>Allow Servicelink to use your camera so you can take photos for your profile.</string>
     <key>NSFaceIDUsageDescription</key>

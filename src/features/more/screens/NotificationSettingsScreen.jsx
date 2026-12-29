@@ -1,8 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ActivityIndicator,
   Linking,
   Platform,
   Pressable,
@@ -11,17 +12,17 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import {
-  AppText,
-  Button,
-  Divider,
-  InlineCardError,
-  NewLabel,
-  SurfaceCard,
-} from '../../../components/ui';
+import { AppText, Button, Divider, InlineCardError, SurfaceCard } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
 import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
+import { showUserFacingErrorAlert } from '../../../utils/safeUserFacingMessage';
+import { fireLightImpactHaptic } from '../../../utils/feedbackHaptics';
+import { useAuth } from '../../auth';
+import { isCalendarModuleMissing } from '../../bookings/booking-details/utils/addBookingToPhoneCalendar';
+import { readPhoneCalendarSynced } from '../../bookings/phone-calendar/phoneCalendarSyncStorage';
+import { syncJobsToPhoneCalendar } from '../../bookings/phone-calendar/syncJobsToPhoneCalendar';
+import { useBookingListScope } from '../../bookings/hooks/useBookingListScope';
 import { usePushNotificationPermission } from '../../notifications/hooks/usePushNotificationPermission';
 import { useShopAccess } from '../../shop';
 import { useCustomerSmsAccess } from '../../sms/hooks/useCustomerSmsAccess';
@@ -61,12 +62,97 @@ export function NotificationSettingsScreen() {
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
   const scrollBottomPad = 28 + Math.max(tabBarHeight, 72);
+  const { user } = useAuth();
   const { status, loadError, isLoading, refresh, requestPermission } =
     usePushNotificationPermission();
-  const { canSeeOffice } = useShopAccess();
+  const { canSeeOffice, shop } = useShopAccess();
+  const bookingScope = useBookingListScope(false);
   const smsAccess = useCustomerSmsAccess();
   const [isRequesting, setIsRequesting] = useState(false);
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
+  const [phoneCalendarSynced, setPhoneCalendarSynced] = useState(false);
+  const [phoneCalendarSyncing, setPhoneCalendarSyncing] = useState(false);
+  const phoneCalendarSyncingRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void readPhoneCalendarSynced(user?.id).then((synced) => {
+      if (!cancelled) {
+        setPhoneCalendarSynced(synced);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  const onSyncPhoneCalendar = useCallback(async () => {
+    if (phoneCalendarSynced || phoneCalendarSyncingRef.current) {
+      return;
+    }
+    if (!bookingScope.scopeReady) {
+      return;
+    }
+    if (!shop?.id) {
+      showUserFacingErrorAlert('Phone calendar', 'Add a business profile before syncing jobs.');
+      return;
+    }
+
+    phoneCalendarSyncingRef.current = true;
+    setPhoneCalendarSyncing(true);
+    fireLightImpactHaptic();
+    try {
+      await syncJobsToPhoneCalendar({
+        userId: user?.id,
+        businessId: shop.id,
+        assignedUserId: bookingScope.assignedUserId,
+        includeUnassigned: bookingScope.includeUnassigned,
+      });
+      setPhoneCalendarSynced(true);
+    } catch (error) {
+      if (error?.code === 'denied') {
+        const buttons =
+          error.canAskAgain === false
+            ? [
+                { text: 'Not now', style: 'cancel' },
+                { text: 'Open Settings', onPress: () => void Linking.openSettings() },
+              ]
+            : undefined;
+        showUserFacingErrorAlert(
+          'Calendar access is off',
+          'Allow calendar access to add your jobs on this phone.',
+          { buttons },
+        );
+        return;
+      }
+      if (error?.code === 'empty') {
+        showUserFacingErrorAlert('Nothing to sync', 'There are no upcoming jobs to add yet.');
+        return;
+      }
+      if (error?.code === 'needs-time') {
+        showUserFacingErrorAlert(
+          'These visits need a time',
+          'Add a date and time before syncing them.',
+        );
+        return;
+      }
+      showUserFacingErrorAlert(
+        'Could not sync your jobs',
+        isCalendarModuleMissing(error) ? 'Update ServiceLink, then try again.' : error,
+        { fallback: 'Try again in a moment.' },
+      );
+    } finally {
+      phoneCalendarSyncingRef.current = false;
+      setPhoneCalendarSyncing(false);
+    }
+  }, [
+    bookingScope.assignedUserId,
+    bookingScope.includeUnassigned,
+    bookingScope.scopeReady,
+    phoneCalendarSynced,
+    shop?.id,
+    user?.id,
+  ]);
 
   const onRefresh = useCallback(async () => {
     setIsManualRefreshing(true);
@@ -176,10 +262,6 @@ export function NotificationSettingsScreen() {
           marginBottom: 8,
           minHeight: 24,
         },
-        sectionTitleWithBadge: {
-          alignItems: 'center',
-          flexDirection: 'row',
-        },
         sectionTitle: {
           color: colors.textSecondary,
           fontSize: 15,
@@ -256,6 +338,30 @@ export function NotificationSettingsScreen() {
           gap: 12,
           paddingHorizontal: 14,
           paddingVertical: 14,
+        },
+        calendarRow: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: 12,
+          paddingHorizontal: 14,
+          paddingVertical: 14,
+        },
+        calendarCopy: {
+          flex: 1,
+          gap: 3,
+          minWidth: 0,
+        },
+        calendarChevron: {
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: 22,
+        },
+        calendarSub: {
+          color: colors.textMuted,
+          fontSize: 13,
+          fontWeight: '500',
+          letterSpacing: -0.05,
+          lineHeight: 18,
         },
         statusKey: {
           color: colors.textSecondary,
@@ -391,10 +497,7 @@ export function NotificationSettingsScreen() {
         {showCustomerTextsSection ? (
           <View style={styles.section}>
             <View style={styles.sectionTitleRow}>
-              <View style={styles.sectionTitleWithBadge}>
-                <AppText style={styles.sectionTitle}>{CUSTOMER_TEXTS_SECTION_TITLE}</AppText>
-                <NewLabel />
-              </View>
+              <AppText style={styles.sectionTitle}>{CUSTOMER_TEXTS_SECTION_TITLE}</AppText>
             </View>
             <SurfaceCard padding="none" style={styles.card}>
               <Pressable
@@ -441,6 +544,53 @@ export function NotificationSettingsScreen() {
                 <AppText style={styles.footnote}>{footnote}</AppText>
               </>
             ) : null}
+          </SurfaceCard>
+        </View>
+
+        <View style={styles.section}>
+          <SurfaceCard padding="none" style={styles.card}>
+            {phoneCalendarSynced ? (
+              <View
+                accessibilityLabel="Phone calendar, synced"
+                accessibilityRole="text"
+                style={styles.calendarRow}
+              >
+                <View style={styles.calendarCopy}>
+                  <AppText style={styles.notifyTitle}>Phone calendar</AppText>
+                  <AppText style={styles.calendarSub}>
+                    Connected. New jobs appear in your calendar.
+                  </AppText>
+                </View>
+                <View style={styles.calendarChevron}>
+                  <Ionicons color={colors.textSuccess} name="checkmark" size={18} />
+                </View>
+              </View>
+            ) : (
+              <Pressable
+                accessibilityHint="Adds your jobs to your calendar and keeps them updated"
+                accessibilityLabel="Phone calendar"
+                accessibilityRole="button"
+                accessibilityState={{ disabled: phoneCalendarSyncing }}
+                disabled={phoneCalendarSyncing}
+                onPress={() => void onSyncPhoneCalendar()}
+              >
+                {({ pressed }) => (
+                  <View style={[styles.calendarRow, pressed && styles.linkRowPressed]}>
+                    <View style={styles.calendarCopy}>
+                      <AppText style={styles.notifyTitle}>Phone calendar</AppText>
+                      <AppText style={styles.calendarSub}>Sync your jobs to your calendar.</AppText>
+                    </View>
+                    <View style={styles.calendarChevron}>
+                      {phoneCalendarSyncing ? (
+                        <ActivityIndicator color={colors.textMuted} size="small" />
+                      ) : (
+                        <Ionicons color={colors.textMuted} name="chevron-forward" size={16} />
+                      )}
+                    </View>
+                  </View>
+                )}
+              </Pressable>
+            )}
           </SurfaceCard>
         </View>
 
