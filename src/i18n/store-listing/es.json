@@ -1,0 +1,15 @@
+{
+  "ios": {
+    "name": "ServiceLink",
+    "subtitle": "Citas, facturas y Tap to Pay",
+    "promotionalText": "Lleva los trabajos del día, cobra en el lugar y mantén a tus clientes al tanto — en inglés o español.",
+    "keywords": "citas,facturas,agenda,tap to pay,servicios,cotizaciones,clientes,calendario",
+    "description": "ServiceLink es la app para negocios que van a casa del cliente: detailing, mecánica a domicilio, visitas a domicilio y talleres parecidos.\n\nVe lo que sigue, desliza para empezar el trabajo y deja el cronómetro en la pantalla de bloqueo y en la Isla Dinámica. Avisa por mensaje cuando vas en camino o cuando terminas. Cobra con tarjeta en el iPhone con Tap to Pay y envía facturas y cotizaciones sin abrir la computadora.\n\n• Inicio — siguiente trabajo, agenda de hoy y dinero cobrado\n• Citas — agenda, reprograma y lleva la visita\n• Clientes — historial, vehículos y notas\n• Pagos — pagos de Stripe, facturas, cotizaciones, gastos y Tap to Pay\n• Más — servicios, horario, página de reservas, marketing, equipo y reseñas\n\nUsa la app en inglés o en español (México). La página pública de reservas tiene su propio idioma.\n\nServiceLink, Stripe y Tap to Pay son nombres de producto y se quedan así.",
+    "whatsNew": "La app ahora incluye español. Elige inglés o español en Cuenta. También están en español los avisos de permisos, la Live Activity del cronómetro y esta ficha."
+  },
+  "android": {
+    "title": "ServiceLink",
+    "shortDescription": "Citas, facturas y cobros con tarjeta para negocios de servicio.",
+    "fullDescription": "ServiceLink es la app para negocios que van a casa del cliente: detailing, mecánica a domicilio, visitas a domicilio y talleres parecidos.\n\nVe lo que sigue, desliza para empezar el trabajo y deja el cronómetro en una notificación continua. Avisa por mensaje cuando vas en camino o cuando terminas. Envía facturas y cotizaciones, registra gastos y lleva el negocio desde el teléfono.\n\n• Inicio — siguiente trabajo, agenda de hoy y dinero cobrado\n• Citas — agenda, reprograma y lleva la visita\n• Clientes — historial, vehículos y notas\n• Pagos — pagos de Stripe, facturas, cotizaciones y gastos\n• Más — servicios, horario, página de reservas, marketing, equipo y reseñas\n\nUsa la app en inglés o en español (México). La página pública de reservas tiene su propio idioma.\n\nTap to Pay en iPhone solo está en iOS. ServiceLink y Stripe se quedan como nombres de producto."
+  }
+}

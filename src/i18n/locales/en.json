@@ -283,6 +283,7 @@
     "noAppointmentToUpdate": "No appointment to update.",
     "markCompleteUnavailable": "Mark complete is not available right now",
     "jobTimer": "Job timer {{elapsed}}",
+    "onTheJob": "On the job",
     "opensMaps": "Opens directions in maps",
     "sendingText": "Sending text",
     "notifyingCustomer": "Notifying customer",

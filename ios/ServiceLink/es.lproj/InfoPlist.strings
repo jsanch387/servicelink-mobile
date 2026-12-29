@@ -1,0 +1,11 @@
+/* Permission prompts — keep in sync with src/i18n/native/es.json */
+"NSBluetoothAlwaysUsageDescription" = "Esta app usa Bluetooth para conectar lectores de tarjetas compatibles.";
+"NSBluetoothPeripheralUsageDescription" = "Se necesita Bluetooth para conectar lectores de tarjetas compatibles.";
+"NSCameraUsageDescription" = "Permite que ServiceLink use tu cámara para tomar fotos de tu perfil.";
+"NSFaceIDUsageDescription" = "Permite que $(PRODUCT_NAME) use Face ID.";
+"NSLocalNetworkUsageDescription" = "Esta app usa la red local para conectar lectores de tarjetas compatibles.";
+"NSLocationWhenInUseUsageDescription" = "Se necesita tu ubicación para aceptar pagos presenciales con Tap to Pay.";
+"NSMicrophoneUsageDescription" = "Permite que $(PRODUCT_NAME) use tu micrófono.";
+"NSPhotoLibraryAddUsageDescription" = "Permite que ServiceLink guarde códigos QR e imágenes promocionales en tu biblioteca.";
+"NSPhotoLibraryUsageDescription" = "Permite que ServiceLink acceda a tus fotos para elegir una imagen de portada.";
+"CFBundleDisplayName" = "ServiceLink";

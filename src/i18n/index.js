@@ -12,3 +12,4 @@ export { loadStoredAppLanguage, saveAppLanguage } from './languageStorage';
 export { isAppLanguage, languageFromDeviceLocales, resolveAppLanguage } from './resolveAppLanguage';
 export { useAppLanguage } from './useAppLanguage';
 export { appDateLocale } from './appDateLocale';
+export { stripeTerminalLocale } from './stripeTerminalLocale';

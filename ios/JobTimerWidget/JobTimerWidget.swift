@@ -10,6 +10,7 @@ struct JobTimerAttributes: ActivityAttributes {
 
   var customerName: String
   var startedAt: Date
+  var statusLabel: String
 }
 
 struct JobTimerLiveActivity: Widget {
@@ -22,7 +23,7 @@ struct JobTimerLiveActivity: Widget {
       DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
           VStack(alignment: .leading, spacing: 2) {
-            Text("On the job")
+            Text(jobTimerStatusLabel(context.attributes.statusLabel))
               .font(.caption)
               .foregroundStyle(.white.opacity(0.6))
             Text(context.attributes.customerName)
@@ -67,7 +68,7 @@ private struct JobTimerLockScreenView: View {
   var body: some View {
     HStack(alignment: .center, spacing: 12) {
       VStack(alignment: .leading, spacing: 2) {
-        Text("On the job")
+        Text(jobTimerStatusLabel(context.attributes.statusLabel))
           .font(.caption)
           .foregroundStyle(.white.opacity(0.6))
         Text(context.attributes.customerName)
@@ -101,6 +102,14 @@ private struct JobTimerText: View {
     .lineLimit(1)
     .minimumScaleFactor(0.7)
   }
+}
+
+private func jobTimerStatusLabel(_ statusLabel: String) -> String {
+  let trimmed = statusLabel.trimmingCharacters(in: .whitespacesAndNewlines)
+  if !trimmed.isEmpty {
+    return trimmed
+  }
+  return NSLocalizedString("job_timer_on_the_job", comment: "Live Activity status while a job is running")
 }
 
 @main

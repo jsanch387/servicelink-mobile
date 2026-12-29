@@ -1,10 +1,11 @@
 import { requireNativeModule } from 'expo-modules-core';
 import { Platform } from 'react-native';
+import { i18n } from '../../../i18n';
 
 /**
  * @typedef {object} JobTimerNativeModule
  * @property {() => boolean} isAvailable
- * @property {(customerName: string, serviceName: string, startedAtMs: number) => Promise<boolean>} start
+ * @property {(customerName: string, serviceName: string, startedAtMs: number, statusLabel?: string) => Promise<boolean>} start
  * @property {() => Promise<boolean>} stop
  */
 
@@ -73,7 +74,7 @@ async function ensureAndroidNotificationPermission() {
 /**
  * Starts the Dynamic Island Live Activity on iOS, or the ongoing notification on Android.
  *
- * @param {{ customerName: string, serviceName: string, startedAtMs: number }} session
+ * @param {{ customerName: string, serviceName: string, startedAtMs: number, statusLabel?: string }} session
  * @returns {Promise<boolean>}
  */
 export async function startJobTimerNative(session) {
@@ -95,9 +96,10 @@ async function startJobTimerNativeNow(session) {
     const start = native.startJobTimer ?? native.start;
     const started = Boolean(
       await start(
-        String(session.customerName || 'Customer'),
-        String(session.serviceName || 'Service'),
+        String(session.customerName || i18n.t('common.customer')),
+        String(session.serviceName || i18n.t('common.service')),
         Number(session.startedAtMs),
+        String(session.statusLabel || i18n.t('home.onTheJob')),
       ),
     );
     if (!started && typeof __DEV__ !== 'undefined' && __DEV__) {

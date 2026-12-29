@@ -283,6 +283,7 @@
     "noAppointmentToUpdate": "No hay cita para actualizar.",
     "markCompleteUnavailable": "Marcar como completado no está disponible ahora",
     "jobTimer": "Temporizador del trabajo {{elapsed}}",
+    "onTheJob": "En el trabajo",
     "opensMaps": "Abre cómo llegar en mapas",
     "sendingText": "Enviando mensaje",
     "notifyingCustomer": "Avisando al cliente",

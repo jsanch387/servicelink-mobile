@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { i18n } from '../../../i18n';
 
 export const JOB_TIMER_STORAGE_KEY = 'servicelink.jobTimer.session';
 
@@ -23,8 +24,8 @@ export function parseJobTimerSession(raw) {
     const endedAtMs = parsed.endedAtMs == null ? null : Number(parsed.endedAtMs);
     return {
       bookingId,
-      customerName: String(parsed.customerName ?? '').trim() || 'Customer',
-      serviceName: String(parsed.serviceName ?? '').trim() || 'Service',
+      customerName: String(parsed.customerName ?? '').trim() || i18n.t('common.customer'),
+      serviceName: String(parsed.serviceName ?? '').trim() || i18n.t('common.service'),
       startedAtMs,
       endedAtMs: Number.isFinite(endedAtMs) ? endedAtMs : null,
     };
@@ -95,8 +96,8 @@ export function buildRunningJobTimerSession({
   }
   return {
     bookingId,
-    customerName: customerName || 'Customer',
-    serviceName: serviceName || 'Service',
+    customerName: customerName || i18n.t('common.customer'),
+    serviceName: serviceName || i18n.t('common.service'),
     startedAtMs: serverStartedAtMs,
     endedAtMs: null,
   };

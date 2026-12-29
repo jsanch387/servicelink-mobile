@@ -81,7 +81,7 @@ export function isTapToPayCanceledTerminalError(code, message) {
   if (normalizedCode.includes('CANCEL')) {
     return true;
   }
-  return lower.includes('canceled') || lower.includes('cancelled');
+  return lower.includes('canceled') || lower.includes('cancelled') || lower.includes('cancelad');
 }
 
 /**
@@ -98,7 +98,15 @@ export function isTapToPayTimeoutTerminalError(code, message) {
   if (normalizedCode.includes('TIMEOUT') || normalizedCode === 'READER_BUSY') {
     return true;
   }
-  return lower.includes('timed out') || lower.includes('timeout') || lower.includes('time out');
+  return (
+    lower.includes('timed out') ||
+    lower.includes('timeout') ||
+    lower.includes('time out') ||
+    lower.includes('tiempo de espera') ||
+    lower.includes('agotó el tiempo') ||
+    lower.includes('expiro') ||
+    lower.includes('expiró')
+  );
 }
 
 /**
@@ -161,7 +169,7 @@ export function formatTapToPayErrorHint(message, context = 'collection') {
   if (isTapToPayTimeoutTerminalError(null, text) || text === TAP_TO_PAY_PAYMENT_TIMED_OUT) {
     return i18n.t('tapToPay.tryAgain');
   }
-  if (lower.includes('declined')) {
+  if (lower.includes('declined') || lower.includes('rechazad')) {
     return i18n.t('tapToPay.tryAnotherCard');
   }
   if (
@@ -297,7 +305,7 @@ export function formatTapToPayErrorStatusLine(message, context = 'intent') {
   }
 
   if (context === 'collection') {
-    if (lower.includes('declined') || lower.includes('card')) {
+    if (lower.includes('declined') || lower.includes('rechazad') || lower.includes('card')) {
       return i18n.t('tapToPay.cardDeclined');
     }
     if (lower.includes('reader') || lower.includes('connect')) {
@@ -306,7 +314,9 @@ export function formatTapToPayErrorStatusLine(message, context = 'intent') {
     if (lower.includes('payment failed') || lower.includes('not completed')) {
       return i18n.t('tapToPay.paymentNotCompleted');
     }
-    return text.length <= TAP_TO_PAY_STATUS_LINE_MAX ? text : i18n.t('tapToPay.paymentNotCompleted');
+    return text.length <= TAP_TO_PAY_STATUS_LINE_MAX
+      ? text
+      : i18n.t('tapToPay.paymentNotCompleted');
   }
 
   if (lower.includes('couldn') || lower.includes('start tap to pay') || lower.includes('connect')) {

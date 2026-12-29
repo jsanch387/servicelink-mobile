@@ -1,0 +1,15 @@
+{
+  "ios": {
+    "name": "ServiceLink",
+    "subtitle": "Bookings, invoices, Tap to Pay",
+    "promotionalText": "Run the day’s jobs, get paid on site, and keep customers in the loop — in English or Spanish.",
+    "keywords": "bookings,invoices,scheduling,tap to pay,field service,quotes,customers,calendar",
+    "description": "ServiceLink is the phone app for service businesses that work at the customer’s place — detailing, mobile mechanics, house calls, and similar shops.\n\nSee what’s next, slide to start the job, and keep a live timer on the Lock Screen and Dynamic Island. Text customers when you’re on the way or done. Take card payments on iPhone with Tap to Pay, then send invoices and quotes without switching to a laptop.\n\n• Home — next job, today’s timeline, and money collected\n• Bookings — schedule, reschedule, and run the visit\n• Customers — history, vehicles, and notes\n• Payments — Stripe payouts, invoices, quotes, expenses, and Tap to Pay\n• More — services, hours, booking page, marketing, team, and reviews\n\nUse the app in English or Spanish (Mexico). Your public booking page has its own language setting.\n\nServiceLink, Stripe, and Tap to Pay are product names and stay as written.",
+    "whatsNew": "The app now includes Spanish. Choose English or Spanish in Account. Permission prompts, the job timer Live Activity, and this listing are localized too."
+  },
+  "android": {
+    "title": "ServiceLink",
+    "shortDescription": "Bookings, invoices, and in-person card payments for service businesses.",
+    "fullDescription": "ServiceLink is the phone app for service businesses that work at the customer’s place — detailing, mobile mechanics, house calls, and similar shops.\n\nSee what’s next, slide to start the job, and keep a live timer in an ongoing notification. Text customers when you’re on the way or done. Send invoices and quotes, track expenses, and run the shop from your pocket.\n\n• Home — next job, today’s timeline, and money collected\n• Bookings — schedule, reschedule, and run the visit\n• Customers — history, vehicles, and notes\n• Payments — Stripe payouts, invoices, quotes, and expenses\n• More — services, hours, booking page, marketing, team, and reviews\n\nUse the app in English or Spanish (Mexico). Your public booking page has its own language setting.\n\nTap to Pay on iPhone is iOS-only. ServiceLink and Stripe stay as product names."
+  }
+}

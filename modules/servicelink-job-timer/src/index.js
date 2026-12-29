@@ -71,6 +71,7 @@ export async function startJobTimerNative(session) {
         String(session.customerName || 'Customer'),
         String(session.serviceName || 'Service'),
         Number(session.startedAtMs),
+        String(session.statusLabel || 'On the job'),
       ),
     );
   } catch {

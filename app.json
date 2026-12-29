@@ -18,7 +18,11 @@
       [
         "expo-localization",
         {
-          "supportsRTL": false
+          "supportsRTL": false,
+          "supportedLocales": {
+            "ios": ["en", "es"],
+            "android": ["en", "es"]
+          }
         }
       ],
       "expo-font",
@@ -91,6 +95,8 @@
       },
       "infoPlist": {
         "CFBundleDisplayName": "ServiceLink",
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleLocalizations": ["en", "es"],
         "ITSAppUsesNonExemptEncryption": false,
         "NSSupportsLiveActivities": true
       }
@@ -107,6 +113,10 @@
         "foregroundImage": "./assets/images/servicelink-logo.png",
         "backgroundColor": "#0a0a0a"
       }
+    },
+    "locales": {
+      "en": "./src/i18n/native/en.json",
+      "es": "./src/i18n/native/es.json"
     },
     "runtimeVersion": "1.0.15",
     "updates": {

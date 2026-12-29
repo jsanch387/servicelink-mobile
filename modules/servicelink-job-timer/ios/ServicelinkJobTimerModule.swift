@@ -1,5 +1,6 @@
 import ActivityKit
 import ExpoModulesCore
+import Foundation
 
 public class ServicelinkJobTimerModule: Module {
   public func definition() -> ModuleDefinition {
@@ -13,12 +14,13 @@ public class ServicelinkJobTimerModule: Module {
     }
 
     AsyncFunction("start") {
-      (customerName: String, serviceName: String, startedAtMs: Double) async -> Bool in
+      (customerName: String, serviceName: String, startedAtMs: Double, statusLabel: String?) async -> Bool in
       if #available(iOS 16.2, *) {
         return await JobTimerActivityController.start(
           customerName: customerName,
           serviceName: serviceName,
-          startedAtMs: startedAtMs
+          startedAtMs: startedAtMs,
+          statusLabel: statusLabel
         )
       }
       return false
@@ -37,15 +39,24 @@ public class ServicelinkJobTimerModule: Module {
 @available(iOS 16.2, *)
 enum JobTimerActivityController {
   @MainActor
-  static func start(customerName: String, serviceName: String, startedAtMs: Double) async -> Bool {
+  static func start(
+    customerName: String,
+    serviceName: String,
+    startedAtMs: Double,
+    statusLabel: String?
+  ) async -> Bool {
     guard ActivityAuthorizationInfo().areActivitiesEnabled else {
       return false
     }
 
     let startedAt = Date(timeIntervalSince1970: startedAtMs / 1000)
+    let trimmedStatus = (statusLabel ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     let attributes = JobTimerAttributes(
       customerName: customerName.isEmpty ? "Customer" : customerName,
-      startedAt: startedAt
+      startedAt: startedAt,
+      statusLabel: trimmedStatus.isEmpty
+        ? NSLocalizedString("job_timer_on_the_job", comment: "Live Activity status while a job is running")
+        : trimmedStatus
     )
     let state = JobTimerAttributes.ContentState(
       serviceName: serviceName.isEmpty ? "Service" : serviceName
