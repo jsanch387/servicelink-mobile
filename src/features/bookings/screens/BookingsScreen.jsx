@@ -13,7 +13,6 @@ import {
 } from '../../../components/ui';
 import { useTheme } from '../../../theme';
 import { localYyyyMmDd } from '../../home/utils/bookingStart';
-import { AssignedToMeToggle } from '../components/AssignedToMeToggle';
 import { BookingCard } from '../components/BookingCard';
 import { BookingCardSkeleton } from '../components/BookingCardSkeleton';
 import { BookingsCalendarView } from '../components/BookingsCalendarView';
@@ -33,7 +32,6 @@ import {
   BOOKINGS_VIEW_CALENDAR,
   BOOKINGS_VIEW_LIST,
 } from '../constants';
-import { useBookingAssignees } from '../assignee/hooks/useBookingAssignees';
 import { useBookingsCalendarCounts } from '../hooks/useBookingsCalendarCounts';
 import { useBookingsFreeTierUsage } from '../hooks/useBookingsFreeTierUsage';
 import { useBookingsList } from '../hooks/useBookingsList';
@@ -57,7 +55,7 @@ function BookingsListSkeleton() {
 
 export function BookingsScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
@@ -73,16 +71,11 @@ export function BookingsScreen() {
     return new Date(d.getFullYear(), d.getMonth(), 1);
   });
   const [refreshing, setRefreshing] = useState(false);
-  const [assignedToMe, setAssignedToMe] = useState(false);
 
-  const { canReadAllBookings, canSeeOwnerHome } = useShopAccess();
-  const roster = useBookingAssignees();
-  const showAssignedToMe = Boolean(canReadAllBookings && roster.hasActiveHire);
-  const assignedToMeActive = showAssignedToMe && assignedToMe;
+  const { canSeeOwnerHome } = useShopAccess();
 
   const list = useBookingsList({
     listEnabled: viewMode === BOOKINGS_VIEW_LIST,
-    assignedToMe: assignedToMeActive,
   });
   const { hasProAccess, isOwnerProfileLoaded } = useSubscription();
   const showFreeTierUsage =
@@ -120,7 +113,6 @@ export function BookingsScreen() {
 
   const calendarDay = useBookingsPlannerDay(
     calendarAgendaEnabled || calendarDayTab ? anchorDateStr : null,
-    { assignedToMe: assignedToMeActive },
   );
 
   const calendarRangeKeys = useMemo(() => {
@@ -145,7 +137,6 @@ export function BookingsScreen() {
     rangeStart: calendarRangeKeys?.start,
     rangeEnd: calendarRangeKeys?.end,
     enabled: calendarCountsEnabled,
-    assignedToMe: assignedToMeActive,
   });
 
   const calendarDayError =
@@ -219,13 +210,6 @@ export function BookingsScreen() {
           paddingHorizontal: BOOKINGS_LIST_SCREEN_PADDING,
           paddingTop: 18,
         },
-        pastLoadMoreEmpty: {
-          alignItems: 'center',
-          flexGrow: 1,
-          justifyContent: 'center',
-          paddingBottom: 40,
-          paddingTop: 24,
-        },
         plannerContent: {
           flex: 1,
           /** Safe area only — day planner uses full width (times + grid). */
@@ -233,17 +217,19 @@ export function BookingsScreen() {
           paddingRight: insets.right,
           paddingTop: 12,
         },
-        assignedToMeWrap: {
-          paddingHorizontal: BOOKINGS_LIST_SCREEN_PADDING,
-          paddingTop: 12,
-        },
         usageStripWrap: {
           paddingBottom: 8,
           paddingHorizontal: BOOKINGS_LIST_SCREEN_PADDING,
           paddingTop: 10,
         },
+        pastLoadMoreEmpty: {
+          alignItems: 'center',
+          flexGrow: 1,
+          justifyContent: 'center',
+          paddingBottom: 40,
+          paddingTop: 24,
+        },
         sectionHeader: {
-          /** No solid shell fill — avoids a heavy bar behind sticky date labels. */
           marginBottom: 10,
           paddingTop: 18,
         },
@@ -251,16 +237,16 @@ export function BookingsScreen() {
           paddingTop: 2,
         },
         sectionHeaderText: {
-          color: colors.textSecondary,
-          fontSize: 16,
+          color: isDark ? '#c2c2c2' : colors.textMuted,
+          fontSize: 13,
           fontWeight: '500',
-          letterSpacing: -0.2,
+          letterSpacing: -0.1,
         },
         errorBlock: {
           marginBottom: 12,
         },
       }),
-    [colors, bottomPad, insets.bottom, insets.left, insets.right],
+    [colors, isDark, bottomPad, insets.bottom, insets.left, insets.right],
   );
 
   const scheduleError = list.businessError || list.listError;
@@ -307,7 +293,6 @@ export function BookingsScreen() {
     if (!list.hasNextPage) {
       return null;
     }
-    // When the list is empty, the empty state owns the "show earlier" CTA.
     if (list.bookings.length === 0) {
       return null;
     }
@@ -379,7 +364,6 @@ export function BookingsScreen() {
       return <BookingsEmptyState title={t('bookings.nothingUpcoming')} />;
     }
     if (list.listFilter === BOOKINGS_FILTER_PAST) {
-      // Still have older months to check — don't claim the user has no history.
       if (list.hasNextPage) {
         return (
           <View style={styles.pastLoadMoreEmpty}>
@@ -444,12 +428,6 @@ export function BookingsScreen() {
         <BookingsListTabs onChange={list.setListFilter} value={list.listFilter} />
       ) : null}
 
-      {showAssignedToMe ? (
-        <View style={styles.assignedToMeWrap}>
-          <AssignedToMeToggle selected={assignedToMe} onChange={setAssignedToMe} />
-        </View>
-      ) : null}
-
       {freeTierUsageStrip}
 
       {viewMode === BOOKINGS_VIEW_LIST ? (
@@ -477,7 +455,7 @@ export function BookingsScreen() {
             renderSectionHeader={renderSectionHeader}
             sections={sectionsWithIndex}
             showsVerticalScrollIndicator={false}
-            stickySectionHeadersEnabled
+            stickySectionHeadersEnabled={false}
           />
         )
       ) : (

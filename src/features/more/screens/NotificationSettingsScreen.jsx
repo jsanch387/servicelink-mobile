@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
+  ActivityIndicator,
   Linking,
   Platform,
   Pressable,
@@ -23,6 +24,13 @@ import {
 import { SCREEN_GUTTER } from '../../../constants/layout';
 import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
+import { showUserFacingErrorAlert } from '../../../utils/safeUserFacingMessage';
+import { fireLightImpactHaptic } from '../../../utils/feedbackHaptics';
+import { useAuth } from '../../auth';
+import { isCalendarModuleMissing } from '../../bookings/booking-details/utils/addBookingToPhoneCalendar';
+import { readPhoneCalendarSynced } from '../../bookings/phone-calendar/phoneCalendarSyncStorage';
+import { syncJobsToPhoneCalendar } from '../../bookings/phone-calendar/syncJobsToPhoneCalendar';
+import { useBookingListScope } from '../../bookings/hooks/useBookingListScope';
 import { usePushNotificationPermission } from '../../notifications/hooks/usePushNotificationPermission';
 import { useShopAccess } from '../../shop';
 import { useCustomerSmsAccess } from '../../sms/hooks/useCustomerSmsAccess';
@@ -63,12 +71,107 @@ export function NotificationSettingsScreen() {
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
   const scrollBottomPad = 28 + Math.max(tabBarHeight, 72);
+  const { user } = useAuth();
   const { status, loadError, isLoading, refresh, requestPermission } =
     usePushNotificationPermission();
-  const { canSeeOffice } = useShopAccess();
+  const { canSeeOffice, shop } = useShopAccess();
+  const bookingScope = useBookingListScope(false);
   const smsAccess = useCustomerSmsAccess();
   const [isRequesting, setIsRequesting] = useState(false);
   const [isManualRefreshing, setIsManualRefreshing] = useState(false);
+  const [phoneCalendarSynced, setPhoneCalendarSynced] = useState(false);
+  const [phoneCalendarSyncing, setPhoneCalendarSyncing] = useState(false);
+  const phoneCalendarSyncingRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    void readPhoneCalendarSynced(user?.id).then((synced) => {
+      if (!cancelled) {
+        setPhoneCalendarSynced(synced);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user?.id]);
+
+  const onSyncPhoneCalendar = useCallback(async () => {
+    if (phoneCalendarSynced || phoneCalendarSyncingRef.current) {
+      return;
+    }
+    if (!bookingScope.scopeReady) {
+      return;
+    }
+    if (!shop?.id) {
+      showUserFacingErrorAlert(
+        t('notifications.phoneCalendar'),
+        t('notifications.addBusinessBeforeSync'),
+      );
+      return;
+    }
+
+    phoneCalendarSyncingRef.current = true;
+    setPhoneCalendarSyncing(true);
+    fireLightImpactHaptic();
+    try {
+      await syncJobsToPhoneCalendar({
+        userId: user?.id,
+        businessId: shop.id,
+        assignedUserId: bookingScope.assignedUserId,
+        includeUnassigned: bookingScope.includeUnassigned,
+      });
+      setPhoneCalendarSynced(true);
+    } catch (error) {
+      if (error?.code === 'denied') {
+        const buttons =
+          error.canAskAgain === false
+            ? [
+                { text: t('common.notNow'), style: 'cancel' },
+                {
+                  text: t('notifications.openSettings'),
+                  onPress: () => void Linking.openSettings(),
+                },
+              ]
+            : undefined;
+        showUserFacingErrorAlert(
+          t('notifications.calendarAccessOff'),
+          t('notifications.allowCalendarAccess'),
+          { buttons },
+        );
+        return;
+      }
+      if (error?.code === 'empty') {
+        showUserFacingErrorAlert(
+          t('notifications.nothingToSync'),
+          t('notifications.noUpcomingJobsToAdd'),
+        );
+        return;
+      }
+      if (error?.code === 'needs-time') {
+        showUserFacingErrorAlert(
+          t('notifications.visitsNeedTime'),
+          t('notifications.addTimeBeforeSync'),
+        );
+        return;
+      }
+      showUserFacingErrorAlert(
+        t('notifications.couldNotSyncJobs'),
+        isCalendarModuleMissing(error) ? t('bookings.updateAppThenTryAgain') : error,
+        { fallback: t('bookings.tryAgainInAMoment') },
+      );
+    } finally {
+      phoneCalendarSyncingRef.current = false;
+      setPhoneCalendarSyncing(false);
+    }
+  }, [
+    bookingScope.assignedUserId,
+    bookingScope.includeUnassigned,
+    bookingScope.scopeReady,
+    phoneCalendarSynced,
+    shop?.id,
+    t,
+    user?.id,
+  ]);
 
   const onRefresh = useCallback(async () => {
     setIsManualRefreshing(true);
@@ -178,10 +281,6 @@ export function NotificationSettingsScreen() {
           marginBottom: 8,
           minHeight: 24,
         },
-        sectionTitleWithBadge: {
-          alignItems: 'center',
-          flexDirection: 'row',
-        },
         sectionTitle: {
           color: colors.textSecondary,
           fontSize: 15,
@@ -258,6 +357,30 @@ export function NotificationSettingsScreen() {
           gap: 12,
           paddingHorizontal: 14,
           paddingVertical: 14,
+        },
+        calendarRow: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          gap: 12,
+          paddingHorizontal: 14,
+          paddingVertical: 14,
+        },
+        calendarCopy: {
+          flex: 1,
+          gap: 3,
+          minWidth: 0,
+        },
+        calendarChevron: {
+          alignItems: 'center',
+          justifyContent: 'center',
+          width: 22,
+        },
+        calendarSub: {
+          color: colors.textMuted,
+          fontSize: 13,
+          fontWeight: '500',
+          letterSpacing: -0.05,
+          lineHeight: 18,
         },
         statusKey: {
           color: colors.textSecondary,
@@ -434,15 +557,11 @@ export function NotificationSettingsScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionTitleRow}>
-            <AppText style={styles.sectionTitle}>
-              {t('notifications.thisDevice', { defaultValue: 'This device' })}
-            </AppText>
+            <AppText style={styles.sectionTitle}>{t('notifications.thisDevice')}</AppText>
           </View>
           <SurfaceCard padding="none" style={styles.card}>
             <View style={styles.statusRow}>
-              <AppText style={styles.statusKey}>
-                {t('notifications.pushAlerts', { defaultValue: 'Push alerts' })}
-              </AppText>
+              <AppText style={styles.statusKey}>{t('notifications.pushAlerts')}</AppText>
               <AppText style={statusValueStyle}>{statusLabel}</AppText>
             </View>
             {footnote ? (
@@ -451,6 +570,57 @@ export function NotificationSettingsScreen() {
                 <AppText style={styles.footnote}>{footnote}</AppText>
               </>
             ) : null}
+          </SurfaceCard>
+        </View>
+
+        <View style={styles.section}>
+          <SurfaceCard padding="none" style={styles.card}>
+            {phoneCalendarSynced ? (
+              <View
+                accessibilityLabel={t('notifications.phoneCalendarSyncedA11y')}
+                accessibilityRole="text"
+                style={styles.calendarRow}
+              >
+                <View style={styles.calendarCopy}>
+                  <AppText style={styles.notifyTitle}>{t('notifications.phoneCalendar')}</AppText>
+                  <AppText style={styles.calendarSub}>
+                    {t('notifications.phoneCalendarConnected')}
+                  </AppText>
+                </View>
+                <View style={styles.calendarChevron}>
+                  <Ionicons color={colors.textSuccess} name="checkmark" size={18} />
+                </View>
+              </View>
+            ) : (
+              <Pressable
+                accessibilityHint={t('notifications.phoneCalendarSyncHint')}
+                accessibilityLabel={t('notifications.phoneCalendar')}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: phoneCalendarSyncing }}
+                disabled={phoneCalendarSyncing}
+                onPress={() => void onSyncPhoneCalendar()}
+              >
+                {({ pressed }) => (
+                  <View style={[styles.calendarRow, pressed && styles.linkRowPressed]}>
+                    <View style={styles.calendarCopy}>
+                      <AppText style={styles.notifyTitle}>
+                        {t('notifications.phoneCalendar')}
+                      </AppText>
+                      <AppText style={styles.calendarSub}>
+                        {t('notifications.phoneCalendarSyncBody')}
+                      </AppText>
+                    </View>
+                    <View style={styles.calendarChevron}>
+                      {phoneCalendarSyncing ? (
+                        <ActivityIndicator color={colors.textMuted} size="small" />
+                      ) : (
+                        <Ionicons color={colors.textMuted} name="chevron-forward" size={16} />
+                      )}
+                    </View>
+                  </View>
+                )}
+              </Pressable>
+            )}
           </SurfaceCard>
         </View>
 

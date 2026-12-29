@@ -1,51 +1,54 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { AppText, DetailsSectionCard, ValueNavRow } from '../../../../components/ui';
+import { useTheme } from '../../../../theme';
+import { openMapsToAddress } from '../../../../utils/openMapsToAddress';
+import { isValidCalendarYyyyMmDd } from '../../../quotes/utils/formatScheduledDateDisplay';
+import { BookingCustomerCard } from '../../booking-details/components/BookingCustomerCard';
+import { BookingDetailsHero } from '../../booking-details/components/BookingDetailsHero';
+import { BookingJobsSummarySection } from '../../booking-details/components/BookingJobsSummarySection';
+import { BookingLocationCard } from '../../booking-details/components/BookingLocationCard';
 import {
-  AppText,
-  DetailIconFieldRow,
-  DetailsSectionCard,
-  Divider,
-  InfoSection,
-  MembershipMark,
-} from '../../../../components/ui';
-import {
-  formatScheduledDateUserFacing,
-  isValidCalendarYyyyMmDd,
-} from '../../../quotes/utils/formatScheduledDateDisplay';
-import { FONT_FAMILIES, useTheme } from '../../../../theme';
-import {
-  canonicalNanpDigits,
-  formatPhoneWithCountryCode,
-  isValidUsNanpTenDigits,
-} from '../../../../utils/phone';
+  formatHeadlineDate,
+  formatTimeRange,
+} from '../../booking-details/utils/formatBookingScheduleHeadline';
+import { formatTaxLineLabel } from '../../../payments/utils/taxRateModel';
 import { AddAnotherJobCard } from '../components/AddAnotherJobCard';
-// Deposit collection is not live yet — keep ReviewPaymentChoice for the next pass.
-// import { ReviewPaymentChoice } from '../components/ReviewPaymentChoice';
 import { SwipeToDeleteRow } from '../components/SwipeToDeleteRow';
 import { SwipeToRemoveJobTip } from '../components/SwipeToRemoveJobTip';
+import { CREATE_APPOINTMENT_LOCATION_SHOP } from '../utils/createAppointmentServiceLocation';
+import { formatBookingDurationMinutes } from '../utils/createFlowDuration';
+import {
+  formatAppointmentAddressSingleLine,
+  formatLocationCardLines,
+} from '../utils/formatAppointmentAddress';
 import {
   formatUsdFromCents,
   formatUsdFromNumber,
   parsePriceLabelToUsd,
 } from '../utils/priceLabelMath';
-import { formatTaxLineLabel } from '../../../payments/utils/taxRateModel';
-import { formatBookingDurationMinutes } from '../utils/createFlowDuration';
-import { formatAppointmentAddressSingleLine } from '../utils/formatAppointmentAddress';
-import { CREATE_APPOINTMENT_LOCATION_SHOP } from '../utils/createAppointmentServiceLocation';
+import { parseTime12hToMinutes } from '../utils/scheduleTimeMath';
 import {
   hasSeenSwipeToRemoveJobTip,
   markSwipeToRemoveJobTipSeen,
 } from '../utils/swipeToRemoveJobTipStorage';
 
 /**
- * Single-line mailing style, e.g. `14301 N IH 35, Pflugerville, TX, 78660`.
+ * Local start instant for the same headline and time range as booking details.
  *
- * @param {{ street?: string; unit?: string; city?: string; state?: string; zip?: string }} address
+ * @param {string | null | undefined} dateKey
+ * @param {string | null | undefined} time12h
+ * @returns {number | null}
  */
-function formatFullServiceAddress(address) {
-  return formatAppointmentAddressSingleLine(address);
+function reviewStartMs(dateKey, time12h) {
+  if (!isValidCalendarYyyyMmDd(dateKey)) return null;
+  const [year, month, day] = String(dateKey).split('-').map(Number);
+  const minutes = parseTime12hToMinutes(time12h);
+  const hours = minutes == null ? 0 : Math.floor(minutes / 60);
+  const mins = minutes == null ? 0 : minutes % 60;
+  return new Date(year, month - 1, day, hours, mins).getTime();
 }
 
 /**
@@ -89,6 +92,7 @@ function formatFullServiceAddress(address) {
  *   onAddAnotherJob?: () => void;
  *   addAnotherJobDisabled?: boolean;
  *   onRemoveJob?: (localId: string) => void;
+ *   isMembershipVisit?: boolean;
  *   priceAfterDiscountCents?: number;
  *   taxCents?: number;
  *   taxRateBps?: number | null;
@@ -121,13 +125,13 @@ export function ReviewStep({
   taxCents = 0,
   taxRateBps = null,
 }) {
-  const { t } = useTranslation();
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const [swipeTipVisible, setSwipeTipVisible] = useState(false);
 
   const fallbackAddonRows = useMemo(() => {
     const idSet = new Set((selectedAddonIds ?? []).map(String));
-    return (serviceAddons ?? []).filter((a) => idSet.has(String(a.id)));
+    return (serviceAddons ?? []).filter((addon) => idSet.has(String(addon.id)));
   }, [serviceAddons, selectedAddonIds]);
 
   const fallbackVehicleLine = useMemo(() => {
@@ -165,7 +169,7 @@ export function ReviewStep({
       jobs.reduce((sum, job) => {
         const base = parsePriceLabelToUsd(job.priceLabel);
         const addons = (job.addonRows ?? []).reduce(
-          (s, a) => s + parsePriceLabelToUsd(a.priceLabel ?? a.price),
+          (addonSum, addon) => addonSum + parsePriceLabelToUsd(addon.priceLabel ?? addon.price),
           0,
         );
         return sum + base + addons;
@@ -180,15 +184,76 @@ export function ReviewStep({
   const discountUsd = appliedSaleDiscount
     ? Math.max(0, (appliedSaleDiscount.discountCents ?? 0) / 100)
     : 0;
-  const totalUsd = appliedSaleDiscount
-    ? Math.max(0, (appliedSaleDiscount.totalCents ?? 0) / 100)
-    : subtotalUsd;
   const showTaxLine = !isMembershipVisit && taxCents > 0;
   const taxLineLabel = formatTaxLineLabel(taxRateBps);
+  const subtotalCents = Math.round(subtotalUsd * 100);
+  const totalCents = showTaxLine
+    ? priceAfterDiscountCents + taxCents
+    : appliedSaleDiscount
+      ? Math.max(0, appliedSaleDiscount.totalCents ?? 0)
+      : subtotalCents;
+  const showSubtotal = showTaxLine || discountUsd > 0;
 
-  const fullAddress = useMemo(() => formatFullServiceAddress(address), [address]);
-  const showAddressSection = appointmentLocationType !== CREATE_APPOINTMENT_LOCATION_SHOP;
+  const summaryJobs = useMemo(
+    () =>
+      jobs.map((job, index) => ({
+        id: job.localId || `job-${index}`,
+        serviceName: job.serviceName,
+        pricingOption: job.optionLabel,
+        vehicleLine: job.vehicleLine,
+        servicePriceLabel: job.priceLabel,
+        addOns: (job.addonRows ?? []).map((addon, addonIndex) => ({
+          id: addon.id ?? `${index}-addon-${addonIndex}`,
+          name: addon.name,
+          priceLabel: formatUsdFromNumber(parsePriceLabelToUsd(addon.priceLabel ?? addon.price)),
+        })),
+      })),
+    [jobs],
+  );
+
+  const formattedPrice = useMemo(
+    () => ({
+      showSubtotal,
+      subtotal: formatUsdFromCents(subtotalCents),
+      hasDiscount: Boolean(appliedSaleDiscount && discountUsd > 0),
+      discount:
+        appliedSaleDiscount && discountUsd > 0
+          ? {
+              label: appliedSaleDiscount.lineLabel,
+              value: `−${formatUsdFromCents(appliedSaleDiscount.discountCents)}`,
+            }
+          : null,
+      hasTax: showTaxLine,
+      tax: showTaxLine
+        ? {
+            label: taxLineLabel,
+            value: formatUsdFromCents(taxCents, { forceCents: true }),
+          }
+        : null,
+      total: formatUsdFromCents(totalCents, { forceCents: showTaxLine }),
+    }),
+    [
+      appliedSaleDiscount,
+      discountUsd,
+      showSubtotal,
+      showTaxLine,
+      subtotalCents,
+      taxCents,
+      taxLineLabel,
+      totalCents,
+    ],
+  );
+
+  const locationLines = useMemo(() => formatLocationCardLines(address), [address]);
+  const fullAddress = useMemo(() => formatAppointmentAddressSingleLine(address), [address]);
+  const showAddressSection =
+    appointmentLocationType !== CREATE_APPOINTMENT_LOCATION_SHOP &&
+    Boolean(String(locationLines.primary ?? '').trim());
   const notesTrimmed = (notes ?? '').trim();
+  const email = String(customer.email ?? '').trim();
+  const customerName = String(customer.fullName ?? '').trim();
+  const customerPhone = String(customer.phone ?? '').trim();
+  const showCustomerSection = Boolean(customerName || customerPhone);
   const multiJob = jobs.length > 1;
   const canRemoveJobs = multiJob && typeof onRemoveJob === 'function';
 
@@ -209,85 +274,57 @@ export function ReviewStep({
     await markSwipeToRemoveJobTipSeen();
   }
 
-  function confirmRemoveJob(job, index, closeSwipe) {
-    if (!onRemoveJob || !job?.localId) return;
-    const name =
-      String(job.serviceName ?? '').trim() || t('bookings.create.jobN', { n: index + 1 });
-    Alert.alert(
-      t('bookings.create.removeFromVisitTitle'),
-      t('bookings.create.removeFromVisitBody', { name }),
-      [
-        {
-          text: t('common.cancel'),
-          style: 'cancel',
-          onPress: () => closeSwipe?.(),
-        },
-        {
-          text: t('common.remove'),
-          style: 'destructive',
-          onPress: () => onRemoveJob(job.localId),
-        },
-      ],
-    );
-  }
-
-  const scheduleDateDisplay = useMemo(() => {
-    const raw = String(selectedDateKey ?? '').trim();
-    if (!isValidCalendarYyyyMmDd(raw)) return null;
-    return formatScheduledDateUserFacing(raw) || null;
-  }, [selectedDateKey]);
-
-  const scheduleTimeDisplay = useMemo(() => {
-    const t = String(selectedTime ?? '').trim();
-    return t.length > 0 ? t : null;
-  }, [selectedTime]);
-
+  const startMs = reviewStartMs(selectedDateKey, selectedTime);
+  const hasClock = parseTime12hToMinutes(selectedTime) != null;
+  const headlineDate = startMs != null ? formatHeadlineDate(startMs) : '';
+  const timeRange =
+    startMs != null && hasClock ? formatTimeRange(startMs, totalDurationMinutes) : '';
   const durationDisplay = formatBookingDurationMinutes(totalDurationMinutes);
+  const durationLine = durationDisplay === t('bookings.durationNotSet') ? '' : durationDisplay;
+  const scheduleSubtitle = [timeRange, durationLine].filter(Boolean).join(' · ');
 
-  const showScheduleSection = Boolean(
-    scheduleDateDisplay || scheduleTimeDisplay || durationDisplay,
+  const handleOpenMaps = useCallback(() => {
+    void openMapsToAddress(fullAddress);
+  }, [fullAddress]);
+
+  const wrapJob = useCallback(
+    (node, _job, index) => {
+      const source = jobs[index];
+      return (
+        <SwipeToDeleteRow
+          accessibilityLabel={t('bookings.create.removeName', {
+            name: source?.serviceName || t('bookings.edit.job'),
+          })}
+          enabled={Boolean(canRemoveJobs && source?.localId)}
+          onDeletePress={({ close }) => {
+            if (!onRemoveJob || !source?.localId) return;
+            const name =
+              String(source.serviceName ?? '').trim() ||
+              t('bookings.create.jobN', { n: index + 1 });
+            Alert.alert(
+              t('bookings.create.removeFromVisitTitle'),
+              t('bookings.create.removeFromVisitBody', { name }),
+              [
+                {
+                  text: t('common.cancel'),
+                  style: 'cancel',
+                  onPress: () => close?.(),
+                },
+                {
+                  text: t('common.remove'),
+                  style: 'destructive',
+                  onPress: () => onRemoveJob(source.localId),
+                },
+              ],
+            );
+          }}
+        >
+          {node}
+        </SwipeToDeleteRow>
+      );
+    },
+    [canRemoveJobs, jobs, onRemoveJob, t],
   );
-
-  const phoneDigits10 = useMemo(() => {
-    const d = canonicalNanpDigits(customer.phone);
-    return isValidUsNanpTenDigits(d) ? d : null;
-  }, [customer.phone]);
-
-  const phoneLine = useMemo(
-    () => (phoneDigits10 ? formatPhoneWithCountryCode(phoneDigits10) : null),
-    [phoneDigits10],
-  );
-
-  const customerRows = useMemo(() => {
-    const rows = [];
-    const name = String(customer.fullName ?? '').trim();
-    if (name) {
-      rows.push({
-        key: 'name',
-        icon: 'person-outline',
-        value: name,
-        emphasize: true,
-      });
-    }
-    if (phoneLine && phoneDigits10) {
-      rows.push({
-        key: 'phone',
-        icon: 'call-outline',
-        value: phoneLine,
-        accessibilityLabel: `Call ${phoneLine}`,
-        onPress: () => {
-          void Linking.openURL(`tel:+1${phoneDigits10}`);
-        },
-      });
-    }
-    const email = String(customer.email ?? '').trim();
-    if (email) {
-      rows.push({ key: 'email', icon: 'mail-outline', value: email });
-    }
-    return rows;
-  }, [customer.email, customer.fullName, phoneDigits10, phoneLine]);
-
-  const showCustomerSection = customerRows.length > 0;
 
   const styles = useMemo(
     () =>
@@ -295,168 +332,12 @@ export function ReviewStep({
         reviewRoot: {
           gap: 22,
         },
-        section: {
-          rowGap: 8,
-        },
-        sectionTitle: {
-          color: colors.textSecondary,
-          fontSize: 15,
-          fontWeight: '600',
-          letterSpacing: -0.2,
-        },
-        jobsStack: {
-          gap: 10,
-        },
-        jobTopRow: {
-          alignItems: 'flex-start',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-        },
-        jobMainCol: {
-          flex: 1,
-          marginRight: 12,
-          minWidth: 0,
-        },
-        jobPriceCol: {
-          alignItems: 'flex-end',
-        },
-        serviceName: {
-          color: colors.text,
-          fontSize: 18,
-          fontWeight: '700',
-          letterSpacing: -0.3,
-        },
-        servicePrice: {
-          color: colors.text,
-          fontSize: 18,
-          fontWeight: '700',
-          letterSpacing: -0.3,
-        },
-        optionMetaLine: {
-          color: colors.textMuted,
-          fontSize: 12,
-          fontWeight: '500',
-          marginTop: 2,
-        },
-        vehicleMetaTextSolo: {
-          color: colors.textMuted,
-          fontSize: 12,
-          fontWeight: '500',
-          marginTop: 10,
-        },
-        serviceDivider: {
-          marginBottom: 10,
-          marginTop: 12,
-        },
-        addonRow: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginBottom: 8,
-          paddingLeft: 2,
-        },
-        addonRowLast: {
-          marginBottom: 0,
-        },
-        addonName: {
-          color: colors.text,
-          flex: 1,
-          fontSize: 14,
-          fontWeight: '500',
-          marginRight: 12,
-        },
-        addonPrice: {
-          color: colors.text,
-          fontSize: 14,
-          fontWeight: '600',
-        },
-        discountRow: {
-          alignItems: 'flex-start',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginBottom: 10,
-        },
-        discountLabel: {
-          color: colors.textSuccess ?? colors.text,
-          flex: 1,
-          fontSize: 13,
-          fontWeight: '500',
-          marginRight: 12,
-        },
-        discountValue: {
-          color: colors.textSuccess ?? colors.text,
-          fontSize: 13,
-          fontWeight: '600',
-        },
-        breakdownRow: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-          marginBottom: 10,
-          width: '100%',
-        },
-        breakdownLabelCol: {
-          flex: 1,
-          justifyContent: 'center',
-          minWidth: 0,
-          paddingRight: 12,
-        },
-        breakdownValueCol: {
-          alignItems: 'flex-end',
-          justifyContent: 'center',
-        },
-        breakdownLabel: {
-          color: colors.text,
-          fontSize: 14,
-          fontWeight: '500',
-        },
-        breakdownValue: {
-          color: colors.text,
-          fontSize: 14,
-          fontWeight: '600',
-        },
-        totalCard: {
-          backgroundColor: colors.cardSurface,
-          borderColor: colors.border,
-          borderRadius: 14,
-          borderWidth: 1,
-          paddingHorizontal: 12,
-          paddingVertical: 14,
-        },
-        totalBlock: {
-          gap: 4,
-        },
-        totalRow: {
-          alignItems: 'baseline',
-          flexDirection: 'row',
-          justifyContent: 'space-between',
-        },
-        totalLabel: {
-          color: colors.text,
-          fontSize: 16,
-          fontWeight: '700',
-        },
-        totalValue: {
-          color: colors.text,
-          fontSize: 18,
-          fontWeight: '700',
-          letterSpacing: -0.2,
-        },
-        membershipTotalHint: {
-          color: colors.textMuted ?? colors.placeholder,
-          fontSize: 12,
-          fontWeight: '500',
-        },
-        membershipTotalHintRow: {
-          alignItems: 'center',
-          flexDirection: 'row',
-          marginTop: 6,
-        },
         saleOptInPress: {
           alignItems: 'center',
           alignSelf: 'flex-start',
           flexDirection: 'row',
           gap: 8,
+          marginTop: 10,
           paddingHorizontal: 2,
           paddingVertical: 2,
         },
@@ -474,314 +355,107 @@ export function ReviewStep({
           fontSize: 13,
           fontWeight: '500',
         },
-        scheduleFieldsStack: {
-          gap: 18,
-          paddingVertical: 2,
+        notesRow: {
+          paddingHorizontal: 16,
+          paddingVertical: 13,
+          width: '100%',
         },
-        activityIconWrap: {
-          paddingTop: 2,
-          width: 22,
+        notesLabel: {
+          color: colors.text,
+          fontSize: 16,
+          letterSpacing: -0.2,
         },
-        addressRow: {
-          flexDirection: 'row',
-          gap: 14,
-          paddingTop: 2,
-        },
-        addressTextWrap: {
-          flex: 1,
-          paddingTop: 1,
-        },
-        addressBody: {
-          color: colors.textSecondary,
-          fontFamily: FONT_FAMILIES.medium,
+        notesBody: {
+          color: colors.textMuted,
           fontSize: 15,
-          fontWeight: '500',
+          fontStyle: notesTrimmed ? 'normal' : 'italic',
           letterSpacing: -0.15,
-          lineHeight: 22,
-        },
-        vehicleRow: {
-          flexDirection: 'row',
-          gap: 14,
-          paddingTop: 2,
-        },
-        vehicleTextWrap: {
-          flex: 1,
-          paddingTop: 1,
-        },
-        vehicleBody: {
-          color: colors.textSecondary,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 15,
-          fontWeight: '500',
-          letterSpacing: -0.15,
-          lineHeight: 22,
-        },
-        jobCard: {
-          backgroundColor: colors.cardSurface,
-          borderColor: colors.border,
-          borderRadius: 14,
-          borderWidth: 1,
-          paddingHorizontal: 12,
-          paddingVertical: 12,
-        },
-        notesStack: {
-          gap: 0,
-          paddingVertical: 2,
-        },
-        noteReadonlyBody: {
-          color: colors.textSecondary,
-          fontFamily: FONT_FAMILIES.medium,
-          fontSize: 15,
-          fontWeight: '500',
-          letterSpacing: -0.1,
-          lineHeight: 22,
+          lineHeight: 21,
+          marginTop: 4,
         },
       }),
-    [colors],
+    [colors.text, colors.textMuted, notesTrimmed],
   );
 
   return (
     <>
       <View style={styles.reviewRoot}>
-        <View style={styles.section}>
-          <AppText style={styles.sectionTitle}>{t('bookings.create.summary')}</AppText>
-          <View style={styles.jobsStack}>
-            {jobs.map((job, index) => {
-              const addonRows = job.addonRows ?? [];
-              const optionLabel = String(job.optionLabel ?? '').trim();
-              const vehicleLine = String(job.vehicleLine ?? '').trim();
-              const jobKey = `${job.localId ?? 'job'}-${index}`;
-              return (
-                <SwipeToDeleteRow
-                  key={jobKey}
-                  accessibilityLabel={t('bookings.create.removeName', {
-                    name: job.serviceName || t('bookings.edit.job'),
-                  })}
-                  enabled={Boolean(canRemoveJobs && job.localId)}
-                  onDeletePress={({ close }) => confirmRemoveJob(job, index, close)}
-                >
-                  <View style={styles.jobCard}>
-                    <View style={styles.jobTopRow}>
-                      <View style={styles.jobMainCol}>
-                        <AppText numberOfLines={3} style={styles.serviceName}>
-                          {job.serviceName || '—'}
-                        </AppText>
-                        {optionLabel ? (
-                          <AppText style={styles.optionMetaLine}>{optionLabel}</AppText>
-                        ) : null}
-                        {vehicleLine ? (
-                          <AppText numberOfLines={1} style={styles.vehicleMetaTextSolo}>
-                            {vehicleLine}
-                          </AppText>
-                        ) : null}
-                      </View>
-                      <View style={styles.jobPriceCol}>
-                        <AppText style={styles.servicePrice}>{job.priceLabel || '—'}</AppText>
-                      </View>
-                    </View>
-                    {addonRows.length > 0 ? (
-                      <>
-                        <Divider style={styles.serviceDivider} />
-                        {addonRows.map((a, addonIndex) => (
-                          <View
-                            key={String(a.id ?? `${index}-${addonIndex}`)}
-                            style={[
-                              styles.addonRow,
-                              addonIndex === addonRows.length - 1 ? styles.addonRowLast : null,
-                            ]}
-                          >
-                            <AppText numberOfLines={2} style={styles.addonName}>
-                              {a.name}
-                            </AppText>
-                            <AppText style={styles.addonPrice}>
-                              {formatUsdFromNumber(parsePriceLabelToUsd(a.priceLabel ?? a.price))}
-                            </AppText>
-                          </View>
-                        ))}
-                      </>
-                    ) : null}
-                  </View>
-                </SwipeToDeleteRow>
-              );
-            })}
-
-            <View style={styles.totalBlock}>
-              <View style={styles.totalCard}>
-                {appliedSaleDiscount && discountUsd > 0 ? (
-                  <View style={styles.discountRow}>
-                    <AppText numberOfLines={2} style={styles.discountLabel}>
-                      {appliedSaleDiscount.lineLabel}
-                    </AppText>
-                    <AppText style={styles.discountValue}>
-                      −{formatUsdFromNumber(discountUsd)}
-                    </AppText>
-                  </View>
-                ) : null}
-                {showTaxLine ? (
-                  <>
-                    <View style={styles.breakdownRow}>
-                      <View style={styles.breakdownLabelCol}>
-                        <AppText numberOfLines={1} style={styles.breakdownLabel}>
-                          {t('bookings.create.jobPrice')}
-                        </AppText>
-                      </View>
-                      <View style={styles.breakdownValueCol}>
-                        <AppText style={styles.breakdownValue}>
-                          {formatUsdFromCents(priceAfterDiscountCents)}
-                        </AppText>
-                      </View>
-                    </View>
-                    <View style={styles.breakdownRow}>
-                      <View style={styles.breakdownLabelCol}>
-                        <AppText numberOfLines={1} style={styles.breakdownLabel}>
-                          {taxLineLabel}
-                        </AppText>
-                      </View>
-                      <View style={styles.breakdownValueCol}>
-                        <AppText style={styles.breakdownValue}>
-                          {formatUsdFromCents(taxCents, { forceCents: true })}
-                        </AppText>
-                      </View>
-                    </View>
-                  </>
-                ) : null}
-                <View style={styles.totalRow}>
-                  <AppText style={styles.totalLabel}>
-                    {multiJob ? t('bookings.create.visitTotal') : t('bookings.total')}
-                  </AppText>
-                  <AppText style={styles.totalValue}>
-                    {showTaxLine
-                      ? formatUsdFromCents(priceAfterDiscountCents + taxCents, { forceCents: true })
-                      : formatUsdFromNumber(totalUsd)}
-                  </AppText>
-                </View>
-                {isMembershipVisit ? (
-                  <View style={styles.membershipTotalHintRow}>
-                    <AppText style={styles.membershipTotalHint}>
-                      {t('bookings.subscriptionAppointment')}
-                    </AppText>
-                    <MembershipMark />
-                  </View>
-                ) : null}
-              </View>
-              {showSaleOptIn && onToggleApplySaleDiscount ? (
-                <Pressable
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: Boolean(applySaleDiscount) }}
-                  hitSlop={8}
-                  style={styles.saleOptInPress}
-                  onPress={onToggleApplySaleDiscount}
-                >
-                  <View
-                    style={[
-                      styles.saleOptInBox,
-                      {
-                        backgroundColor: applySaleDiscount
-                          ? (colors.buttonPrimaryBg ?? '#ffffff')
-                          : 'transparent',
-                        borderColor: applySaleDiscount
-                          ? (colors.buttonPrimaryBg ?? '#ffffff')
-                          : colors.borderStrong,
-                      },
-                    ]}
-                  >
-                    {applySaleDiscount ? (
-                      <Ionicons
-                        color={colors.buttonPrimaryText ?? '#000000'}
-                        name="checkmark"
-                        size={12}
-                      />
-                    ) : null}
-                  </View>
-                  <AppText numberOfLines={1} style={styles.saleOptInLabel}>
-                    {t('bookings.create.applySale', {
-                      label: availableSaleDiscount.discountLabel || availableSaleDiscount.lineLabel,
-                    })}
-                  </AppText>
-                </Pressable>
-              ) : null}
-            </View>
-          </View>
-        </View>
-
-        {/* Payment / collect a deposit — not wired yet. Next move.
-        {isMembershipVisit ? null : <ReviewPaymentChoice totalUsd={totalUsd} />}
-        */}
-
-        {showScheduleSection ? (
-          <DetailsSectionCard bodyPadding="roomy" title={t('bookings.create.schedule')}>
-            <View style={styles.scheduleFieldsStack}>
-              {scheduleDateDisplay ? (
-                <DetailIconFieldRow
-                  icon="calendar-outline"
-                  label={t('bookings.create.date')}
-                  labelUppercase={false}
-                  value={scheduleDateDisplay}
-                />
-              ) : null}
-              {scheduleTimeDisplay ? (
-                <DetailIconFieldRow
-                  icon="time-outline"
-                  label={t('bookings.create.time')}
-                  labelUppercase={false}
-                  value={scheduleTimeDisplay}
-                />
-              ) : null}
-              <DetailIconFieldRow
-                icon="hourglass-outline"
-                label={t('bookings.create.duration')}
-                labelUppercase={false}
-                value={durationDisplay}
-              />
-            </View>
-          </DetailsSectionCard>
+        {headlineDate ? (
+          <BookingDetailsHero date={headlineDate} showStatus={false} subtitle={scheduleSubtitle} />
         ) : null}
 
-        {showCustomerSection ? (
-          <InfoSection
-            bodyPadding="roomy"
-            rowGap={14}
-            rows={customerRows}
-            title={t('common.customer')}
+        <View>
+          <BookingJobsSummarySection
+            formattedPrice={formattedPrice}
+            isMembershipVisit={isMembershipVisit}
+            jobs={summaryJobs}
+            sharedVehicle={jobs.length === 1 ? fallbackVehicleLine : ''}
+            showPricingOption
+            wrapJob={wrapJob}
+          />
+          {showSaleOptIn && onToggleApplySaleDiscount ? (
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: Boolean(applySaleDiscount) }}
+              hitSlop={8}
+              style={styles.saleOptInPress}
+              onPress={onToggleApplySaleDiscount}
+            >
+              <View
+                style={[
+                  styles.saleOptInBox,
+                  {
+                    backgroundColor: applySaleDiscount
+                      ? (colors.buttonPrimaryBg ?? '#ffffff')
+                      : 'transparent',
+                    borderColor: applySaleDiscount
+                      ? (colors.buttonPrimaryBg ?? '#ffffff')
+                      : colors.borderStrong,
+                  },
+                ]}
+              >
+                {applySaleDiscount ? (
+                  <Ionicons
+                    color={colors.buttonPrimaryText ?? '#000000'}
+                    name="checkmark"
+                    size={12}
+                  />
+                ) : null}
+              </View>
+              <AppText numberOfLines={1} style={styles.saleOptInLabel}>
+                {t('bookings.create.applySale', {
+                  label: availableSaleDiscount.discountLabel || availableSaleDiscount.lineLabel,
+                })}
+              </AppText>
+            </Pressable>
+          ) : null}
+        </View>
+
+        {showAddressSection ? (
+          <BookingLocationCard
+            location={{
+              address: fullAddress,
+              primary: locationLines.primary,
+              secondary: locationLines.secondary,
+            }}
+            onOpenMaps={handleOpenMaps}
           />
         ) : null}
 
-        {showAddressSection ? (
-          <DetailsSectionCard bodyPadding="roomy" title={t('bookings.create.serviceAddress')}>
-            <View style={styles.addressRow}>
-              <View style={styles.activityIconWrap}>
-                <Ionicons color={colors.accentMuted} name="location-outline" size={21} />
-              </View>
-              <View style={styles.addressTextWrap}>
-                <AppText style={styles.addressBody}>{fullAddress}</AppText>
-              </View>
-            </View>
-          </DetailsSectionCard>
+        {showCustomerSection ? (
+          <BookingCustomerCard
+            customer={{
+              name: customerName,
+              phone: customerPhone,
+            }}
+          />
         ) : null}
 
-        {!multiJob && fallbackVehicleLine ? (
-          <DetailsSectionCard bodyPadding="roomy" title={t('bookings.create.vehicle')}>
-            <View style={styles.vehicleRow}>
-              <View style={styles.activityIconWrap}>
-                <Ionicons color={colors.accentMuted} name="car-sport" size={21} />
-              </View>
-              <View style={styles.vehicleTextWrap}>
-                <AppText style={styles.vehicleBody}>{fallbackVehicleLine}</AppText>
-              </View>
-            </View>
-          </DetailsSectionCard>
-        ) : null}
-
-        <DetailsSectionCard bodyPadding="roomy" title={t('bookings.create.notes')}>
-          <View style={styles.notesStack}>
-            <AppText
-              style={[
-                styles.noteReadonlyBody,
-                !notesTrimmed && { color: colors.textMuted, fontStyle: 'italic' },
-              ]}
-            >
-              {notesTrimmed || t('bookings.create.none')}
-            </AppText>
+        <DetailsSectionCard flush title={t('bookings.details')}>
+          {email ? <ValueNavRow label={t('common.email')} showDividerBelow value={email} /> : null}
+          <View style={styles.notesRow}>
+            <AppText style={styles.notesLabel}>{t('bookings.create.notes')}</AppText>
+            <AppText style={styles.notesBody}>{notesTrimmed || t('bookings.create.none')}</AppText>
           </View>
         </DetailsSectionCard>
 

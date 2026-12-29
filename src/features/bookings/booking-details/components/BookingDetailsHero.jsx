@@ -58,8 +58,9 @@ function statusPill(status, t) {
  * @param {string} props.date
  * @param {string} [props.subtitle]
  * @param {string} [props.status]
+ * @param {boolean} [props.showStatus] Hide the status pill on drafts, such as create-appointment review.
  */
-export function BookingDetailsHero({ date, subtitle = '', status }) {
+export function BookingDetailsHero({ date, subtitle = '', status, showStatus = true }) {
   const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const pill = statusPill(status, t);
@@ -130,27 +131,29 @@ export function BookingDetailsHero({ date, subtitle = '', status }) {
             {date}
           </AppText>
         </View>
-        <View accessibilityLabel={pill.label} accessible style={styles.pill}>
-          {pill.icon ? (
-            <Ionicons
+        {showStatus ? (
+          <View accessibilityLabel={pill.label} accessible style={styles.pill}>
+            {pill.icon ? (
+              <Ionicons
+                accessibilityElementsHidden
+                color={tone.text}
+                importantForAccessibility="no"
+                name={pill.icon}
+                size={13}
+                style={styles.pillIcon}
+              />
+            ) : (
+              <View accessibilityElementsHidden importantForAccessibility="no" style={styles.dot} />
+            )}
+            <AppText
               accessibilityElementsHidden
-              color={tone.text}
               importantForAccessibility="no"
-              name={pill.icon}
-              size={13}
-              style={styles.pillIcon}
-            />
-          ) : (
-            <View accessibilityElementsHidden importantForAccessibility="no" style={styles.dot} />
-          )}
-          <AppText
-            accessibilityElementsHidden
-            importantForAccessibility="no"
-            style={styles.pillLabel}
-          >
-            {pill.label}
-          </AppText>
-        </View>
+              style={styles.pillLabel}
+            >
+              {pill.label}
+            </AppText>
+          </View>
+        ) : null}
       </View>
       {subtitleText ? <AppText style={styles.subtitle}>{subtitleText}</AppText> : null}
     </View>

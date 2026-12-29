@@ -9,11 +9,6 @@ import {
 import { renderWithProviders } from '../../home/__tests__/testUtils';
 
 const mockNavigate = jest.fn();
-const mockRoster = { hasActiveHire: false, isLoading: false };
-
-jest.mock('../assignee/hooks/useBookingAssignees', () => ({
-  useBookingAssignees: () => mockRoster,
-}));
 
 jest.mock('@react-navigation/bottom-tabs', () => ({
   useBottomTabBarHeight: () => 0,
@@ -118,7 +113,6 @@ describe('BookingsScreen list empty states', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseBookingsList.mockReturnValue(baseList());
-    mockRoster.hasActiveHire = false;
     useShopAccess.mockReturnValue({
       canSeeOffice: true,
       canSeeOwnerHome: true,
@@ -143,7 +137,6 @@ describe('BookingsScreen list empty states', () => {
 
   it('shows upcoming empty copy when there are no upcoming bookings', () => {
     renderWithProviders(<BookingsScreen />);
-    openListView();
     expect(screen.getByText('Nothing upcoming')).toBeTruthy();
   });
 
@@ -152,7 +145,6 @@ describe('BookingsScreen list empty states', () => {
       baseList({ listFilter: BOOKINGS_FILTER_PAST, hasNextPage: false }),
     );
     renderWithProviders(<BookingsScreen />);
-    openListView();
     expect(screen.getByText('No past appointments')).toBeTruthy();
   });
 
@@ -166,7 +158,6 @@ describe('BookingsScreen list empty states', () => {
       }),
     );
     renderWithProviders(<BookingsScreen />);
-    openListView();
     expect(screen.queryByText('No past appointments')).toBeNull();
     expect(screen.getByText('Load July 2026')).toBeTruthy();
   });
@@ -174,7 +165,6 @@ describe('BookingsScreen list empty states', () => {
   it('shows canceled empty copy on the Canceled tab', () => {
     mockUseBookingsList.mockReturnValue(baseList({ listFilter: BOOKINGS_FILTER_CANCELLED }));
     renderWithProviders(<BookingsScreen />);
-    openListView();
     expect(screen.getByText('No canceled appointments')).toBeTruthy();
   });
 
@@ -267,53 +257,20 @@ describe('BookingsScreen list empty states', () => {
     expect(screen.getByLabelText('Free bookings used: 4 of 5.')).toBeTruthy();
   });
 
-  it('requests Past filter when the Past tab is pressed', () => {
+  it('requests Past when the Past segment is pressed', () => {
     const setListFilter = jest.fn();
     mockUseBookingsList.mockReturnValue(baseList({ setListFilter }));
     renderWithProviders(<BookingsScreen />);
-    openListView();
     fireEvent.press(screen.getByLabelText('Past appointments'));
     expect(setListFilter).toHaveBeenCalledWith(BOOKINGS_FILTER_PAST);
   });
 
-  it('opens list view by default', () => {
+  it('opens the list on Upcoming', () => {
     renderWithProviders(<BookingsScreen />);
     expect(screen.getByLabelText('Upcoming appointments')).toBeTruthy();
+    expect(screen.getByLabelText('Past appointments')).toBeTruthy();
+    expect(screen.getByLabelText('Canceled appointments')).toBeTruthy();
     expect(screen.queryByLabelText('Day calendar view')).toBeNull();
-  });
-
-  it('hides Assigned to me when the login cannot see the whole board', () => {
-    useShopAccess.mockReturnValue({
-      canReadAllBookings: false,
-      canSeeOwnerHome: false,
-    });
-    mockRoster.hasActiveHire = true;
-    renderWithProviders(<BookingsScreen />);
-    expect(screen.queryByLabelText('Assigned to me')).toBeNull();
-  });
-
-  it('shows Assigned to me for a whole-board login when the shop has a hire', () => {
-    useShopAccess.mockReturnValue({
-      canReadAllBookings: true,
-      canSeeOwnerHome: true,
-    });
-    mockRoster.hasActiveHire = true;
-    renderWithProviders(<BookingsScreen />);
-    expect(screen.getByLabelText('Assigned to me')).toBeTruthy();
-    fireEvent.press(screen.getByLabelText('Assigned to me'));
-    expect(mockUseBookingsList).toHaveBeenCalledWith(
-      expect.objectContaining({ assignedToMe: true }),
-    );
-  });
-
-  it('hides Assigned to me on a shop with no hire', () => {
-    useShopAccess.mockReturnValue({
-      canReadAllBookings: true,
-      canSeeOwnerHome: true,
-    });
-    mockRoster.hasActiveHire = false;
-    renderWithProviders(<BookingsScreen />);
-    expect(screen.queryByLabelText('Assigned to me')).toBeNull();
   });
 
   it('shows calendar tabs after switching to calendar view', () => {

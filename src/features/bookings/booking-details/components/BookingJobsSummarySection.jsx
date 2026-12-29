@@ -37,6 +37,8 @@ const ADDON_GRAY = '#D4D4D4';
  *   isMembershipVisit?: boolean;
  *   payment?: object | null;
  *   sharedVehicle?: string;
+ *   showPricingOption?: boolean;
+ *   wrapJob?: (node: import('react').ReactNode, job: object, index: number) => import('react').ReactNode;
  * }} props
  */
 export function BookingJobsSummarySection({
@@ -45,6 +47,8 @@ export function BookingJobsSummarySection({
   isMembershipVisit = false,
   payment = null,
   sharedVehicle = '',
+  showPricingOption = false,
+  wrapJob,
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -108,6 +112,9 @@ export function BookingJobsSummarySection({
           fontWeight: '400',
           marginBottom: 8,
           marginTop: 2,
+        },
+        metaLineContinued: {
+          marginBottom: 0,
         },
         priceCol: {
           alignItems: 'flex-end',
@@ -269,9 +276,10 @@ export function BookingJobsSummarySection({
           const addonRows = job.addOns ?? [];
           const ownVehicle = String(job.vehicleLine ?? '').trim();
           const vehicleLine = ownVehicle || (list.length === 1 ? sharedVehicleLine : '');
-          return (
-            <View key={job.id ?? `job-card-${index}`}>
-              {index > 0 ? <Divider style={styles.jobDivider} /> : null}
+          const optionLine = showPricingOption ? String(job.pricingOption ?? '').trim() : '';
+          const metaLines = [optionLine, vehicleLine].filter(Boolean);
+          const jobBody = (
+            <>
               <View style={styles.jobTopRow}>
                 <View style={styles.jobMainCol}>
                   <View
@@ -291,11 +299,18 @@ export function BookingJobsSummarySection({
                     </View>
                     {isMembershipVisit ? <MembershipMark style={styles.membershipMark} /> : null}
                   </View>
-                  {vehicleLine ? (
-                    <AppText numberOfLines={1} style={styles.metaLine}>
-                      {vehicleLine}
+                  {metaLines.map((line, lineIndex) => (
+                    <AppText
+                      key={`${line}-${lineIndex}`}
+                      numberOfLines={1}
+                      style={[
+                        styles.metaLine,
+                        lineIndex < metaLines.length - 1 && styles.metaLineContinued,
+                      ]}
+                    >
+                      {line}
                     </AppText>
-                  ) : null}
+                  ))}
                 </View>
                 <View style={styles.priceCol}>
                   <AppText style={styles.servicePrice}>{job.servicePriceLabel || '—'}</AppText>
@@ -320,6 +335,12 @@ export function BookingJobsSummarySection({
                   ))}
                 </View>
               ) : null}
+            </>
+          );
+          return (
+            <View key={job.id ?? `job-card-${index}`}>
+              {index > 0 ? <Divider style={styles.jobDivider} /> : null}
+              {typeof wrapJob === 'function' ? wrapJob(jobBody, job, index) : jobBody}
             </View>
           );
         })}
