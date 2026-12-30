@@ -1,6 +1,7 @@
 import { willSendReviewInviteOnComplete } from '../../../reviews/utils/reviewInviteEligibility';
 import { markBookingCompletedById } from './bookingDetails';
 import { postReviewInviteForBooking } from './postReviewInviteForBooking';
+import { i18n } from '../../../../i18n';
 
 /**
  * @typedef {import('../../../reviews/utils/reviewInviteEligibility').BookingForReviewEligibility} BookingForReviewEligibility
@@ -43,7 +44,7 @@ export async function completeBookingWithReviewInvite({
   if (error) {
     return {
       ok: false,
-      error: new Error(error.message ?? 'Could not mark booking as completed'),
+      error: new Error(error.message ?? i18n.t('errors.couldNotMarkComplete')),
     };
   }
 

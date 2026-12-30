@@ -1,4 +1,5 @@
 import { minutesToServiceDurationHHmm } from '../../../../components/ui/durationTime';
+import { i18n } from '../../../../i18n';
 
 /**
  * Route params for owner create-appointment when booking a membership period visit.
@@ -37,7 +38,7 @@ export function parseMembershipVisitRouteParams(params) {
     customerEmail: String(params?.customerEmail ?? params?.email ?? '').trim(),
     customerPhone: String(params?.customerPhone ?? params?.phone ?? '').trim(),
     notes: String(params?.notes ?? '').trim(),
-    planName: String(params?.planName ?? '').trim() || 'Membership visit',
+    planName: String(params?.planName ?? '').trim() || i18n.t('subscriptions.membershipVisit'),
     durationMinutes,
   };
 }

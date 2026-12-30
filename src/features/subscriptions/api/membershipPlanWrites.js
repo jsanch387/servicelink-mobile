@@ -1,5 +1,6 @@
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
+import { i18n } from '../../../i18n';
 
 /**
  * @typedef {{
@@ -86,49 +87,46 @@ export function mapMembershipPlanWriteHttpError(httpStatus, serverMessage, gate,
   const fallback = serverMessage?.trim() || null;
 
   if (httpStatus === 401) {
-    return 'Sign in to manage subscriptions.';
+    return i18n.t('errors.signInToManageSubscriptions');
   }
 
   if (httpStatus === 403) {
     if (gate === 'not_pro') {
-      return fallback || 'Upgrade to Pro to offer subscriptions.';
+      return fallback || i18n.t('errors.upgradeProOfferSubscriptions');
     }
     if (gate === 'needs_connect') {
-      return fallback || 'Connect Stripe before managing subscriptions.';
+      return fallback || i18n.t('errors.connectStripeManageSubscriptions');
     }
     if (gate === 'needs_payments') {
-      return fallback || 'Turn on ServiceLink payments before managing subscriptions.';
+      return fallback || i18n.t('errors.turnOnPaymentsManageSubscriptions');
     }
     if (gate === 'not_in_rollout') {
-      return fallback || 'Subscriptions aren’t available for your account yet.';
+      return fallback || i18n.t('errors.subscriptionsNotAvailable');
     }
-    return fallback || "You don't have permission to manage subscriptions.";
+    return fallback || i18n.t('errors.noPermissionManageSubscriptions');
   }
 
   if (httpStatus === 404) {
-    return fallback || 'Subscription not found. It may have been deleted.';
+    return fallback || i18n.t('errors.subscriptionNotFoundDeleted');
   }
 
   if (httpStatus === 409 && code === MEMBERSHIP_PLAN_DELETE_HAS_SUBSCRIBERS) {
-    return (
-      fallback ||
-      'This subscription still has active subscribers. Move or cancel them before deleting.'
-    );
+    return fallback || i18n.t('errors.planHasActiveSubscribers');
   }
 
   if (httpStatus === 400) {
-    return fallback || 'Check the form and try again.';
+    return fallback || i18n.t('errors.checkFormAndRetry');
   }
 
   if (httpStatus >= 500) {
-    return fallback || 'Something went wrong on the server. Try again in a moment.';
+    return fallback || i18n.t('errors.serverTryAgain');
   }
 
   if (httpStatus === 0) {
-    return fallback || 'Network error. Check your connection and try again.';
+    return fallback || i18n.t('errors.networkError');
   }
 
-  return fallback || `Could not save subscription (${httpStatus}).`;
+  return fallback || i18n.t('errors.couldNotSaveSubscriptionStatus', { status: httpStatus });
 }
 
 /**
@@ -156,7 +154,7 @@ async function membershipPlanFetch({ accessToken, method, path, body = null }) {
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
 
   const requestId = createRequestId();
@@ -188,7 +186,7 @@ async function membershipPlanFetch({ accessToken, method, path, body = null }) {
       ok: false,
       error: new Error(
         aborted
-          ? 'That took too long. Check your connection and try again.'
+          ? i18n.t('errors.tookTooLong')
           : err instanceof Error
             ? err.message
             : 'Network request failed',
@@ -250,7 +248,7 @@ export async function createMembershipPlanViaApi(accessToken, body) {
   if (!plan || typeof plan !== 'object') {
     return {
       ok: false,
-      error: new Error('Invalid response'),
+      error: new Error(i18n.t('errors.invalidResponse')),
       httpStatus: result.httpStatus,
       requestId: result.requestId,
     };
@@ -281,7 +279,7 @@ export async function updateMembershipPlanViaApi(accessToken, planId, body) {
   if (!plan || typeof plan !== 'object') {
     return {
       ok: false,
-      error: new Error('Invalid response'),
+      error: new Error(i18n.t('errors.invalidResponse')),
       httpStatus: result.httpStatus,
       requestId: result.requestId,
     };

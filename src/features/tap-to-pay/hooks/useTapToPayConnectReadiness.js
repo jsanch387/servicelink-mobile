@@ -3,6 +3,7 @@ import { useAuth } from '../../auth';
 import { usePaymentDashboardRead } from '../../payments/hooks/usePaymentDashboardRead';
 import { useShopAccess } from '../../shop/hooks/useShopAccess';
 import { fetchTapToPayReadiness } from '../api/fetchTapToPayReadiness';
+import { i18n } from '../../../i18n';
 
 export function tapToPayReadinessQueryKey(userId) {
   return ['tap-to-pay', 'readiness', userId ?? 'none'];
@@ -39,7 +40,7 @@ export function useTapToPayConnectReadiness() {
       isConnectReady: data?.ready === true,
       isLoading: !membershipReady || isShopLoading || memberQuery.isLoading,
       loadError: memberQuery.isError
-        ? (memberQuery.error?.message ?? 'Could not load payment account.')
+        ? (memberQuery.error?.message ?? i18n.t('errors.couldNotLoadPaymentAccount'))
         : null,
       businessId: dashboard.business?.id ?? null,
       merchantDisplayName: data?.merchantDisplayName ?? null,

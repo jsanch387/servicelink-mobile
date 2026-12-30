@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 import { localYyyyMmDd, parseBookingStartLocalMs } from '../../home/utils/bookingStart';
 import { JOB_STATUS, normalizeJobStatus } from '../constants/jobStatus';
@@ -506,8 +507,8 @@ export function pickHomeSpotlight(rows, nowMs) {
 }
 
 export function bookingTitleLine(booking) {
-  const name = booking.customer_name?.trim() || 'Customer';
-  const service = booking.service_name?.trim() || 'Service';
+  const name = booking.customer_name?.trim() || i18n.t('common.customer');
+  const service = booking.service_name?.trim() || i18n.t('common.service');
   return `${name} — ${service}`;
 }
 
@@ -532,7 +533,7 @@ export async function fetchFreeTierBookingCountForBusiness(businessId) {
   if (error) {
     return {
       count: 0,
-      error: new Error(error.message ?? 'Could not count bookings'),
+      error: new Error(error.message ?? i18n.t('errors.couldNotCountBookings')),
     };
   }
 
@@ -561,7 +562,7 @@ export async function fetchCompletedBookingCountForBusiness(businessId) {
   if (error) {
     return {
       count: 0,
-      error: new Error(error.message ?? 'Could not count completed bookings'),
+      error: new Error(error.message ?? i18n.t('errors.couldNotCountCompletedBookings')),
     };
   }
 

@@ -10,6 +10,7 @@ import {
   fetchCustomersForBusiness,
 } from '../api/customers';
 import { CUSTOMERS_QUERY_ROOT, customersListQueryKey } from '../queryKeys';
+import { i18n } from '../../../i18n';
 
 export function useCustomersList() {
   const { user } = useAuth();
@@ -31,7 +32,7 @@ export function useCustomersList() {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadBusiness'));
       }
       return data;
     },
@@ -55,7 +56,7 @@ export function useCustomersList() {
 
       const error = customersError ?? bookingsError;
       if (error) {
-        throw new Error(error.message ?? 'Could not load customers');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadCustomers'));
       }
 
       return buildCustomerCards(customers ?? [], bookings ?? [], Date.now());
@@ -66,9 +67,11 @@ export function useCustomersList() {
   });
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ?? i18n.t('common.couldNotLoadBusiness'))
     : null;
-  const listError = listQ.isError ? (listQ.error?.message ?? 'Could not load customers') : null;
+  const listError = listQ.isError
+    ? (listQ.error?.message ?? i18n.t('common.couldNotLoadCustomers'))
+    : null;
 
   const isPendingBusiness = Boolean(userId) && businessQ.isPending;
   const isPendingList = hasBusinessRow && listQ.isPending;

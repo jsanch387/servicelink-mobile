@@ -81,9 +81,7 @@ export function useQuotesInbox() {
           if (!old || typeof old !== 'object') return old;
           return { ...old, accept_quote_req: prevFlag };
         });
-        const msg =
-          error.message?.trim() ||
-          i18n.t('quotes.couldNotSaveSetting');
+        const msg = error.message?.trim() || i18n.t('quotes.couldNotSaveSetting');
         setAcceptQuoteRequestsError(msg);
         quotesDebugError('useQuotesInbox:persistAcceptQuoteRequests', msg, {
           formatted: quotesFormatSupabaseError(error),

@@ -1,5 +1,6 @@
 import { supabase } from '../../../../lib/supabase';
 import { serviceLocationFromProfile } from '../../../bookingLink/utils/bookingLinkBookingSettings';
+import { i18n } from '../../../../i18n';
 
 /**
  * Loads where the business works (mobile / shop / both) and shop address fields for create appointment.
@@ -9,7 +10,7 @@ import { serviceLocationFromProfile } from '../../../bookingLink/utils/bookingLi
 export async function fetchBusinessServiceLocation(businessId) {
   const id = String(businessId ?? '').trim();
   if (!id) {
-    return { data: null, error: new Error('Missing business') };
+    return { data: null, error: new Error(i18n.t('errors.missingBusiness')) };
   }
 
   const { data, error } = await supabase
@@ -21,7 +22,10 @@ export async function fetchBusinessServiceLocation(businessId) {
     .maybeSingle();
 
   if (error) {
-    return { data: null, error: new Error(error.message ?? 'Could not load business location') };
+    return {
+      data: null,
+      error: new Error(error.message ?? i18n.t('errors.couldNotLoadBusinessLocation')),
+    };
   }
 
   return { data: serviceLocationFromProfile(data ?? {}), error: null };

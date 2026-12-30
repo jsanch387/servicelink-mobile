@@ -6,6 +6,7 @@ import {
 } from '../../../lib/stripeMobileCheckoutOrigin';
 import { clearServiceAreaSessionSkip } from '../constants/serviceAreaPrompt';
 import { mapServiceAreaRow } from '../utils/mapServiceAreaRow';
+import { i18n } from '../../../i18n';
 
 /**
  * Resolve the owner's business_profiles.id.
@@ -14,7 +15,7 @@ import { mapServiceAreaRow } from '../utils/mapServiceAreaRow';
  */
 export async function fetchOwnerBusinessProfileId(userId) {
   if (!userId) {
-    return { businessProfileId: null, error: new Error('Not signed in') };
+    return { businessProfileId: null, error: new Error(i18n.t('common.notSignedIn')) };
   }
 
   try {
@@ -32,7 +33,7 @@ export async function fetchOwnerBusinessProfileId(userId) {
   } catch (err) {
     return {
       businessProfileId: null,
-      error: err instanceof Error ? err : new Error('Failed to load business profile'),
+      error: err instanceof Error ? err : new Error(i18n.t('errors.failedToLoadBusinessProfile')),
     };
   }
 }
@@ -51,7 +52,7 @@ export async function checkUserLocationStatus(userId) {
     return {
       hasConfirmedServiceArea: false,
       businessProfileId: null,
-      error: new Error('Not signed in'),
+      error: new Error(i18n.t('common.notSignedIn')),
     };
   }
 
@@ -89,7 +90,7 @@ export async function checkUserLocationStatus(userId) {
     return {
       hasConfirmedServiceArea: false,
       businessProfileId: null,
-      error: err instanceof Error ? err : new Error('Failed to check service area'),
+      error: err instanceof Error ? err : new Error(i18n.t('errors.failedToCheckServiceArea')),
     };
   }
 }
@@ -108,7 +109,7 @@ export async function checkUserLocationStatus(userId) {
  */
 export async function fetchPrimaryServiceArea(businessProfileId) {
   if (!businessProfileId) {
-    return { serviceArea: null, error: new Error('Missing business profile') };
+    return { serviceArea: null, error: new Error(i18n.t('errors.missingBusinessProfile')) };
   }
 
   try {
@@ -128,7 +129,7 @@ export async function fetchPrimaryServiceArea(businessProfileId) {
   } catch (err) {
     return {
       serviceArea: null,
-      error: err instanceof Error ? err : new Error('Failed to load service area'),
+      error: err instanceof Error ? err : new Error(i18n.t('errors.failedToLoadServiceArea')),
     };
   }
 }
@@ -176,7 +177,7 @@ export async function saveUserLocation(payload, businessProfileId) {
     !Number.isFinite(payload.longitude) ||
     !payload?.radiusMiles
   ) {
-    return { ok: false, error: new Error('Invalid location data') };
+    return { ok: false, error: new Error(i18n.t('errors.invalidLocationData')) };
   }
 
   const origin = resolveStripeMobileCheckoutOrigin();
@@ -196,7 +197,7 @@ export async function saveUserLocation(payload, businessProfileId) {
   const { data: sessionData } = await getSession();
   const accessToken = sessionData?.session?.access_token;
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in') };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')) };
   }
 
   let res;

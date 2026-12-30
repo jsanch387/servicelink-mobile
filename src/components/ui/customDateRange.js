@@ -1,19 +1,5 @@
+import { appMonthDay, i18n } from '../../i18n';
 import { parseLocalYyyyMmDd, toLocalYyyyMmDd } from './calendarDateKey';
-
-const MONTH_SHORT = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
 
 const EMPTY_WINDOW = Object.freeze({
   fromYmd: null,
@@ -92,17 +78,17 @@ export function customDateWindow(fromYmd, toYmd) {
  */
 export function formatCustomDateRangeLabel(fromYmd, toYmd) {
   const window = customDateWindow(fromYmd, toYmd);
-  if (!window.fromYmd || !window.toYmd) return 'Custom';
+  if (!window.fromYmd || !window.toYmd) return i18n.t('common.rangeCustom');
 
   const from = parseLocalYyyyMmDd(window.fromYmd);
   const to = parseLocalYyyyMmDd(window.toYmd);
-  if (!from || !to) return 'Custom';
+  if (!from || !to) return i18n.t('common.rangeCustom');
 
   const sameDay = window.fromYmd === window.toYmd;
   const sameYear = from.getFullYear() === to.getFullYear();
   const sameMonth = sameYear && from.getMonth() === to.getMonth();
 
-  const monthDay = (d) => `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
+  const monthDay = (d) => appMonthDay(d);
   const withYear = (d) => `${monthDay(d)}, ${d.getFullYear()}`;
 
   if (sameDay) return monthDay(from);

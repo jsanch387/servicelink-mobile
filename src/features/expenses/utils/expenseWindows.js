@@ -1,4 +1,5 @@
 import { customDateWindow, startOfLocalDay, toLocalYyyyMmDd } from '../../../components/ui';
+import { appMonthDay } from '../../../i18n';
 import { EXPENSE_RANGE } from '../constants/expenseRanges';
 
 function clampDay(year, month, day) {
@@ -117,21 +118,6 @@ export function filterExpensesByWindow(expenses, fromYmd, toYmd) {
   return (expenses ?? []).filter((item) => expenseInWindow(item?.chargedOn, fromYmd, toYmd));
 }
 
-const MONTH_SHORT = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
 /**
  * Calendar frame shown next to the chart — full week / month / year, like Payments.
  *
@@ -189,7 +175,7 @@ export function formatExpenseWindowCaption(fromYmd, toYmd) {
     Number(toKey.slice(5, 7)) - 1,
     Number(toKey.slice(8, 10)),
   );
-  const monthDay = (d) => `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
+  const monthDay = (d) => appMonthDay(d);
   if (from.getFullYear() !== to.getFullYear()) {
     return `${monthDay(from)}, ${from.getFullYear()} – ${monthDay(to)}, ${to.getFullYear()}`;
   }

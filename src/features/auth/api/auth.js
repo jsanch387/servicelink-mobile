@@ -1,5 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -191,7 +192,7 @@ async function completeOAuthFromParams(params) {
     });
   }
 
-  return { error: new Error('Sign in did not return a valid session.') };
+  return { error: new Error(i18n.t('auth.invalidSession')) };
 }
 
 async function finishOAuthFromUrl(url) {
@@ -294,7 +295,10 @@ export async function signInWithOAuthProvider(provider, providerLabel) {
     return { error: oauthUrlError, cancelled: false };
   }
   if (!data?.url) {
-    return { error: new Error(`Could not start ${providerLabel} sign-in.`), cancelled: false };
+    return {
+      error: new Error(i18n.t('errors.couldNotStartSignIn', { provider: providerLabel })),
+      cancelled: false,
+    };
   }
 
   let resolveBrowserOAuthResult;
@@ -367,7 +371,7 @@ export async function signInWithEmailPassword(email, password) {
 export async function sendEmailLoginOtp(email) {
   const trimmed = String(email ?? '').trim();
   if (!trimmed) {
-    return { data: null, error: new Error('Email is required.') };
+    return { data: null, error: new Error(i18n.t('auth.emailRequired')) };
   }
   return supabase.auth.signInWithOtp({
     email: trimmed,
@@ -384,10 +388,10 @@ export async function verifyEmailLoginOtp(email, token) {
   const trimmedEmail = String(email ?? '').trim();
   const trimmedToken = String(token ?? '').trim();
   if (!trimmedEmail) {
-    return { data: null, error: new Error('Email is required.') };
+    return { data: null, error: new Error(i18n.t('auth.emailRequired')) };
   }
   if (!trimmedToken) {
-    return { data: null, error: new Error('Enter the login code from your email.') };
+    return { data: null, error: new Error(i18n.t('auth.enterLoginCodeFromEmail')) };
   }
   return supabase.auth.verifyOtp({
     email: trimmedEmail,
@@ -413,7 +417,7 @@ export async function signUpWithEmailPassword(email, password, caller = {}) {
 export async function resendSignupConfirmationEmail(email) {
   const trimmed = String(email ?? '').trim();
   if (!trimmed) {
-    return { data: null, error: new Error('Email is required.') };
+    return { data: null, error: new Error(i18n.t('auth.emailRequired')) };
   }
   const emailRedirectTo = getEmailConfirmationRedirectUrl();
   return supabase.auth.resend({

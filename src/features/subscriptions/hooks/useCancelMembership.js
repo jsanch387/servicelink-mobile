@@ -4,6 +4,7 @@ import { useAuth } from '../../auth';
 import { postCancelMembership } from '../api/postCancelMembership';
 import { membershipCatalogQueryKey } from '../queryKeys';
 import { replaceCatalogSubscriber } from '../utils/applyOwnerSubscriberPayload';
+import { i18n } from '../../../i18n';
 
 /**
  * Cancel a customer membership via the server (period-end or immediate).
@@ -41,10 +42,12 @@ export function useCancelMembership({ businessId } = {}) {
     cancelMembership: async ({ subscriberId, action }) => {
       const id = String(subscriberId ?? '').trim();
       if (!id) {
-        throw Object.assign(new Error('Missing subscriber'), { httpStatus: 0 });
+        throw Object.assign(new Error(i18n.t('errors.missingSubscriber')), { httpStatus: 0 });
       }
       if (inFlightRef.current || mutation.isPending) {
-        throw Object.assign(new Error('Cancel is already in progress.'), { httpStatus: 429 });
+        throw Object.assign(new Error(i18n.t('errors.cancelAlreadyInProgress')), {
+          httpStatus: 429,
+        });
       }
       inFlightRef.current = true;
       try {

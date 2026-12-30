@@ -57,7 +57,9 @@ describe('QuoteRequestDetailBody', () => {
     expect(screen.queryByText('Details')).toBeNull();
     const tree = JSON.stringify(screen.toJSON());
     expect(tree.indexOf('Jesus Sanchez')).toBeLessThan(tree.indexOf(i18n.t('quotes.request')));
-    expect(tree.indexOf(i18n.t('quotes.request'))).toBeLessThan(tree.indexOf(i18n.t('quotes.schedule')));
+    expect(tree.indexOf(i18n.t('quotes.request'))).toBeLessThan(
+      tree.indexOf(i18n.t('quotes.schedule')),
+    );
     expect(tree.indexOf(i18n.t('quotes.schedule'))).toBeLessThan(
       tree.indexOf(i18n.t('quotes.activity')),
     );

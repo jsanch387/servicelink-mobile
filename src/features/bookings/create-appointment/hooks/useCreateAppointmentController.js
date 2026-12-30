@@ -715,7 +715,7 @@ export function useCreateAppointmentController({
     mutationFn: async () => {
       const token = String(accessToken ?? '').trim();
       if (!token) {
-        throw new Error('Not signed in');
+        throw new Error(i18n.t('common.notSignedIn'));
       }
       const allJobs =
         selectedServiceId || isCustomJob

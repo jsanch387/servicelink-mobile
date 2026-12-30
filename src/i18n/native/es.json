@@ -12,7 +12,10 @@
     "NSPhotoLibraryUsageDescription": "Permite que ServiceLink acceda a tus fotos para elegir una imagen de portada.",
     "Localizable.strings": {
       "job_timer_on_the_job": "En el trabajo"
-    }
+    },
+    "NSCalendarsUsageDescription": "ServiceLink agrega tus trabajos a un calendario en este teléfono.",
+    "NSCalendarsFullAccessUsageDescription": "ServiceLink agrega tus trabajos a un calendario en este teléfono.",
+    "NSCalendarsWriteOnlyAccessUsageDescription": "ServiceLink agrega tus trabajos a un calendario en este teléfono."
   },
   "android": {
     "app_name": "ServiceLink"

@@ -1,16 +1,17 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { CatalogHowItWorksLink } from '../../services/components/CatalogHowItWorksLink';
-import { MAINTENANCE_HOW_IT_WORKS_LINK_LABEL } from '../constants/maintenanceHowItWorksCopy';
 import { MaintenanceHowItWorksSheet } from './MaintenanceHowItWorksSheet';
 
 export function MaintenanceHowItWorks() {
+  const { t } = useTranslation();
   const [sheetVisible, setSheetVisible] = useState(false);
 
   return (
     <>
       <CatalogHowItWorksLink
-        accessibilityHint="Opens an explanation of how maintenance works"
-        label={MAINTENANCE_HOW_IT_WORKS_LINK_LABEL}
+        accessibilityHint={t('maintenance.howItWorksHint')}
+        label={t('maintenance.howItWorks')}
         onPress={() => setSheetVisible(true)}
       />
       <MaintenanceHowItWorksSheet

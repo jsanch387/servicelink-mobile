@@ -77,9 +77,7 @@ describe('QuoteInboxCard', () => {
     const onPress = jest.fn();
     renderCard({ onPress });
 
-    fireEvent.press(
-      screen.getByLabelText(i18n.t('quotes.quoteFor', { name: 'Sarah Jenkins' })),
-    );
+    fireEvent.press(screen.getByLabelText(i18n.t('quotes.quoteFor', { name: 'Sarah Jenkins' })));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 });

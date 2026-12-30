@@ -104,7 +104,7 @@ export async function postTeamInvite(accessToken, email, name = '', role = 'memb
   if (!accessToken) {
     return {
       ok: false,
-      error: new Error('Not signed in'),
+      error: new Error(i18n.t('common.notSignedIn')),
       httpStatus: 0,
       userMessage: mapTeamInviteHttpError(401, null),
     };

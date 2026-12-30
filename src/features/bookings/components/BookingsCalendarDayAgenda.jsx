@@ -1,22 +1,21 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, InlineCardError, SurfaceCard } from '../../../components/ui';
 import { parseLocalYyyyMmDd } from '../../../components/ui/calendarDateKey';
 import { useTheme } from '../../../theme';
+import { formatBookingsCalendarDayLabel } from '../utils/formatBookingsCalendarDayLabel';
 import { BookingCard } from './BookingCard';
 import { BookingCardSkeleton } from './BookingCardSkeleton';
 
 /**
  * @param {string} dateKey `YYYY-MM-DD`
+ * @param {string} language
  */
-function formatAgendaDateLabel(dateKey) {
+function formatAgendaDateLabel(dateKey, language) {
   const d = parseLocalYyyyMmDd(dateKey);
   if (!d) return '';
-  return d.toLocaleDateString(undefined, {
-    weekday: 'long',
-    month: 'short',
-    day: 'numeric',
-  });
+  return formatBookingsCalendarDayLabel(d, language);
 }
 
 /**
@@ -29,8 +28,12 @@ export function BookingsCalendarDayAgenda({
   error = null,
   onBookingPress,
 }) {
+  const { i18n } = useTranslation();
   const { colors } = useTheme();
-  const dateLabel = useMemo(() => formatAgendaDateLabel(dateKey), [dateKey]);
+  const dateLabel = useMemo(
+    () => formatAgendaDateLabel(dateKey, i18n.language),
+    [dateKey, i18n.language],
+  );
 
   const styles = useMemo(
     () =>

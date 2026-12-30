@@ -301,11 +301,7 @@ export function QuoteDetailScreen() {
           style={styles.scroll}
         >
           <SurfaceCard padding="md">
-            <InlineCardError
-              message={
-                detailError ?? t('quotes.couldNotLoadGoBackToQuotes')
-              }
-            />
+            <InlineCardError message={detailError ?? t('quotes.couldNotLoadGoBackToQuotes')} />
             <Button
               accessibilityHint={t('quotes.tryLoadQuoteAgainHint')}
               accessibilityLabel={t('common.tryAgain')}

@@ -1,4 +1,4 @@
-import { TAP_TO_PAY_RECEIPT_ROW_LABEL } from '../../../tap-to-pay/constants/tapToPayCopy';
+import { i18n } from '../../../../i18n';
 
 /**
  * @param {string | null | undefined} method
@@ -10,13 +10,13 @@ export function getSessionPaymentMethodLabel(method) {
       .toLowerCase()
   ) {
     case 'tap_to_pay':
-      return 'Tap to Pay';
+      return i18n.t('tapToPay.title', { defaultValue: 'Tap to Pay' });
     case 'cash':
-      return 'Cash';
+      return i18n.t('bookings.complete.cash');
     case 'payment_app':
-      return 'Payment app';
+      return i18n.t('bookings.complete.paymentApp');
     default:
-      return 'Other';
+      return i18n.t('bookings.complete.other');
   }
 }
 
@@ -32,12 +32,12 @@ export function getSessionPaymentRowLabel(method) {
       .toLowerCase()
   ) {
     case 'tap_to_pay':
-      return TAP_TO_PAY_RECEIPT_ROW_LABEL;
+      return i18n.t('tapToPay.paidWithCard');
     case 'cash':
-      return 'Paid in cash';
+      return i18n.t('bookings.complete.paidInCash');
     case 'payment_app':
-      return 'Paid via payment app';
+      return i18n.t('bookings.complete.paidViaPaymentApp');
     default:
-      return 'Paid · Other';
+      return i18n.t('bookings.complete.paidOther');
   }
 }

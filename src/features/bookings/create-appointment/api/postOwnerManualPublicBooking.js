@@ -77,7 +77,7 @@ export async function postOwnerManualPublicBooking(accessToken, body) {
   }
   const token = String(accessToken ?? '').trim();
   if (!token) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
 
   const requestId = createRequestId();

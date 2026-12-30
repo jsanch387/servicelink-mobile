@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { PUSH_PERMISSION_REQUEST } from '../constants/pushAlertSetup';
 import { loadExpoNotifications } from '../utils/loadExpoNotifications';
+import { i18n } from '../../../i18n';
 
 /**
  * Tracks device-level push permission and refreshes when the screen is focused or the app returns active.
@@ -37,7 +38,7 @@ export function usePushNotificationPermission() {
       const { status: next } = await Notifications.getPermissionsAsync();
       setStatus(next);
     } catch {
-      setLoadError('Could not read notification permission.');
+      setLoadError(i18n.t('errors.couldNotReadNotificationPermission'));
       setStatus(null);
     }
   }, []);
@@ -56,7 +57,7 @@ export function usePushNotificationPermission() {
       setStatus(next);
       return next;
     } catch {
-      setLoadError('Could not request notification permission.');
+      setLoadError(i18n.t('errors.couldNotRequestNotificationPermission'));
       return /** @type {const} */ ('denied');
     }
   }, []);

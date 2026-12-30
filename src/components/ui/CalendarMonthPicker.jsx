@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { appDateLocale } from '../../i18n';
+import { appDateLocale, capitalizeLocaleLabel } from '../../i18n';
 import { useTheme } from '../../theme';
 import { AppointmentCountMarkers, appointmentDayFillOpacity } from './AppointmentCountMarkers';
 import { AppText } from './AppText';
@@ -56,7 +56,7 @@ export function CalendarMonthPicker({
   plainNav = false,
   appearance = 'default',
 }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors, isDark } = useTheme();
   const dateLocale = appDateLocale(i18n.language);
   const ownerCalendar = appearance === 'owner' || bookingCountByDateKey !== undefined;
@@ -92,10 +92,13 @@ export function CalendarMonthPicker({
 
   const monthLabel = useMemo(
     () =>
-      visibleMonthStart.toLocaleString(dateLocale, {
-        month: 'long',
-        year: 'numeric',
-      }),
+      capitalizeLocaleLabel(
+        visibleMonthStart.toLocaleString(dateLocale, {
+          month: 'long',
+          year: 'numeric',
+        }),
+        dateLocale,
+      ),
     [dateLocale, visibleMonthStart],
   );
 
@@ -306,9 +309,9 @@ export function CalendarMonthPicker({
         appearance={plainNav ? 'plain' : 'bar'}
         label={monthLabel}
         nextDisabled={!canGoNext}
-        nextLabel="Next month"
+        nextLabel={t('common.nextMonth')}
         previousDisabled={!canGoPrev}
-        previousLabel="Previous month"
+        previousLabel={t('common.previousMonth')}
         style={styles.periodNav}
         onNext={goNextMonth}
         onPrevious={goPrevMonth}
@@ -382,7 +385,7 @@ export function CalendarMonthPicker({
                     />
                   ) : null}
                   <Pressable
-                    accessibilityLabel={`${key}${isToday ? ', today' : ''}${selected ? ', selected' : ''}${inRange ? ', in range' : ''}${hasBookings ? `, ${bookingCount} appointment${bookingCount === 1 ? '' : 's'}` : ''}${disabled ? ', unavailable' : ''}`}
+                    accessibilityLabel={`${key}${isToday ? `, ${t('common.a11yToday')}` : ''}${selected ? `, ${t('common.a11ySelected')}` : ''}${inRange ? `, ${t('common.a11yInRange')}` : ''}${hasBookings ? `, ${t('common.appointmentCount', { count: bookingCount })}` : ''}${disabled ? `, ${t('common.a11yUnavailable')}` : ''}`}
                     accessibilityRole="button"
                     accessibilityState={{ disabled, selected: selected || inRange }}
                     disabled={disabled}

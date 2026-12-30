@@ -1416,7 +1416,7 @@ export function useEditAppointmentController({
   const updateBookingMutation = useMutation({
     mutationFn: async (jobsOverride) => {
       if (!bookingId) {
-        throw new Error('Missing booking');
+        throw new Error(i18n.t('errors.missingBooking'));
       }
       const jobsSnapshot =
         Array.isArray(jobsOverride) && jobsOverride.length > 0
@@ -1471,7 +1471,7 @@ export function useEditAppointmentController({
         catalog.businessId,
       );
       if (paymentError) {
-        throw new Error(paymentError.message ?? 'Could not update payment total');
+        throw new Error(paymentError.message ?? i18n.t('errors.couldNotUpdatePaymentTotal'));
       }
 
       return { data, jobsSnapshot };

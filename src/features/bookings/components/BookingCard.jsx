@@ -10,6 +10,24 @@ import { getBookingStatusVisualKind } from '../utils/bookingStatusVisual';
 import { formatBookingServiceLabel } from '../utils/formatBookingServiceLabel';
 
 /**
+ * Clock on the first line, meridiem underneath. Built from local hours so Spanish
+ * `a.m.` / `p.m.` still stacks the same way as English AM/PM.
+ *
+ * @param {Date} date
+ * @param {(key: string) => string} t
+ * @returns {{ time: string, meridiem: string }}
+ */
+function bookingCardClockParts(date, t) {
+  const hours24 = date.getHours();
+  const hours12 = hours24 % 12 || 12;
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return {
+    time: `${hours12}:${minutes}`,
+    meridiem: hours24 >= 12 ? t('common.pm') : t('common.am'),
+  };
+}
+
+/**
  * Summary row for a booking (details screen later).
  *
  * @param {{
@@ -33,16 +51,9 @@ export function BookingCard({ booking, variant = 'standalone', showRelativeLine 
       return { time: '—', meridiem: '', date: '' };
     }
     const d = new Date(scheduleMs);
-    const full = d.toLocaleTimeString(appDateLocale(i18n.language), {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    });
-    const match = full.match(/^(.*?)[\s\u202f\u00a0]*(AM|PM)$/i);
-    const time = match?.[1]?.trim() ?? full;
-    const meridiem = (match?.[2] ?? '').toUpperCase();
+    const { time, meridiem } = bookingCardClockParts(d, t);
     return {
-      time: time ?? '—',
+      time,
       meridiem,
       date:
         variant === 'underDateHeader'
@@ -52,7 +63,7 @@ export function BookingCard({ booking, variant = 'standalone', showRelativeLine 
               day: 'numeric',
             }),
     };
-  }, [i18n.language, scheduleMs, variant]);
+  }, [i18n.language, scheduleMs, t, variant]);
   const vehicleLine = useMemo(() => {
     const parts = [
       booking.customer_vehicle_year != null && String(booking.customer_vehicle_year).trim(),

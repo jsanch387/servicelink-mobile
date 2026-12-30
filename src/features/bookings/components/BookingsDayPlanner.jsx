@@ -3,7 +3,8 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText, Button, InlineCardError, PeriodNav, SurfaceCard } from '../../../components/ui';
-import { appDateLocale } from '../../../i18n';
+import { i18n } from '../../../i18n';
+import { formatBookingsCalendarDayLabel } from '../utils/formatBookingsCalendarDayLabel';
 import { useTheme } from '../../../theme';
 import { localYyyyMmDd } from '../../home/utils/bookingStart';
 import { BOOKINGS_LIST_SCREEN_PADDING } from '../constants';
@@ -25,7 +26,7 @@ function plannerHourClockMeridiem(_anchorDate, hour0to23) {
   const h = ((hour0to23 % 24) + 24) % 24;
   const isPm = h >= 12;
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return { clock: `${h12}:00`, meridiem: isPm ? 'PM' : 'AM' };
+  return { clock: `${h12}:00`, meridiem: isPm ? i18n.t('common.pm') : i18n.t('common.am') };
 }
 
 /**
@@ -68,13 +69,7 @@ export function BookingsDayPlanner({
   const isToday = dateStr === todayStr;
 
   const title = useMemo(
-    () =>
-      plannerDate.toLocaleDateString(appDateLocale(i18n.language), {
-        weekday: 'long',
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-      }),
+    () => formatBookingsCalendarDayLabel(plannerDate, i18n.language, { includeYear: true }),
     [i18n.language, plannerDate],
   );
 

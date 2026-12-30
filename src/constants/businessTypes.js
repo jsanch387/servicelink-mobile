@@ -3,6 +3,8 @@
  * Values, labels, aliases, and templates must match web `businessTypes.ts`.
  */
 
+import { i18n } from '../i18n';
+
 /** @typedef {'vehicle' | 'pet' | 'property' | 'person'} IndustryTemplate */
 
 /**
@@ -212,7 +214,13 @@ export function resolveBusinessIndustry(businessType) {
 
 export function getIndustryOnboardingCopy(businessType) {
   const industry = resolveBusinessIndustry(businessType);
-  return { typeHelper: industry.typeHelper };
+  const helperKey =
+    industry.slug === 'other'
+      ? 'onboarding.businessTypeHelper.other'
+      : `onboarding.businessTypeHelper.${industry.template}`;
+  return {
+    typeHelper: i18n.t(helperKey, { defaultValue: industry.typeHelper }),
+  };
 }
 
 export function canonicalizeBusinessType(businessType) {
@@ -225,14 +233,28 @@ export function isAllowedBusinessTypeValue(businessType) {
   return findBusinessTypeDefinition(businessType) != null;
 }
 
-function toSelectOption(definition) {
-  return { value: definition.value, label: definition.label };
+export function translatedBusinessTypeLabel(definition) {
+  if (!definition?.slug) return definition?.label ?? '';
+  return i18n.t(`onboarding.businessType.${definition.slug}`, {
+    defaultValue: definition.label,
+  });
 }
 
-/** New signups — only types we can actually serve. */
+function toSelectOption(definition) {
+  return { value: definition.value, label: translatedBusinessTypeLabel(definition) };
+}
+
+/** New signups — only types we can actually serve. Labels follow the app language. */
+export function getOfferedBusinessTypeOptions() {
+  return BUSINESS_TYPE_CATALOG.filter((definition) => definition.offeredAtSignup).map(
+    toSelectOption,
+  );
+}
+
+/** @deprecated Use getOfferedBusinessTypeOptions() so labels follow the app language. */
 export const BUSINESS_TYPE_OPTIONS = BUSINESS_TYPE_CATALOG.filter(
   (definition) => definition.offeredAtSignup,
-).map(toSelectOption);
+).map((definition) => ({ value: definition.value, label: definition.label }));
 
 /**
  * Offered types plus the current stored value when it is a hidden legacy type.
@@ -240,7 +262,7 @@ export const BUSINESS_TYPE_OPTIONS = BUSINESS_TYPE_CATALOG.filter(
  * @param {string | null | undefined} currentValue
  */
 export function getBusinessTypeSelectOptions(currentValue) {
-  const options = [...BUSINESS_TYPE_OPTIONS];
+  const options = getOfferedBusinessTypeOptions();
   const current = String(currentValue ?? '').trim();
   if (!current) return options;
   if (options.some((option) => option.value === current)) return options;
@@ -249,7 +271,7 @@ export function getBusinessTypeSelectOptions(currentValue) {
   return [
     {
       value: current,
-      label: definition?.label ?? current,
+      label: definition ? translatedBusinessTypeLabel(definition) : current,
     },
     ...options,
   ];

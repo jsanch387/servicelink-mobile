@@ -27,7 +27,7 @@ import {
   sanitizeBusinessSpecialties,
   specialtiesAllowedForBusinessType,
   resolveBusinessSpecialties,
-  SPECIALTIES_REQUIRED_ERROR,
+  specialtiesRequiredError,
 } from '../../../../constants/businessSpecialties';
 import { getBusinessTypeSelectOptions } from '../../../../constants/businessTypes';
 import {
@@ -206,7 +206,7 @@ export function useBookingLinkEditController({
   const [localGalleryUris, setLocalGalleryUris] = useState([]);
   const [removedPortfolioKeys, setRemovedPortfolioKeys] = useState(() => new Set());
 
-  const businessTypeOptions = useMemo(() => getBusinessTypeSelectOptions(typeInput), [typeInput]);
+  const businessTypeOptions = getBusinessTypeSelectOptions(typeInput);
 
   const onTypeInputChange = useCallback((next) => {
     setTypeInput(next);
@@ -758,7 +758,7 @@ export function useBookingLinkEditController({
   const specialtyError = useMemo(() => {
     if (!typeInput.trim()) return '';
     return sanitizeBusinessSpecialties(specialtiesInput).length === 0
-      ? SPECIALTIES_REQUIRED_ERROR
+      ? specialtiesRequiredError()
       : '';
   }, [specialtiesInput, typeInput]);
 
@@ -889,7 +889,10 @@ export function useBookingLinkEditController({
         const payload = buildServiceAreaPayload(locationToPersist, parseInt(radiusInput, 10));
         const result = await saveUserLocation(payload, businessId);
         if (!result.ok) {
-          throw result.error ?? new Error(i18n.t('bookingLink.unableToSaveServiceArea', 'Unable to save service area.'));
+          throw (
+            result.error ??
+            new Error(i18n.t('bookingLink.unableToSaveServiceArea', 'Unable to save service area.'))
+          );
         }
         await queryClient.invalidateQueries({ queryKey: primaryServiceAreaQueryKey(businessId) });
         await recheckPromptStatus();

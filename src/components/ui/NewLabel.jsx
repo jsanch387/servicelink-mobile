@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
 
 /** Small pill badge flagging a recently launched feature. */
 export function NewLabel() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -39,7 +41,7 @@ export function NewLabel() {
 
   return (
     <View style={styles.root}>
-      <AppText style={styles.text}>New</AppText>
+      <AppText style={styles.text}>{t('common.new')}</AppText>
     </View>
   );
 }

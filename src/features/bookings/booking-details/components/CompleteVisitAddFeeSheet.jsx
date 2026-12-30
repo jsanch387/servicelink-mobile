@@ -346,7 +346,10 @@ export function CompleteVisitAddFeeSheet({
               return (
                 <Pressable
                   key={percent}
-                  accessibilityLabel={`${percent} percent, ${formatTipUsd(presetCents)}`}
+                  accessibilityLabel={t('common.percentA11y', {
+                    percent,
+                    amount: formatTipUsd(presetCents),
+                  })}
                   accessibilityRole="button"
                   accessibilityState={{ selected }}
                   style={styles.presetPress}

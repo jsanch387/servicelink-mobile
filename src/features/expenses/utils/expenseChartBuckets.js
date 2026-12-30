@@ -1,5 +1,4 @@
 import {
-  CHART_MONTH_SHORT,
   chartMonthTick,
   chartMonthTooltip,
   inclusiveDayCount,
@@ -100,12 +99,12 @@ function buildMonthBars(now, totals) {
 
 function buildYearBars(now, totals) {
   const year = now.getFullYear();
-  return CHART_MONTH_SHORT.map((label, monthIndex) => {
+  return Array.from({ length: 12 }, (_, monthIndex) => {
     const from = new Date(year, monthIndex, 1);
     const to = new Date(year, monthIndex + 1, 0);
     return {
       key: `${year}-${monthIndex + 1}`,
-      label,
+      label: chartMonthTick(monthIndex),
       fullLabel: chartMonthTooltip(monthIndex, year),
       amount: sumDaysInRange(totals, toLocalYyyyMmDd(from), toLocalYyyyMmDd(to)),
     };

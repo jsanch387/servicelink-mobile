@@ -4,7 +4,7 @@ import {
   formatMaintenanceDuration,
   formatMaintenancePrice,
 } from './formatMaintenanceDisplay';
-import { MAINTENANCE_DETAIL_CUSTOMER_CHOOSES_SCHEDULE_COPY } from '../constants';
+import { i18n } from '../../../i18n';
 import { buildMaintenancePaymentSection } from './buildMaintenancePaymentSection';
 import {
   maintenanceEnrollmentHasCompletedVisit,
@@ -71,12 +71,12 @@ export function mapMaintenanceDetailModel(customer, siteOrigin = '') {
     customerName: customer.fullName,
     customerEmail: customer.email,
     enrollmentId: enrollment?.enrollmentId ?? '',
-    serviceTitle: enrollment?.serviceNameSnapshot || 'Maintenance detail',
+    serviceTitle: enrollment?.serviceNameSnapshot || i18n.t('maintenance.detailTitle'),
     priceFormatted: formatMaintenancePrice(enrollment?.priceCents),
     durationLabel: formatMaintenanceDuration(enrollment?.durationMinutes),
     scheduleChosenByOwner,
     showCustomerChoosesSchedule,
-    customerChoosesScheduleCopy: MAINTENANCE_DETAIL_CUSTOMER_CHOOSES_SCHEDULE_COPY,
+    customerChoosesScheduleCopy: i18n.t('maintenance.customerChooses'),
     anchorDateDisplay: scheduleChosenByOwner
       ? formatMaintenanceAnchorDate(enrollment?.anchorDate)
       : '',

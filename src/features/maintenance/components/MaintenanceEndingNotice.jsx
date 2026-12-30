@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, EndingLabel, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import { MAINTENANCE_SUNSET_NOTICE_BODY, MAINTENANCE_SUNSET_NOTICE_TITLE } from '../constants';
 
 export function MaintenanceEndingNotice() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -48,13 +49,13 @@ export function MaintenanceEndingNotice() {
     <SurfaceCard padding="md" style={styles.card}>
       <View style={styles.titleRow}>
         <View style={styles.titleCol}>
-          <AppText style={styles.title}>{MAINTENANCE_SUNSET_NOTICE_TITLE}</AppText>
+          <AppText style={styles.title}>{t('maintenance.sunsetTitle')}</AppText>
         </View>
         <View style={styles.pillCol}>
           <EndingLabel style={{ marginLeft: 0 }} />
         </View>
       </View>
-      <AppText style={styles.body}>{MAINTENANCE_SUNSET_NOTICE_BODY}</AppText>
+      <AppText style={styles.body}>{t('maintenance.sunsetBody')}</AppText>
     </SurfaceCard>
   );
 }

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Keyboard, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
@@ -42,8 +43,8 @@ function resolveDraftFromValue(value, mode) {
 export function DurationSelectField({
   value,
   onValueChange,
-  placeholder = 'Select duration',
-  label = 'Duration',
+  placeholder,
+  label,
   triggerStyle,
   containerStyle,
   /** Tighter rhythm for side-by-side fields (e.g. price + duration row). */
@@ -51,7 +52,10 @@ export function DurationSelectField({
   /** `'addon'`: optional extra time (0 = none); `'service'`: core duration (30+ min). */
   mode = 'service',
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const resolvedPlaceholder = placeholder ?? t('common.selectDuration');
+  const resolvedLabel = label === undefined ? t('common.duration') : label;
   const [open, setOpen] = useState(false);
   const [draftHour, setDraftHour] = useState('1');
   const [draftMinute, setDraftMinute] = useState('00');
@@ -86,19 +90,19 @@ export function DurationSelectField({
 
   const display = useMemo(() => {
     const trimmed = String(value ?? '').trim();
-    if (!trimmed) return placeholder;
+    if (!trimmed) return resolvedPlaceholder;
     if (mode === 'addon') {
       const mins = serviceDurationHHmmToMinutes(trimmed);
-      if (mins <= 0) return placeholder;
+      if (mins <= 0) return resolvedPlaceholder;
       return formatAddonDurationFromHHmm(trimmed);
     }
     return formatServiceDurationSelectLabel(normalizeServiceDurationHHmm(value) || value);
-  }, [value, mode, placeholder]);
+  }, [value, mode, resolvedPlaceholder]);
 
   return (
     <View style={[styles.field, compact && styles.fieldCompact, containerStyle]}>
-      {label ? (
-        typeof label === 'string' ? (
+      {resolvedLabel ? (
+        typeof resolvedLabel === 'string' ? (
           <AppText
             style={[
               styles.fieldLabel,
@@ -106,11 +110,11 @@ export function DurationSelectField({
               { color: colors.textMuted },
             ]}
           >
-            {label}
+            {resolvedLabel}
           </AppText>
         ) : (
           <View style={[styles.fieldLabelNodeWrap, compact && styles.fieldLabelCompact]}>
-            {label}
+            {resolvedLabel}
           </View>
         )
       ) : null}
@@ -148,11 +152,16 @@ export function DurationSelectField({
         fitContent
         footer={
           <View style={styles.footer}>
-            <Button fullWidth title="Set duration" variant="primary" onPress={applySelection} />
+            <Button
+              fullWidth
+              title={t('common.setDuration')}
+              variant="primary"
+              onPress={applySelection}
+            />
           </View>
         }
         showCloseButton
-        title="Select duration"
+        title={t('common.selectDuration')}
         visible={open}
         onRequestClose={closeSheet}
       >

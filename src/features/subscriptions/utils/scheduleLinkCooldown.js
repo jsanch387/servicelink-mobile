@@ -1,4 +1,10 @@
+import { i18n } from '../../../i18n';
 export const MEMBERSHIP_SCHEDULE_LINK_COOLDOWN_SEC = 10 * 60;
+export function getMembershipScheduleLinkCooldownMessage() {
+  return i18n.t('errors.alreadySentWait');
+}
+
+/** @deprecated Use {@link getMembershipScheduleLinkCooldownMessage}. */
 export const MEMBERSHIP_SCHEDULE_LINK_COOLDOWN_MESSAGE =
   'Already sent. Try again in a few minutes.';
 
@@ -64,7 +70,7 @@ export function createMembershipScheduleLinkGuard({
     if (!id) {
       return {
         ok: false,
-        error: new Error('Missing subscriber'),
+        error: new Error(i18n.t('errors.missingSubscriber')),
         httpStatus: 0,
         retryAfterSec: 0,
       };
@@ -73,7 +79,7 @@ export function createMembershipScheduleLinkGuard({
     if (left > 0 || inFlight.has(id)) {
       return {
         ok: false,
-        error: new Error(MEMBERSHIP_SCHEDULE_LINK_COOLDOWN_MESSAGE),
+        error: new Error(getMembershipScheduleLinkCooldownMessage()),
         httpStatus: 429,
         retryAfterSec: left || cooldownSec,
       };

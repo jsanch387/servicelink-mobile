@@ -94,9 +94,7 @@ export function PaymentDepositsSection({
       <SurfaceCard outlined padding="sm" style={styles.toggleCard}>
         <View style={styles.toggleRow}>
           <View style={styles.toggleLabelCol}>
-            <AppText
-              style={[paymentTextStyles.toggleRowLabel, { color: colors.text }]}
-            >
+            <AppText style={[paymentTextStyles.toggleRowLabel, { color: colors.text }]}>
               {t('payments.requireDeposits')}
             </AppText>
           </View>

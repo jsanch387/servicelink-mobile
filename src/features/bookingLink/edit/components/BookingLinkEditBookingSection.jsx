@@ -88,9 +88,7 @@ export function BookingLinkEditBookingSection({
   return (
     <View style={[styles.bookingTabSection, rootStyle]}>
       <View style={styles.bookingBlock}>
-        <AppText style={styles.sectionTitle}>
-          {t('bookingLink.whereYouWork')}
-        </AppText>
+        <AppText style={styles.sectionTitle}>{t('bookingLink.whereYouWork')}</AppText>
 
         <SurfaceCard padding="md" style={[styles.editSectionCard, styles.bookingWhereCard]}>
           <BookingLinkEditInlineSegment

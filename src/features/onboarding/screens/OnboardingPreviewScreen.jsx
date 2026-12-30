@@ -32,7 +32,7 @@ import {
   getSpecialtiesForBusinessType,
   specialtiesAllowedForBusinessType,
 } from '../../../constants/businessSpecialties';
-import { BUSINESS_TYPE_OPTIONS } from '../../../constants/businessTypes';
+import { getOfferedBusinessTypeOptions } from '../../../constants/businessTypes';
 import { MAX_BUSINESS_SLUG_LEN } from '../../more/utils/businessSlug';
 import { OnboardingWelcomeView } from '../components/OnboardingWelcomeView';
 import { resolveBookingSlugAvailability } from '../api/checkBookingSlug';
@@ -748,7 +748,7 @@ function IndustryStep({ industry, tradeOptions, trades, styles, onSelectIndustry
   return (
     <View>
       <View style={styles.industryGrid}>
-        {BUSINESS_TYPE_OPTIONS.map((option) => {
+        {getOfferedBusinessTypeOptions().map((option) => {
           const selected = industry === option.value;
           const iconName = INDUSTRY_ICONS[option.value] ?? 'ellipsis-horizontal';
           return (

@@ -71,7 +71,7 @@ export async function completeOnboardingV2(accessToken, options = {}) {
   if (!accessToken) {
     onboardingCompleteLogError('not signed in');
     return {
-      error: new Error('Not signed in'),
+      error: new Error(i18n.t('common.notSignedIn')),
       httpStatus: 0,
       userMessage: i18n.t('onboarding.pleaseSignInAgain'),
     };
@@ -146,7 +146,7 @@ export async function completeOnboardingV2(accessToken, options = {}) {
   const userMessage = mapCompleteOnboardingHttpError(res.status, serverError);
   onboardingCompleteLogError('invalid response', serverError ?? userMessage);
   return {
-    error: new Error(serverError || 'Invalid response'),
+    error: new Error(serverError || i18n.t('errors.invalidResponse')),
     httpStatus: res.status,
     userMessage,
   };

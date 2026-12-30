@@ -227,7 +227,7 @@ export function useHomeJobTimer({ booking, designActive }) {
   const clock = visibleSession ? formatJobElapsedClock(elapsedSeconds) : null;
   const elapsedLabel = clock;
   const elapsedAccessibilityLabel = visibleSession
-    ? `${isRunning ? 'Job timer' : 'Job finished in'} ${formatJobElapsedSpoken(elapsedSeconds)}`
+    ? `${isRunning ? i18n.t('common.jobTimer') : i18n.t('common.jobFinishedIn')} ${formatJobElapsedSpoken(elapsedSeconds)}`
     : null;
 
   return {

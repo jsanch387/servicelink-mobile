@@ -13,6 +13,7 @@ import {
 import { deleteBookingById } from '../api/bookingDetails';
 import { bookingsDetailsQueryKey } from '../../queryKeys';
 import { invalidateBookingCachesAfterMutation } from '../utils/invalidateBookingCachesAfterMutation';
+import { i18n } from '../../../../i18n';
 
 export function useBookingActions(bookingId) {
   const queryClient = useQueryClient();
@@ -123,7 +124,7 @@ export function useBookingActions(bookingId) {
     mutationFn: async () => {
       const { data, error } = await deleteBookingById(bookingId);
       if (error) {
-        throw new Error(error.message ?? 'Could not delete booking');
+        throw new Error(error.message ?? i18n.t('errors.couldNotDeleteBooking'));
       }
       return data;
     },

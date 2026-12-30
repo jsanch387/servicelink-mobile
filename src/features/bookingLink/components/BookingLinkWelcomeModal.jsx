@@ -150,12 +150,8 @@ export function BookingLinkWelcomeModal({ visible = false, onDismiss }) {
             <View style={styles.iconBadge}>
               <Ionicons color={colors.text} name="link-outline" size={24} />
             </View>
-            <AppText style={styles.kicker}>
-              {t('bookingLink.yourPublicPage')}
-            </AppText>
-            <AppText style={styles.title}>
-              {t('bookingLink.thisIsYourBookingLink')}
-            </AppText>
+            <AppText style={styles.kicker}>{t('bookingLink.yourPublicPage')}</AppText>
+            <AppText style={styles.title}>{t('bookingLink.thisIsYourBookingLink')}</AppText>
             <AppText style={styles.body}>{t('bookingLink.welcomeBody')}</AppText>
             <View style={styles.tipBox}>
               <AppText style={styles.highlight}>{t('bookingLink.welcomeTip')}</AppText>

@@ -12,6 +12,7 @@ import {
 } from '../../../../components/ui';
 import { isValidServiceDurationHHmm } from '../../../../components/ui/durationTime';
 import { appDateLocale } from '../../../../i18n/appDateLocale';
+import { localizeClockLabel } from '../../../../i18n';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
 import { parsePriceLabelToUsd } from '../../../bookings/create-appointment/utils/priceLabelMath';
 import { canonicalNanpDigits, formatPhoneWithCountryCode } from '../../../../utils/phone';
@@ -153,7 +154,7 @@ export function CreateQuoteStepReview({
 
   const scheduleTimeDisplay = useMemo(() => {
     const t = String(scheduledStartTime12h ?? '').trim();
-    return t.length > 0 ? t : null;
+    return t.length > 0 ? localizeClockLabel(t) : null;
   }, [scheduledStartTime12h]);
 
   const showScheduleSection =

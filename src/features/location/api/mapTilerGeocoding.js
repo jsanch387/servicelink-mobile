@@ -3,6 +3,8 @@
  * Uses EXPO_PUBLIC_MAPTILER_API_KEY.
  */
 
+import { i18n } from '../../../i18n';
+
 const MAPTILER_GEOCODING_URL = 'https://api.maptiler.com/geocoding';
 const SEARCH_CACHE_TTL_MS = 15 * 60 * 1000;
 const MAX_SEARCH_CACHE_ENTRIES = 100;
@@ -145,18 +147,18 @@ export function formatLocationSuggestionKind(placeType) {
     case 'postal_code':
     case 'postcode':
     case 'postalcode':
-      return 'ZIP code';
+      return i18n.t('location.kindZip');
     case 'address':
-      return 'Address';
+      return i18n.t('location.kindAddress');
     case 'neighborhood':
     case 'neighbourhood':
-      return 'Neighborhood';
+      return i18n.t('location.kindNeighborhood');
     case 'place':
     case 'municipality':
     case 'locality':
     case 'municipal_district':
     default:
-      return 'City';
+      return i18n.t('location.kindCity');
   }
 }
 
@@ -438,7 +440,7 @@ async function fetchMapTilerLocations(path, params, signal) {
   });
 
   if (!response.ok) {
-    throw new Error('Location suggestions are unavailable.');
+    throw new Error(i18n.t('errors.locationSuggestionsUnavailable'));
   }
 
   const result = await response.json();
@@ -468,7 +470,7 @@ function mapTilerTypesForMode(mode) {
  */
 export async function searchMapTilerLocations(query, mode = 'service-origin', signal) {
   const apiKey = getMapTilerApiKey();
-  if (!apiKey) throw new Error('MapTiler API key is not configured.');
+  if (!apiKey) throw new Error(i18n.t('errors.mapTilerNotConfigured'));
 
   const cacheKey = searchCacheKey(query, mode);
   const cachedLocations = getCachedLocations(cacheKey);

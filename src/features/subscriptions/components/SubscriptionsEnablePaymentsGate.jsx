@@ -72,11 +72,7 @@ export function SubscriptionsEnablePaymentsGate({ onEnablePress, loading = false
           disabled={loading}
           fullWidth
           labelColor="#0b0c0f"
-          title={
-            loading
-              ? t('subscriptions.enabling', { defaultValue: 'Enabling…' })
-              : copy.cta
-          }
+          title={loading ? t('subscriptions.enabling', { defaultValue: 'Enabling…' }) : copy.cta}
           variant="surfaceLight"
           onPress={onEnablePress}
         />

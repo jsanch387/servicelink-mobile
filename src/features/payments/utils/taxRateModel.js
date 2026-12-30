@@ -134,9 +134,9 @@ export function previewTaxCents(priceAfterDiscountCents, taxRateBps) {
  */
 export function formatTaxLineLabel(taxRateBps) {
   const n = Math.round(Number(taxRateBps));
-  if (!Number.isFinite(n) || n < 1) return 'Tax';
+  if (!Number.isFinite(n) || n < 1) return i18n.t('common.tax');
   const percent = (n / 100).toFixed(2).replace(/\.?0+$/, '');
-  return `Tax (${percent}%)`;
+  return i18n.t('common.taxWithRate', { rate: percent });
 }
 
 /**

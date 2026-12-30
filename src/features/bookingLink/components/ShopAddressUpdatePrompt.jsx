@@ -95,12 +95,7 @@ export function ShopAddressUpdatePrompt({ locationPromptVisible = false }) {
             variant="primary"
             onPress={openShopAddress}
           />
-          <Button
-            fullWidth
-            title={t('bookingLink.later')}
-            variant="secondary"
-            onPress={dismiss}
-          />
+          <Button fullWidth title={t('bookingLink.later')} variant="secondary" onPress={dismiss} />
         </View>
       }
       sheetHeightPercent={38}

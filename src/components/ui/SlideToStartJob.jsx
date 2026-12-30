@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Animated,
   Easing,
@@ -36,10 +37,13 @@ export function SlideToStartJob({
   onComplete,
   disabled = false,
   loading = false,
-  label = 'Slide to start job',
-  accessibilityLabel = 'Start job',
+  label,
+  accessibilityLabel,
   surfaceTone = 'light',
 }) {
+  const { t } = useTranslation();
+  const resolvedLabel = label ?? t('common.slideToStartJob');
+  const resolvedA11y = accessibilityLabel ?? t('bookings.startJob');
   const isDarkFace = surfaceTone === 'dark';
   const palette = useMemo(
     () =>
@@ -236,9 +240,9 @@ export function SlideToStartJob({
   return (
     <View style={styles.wrap}>
       <View
-        accessibilityActions={[{ name: 'activate', label: accessibilityLabel }]}
-        accessibilityHint="Slide the control to the right to start the job"
-        accessibilityLabel={accessibilityLabel}
+        accessibilityActions={[{ name: 'activate', label: resolvedA11y }]}
+        accessibilityHint={t('common.slideToStartHint')}
+        accessibilityLabel={resolvedA11y}
         accessibilityRole="adjustable"
         accessibilityState={{ disabled: busy, busy: loading }}
         onAccessibilityAction={(event) => {
@@ -272,13 +276,17 @@ export function SlideToStartJob({
 
         {loading ? null : (
           <Animated.View pointerEvents="none" style={[styles.labelWrap, { opacity: labelOpacity }]}>
-            <AppText style={[styles.label, { color: palette.label }]}>{label}</AppText>
+            <AppText style={[styles.label, { color: palette.label }]}>{resolvedLabel}</AppText>
           </Animated.View>
         )}
 
         {loading ? (
           <View pointerEvents="none" style={styles.loadingOverlay}>
-            <EchoBarsLoader accessibilityLabel="Starting job" color={palette.loader} size="large" />
+            <EchoBarsLoader
+              accessibilityLabel={t('common.startingJob')}
+              color={palette.loader}
+              size="large"
+            />
           </View>
         ) : (
           <Animated.View

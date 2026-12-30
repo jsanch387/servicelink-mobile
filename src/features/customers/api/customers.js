@@ -1,4 +1,4 @@
-import { i18n } from '../../../i18n';
+import { appDateLocale, i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 import { normalizeEmailForDedupe } from '../../../utils/email';
 import { normalizePhoneForDatabase } from '../../../utils/phone';
@@ -82,7 +82,7 @@ export async function insertCustomerForBusiness(businessId, input) {
   const full_name = String(input.fullName ?? '').trim();
   const phone_normalized = normalizePhoneForDatabase(input.phone ?? '') ?? null;
   if (!phone_normalized) {
-    return { data: null, error: new Error('Phone number is required.') };
+    return { data: null, error: new Error(i18n.t('errors.phoneRequired')) };
   }
   const emailTrim = String(input.email ?? '').trim();
   const email = emailTrim || null;
@@ -344,7 +344,7 @@ function formatLongDate(ms) {
   if (!Number.isFinite(ms)) {
     return '';
   }
-  return new Date(ms).toLocaleDateString(undefined, {
+  return new Date(ms).toLocaleDateString(appDateLocale(i18n.language), {
     month: 'long',
     day: 'numeric',
     year: 'numeric',

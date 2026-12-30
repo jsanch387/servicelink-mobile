@@ -13,14 +13,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import {
-  AppText,
-  Button,
-  Divider,
-  InlineCardError,
-  NewLabel,
-  SurfaceCard,
-} from '../../../components/ui';
+import { AppText, Button, Divider, InlineCardError, SurfaceCard } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
 import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
@@ -518,12 +511,9 @@ export function NotificationSettingsScreen() {
         {showCustomerTextsSection ? (
           <View style={styles.section}>
             <View style={styles.sectionTitleRow}>
-              <View style={styles.sectionTitleWithBadge}>
-                <AppText style={styles.sectionTitle}>
-                  {t('notifications.customerNotifications')}
-                </AppText>
-                <NewLabel />
-              </View>
+              <AppText style={styles.sectionTitle}>
+                {t('notifications.customerNotifications')}
+              </AppText>
             </View>
             <SurfaceCard padding="none" style={styles.card}>
               <Pressable

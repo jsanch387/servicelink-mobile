@@ -7,6 +7,7 @@ import {
   isServiceAreaSkippedThisSession,
   markServiceAreaSkippedThisSession,
 } from '../constants/serviceAreaPrompt';
+import { i18n } from '../../../i18n';
 
 const LocationPromptContext = createContext(null);
 
@@ -74,13 +75,13 @@ export function LocationPromptProvider({ children }) {
   const handleSaveLocation = useCallback(
     async (payload) => {
       if (!userId) {
-        throw new Error('Not signed in');
+        throw new Error(i18n.t('common.notSignedIn'));
       }
 
       const result = await saveUserLocation(payload, businessProfileId);
 
       if (!result.ok) {
-        throw result.error ?? new Error('Failed to save service area');
+        throw result.error ?? new Error(i18n.t('errors.failedToSaveServiceArea'));
       }
 
       setPromptVisible(false);

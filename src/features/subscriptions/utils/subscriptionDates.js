@@ -2,6 +2,8 @@
  * Shared date/time display helpers for memberships UI.
  */
 
+import { appDateLocale, formatClock12h, i18n } from '../../../i18n';
+
 /**
  * @param {string | null | undefined} ymd
  */
@@ -14,7 +16,7 @@ export function formatDisplayDate(ymd) {
     .map((n) => Number(n));
   const date = new Date(y, m - 1, d);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleDateString('en-US', {
+  return date.toLocaleDateString(appDateLocale(i18n.language), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -28,10 +30,5 @@ export function formatDisplayTime(hhmm) {
   const raw = String(hhmm ?? '').trim();
   const match = /^(\d{1,2}):(\d{2})/.exec(raw);
   if (!match) return raw || '—';
-  let hour = Number(match[1]);
-  const minute = match[2];
-  const suffix = hour >= 12 ? 'PM' : 'AM';
-  hour = hour % 12;
-  if (hour === 0) hour = 12;
-  return `${hour}:${minute} ${suffix}`;
+  return formatClock12h(Number(match[1]), match[2]);
 }

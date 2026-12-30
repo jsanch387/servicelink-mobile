@@ -16,7 +16,8 @@ export function useBookingLinkProfile() {
       const { data, error } = await fetchCompleteOwnerBusinessProfile(userId);
       if (error) {
         throw new Error(
-          error.message ?? i18n.t('bookingLink.couldNotLoadProfile', 'Could not load booking profile'),
+          error.message ??
+            i18n.t('bookingLink.couldNotLoadProfile', 'Could not load booking profile'),
         );
       }
       return data;
@@ -30,7 +31,7 @@ export function useBookingLinkProfile() {
   const isFetching = profileQ.isFetching;
   const error = profileQ.isError
     ? (profileQ.error?.message ??
-        i18n.t('bookingLink.couldNotLoadProfile', 'Could not load booking profile'))
+      i18n.t('bookingLink.couldNotLoadProfile', 'Could not load booking profile'))
     : null;
 
   const refetch = useCallback(async () => {

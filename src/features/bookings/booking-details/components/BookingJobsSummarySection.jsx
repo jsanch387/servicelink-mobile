@@ -425,7 +425,7 @@ export function BookingJobsSummarySection({
         {footer?.detail ? <AppText style={styles.payDetail}>{footer.detail}</AppText> : null}
 
         {isMembershipVisit ? (
-          <AppText style={styles.membershipHint}>Included in membership</AppText>
+          <AppText style={styles.membershipHint}>{t('bookings.includedInMembership')}</AppText>
         ) : null}
       </View>
 

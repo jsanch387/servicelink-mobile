@@ -7,6 +7,7 @@ import { fetchMaintenanceEnrollmentById } from '../api/fetchMaintenanceEnrollmen
 import { mapMaintenanceFetchError } from '../api/mapMaintenanceFetchError';
 import { maintenanceDetailQueryKey } from '../queryKeys';
 import { mapMaintenanceDetailModel } from '../utils/maintenancePresentation';
+import { i18n } from '../../../i18n';
 
 /**
  * @param {string | undefined} customerId
@@ -23,10 +24,10 @@ export function useMaintenanceDetail(customerId, enrollmentId) {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadBusiness'));
       }
       if (!data?.id) {
-        throw new Error('Your business profile is not set up yet.');
+        throw new Error(i18n.t('errors.profileNotSetUp'));
       }
       return data;
     },
@@ -59,10 +60,10 @@ export function useMaintenanceDetail(customerId, enrollmentId) {
   });
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ?? i18n.t('common.couldNotLoadBusiness'))
     : null;
   const detailError = detailQ.isError
-    ? (detailQ.error?.message ?? 'Could not load maintenance detail')
+    ? (detailQ.error?.message ?? i18n.t('errors.couldNotLoadMaintenanceDetail'))
     : null;
 
   const isLoading =

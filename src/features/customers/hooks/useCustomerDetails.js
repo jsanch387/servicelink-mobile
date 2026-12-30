@@ -8,6 +8,7 @@ import { fetchBookingsForCustomerMetrics, fetchCustomerForBusiness } from '../ap
 import { customerDetailsQueryKey } from '../queryKeys';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
+import { i18n } from '../../../i18n';
 
 function sanitizeCustomerId(customerId) {
   if (customerId == null) {
@@ -32,10 +33,10 @@ export function useCustomerDetails(customerId) {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadBusiness'));
       }
       if (!data?.id) {
-        throw new Error('Your business profile is not set up yet.');
+        throw new Error(i18n.t('errors.profileNotSetUp'));
       }
       return data;
     },
@@ -62,7 +63,7 @@ export function useCustomerDetails(customerId) {
       // Shop location is only used to filter rebook address seeds — don't fail the screen if it 404s.
       const err = customerError ?? bookingsError;
       if (err) {
-        throw new Error(err.message ?? 'Could not load customer');
+        throw new Error(err.message ?? i18n.t('common.couldNotLoadCustomer'));
       }
       if (!customer) {
         return { model: null, notFound: true };
@@ -82,10 +83,10 @@ export function useCustomerDetails(customerId) {
   });
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ?? i18n.t('common.couldNotLoadBusiness'))
     : null;
   const detailError = detailQ.isError
-    ? (detailQ.error?.message ?? 'Could not load customer')
+    ? (detailQ.error?.message ?? i18n.t('common.couldNotLoadCustomer'))
     : null;
 
   const isPendingBusiness = Boolean(userId) && businessQ.isPending;

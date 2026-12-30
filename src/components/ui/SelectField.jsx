@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Keyboard, Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme';
@@ -98,7 +99,7 @@ function AndroidSelectWheel({ options, selectedValue, onValueChange, itemTextSty
 export function SelectField({
   label,
   title,
-  placeholder = 'Select',
+  placeholder,
   options,
   value,
   onValueChange,
@@ -107,7 +108,9 @@ export function SelectField({
   fieldStyle,
   presentation = 'sheet',
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
+  const resolvedPlaceholder = placeholder ?? t('common.select');
   const insets = useSafeAreaInsets();
   const [open, setOpen] = useState(false);
   const [pressed, setPressed] = useState(false);
@@ -128,7 +131,7 @@ export function SelectField({
     return options[0]?.value ?? '';
   }, [options, value]);
 
-  const sheetTitle = title ?? label ?? 'Choose';
+  const sheetTitle = title ?? label ?? t('common.choose');
 
   const { prepareOpen, runOpen, runClose, backdropStyle, sheetStyle } =
     useModalFadeBackdropSlideSheet();
@@ -320,10 +323,8 @@ export function SelectField({
     <View style={[styles.field, fieldStyle]}>
       {label ? <AppText style={styles.fieldLabel}>{label}</AppText> : null}
       <Pressable
-        accessibilityHint={
-          useWheel ? 'Opens a picker to choose an option' : 'Opens a list of options'
-        }
-        accessibilityLabel={`${label ? `${label}. ` : ''}Currently ${selectedLabel ?? placeholder}. Tap to change.`}
+        accessibilityHint={useWheel ? t('common.opensSelectPicker') : t('common.opensSelectList')}
+        accessibilityLabel={`${label ? `${label}. ` : ''}${t('common.currentlyTapToChange', { label: selectedLabel ?? placeholder })}`}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPressIn={() => setPressed(true)}
@@ -341,7 +342,7 @@ export function SelectField({
               numberOfLines={1}
               style={[styles.triggerText, !selectedLabel && styles.triggerPlaceholder]}
             >
-              {selectedLabel ?? placeholder}
+              {selectedLabel ?? resolvedPlaceholder}
             </AppText>
           </View>
           <View style={styles.triggerIconWrap}>
@@ -356,7 +357,7 @@ export function SelectField({
           fitContent
           footer={
             <View style={styles.wheelFooter}>
-              <Button fullWidth title="Done" variant="primary" onPress={close} />
+              <Button fullWidth title={t('common.done')} variant="primary" onPress={close} />
             </View>
           }
           showCloseButton={false}
@@ -416,7 +417,7 @@ export function SelectField({
               ]}
             >
               <Pressable
-                accessibilityLabel="Close list"
+                accessibilityLabel={t('common.closeList')}
                 accessibilityRole="button"
                 style={StyleSheet.absoluteFillObject}
                 onPress={close}
@@ -430,7 +431,7 @@ export function SelectField({
                     {sheetTitle}
                   </AppText>
                   <Pressable
-                    accessibilityLabel="Close"
+                    accessibilityLabel={t('common.close')}
                     accessibilityRole="button"
                     hitSlop={12}
                     style={({ pressed: closePressed }) => [

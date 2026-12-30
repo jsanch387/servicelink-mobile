@@ -12,7 +12,10 @@
     "NSPhotoLibraryUsageDescription": "Allow Servicelink to access your photos so you can choose a cover image.",
     "Localizable.strings": {
       "job_timer_on_the_job": "On the job"
-    }
+    },
+    "NSCalendarsUsageDescription": "ServiceLink adds your jobs to a calendar on this phone.",
+    "NSCalendarsFullAccessUsageDescription": "ServiceLink adds your jobs to a calendar on this phone.",
+    "NSCalendarsWriteOnlyAccessUsageDescription": "ServiceLink adds your jobs to a calendar on this phone."
   },
   "android": {
     "app_name": "ServiceLink"

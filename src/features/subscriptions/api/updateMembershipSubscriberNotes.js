@@ -1,4 +1,5 @@
 import { supabase } from '../../../lib/supabase';
+import { i18n } from '../../../i18n';
 
 export const MEMBERSHIP_NOTES_MAX_LEN = 2000;
 
@@ -15,10 +16,10 @@ export async function updateMembershipSubscriberNotes(businessId, subscriberId, 
   const bid = String(businessId ?? '').trim();
   const id = String(subscriberId ?? '').trim();
   if (!bid) {
-    return { data: null, error: new Error('Missing business') };
+    return { data: null, error: new Error(i18n.t('errors.missingBusiness')) };
   }
   if (!id) {
-    return { data: null, error: new Error('Missing subscriber') };
+    return { data: null, error: new Error(i18n.t('errors.missingSubscriber')) };
   }
 
   const trimmed = String(notes ?? '')
@@ -35,10 +36,10 @@ export async function updateMembershipSubscriberNotes(businessId, subscriberId, 
     .maybeSingle();
 
   if (error) {
-    return { data: null, error: new Error(error.message || 'Could not save notes.') };
+    return { data: null, error: new Error(error.message || i18n.t('errors.couldNotSaveNotes')) };
   }
   if (!data?.id) {
-    return { data: null, error: new Error('Could not save notes.') };
+    return { data: null, error: new Error(i18n.t('errors.couldNotSaveNotes')) };
   }
   return { data, error: null };
 }

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { AppText } from './AppText';
 import { Button } from './Button';
 import { SurfaceCard } from './Card';
@@ -22,22 +23,28 @@ import { SUBMIT_OUTCOME_ERROR } from './submitOutcomeTokens';
 export function SubmitOutcomeError({
   message,
   onPrimaryAction,
-  title = 'Couldn’t send',
-  primaryActionTitle = 'Try again',
-  iconAccessibilityLabel = 'Could not complete',
-  fallbackMessage = 'Something went wrong. Please try again in a moment.',
+  title,
+  primaryActionTitle,
+  iconAccessibilityLabel,
+  fallbackMessage,
   variant = 'card',
   showPrimaryAction = true,
 }) {
   const { colors } = useTheme();
-  const detail = String(message ?? '').trim() || fallbackMessage;
+  const { t } = useTranslation();
+  const resolvedTitle = title ?? t('subscriptions.couldntSend');
+  const resolvedPrimaryActionTitle = primaryActionTitle ?? t('common.tryAgain');
+  const resolvedIconAccessibilityLabel =
+    iconAccessibilityLabel ?? t('bookings.complete.couldNotComplete');
+  const resolvedFallbackMessage = fallbackMessage ?? t('errors.submitOutcomeFallback');
+  const detail = String(message ?? '').trim() || resolvedFallbackMessage;
   const isCard = variant === 'card';
   const iconSize = isCard ? 72 : 64;
 
   const content = (
     <>
       <View
-        accessibilityLabel={iconAccessibilityLabel}
+        accessibilityLabel={resolvedIconAccessibilityLabel}
         accessibilityRole="image"
         style={[
           isCard ? styles.iconRing : styles.inlineIconWrap,
@@ -47,7 +54,7 @@ export function SubmitOutcomeError({
         <Ionicons color={SUBMIT_OUTCOME_ERROR.color} name="alert-circle" size={iconSize} />
       </View>
       <AppText style={[isCard ? styles.title : styles.inlineTitle, { color: colors.text }]}>
-        {title}
+        {resolvedTitle}
       </AppText>
       <AppText
         style={[
@@ -63,7 +70,7 @@ export function SubmitOutcomeError({
 
   const action = showPrimaryAction ? (
     <View style={isCard ? styles.actions : styles.inlineActions}>
-      <Button fullWidth title={primaryActionTitle} onPress={onPrimaryAction} />
+      <Button fullWidth title={resolvedPrimaryActionTitle} onPress={onPrimaryAction} />
     </View>
   ) : null;
 

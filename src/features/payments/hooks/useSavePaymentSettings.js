@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updatePaymentSettingsRow } from '../api/savePaymentSettings';
 import { PAYMENTS_QUERY_ROOT } from '../queryKeys';
+import { i18n } from '../../../i18n';
 
 /**
  * @param {{ businessId: string | null }} args
@@ -11,7 +12,7 @@ export function useSavePaymentSettings({ businessId }) {
   const mutation = useMutation({
     mutationFn: async (payload) => {
       if (!businessId) {
-        throw new Error('Missing business');
+        throw new Error(i18n.t('errors.missingBusiness'));
       }
       const { data, error } = await updatePaymentSettingsRow({
         businessId,

@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { supabase } from '../../../../lib/supabase';
 import { resolveBookingPaymentTotals } from '../../utils/resolveBookingPaymentTotals';
 
@@ -15,7 +16,7 @@ import { resolveBookingPaymentTotals } from '../../utils/resolveBookingPaymentTo
 export async function syncBookingPaymentTotalsAfterEdit(bookingId, visitTotalCents, businessId) {
   const id = String(bookingId ?? '').trim();
   if (!id) {
-    return { error: new Error('Missing booking') };
+    return { error: new Error(i18n.t('errors.missingBooking')) };
   }
 
   const taxableBaseCents = Math.max(0, Math.round(Number(visitTotalCents) || 0));

@@ -1,4 +1,4 @@
-import { appDateLocale, i18n } from '../../../../i18n';
+import { appDateLocale, appMeridiem, i18n } from '../../../../i18n';
 
 /**
  * Short visit headline for booking details: "Wed, Sep 23" and "9:00 – 10:00 AM".
@@ -29,10 +29,9 @@ export function formatHeadlineDate(ms, nowMs = Date.now()) {
 function formatClock(date, withPeriod) {
   const hours24 = date.getHours();
   const minutes = date.getMinutes();
-  const period = hours24 >= 12 ? 'PM' : 'AM';
   const hours = hours24 % 12 || 12;
   const clock = `${hours}:${String(minutes).padStart(2, '0')}`;
-  return withPeriod ? `${clock} ${period}` : clock;
+  return withPeriod ? `${clock} ${appMeridiem(hours24 >= 12)}` : clock;
 }
 
 /**

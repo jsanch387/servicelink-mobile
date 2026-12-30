@@ -36,10 +36,7 @@ export function getBookingServiceTypeDescription(serviceType) {
         'They come to you. No address needed from the customer.',
       );
     case BOOKING_SERVICE_TYPE_BOTH:
-      return i18n.t(
-        'bookingLink.serviceTypeBoth',
-        'Customers pick mobile or shop when they book.',
-      );
+      return i18n.t('bookingLink.serviceTypeBoth', 'Customers pick mobile or shop when they book.');
     case BOOKING_SERVICE_TYPE_MOBILE:
     default:
       return i18n.t(

@@ -1,3 +1,5 @@
+import { i18n } from '../i18n';
+
 /**
  * Splits stored booking `service_name` when it includes a pricing tier ("Base — Premium").
  *
@@ -5,7 +7,7 @@
  * @returns {{ primary: string; pricingOption: string | null }}
  */
 export function splitBookingServiceName(serviceName) {
-  const raw = String(serviceName ?? '').trim() || 'Service';
+  const raw = String(serviceName ?? '').trim() || i18n.t('common.service');
   const parts = raw
     .split(/\s*—\s*/u)
     .map((p) => p.trim())

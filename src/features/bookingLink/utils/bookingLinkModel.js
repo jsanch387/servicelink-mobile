@@ -51,10 +51,10 @@ function formatPriceLabel(cents) {
 
 function formatDurationLabel(minutesValue) {
   const minutes = Number(minutesValue);
-  if (!Number.isFinite(minutes) || minutes <= 0) return '0 min';
+  if (!Number.isFinite(minutes) || minutes <= 0) return i18n.t('common.durationMin', { count: 0 });
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
-  if (hours <= 0) return `${remainder} min`;
-  if (remainder === 0) return `${hours} hr`;
-  return `${hours} hr ${remainder} min`;
+  if (hours <= 0) return i18n.t('common.durationMin', { count: remainder });
+  if (remainder === 0) return i18n.t('common.durationHr', { count: hours });
+  return i18n.t('common.durationHrMin', { count: hours, minutes: remainder });
 }

@@ -27,6 +27,7 @@ import {
 import { buildCompleteVisitModelFromBooking } from '../utils/buildCompleteVisitModel';
 import { buildJobCompletedPayload } from '../utils/buildJobCompletedPayload';
 import { invalidateBookingCachesAfterMutation } from '../utils/invalidateBookingCachesAfterMutation';
+import { i18n } from '../../../../i18n';
 
 /**
  * @typedef {import('../../../reviews/utils/reviewInviteEligibility').BookingForReviewEligibility} BookingForReviewEligibility
@@ -202,7 +203,7 @@ export function useMarkBookingCompleteFlow(bookingId, options = {}) {
       if (!businessId) {
         if (!userId) {
           setIsLoadingPreview(false);
-          setPreviewError('Sign in again to complete this booking.');
+          setPreviewError(i18n.t('errors.signInAgainToCompleteBooking'));
           return;
         }
         const { data: profile, error: profileError } = await fetchBusinessProfileForUser(userId);
@@ -211,7 +212,7 @@ export function useMarkBookingCompleteFlow(bookingId, options = {}) {
         }
         if (profileError || !profile?.id) {
           setIsLoadingPreview(false);
-          setPreviewError(profileError?.message ?? 'Could not load your business profile.');
+          setPreviewError(profileError?.message ?? i18n.t('errors.couldNotLoadBusinessProfile'));
           return;
         }
         businessId = profile.id;
@@ -228,7 +229,7 @@ export function useMarkBookingCompleteFlow(bookingId, options = {}) {
 
       if (ctxError || !ctx) {
         setIsLoadingPreview(false);
-        setPreviewError(ctxError?.message ?? 'Could not load review eligibility.');
+        setPreviewError(ctxError?.message ?? i18n.t('errors.couldNotLoadReviewEligibility'));
         return;
       }
 
@@ -258,7 +259,7 @@ export function useMarkBookingCompleteFlow(bookingId, options = {}) {
         }
         if (error || !data) {
           setIsLoadingPreview(false);
-          setPreviewError(error?.message ?? 'Could not load booking details.');
+          setPreviewError(error?.message ?? i18n.t('errors.couldNotLoadBookingDetails'));
           return;
         }
         queryClient.setQueryData(bookingsDetailsQueryKey(booking.id), data);
@@ -266,7 +267,7 @@ export function useMarkBookingCompleteFlow(bookingId, options = {}) {
         const model = buildCompleteVisitModelFromBooking(data, nextPreview);
         if (!model) {
           setIsLoadingPreview(false);
-          setPreviewError('Could not prepare the visit receipt.');
+          setPreviewError(i18n.t('errors.couldNotPrepareReceipt'));
           return;
         }
         setCompleteVisitModel(model);
@@ -295,10 +296,10 @@ export function useMarkBookingCompleteFlow(bookingId, options = {}) {
       /** @type {import('../utils/buildJobCompletedPayload').CompleteVisitCheckoutState | undefined} */ checkout,
     ) => {
       if (!bookingId?.trim()) {
-        throw new Error('Missing booking id');
+        throw new Error(i18n.t('errors.missingBookingId'));
       }
       if (!accessToken) {
-        throw new Error('Not signed in');
+        throw new Error(i18n.t('common.notSignedIn'));
       }
 
       if (useJobCompletedAction) {
@@ -326,10 +327,10 @@ export function useMarkBookingCompleteFlow(bookingId, options = {}) {
       const businessId = resolvedBusinessId?.trim() || normalizedBusinessId || null;
 
       if (!booking || !ctx) {
-        throw new Error('Review eligibility is still loading. Try again.');
+        throw new Error(i18n.t('errors.reviewEligibilityLoading'));
       }
       if (!businessId) {
-        throw new Error('Missing business id');
+        throw new Error(i18n.t('errors.missingBusinessId'));
       }
 
       const result = await completeBookingWithReviewInvite({

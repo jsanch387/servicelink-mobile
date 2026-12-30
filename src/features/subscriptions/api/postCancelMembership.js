@@ -1,5 +1,6 @@
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
+import { i18n } from '../../../i18n';
 
 export const CANCEL_MEMBERSHIP_PERIOD_END = 'cancel_at_period_end';
 export const CANCEL_MEMBERSHIP_NOW = 'cancel_now';
@@ -46,34 +47,34 @@ export function mapCancelMembershipHttpError(httpStatus, serverMessage, gate) {
   const fallback = serverMessage?.trim() || null;
 
   if (httpStatus === 401) {
-    return 'Sign in again to cancel this subscription.';
+    return i18n.t('errors.signInAgainCancelSubscription');
   }
   if (httpStatus === 403) {
-    if (gate === 'not_pro') return fallback || 'Upgrade to Pro to manage subscriptions.';
+    if (gate === 'not_pro') return fallback || i18n.t('errors.upgradeProManageSubscriptions');
     if (gate === 'needs_connect') {
-      return fallback || 'Connect Stripe before canceling subscriptions.';
+      return fallback || i18n.t('errors.connectStripeCancelSubscriptions');
     }
     if (gate === 'needs_payments') {
-      return fallback || 'Turn on ServiceLink payments before canceling subscriptions.';
+      return fallback || i18n.t('errors.turnOnPaymentsCancelSubscriptions');
     }
-    return fallback || "You don't have permission to cancel this subscription.";
+    return fallback || i18n.t('errors.noPermissionCancelSubscription');
   }
   if (httpStatus === 400) {
-    return fallback || 'Could not cancel this subscription.';
+    return fallback || i18n.t('errors.couldNotCancelSubscription');
   }
   if (httpStatus === 404) {
-    return fallback || 'Subscriber not found.';
+    return fallback || i18n.t('errors.subscriberNotFound');
   }
   if (httpStatus === 502) {
-    return fallback || 'Could not cancel this subscription in Stripe.';
+    return fallback || i18n.t('errors.couldNotCancelSubscriptionStripe');
   }
   if (httpStatus >= 500) {
-    return fallback || 'Could not cancel this subscription. Try again in a moment.';
+    return fallback || i18n.t('errors.couldNotCancelSubscription');
   }
   if (httpStatus === 0) {
-    return fallback || 'Network error. Check your connection and try again.';
+    return fallback || i18n.t('errors.networkError');
   }
-  return fallback || `Could not cancel subscription (${httpStatus}).`;
+  return fallback || i18n.t('errors.couldNotCancelSubscriptionStatus', { status: httpStatus });
 }
 
 /**
@@ -94,14 +95,18 @@ export async function postCancelMembership(accessToken, subscriberId, action) {
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
   const id = String(subscriberId ?? '').trim();
   if (!id) {
-    return { ok: false, error: new Error('Missing subscriber'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('errors.missingSubscriber')), httpStatus: 0 };
   }
   if (!CANCEL_ACTIONS.has(action)) {
-    return { ok: false, error: new Error('Could not cancel this subscription.'), httpStatus: 400 };
+    return {
+      ok: false,
+      error: new Error(i18n.t('errors.couldNotCancelSubscription')),
+      httpStatus: 400,
+    };
   }
 
   const requestId = createRequestId();
@@ -130,7 +135,7 @@ export async function postCancelMembership(accessToken, subscriberId, action) {
       ok: false,
       error: new Error(
         aborted
-          ? 'That took too long. Check your connection and try again.'
+          ? i18n.t('errors.tookTooLong')
           : err instanceof Error
             ? err.message
             : 'Network request failed',

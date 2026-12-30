@@ -50,13 +50,15 @@ function formatMoneyFromCents(cents, currencyLower = 'usd') {
   }
 }
 
-function clean(value, fallback = 'Not provided') {
+function clean(value, fallback = i18n.t('common.notProvided')) {
   const str = typeof value === 'string' ? value.trim() : '';
   return str || fallback;
 }
 
 function formatHourLabel(hours) {
-  return hours === 1 ? '1 hr' : `${hours} hrs`;
+  return i18n.t(hours === 1 ? 'common.durationHr_one' : 'common.durationHr_other', {
+    count: hours,
+  });
 }
 
 function formatDuration(minutesValue) {
@@ -67,15 +69,18 @@ function formatDuration(minutesValue) {
   const hrs = Math.floor(minutes / 60);
   const mins = minutes % 60;
   if (hrs === 0) {
-    return `${mins} min`;
+    return i18n.t('common.durationMin', { count: mins });
   }
   if (mins === 0) {
     return formatHourLabel(hrs);
   }
-  return `${formatHourLabel(hrs)} ${mins} min`;
+  return i18n.t(hrs === 1 ? 'common.durationHrMin_one' : 'common.durationHrMin_other', {
+    count: hrs,
+    minutes: mins,
+  });
 }
 
-function formatMoneyOrFallback(amount, fallback = 'Not set') {
+function formatMoneyOrFallback(amount, fallback = i18n.t('bookings.notSet')) {
   if (!Number.isFinite(amount)) {
     return fallback;
   }
@@ -329,12 +334,21 @@ export function buildBookingPaymentSection(paymentRaw, bookingStatus, jobStatus)
     const status = getSessionPaymentMethodLabel(sessionMethod);
     const detail =
       paid > 0
-        ? `${fmt(paid)} paid online · ${fmt(sessionPaid)} via ${status.toLowerCase()}`
+        ? i18n.t('common.paidOnlineSession', {
+            online: fmt(paid),
+            session: fmt(sessionPaid),
+            method: status.toLowerCase(),
+          })
         : fmt(sessionPaid);
     const accessibilityLabel =
       paid > 0
-        ? `${status}. ${fmt(paid)} paid online and ${fmt(sessionPaid)} collected via ${status.toLowerCase()}.`
-        : `${status}. ${fmt(sessionPaid)} collected.`;
+        ? i18n.t('common.paidOnlineAndCollected', {
+            status,
+            online: fmt(paid),
+            session: fmt(sessionPaid),
+            method: status.toLowerCase(),
+          })
+        : i18n.t('common.statusCollected', { status, amount: fmt(sessionPaid) });
     return {
       visible: true,
       variant: 'session_paid',
@@ -538,7 +552,7 @@ export function buildBookingDetailsModel(booking) {
   const isMultiJob = parsedJobs.length > 1;
   const useJobDetails = parsedJobs.length > 0;
 
-  const serviceNameRaw = clean(booking?.service_name, 'Detail package');
+  const serviceNameRaw = clean(booking?.service_name, i18n.t('common.detailPackage'));
   const { primary: legacyServiceName, pricingOption: legacyPricingOption } =
     splitBookingServiceName(serviceNameRaw);
 
@@ -790,7 +804,7 @@ export function buildBookingDetailsModel(booking) {
     },
     customer: {
       id: String(booking?.customer_id ?? '').trim() || null,
-      name: clean(booking?.customer_name, 'Walk-in customer'),
+      name: clean(booking?.customer_name, i18n.t('common.walkInCustomer')),
       phone: customerPhoneDisplay,
       email: customerEmailDisplay,
     },
@@ -838,7 +852,7 @@ export function buildBookingDetailsModel(booking) {
       tip:
         tipCents > 0
           ? {
-              label: 'Tip',
+              label: i18n.t('bookings.complete.tip'),
               value: formatMoney(tipCents / 100),
             }
           : null,

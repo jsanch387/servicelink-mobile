@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { DurationSelectField } from './DurationSelectField';
 import { formatServiceDurationSelectLabel } from './durationTime';
@@ -41,16 +42,18 @@ export function CustomJobFields({
   priceInputMaxLength = 10,
   membershipVisit = false,
 }) {
+  const { t } = useTranslation();
   const durationDisplay = formatServiceDurationSelectLabel(durationHhMm) || durationHhMm;
+  const subscriptionLabel = t('common.subscription');
 
   return (
     <View style={styles.fields}>
       <SurfaceTextField
         containerStyle={{ marginBottom: 0 }}
-        label={<RequiredFieldLabel text="Service" />}
+        label={<RequiredFieldLabel text={t('common.service')} />}
         maxLength={serviceNameMaxLength}
         onChangeText={onServiceNameChange}
-        placeholder="e.g. Full interior + exterior"
+        placeholder={t('common.customJobExample')}
         testID="create-appt-custom-service"
         value={serviceName}
       />
@@ -58,17 +61,17 @@ export function CustomJobFields({
         <SurfaceTextField
           containerStyle={{ marginBottom: 0 }}
           editable={false}
-          label={<RequiredFieldLabel text="Price" />}
-          placeholder="Subscription"
+          label={<RequiredFieldLabel text={t('common.price')} />}
+          placeholder={subscriptionLabel}
           testID="create-appt-custom-price"
-          value="Subscription"
+          value={subscriptionLabel}
         />
       ) : (
         <SurfaceTextField
           containerStyle={{ marginBottom: 0 }}
           errorText={priceErrorText}
           keyboardType="decimal-pad"
-          label={<RequiredFieldLabel text="Price (USD)" />}
+          label={<RequiredFieldLabel text={t('common.priceUsd')} />}
           maxLength={priceInputMaxLength}
           onChangeText={(value) =>
             onPriceUsdTextChange(normalizeCustomJobPriceInput(value, priceInputMaxLength))
@@ -84,14 +87,14 @@ export function CustomJobFields({
         <SurfaceTextField
           containerStyle={{ marginBottom: 0 }}
           editable={false}
-          label={<RequiredFieldLabel text="Duration" />}
+          label={<RequiredFieldLabel text={t('common.duration')} />}
           testID="create-appt-custom-duration"
           value={durationDisplay}
         />
       ) : (
         <DurationSelectField
           containerStyle={{ marginBottom: 0, marginTop: 0 }}
-          label={<RequiredFieldLabel text="Duration" />}
+          label={<RequiredFieldLabel text={t('common.duration')} />}
           mode="service"
           onValueChange={onDurationHhMmChange}
           value={durationHhMm}

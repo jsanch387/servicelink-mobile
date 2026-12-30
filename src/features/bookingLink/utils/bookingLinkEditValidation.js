@@ -2,7 +2,7 @@ import { i18n } from '../../../i18n';
 import {
   getSpecialtiesForBusinessType,
   sanitizeBusinessSpecialties,
-  SPECIALTIES_REQUIRED_ERROR,
+  specialtiesRequiredError,
 } from '../../../constants/businessSpecialties';
 import { isAllowedBusinessTypeValue } from '../../../constants/businessTypes';
 import {
@@ -44,7 +44,10 @@ export function validateBookingLinkEditFields(fields) {
     return {
       ok: false,
       title: i18n.t('bookingLink.location'),
-      message: i18n.t('bookingLink.chooseSuggestedLocation', 'Choose a suggested location to confirm it'),
+      message: i18n.t(
+        'bookingLink.chooseSuggestedLocation',
+        'Choose a suggested location to confirm it',
+      ),
     };
   }
 
@@ -145,7 +148,7 @@ export function validateBookingLinkEditFields(fields) {
     return {
       ok: false,
       title: i18n.t('bookingLink.businessType', 'Business type'),
-      message: SPECIALTIES_REQUIRED_ERROR,
+      message: specialtiesRequiredError(),
     };
   }
 

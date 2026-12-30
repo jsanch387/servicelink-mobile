@@ -58,7 +58,8 @@ export function assistantSubjectForAction(actionId) {
 function presentPerson(row) {
   const id = String(row?.id ?? '').trim();
   if (!id) return null;
-  const name = String(row?.name ?? row?.firstName ?? '').trim() || getAssistantCopy().customerFallback;
+  const name =
+    String(row?.name ?? row?.firstName ?? '').trim() || getAssistantCopy().customerFallback;
   return {
     id,
     customerId: row?.customerId ?? null,

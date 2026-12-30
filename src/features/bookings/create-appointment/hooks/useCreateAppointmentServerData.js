@@ -15,6 +15,7 @@ import {
   createAppointmentPriceOptionsQueryKey,
   createAppointmentSalesQueryKey,
 } from '../queryKeys';
+import { i18n } from '../../../../i18n';
 
 /**
  * Loads availability, owner Pro flag, price options for the selected service, and blocking bookings
@@ -45,7 +46,7 @@ export function useCreateAppointmentServerData({
     queryKey: createAppointmentAvailabilityQueryKey(businessId),
     queryFn: async () => {
       const { data, error } = await fetchBusinessAvailability(businessId);
-      if (error) throw new Error(error.message ?? 'Could not load availability');
+      if (error) throw new Error(error.message ?? i18n.t('common.couldNotLoadAvailability'));
       return data ?? null;
     },
     enabled: Boolean(businessId),
@@ -59,7 +60,7 @@ export function useCreateAppointmentServerData({
         businessId,
         selectedServiceId,
       );
-      if (error) throw new Error(error.message ?? 'Could not load price options');
+      if (error) throw new Error(error.message ?? i18n.t('common.couldNotLoadPriceOptions'));
       return data ?? [];
     },
     enabled: Boolean(businessId && selectedServiceId),
@@ -78,7 +79,7 @@ export function useCreateAppointmentServerData({
         rangeTo,
         excludeBookingId,
       );
-      if (error) throw new Error(error.message ?? 'Could not load bookings');
+      if (error) throw new Error(error.message ?? i18n.t('common.couldNotLoadBookings'));
       return data ?? [];
     },
     enabled: Boolean(businessId),
@@ -100,7 +101,7 @@ export function useCreateAppointmentServerData({
     queryKey: createAppointmentSalesQueryKey(businessId),
     queryFn: async () => {
       const { data, error } = await fetchSalesForBusiness(businessId);
-      if (error) throw new Error(error.message ?? 'Could not load sales');
+      if (error) throw new Error(error.message ?? i18n.t('common.couldNotLoadSales'));
       return data ?? [];
     },
     enabled: Boolean(businessId),

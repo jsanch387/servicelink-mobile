@@ -14,9 +14,7 @@ export function BookingLinkEditCoverSection({
   return (
     <>
       <AppText style={styles.sectionTitle}>{t('bookingLink.coverPhoto')}</AppText>
-      <AppText style={styles.sectionBody}>
-        {t('bookingLink.addCoverPhoto')}
-      </AppText>
+      <AppText style={styles.sectionBody}>{t('bookingLink.addCoverPhoto')}</AppText>
 
       <SurfaceCard outlined padding="none" style={styles.coverSurfaceWrap}>
         <Pressable
@@ -42,17 +40,13 @@ export function BookingLinkEditCoverSection({
           ) : (
             <View style={[styles.coverImage, styles.coverFallback]}>
               <Ionicons name="image-outline" size={38} color={colors.textMuted} />
-              <AppText style={styles.coverFallbackHint}>
-                {t('bookingLink.tapToChoose')}
-              </AppText>
+              <AppText style={styles.coverFallbackHint}>{t('bookingLink.tapToChoose')}</AppText>
             </View>
           )}
 
           <View style={styles.coverCta} pointerEvents="none">
             <Ionicons name="image-outline" size={17} color="#ffffff" />
-            <AppText style={styles.coverCtaText}>
-              {t('bookingLink.choosePhoto')}
-            </AppText>
+            <AppText style={styles.coverCtaText}>{t('bookingLink.choosePhoto')}</AppText>
           </View>
 
           <View style={styles.coverCamera} pointerEvents="none">

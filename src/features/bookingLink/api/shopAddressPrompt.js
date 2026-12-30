@@ -1,6 +1,7 @@
 import { supabase } from '../../../lib/supabase';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { needsLegacyShopAddressUpdate } from '../utils/needsLegacyShopAddressUpdate';
+import { i18n } from '../../../i18n';
 
 /**
  * @param {string} userId
@@ -26,7 +27,7 @@ export async function fetchShopAddressPromptStatus(userId) {
     .maybeSingle();
 
   if (error) {
-    throw new Error(error.message ?? 'Could not check shop address');
+    throw new Error(error.message ?? i18n.t('errors.couldNotCheckShopAddress'));
   }
 
   return {

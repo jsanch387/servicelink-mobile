@@ -1,6 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -17,17 +18,13 @@ import { MaintenanceDetailSkeleton } from '../components/MaintenanceDetailSkelet
 import { MaintenanceDetailDangerSection } from '../components/MaintenanceDetailDangerSection';
 import { MaintenanceDetailLinkSection } from '../components/MaintenanceDetailLinkSection';
 import { MaintenancePaymentSection } from '../components/MaintenancePaymentSection';
-import {
-  MAINTENANCE_DETAIL_DELETE_ALERT_MESSAGE,
-  MAINTENANCE_DETAIL_DELETE_ALERT_TITLE,
-  MAINTENANCE_DETAIL_NOT_FOUND_USER_MESSAGE,
-} from '../constants';
 import { useMaintenanceDetail } from '../hooks/useMaintenanceDetail';
 import { maintenanceDetailQueryKey, MAINTENANCE_QUERY_ROOT } from '../queryKeys';
 import { CUSTOMERS_QUERY_ROOT } from '../../customers/queryKeys';
 import { safeUserFacingMessage } from '../../../utils/safeUserFacingMessage';
 
 export function MaintenanceDetailScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
@@ -50,9 +47,9 @@ export function MaintenanceDetailScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: model?.customerName ? model.customerName : 'Maintenance detail',
+      title: model?.customerName ? model.customerName : t('maintenance.detailTitle'),
     });
-  }, [model?.customerName, navigation]);
+  }, [model?.customerName, navigation, t]);
 
   const handleBackToList = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: MAINTENANCE_QUERY_ROOT });
@@ -77,7 +74,7 @@ export function MaintenanceDetailScreen() {
       );
       if (error || !deleted) {
         Alert.alert(
-          'Could not remove',
+          t('maintenance.couldNotRemove'),
           safeUserFacingMessage(error, {
             fallback: mapMaintenanceDeleteError(error),
           }),
@@ -97,23 +94,23 @@ export function MaintenanceDetailScreen() {
     } finally {
       setRemoveLoading(false);
     }
-  }, [businessId, customerId, enrollmentId, handleBackToList, queryClient, removeLoading]);
+  }, [businessId, customerId, enrollmentId, handleBackToList, queryClient, removeLoading, t]);
 
   const handleRemoveMaintenance = useCallback(() => {
     if (removeLoading || !model?.canDelete) {
       return;
     }
-    Alert.alert(MAINTENANCE_DETAIL_DELETE_ALERT_TITLE, MAINTENANCE_DETAIL_DELETE_ALERT_MESSAGE, [
-      { text: 'Keep', style: 'cancel' },
+    Alert.alert(t('maintenance.removeTitle'), t('maintenance.removeBody'), [
+      { text: t('common.keep'), style: 'cancel' },
       {
-        text: 'Remove',
+        text: t('common.remove'),
         style: 'destructive',
         onPress: () => {
           void handleConfirmRemoveMaintenance();
         },
       },
     ]);
-  }, [handleConfirmRemoveMaintenance, model?.canDelete, removeLoading]);
+  }, [handleConfirmRemoveMaintenance, model?.canDelete, removeLoading, t]);
 
   const handleCopyInviteLink = useCallback(async () => {
     const link = String(model?.inviteLink ?? '').trim();
@@ -145,7 +142,7 @@ export function MaintenanceDetailScreen() {
         value: model.customerName,
         emphasize: true,
         onPress: handleViewCustomer,
-        accessibilityLabel: `View ${model.customerName} profile`,
+        accessibilityLabel: t('maintenance.viewProfile', { name: model.customerName }),
         trailing: <Ionicons color={colors.textMuted} name="chevron-forward" size={18} />,
       },
     ];
@@ -159,7 +156,7 @@ export function MaintenanceDetailScreen() {
       });
     }
     return rows;
-  }, [colors.textMuted, handleViewCustomer, model]);
+  }, [colors.textMuted, handleViewCustomer, model, t]);
 
   const styles = useMemo(
     () =>
@@ -193,7 +190,7 @@ export function MaintenanceDetailScreen() {
       <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.root}>
         <View style={[styles.content, { paddingTop: 20 }]}>
           <SurfaceCard padding="md">
-            <InlineCardError message="We could not load this maintenance offer. Go back and try again." />
+            <InlineCardError message={t('maintenance.couldNotLoad')} />
           </SurfaceCard>
         </View>
       </SafeAreaView>
@@ -214,7 +211,7 @@ export function MaintenanceDetailScreen() {
               fullWidth
               loading={Boolean(isFetching && !isLoading)}
               style={styles.errorRetry}
-              title="Try again"
+              title={t('common.tryAgain')}
               variant="secondary"
               onPress={() => void refetch()}
             />
@@ -247,12 +244,12 @@ export function MaintenanceDetailScreen() {
           style={styles.scroll}
         >
           <SurfaceCard padding="md">
-            <InlineCardError message={detailError ?? MAINTENANCE_DETAIL_NOT_FOUND_USER_MESSAGE} />
+            <InlineCardError message={detailError ?? t('maintenance.notFound')} />
             <Button
               fullWidth
               loading={Boolean(isFetching && !isLoading)}
               style={styles.errorRetry}
-              title="Try again"
+              title={t('common.tryAgain')}
               variant="secondary"
               onPress={() => void refetch()}
             />
@@ -260,7 +257,7 @@ export function MaintenanceDetailScreen() {
           <View style={styles.errorFooter}>
             <Button
               fullWidth
-              title="Back to maintenance"
+              title={t('maintenance.backToList')}
               variant="secondary"
               onPress={handleBackToList}
             />
@@ -281,7 +278,7 @@ export function MaintenanceDetailScreen() {
       >
         <MaintenanceDetailBody model={model} />
         {model.payment?.visible ? <MaintenancePaymentSection payment={model.payment} /> : null}
-        <InfoSection rowGap={14} rows={customerRows} title="Customer" />
+        <InfoSection rowGap={14} rows={customerRows} title={t('common.customer')} />
         <MaintenanceDetailLinkSection
           canCopyLink={model.canCopyLink}
           linkCopied={linkCopyFeedback}

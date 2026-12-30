@@ -12,4 +12,19 @@ export { loadStoredAppLanguage, saveAppLanguage } from './languageStorage';
 export { isAppLanguage, languageFromDeviceLocales, resolveAppLanguage } from './resolveAppLanguage';
 export { useAppLanguage } from './useAppLanguage';
 export { appDateLocale } from './appDateLocale';
+export { capitalizeLocaleLabel } from './capitalizeLocaleLabel';
 export { stripeTerminalLocale } from './stripeTerminalLocale';
+export {
+  CLOCK_12H_RE,
+  appMeridiem,
+  clock12hTo24Hour,
+  formatClock12h,
+  formatCompactClockFrom24,
+  formatCompactClockLabel,
+  formatTightCompactClock,
+  isPmPeriod,
+  localizeClockLabel,
+  parseClock12h,
+  parseClock12hToMinutes,
+} from './formatAppClock';
+export { appMonthDay, appMonthShort } from './formatAppMonth';

@@ -2,6 +2,7 @@ import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGu
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { logTapToPayDebug, logTapToPayFailure, maskId } from '../utils/logTapToPayDebug';
 import { mapTapToPayHttpError } from '../utils/mapTapToPayHttpError';
+import { i18n } from '../../../i18n';
 
 function createRequestId() {
   if (globalThis.crypto?.randomUUID) {
@@ -30,7 +31,7 @@ export async function postTapToPayMerchantConnectionToken(accessToken, options =
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
 
   const stripeAccountId =
@@ -89,7 +90,7 @@ export async function postTapToPayMerchantConnectionToken(accessToken, options =
     if (!secret) {
       return {
         ok: false,
-        error: new Error('Couldn’t connect to payments. Try again or mark as paid.'),
+        error: new Error(i18n.t('errors.couldNotConnectPayments')),
         httpStatus: 500,
         requestId: echoedRequestId,
       };

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -29,6 +30,7 @@ import { ServiceAreaFields } from './ServiceAreaFields';
  * }} props
  */
 export function LocationCollectionModal({ visible = false, onDismiss, onSave }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [locationInput, setLocationInput] = useState('');
   const [selectedLocation, setSelectedLocation] = useState(null);
@@ -51,7 +53,7 @@ export function LocationCollectionModal({ visible = false, onDismiss, onSave }) 
 
   const handleSave = async () => {
     if (!selectedLocation) {
-      setLocationError('Choose a suggested location to confirm it');
+      setLocationError(t('location.chooseSuggested'));
       return;
     }
     if (!canSave || isSaving) return;
@@ -62,7 +64,7 @@ export function LocationCollectionModal({ visible = false, onDismiss, onSave }) 
       const payload = buildServiceAreaPayload(selectedLocation, parseInt(radius, 10));
       await onSave?.(payload);
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Unable to save service area.');
+      setSubmitError(error instanceof Error ? error.message : t('location.unableToSave'));
     } finally {
       setIsSaving(false);
     }
@@ -85,7 +87,7 @@ export function LocationCollectionModal({ visible = false, onDismiss, onSave }) 
             disabled={!canSave || isSaving}
             fullWidth
             loading={isSaving}
-            title="Confirm service area"
+            title={t('location.confirm')}
             variant="primary"
             onPress={() => {
               void handleSave();
@@ -95,7 +97,7 @@ export function LocationCollectionModal({ visible = false, onDismiss, onSave }) 
             <Button
               disabled={isSaving}
               fullWidth
-              title="I'll add it later"
+              title={t('location.later')}
               variant="secondary"
               onPress={handleSkip}
             />
@@ -106,8 +108,8 @@ export function LocationCollectionModal({ visible = false, onDismiss, onSave }) 
       sheetHeightPercent={92}
       stickyFooter
       liftFooterWithKeyboard={false}
-      subtitle="Set your base and travel distance."
-      title="Where do you serve?"
+      subtitle={t('location.subtitle')}
+      title={t('location.title')}
       visible={visible}
       onRequestClose={isSaving || !SERVICE_AREA_PROMPT_DISMISSIBLE ? () => {} : handleSkip}
     >

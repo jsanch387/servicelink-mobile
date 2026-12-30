@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { cadenceKeyFromParts, sortSchedules } from '../constants/planCadence';
 import {
   formatLastPaymentLabel,
@@ -88,7 +89,9 @@ export function mapMembershipPlan(planRow, prices, activeSubscriberCount, option
 
   return {
     id: String(planRow.id ?? ''),
-    name: String(planRow.name ?? 'Subscription').trim() || 'Subscription',
+    name:
+      String(planRow.name ?? i18n.t('subscriptions.fallbackName')).trim() ||
+      i18n.t('subscriptions.fallbackName'),
     description: String(planRow.description ?? '').trim(),
     visitDurationMinutes: Math.max(0, Math.round(Number(planRow.visit_duration_minutes)) || 0),
     isPublished: Boolean(planRow.is_published),
@@ -119,7 +122,7 @@ export function mapMembershipSubscriber({ row, plan = null, booking = null, pric
   const planDeleted = plan?.deleted_at != null;
   const planRemoved = !row.plan_id || !plan || planDeleted;
   // Keep history on Canceled even after soft-delete; don't suffix "(removed)" on list labels.
-  const planName = String(plan?.name ?? '').trim() || 'Subscription';
+  const planName = String(plan?.name ?? '').trim() || i18n.t('subscriptions.fallbackName');
   const priceOptionName = String(priceOption?.name ?? '').trim();
   const optionMinutes = Math.round(Number(priceOption?.visit_duration_minutes));
   const planMinutes = Math.round(Number(plan?.visit_duration_minutes));
@@ -170,7 +173,8 @@ export function mapMembershipSubscriber({ row, plan = null, booking = null, pric
     String(row.customer_email ?? '')
       .trim()
       .split('@')[0] || '';
-  const customerName = String(row.customer_name ?? '').trim() || emailLocal || 'Customer';
+  const customerName =
+    String(row.customer_name ?? '').trim() || emailLocal || i18n.t('common.customer');
 
   const periodVisitDate = booking?.scheduled_date != null ? toYmd(booking.scheduled_date) : null;
   let periodVisitTime = null;

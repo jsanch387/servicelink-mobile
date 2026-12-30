@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceTextField } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -39,16 +40,19 @@ export function LocationAutocompleteField({
   onSelect,
   selectedLocation = null,
   mode = 'service-origin',
-  label = 'Location',
+  label,
   leftIcon = 'location-outline',
-  placeholder = 'Search city or address',
+  placeholder,
   errorText,
   containerStyle,
   showProviderFooter = true,
   onFocus,
   onProviderUnavailable,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
+  const resolvedLabel = label ?? t('location.location');
+  const resolvedPlaceholder = placeholder ?? t('location.searchCityOrAddress');
   const suppressSearchUntilEditRef = useRef(false);
   const [isFocused, setIsFocused] = useState(false);
   const [suggestions, setSuggestions] = useState([]);
@@ -81,7 +85,7 @@ export function LocationAutocompleteField({
     }
 
     if (!hasMapTilerApiKey()) {
-      setProviderError('Location suggestions are not configured.');
+      setProviderError(t('location.notConfigured'));
       setSuggestions([]);
       setHasCompletedSearch(false);
       onProviderUnavailable?.();
@@ -105,7 +109,7 @@ export function LocationAutocompleteField({
       } catch (requestError) {
         if (requestError?.name === 'AbortError') return;
         setSuggestions([]);
-        setProviderError('Location suggestions are unavailable.');
+        setProviderError(t('location.unavailable'));
         setHasCompletedSearch(false);
         onProviderUnavailable?.();
       } finally {
@@ -117,7 +121,7 @@ export function LocationAutocompleteField({
       clearTimeout(timeout);
       controller.abort();
     };
-  }, [isFocused, mode, onProviderUnavailable, selectedLocation, trimmedValue]);
+  }, [isFocused, mode, onProviderUnavailable, selectedLocation, t, trimmedValue]);
 
   const pickLocation = useCallback(
     (location) => {
@@ -254,8 +258,8 @@ export function LocationAutocompleteField({
           {isLoading && suggestions.length === 0
             ? renderStatusRow(
                 <ActivityIndicator color={colors.textMuted} size="small" />,
-                'Finding locations',
-                'Searching nearby places…',
+                t('location.finding'),
+                t('location.searchingNearby'),
               )
             : providerError
               ? renderStatusRow(
@@ -267,8 +271,8 @@ export function LocationAutocompleteField({
               : suggestions.length === 0
                 ? renderStatusRow(
                     <Ionicons color={colors.textMuted} name="location-outline" size={16} />,
-                    'No locations found',
-                    'Check the spelling or try a nearby ZIP code.',
+                    t('location.noneFound'),
+                    t('location.noneFoundHint'),
                   )
                 : suggestions.map((location) => (
                     <Pressable
@@ -297,7 +301,7 @@ export function LocationAutocompleteField({
         </ScrollView>
         {showProviderFooter ? (
           <View style={styles.footer}>
-            <AppText style={styles.footerText}>US locations · Powered by MapTiler</AppText>
+            <AppText style={styles.footerText}>{t('location.poweredBy')}</AppText>
           </View>
         ) : null}
       </View>
@@ -314,6 +318,7 @@ export function LocationAutocompleteField({
     showSuggestions,
     styles,
     suggestions,
+    t,
   ]);
 
   return (
@@ -325,9 +330,9 @@ export function LocationAutocompleteField({
           compact
           containerStyle={{ marginBottom: 0 }}
           errorText={errorText}
-          label={label}
+          label={resolvedLabel}
           leftIcon={leftIcon}
-          placeholder={placeholder}
+          placeholder={resolvedPlaceholder}
           value={value}
           onBlur={() => {
             setTimeout(() => setIsFocused(false), 180);

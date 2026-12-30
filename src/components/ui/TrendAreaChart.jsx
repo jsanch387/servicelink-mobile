@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { i18n } from '../../i18n';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 import { FONT_FAMILIES, useTheme } from '../../theme';
 import { AppText } from './AppText';
@@ -71,8 +72,8 @@ export function TrendAreaChart({
   formatValue,
   color,
   gradientId = 'trendFill',
-  accessibilityHint = 'Touch and drag to see each period',
-  fallbackAccessibilityLabel = 'Chart',
+  accessibilityHint = i18n.t('common.chartScrubHint'),
+  fallbackAccessibilityLabel = i18n.t('common.chart'),
   initialSelection = 'last',
   holdSelection = true,
   plotInset = CHART_PAD_X,

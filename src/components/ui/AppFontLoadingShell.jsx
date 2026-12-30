@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Animated, Image, Text, View } from 'react-native';
+import { i18n } from '../../i18n';
 import { useTheme } from '../../theme/ThemeContext';
 import { APP_LAUNCH_LOGO_SOURCE, createAppLaunchScreenStyles } from './appLaunchScreenStyles';
 import { AppLaunchAtmosphere } from './AppLaunchAtmosphere';
@@ -22,7 +23,7 @@ export function AppFontLoadingShell({
   animateEntrance = false,
   bottomSlot = null,
   testID = 'app-font-loading-shell',
-  accessibilityLabel = 'Loading',
+  accessibilityLabel = i18n.t('common.loading'),
 }) {
   const { colors } = useTheme();
   const styles = useMemo(() => createAppLaunchScreenStyles(colors), [colors]);
@@ -70,7 +71,7 @@ export function AppFontLoadingShell({
         <Animated.View style={{ alignItems: 'center', opacity, transform: [{ scale }] }}>
           <Image
             accessibilityIgnoresInvertColors
-            accessibilityLabel="ServiceLink logo"
+            accessibilityLabel={i18n.t('common.appLogo')}
             accessibilityRole="image"
             resizeMode="contain"
             source={APP_LAUNCH_LOGO_SOURCE}

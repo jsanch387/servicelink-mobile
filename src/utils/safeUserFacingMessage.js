@@ -1,4 +1,5 @@
 import { Alert } from 'react-native';
+import { i18n } from '../i18n';
 
 /**
  * **Standard error UI (going forward)**
@@ -14,11 +15,14 @@ import { Alert } from 'react-native';
  * Not a substitute for server-side access control.
  */
 
-const DEFAULT_FALLBACK = 'Something went wrong. Please try again.';
+function defaultFallback() {
+  return i18n.t('common.somethingWentWrong');
+}
 
 /** RN / fetch when offline or DNS fails — never show raw `TypeError` to users */
-const NETWORK_USER_MESSAGE =
-  "Can't connect right now. Check your internet and pull down to refresh.";
+function networkUserMessage() {
+  return i18n.t('common.cantConnect');
+}
 
 /** DB / PostgREST / auth internals that should not be shown to end users */
 const INTERNAL_DETAIL =
@@ -34,7 +38,7 @@ const LOOKS_LIKE_JWT = /eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\./;
  * @returns {string}
  */
 export function safeUserFacingMessage(source, options = {}) {
-  const fallback = options.fallback ?? DEFAULT_FALLBACK;
+  const fallback = options.fallback ?? defaultFallback();
 
   let raw = '';
   if (source == null) {
@@ -65,7 +69,7 @@ export function safeUserFacingMessage(source, options = {}) {
     lower.includes('internet connection') ||
     lower.includes('the internet connection appears to be offline')
   ) {
-    return NETWORK_USER_MESSAGE;
+    return networkUserMessage();
   }
 
   if (text.length > 220) {

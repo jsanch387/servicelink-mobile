@@ -59,18 +59,14 @@ import { formatPhoneForDisplay, normalizePhoneForDatabase } from '../../../../ut
 import {
   TapToPaySheet,
   TapToPayTipSheet,
-  TAP_TO_PAY_RECEIPT_ROW_LABEL,
   buildTapToPaySessionFees,
   isTapToPayDevIntentPreviewEnabled,
   isTapToPayUiEnabled,
   TAP_TO_PAY_USE_TERMINAL_SDK,
   useTapToPayConnectReadiness,
   navigateToPaymentsSetup,
-  TAP_TO_PAY_SETUP_ACCESSIBILITY_HINT,
-  TAP_TO_PAY_MEMBER_NOT_READY_ACCESSIBILITY_HINT,
-  TAP_TO_PAY_COLLECT_ACCESSIBILITY_HINT,
-  TAP_TO_PAY_CHECKOUT_BUTTON_LABEL,
 } from '../../../tap-to-pay';
+import { getTapToPayConnectCopy } from '../../../tap-to-pay/constants/tapToPayConnectCopy';
 import { useCustomerSmsAccess } from '../../../sms/hooks/useCustomerSmsAccess';
 import { useTapToPayReaderPrewarm } from '../../../tap-to-pay/hooks/useTapToPayReaderPrewarm';
 import { TapToPayCheckoutIcon } from '../../../tap-to-pay/components/TapToPayCheckoutIcon';
@@ -365,7 +361,7 @@ function CompleteVisitDesignBody({
         }
         if (!accessToken || !bookingId) {
           Alert.alert(
-            'Tap to Pay',
+            t('tapToPay.title'),
             t('bookings.complete.signInAgainToCreatePayment', {
               defaultValue: 'Sign in again to create the payment.',
             }),
@@ -376,7 +372,7 @@ function CompleteVisitDesignBody({
         const result = await postTapToPayIntent(accessToken, bookingId, sessionFees, tipCents);
         overlay?.hide();
         if (!result.ok) {
-          Alert.alert('Tap to Pay', result.error.message);
+          Alert.alert(t('tapToPay.title'), result.error.message);
           return;
         }
         Alert.alert(
@@ -489,7 +485,7 @@ function CompleteVisitDesignBody({
   if (tapToPayAmount > 0) {
     appliedPayments.push({
       id: 'tap-to-pay',
-      label: TAP_TO_PAY_RECEIPT_ROW_LABEL,
+      label: t('tapToPay.paidWithCard'),
       amount: tapToPayAmount,
     });
   }
@@ -616,16 +612,16 @@ function CompleteVisitDesignBody({
                       defaultValue: 'Add a customer email or phone below to use Tap to Pay',
                     })
                   : canUseTapToPay
-                    ? TAP_TO_PAY_COLLECT_ACCESSIBILITY_HINT
+                    ? getTapToPayConnectCopy().collectA11y
                     : isTeamMember
-                      ? TAP_TO_PAY_MEMBER_NOT_READY_ACCESSIBILITY_HINT
-                      : TAP_TO_PAY_SETUP_ACCESSIBILITY_HINT
+                      ? getTapToPayConnectCopy().memberNotReadyA11y
+                      : getTapToPayConnectCopy().setupA11y
               }
               disabled={tapToPayConnectLoading || tapToPayNeedsReceiptContact}
               fullWidth
               iconNode={<TapToPayCheckoutIcon size={22} />}
               loading={tapToPayConnectLoading}
-              title={TAP_TO_PAY_CHECKOUT_BUTTON_LABEL}
+              title={getTapToPayConnectCopy().checkoutButton}
               variant="surfaceLight"
               onPress={handleTapToPayPress}
             />

@@ -2,6 +2,7 @@ import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGu
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { ASSISTANT_API_ROUTES } from '../constants/assistantApiRoutes';
 import { getAssistantCopy } from '../constants/assistantCopy';
+import { i18n } from '../../../i18n';
 
 /**
  * @param {number} httpStatus
@@ -49,7 +50,7 @@ export async function fetchAssistantToday(accessToken) {
   if (!token) {
     return {
       ok: false,
-      error: new Error('Not signed in'),
+      error: new Error(i18n.t('common.notSignedIn')),
       httpStatus: 401,
       userMessage: mapAssistantTodayError(401, null),
     };

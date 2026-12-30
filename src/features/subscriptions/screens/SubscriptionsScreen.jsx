@@ -112,10 +112,7 @@ export function SubscriptionsScreen() {
         await refetchSubscription();
       }
     } catch (e) {
-      Alert.alert(
-        'Stripe',
-        safeUserFacingMessage(e, { fallback: t('common.somethingWentWrong') }),
-      );
+      Alert.alert('Stripe', safeUserFacingMessage(e, { fallback: t('common.somethingWentWrong') }));
     } finally {
       setConnectSubmitting(false);
     }

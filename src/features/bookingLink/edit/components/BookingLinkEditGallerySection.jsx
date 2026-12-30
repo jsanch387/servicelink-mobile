@@ -120,9 +120,7 @@ export function BookingLinkEditGallerySection({
 
       {hasGalleryImages ? (
         <>
-          <AppText style={styles.galleryImagesHeading}>
-            {t('bookingLink.yourGallery')}
-          </AppText>
+          <AppText style={styles.galleryImagesHeading}>{t('bookingLink.yourGallery')}</AppText>
           <View style={styles.portfolioGrid}>
             {visiblePortfolioImages.map((image) => (
               <View

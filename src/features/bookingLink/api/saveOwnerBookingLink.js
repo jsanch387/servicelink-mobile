@@ -82,9 +82,7 @@ export async function saveOwnerBookingLink(input) {
   } = input;
 
   if (!userId || !businessId) {
-    throw new Error(
-      i18n.t('bookingLink.missingAccount', 'Missing account or business profile.'),
-    );
+    throw new Error(i18n.t('bookingLink.missingAccount', 'Missing account or business profile.'));
   }
 
   let name = String(businessName ?? '').trim();
@@ -260,7 +258,7 @@ async function reconcileGalleryImagesStrict({ businessId, finalOrderedPaths }) {
       .from(MEDIA_BUCKET)
       .remove(pathsToDelete);
     if (storageDelErr) {
-      throw new Error(storageDelErr.message ?? 'Could not remove old gallery files from storage');
+      throw new Error(storageDelErr.message ?? i18n.t('errors.couldNotRemoveGallery'));
     }
   }
 
@@ -269,7 +267,7 @@ async function reconcileGalleryImagesStrict({ businessId, finalOrderedPaths }) {
     .delete()
     .eq('business_id', businessId);
   if (delDbErr) {
-    throw new Error(delDbErr.message ?? 'Could not update gallery');
+    throw new Error(delDbErr.message ?? i18n.t('errors.couldNotUpdateGallery'));
   }
 
   if (!finalOrderedPaths.length) {
@@ -289,7 +287,11 @@ async function reconcileGalleryImagesStrict({ businessId, finalOrderedPaths }) {
       .remove(finalOrderedPaths);
     if (rollbackErr) {
       throw new Error(
-        `${insErr.message ?? 'Could not save gallery'}. Also failed to clean up new files: ${rollbackErr.message ?? ''}`,
+        i18n.t('bookingLink.couldNotSaveGalleryCleanup', {
+          saveError:
+            insErr.message ?? i18n.t('bookingLink.couldNotSaveGallery', 'Could not save gallery'),
+          cleanupError: rollbackErr.message ?? '',
+        }),
       );
     }
     throw new Error(
@@ -409,9 +411,7 @@ function pickedImageFields(image) {
 async function loadImageArrayBuffer(uri) {
   const response = await fetch(uri);
   if (!response.ok) {
-    throw new Error(
-      i18n.t('bookingLink.couldNotReadImage', 'Could not read selected image'),
-    );
+    throw new Error(i18n.t('bookingLink.couldNotReadImage', 'Could not read selected image'));
   }
   return response.arrayBuffer();
 }

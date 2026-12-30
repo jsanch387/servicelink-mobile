@@ -46,8 +46,7 @@ export function SubscriptionPlanOptionScreen() {
   const isNew = route.params?.isNew !== false;
   const others = Array.isArray(route.params?.others) ? route.params.others : [];
   const namePlaceholder =
-    route.params?.namePlaceholder ||
-    t('subscriptions.placeholderSedan', { defaultValue: 'Sedan' });
+    route.params?.namePlaceholder || t('subscriptions.placeholderSedan', { defaultValue: 'Sedan' });
 
   const [draft, setDraft] = useState(() =>
     source

@@ -16,7 +16,11 @@ const DESCRIPTION_COLLAPSE_CHARS = 110;
 function previewCadenceLabel(count, interval) {
   const n = Number(count) || 1;
   const unit = interval === 'week' ? 'week' : 'month';
-  if ((n === 1 && unit === 'week') || (n === 2 && unit === 'week') || (n === 1 && unit === 'month')) {
+  if (
+    (n === 1 && unit === 'week') ||
+    (n === 2 && unit === 'week') ||
+    (n === 1 && unit === 'month')
+  ) {
     return formatCadencePillLabel(count, interval);
   }
   return formatCustomCadenceLabel(count, interval);

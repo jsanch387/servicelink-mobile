@@ -328,7 +328,9 @@ export function QuotesScreen() {
               ) : showBusinessMissing ? (
                 <View style={styles.emptyWrap}>
                   <AppText style={styles.emptyTitle}>{t('quotes.businessProfileNotFound')}</AppText>
-                  <AppText style={styles.emptyBody}>{t('quotes.finishOnboardingForQuotes')}</AppText>
+                  <AppText style={styles.emptyBody}>
+                    {t('quotes.finishOnboardingForQuotes')}
+                  </AppText>
                 </View>
               ) : quotesList.listError ? null : hasNoQuotes ? (
                 <View style={[styles.emptyWrap, styles.emptyCenteredWrap]}>

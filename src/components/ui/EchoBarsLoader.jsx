@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { i18n } from '../../i18n';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -81,7 +82,11 @@ function EchoBar({ barHeight, barWidth, color, index, staggerMs }) {
  * @param {{ accessibilityLabel?: string; color?: string; size?: 'default' | 'large' }} props
  *   `color` overrides the default muted bar color (e.g. white on a dark button).
  */
-export function EchoBarsLoader({ accessibilityLabel = 'Loading', color, size = 'default' }) {
+export function EchoBarsLoader({
+  accessibilityLabel = i18n.t('common.loading'),
+  color,
+  size = 'default',
+}) {
   const { colors } = useTheme();
   const barColor = color ?? colors.textMuted;
   const dimensions = ECHO_BAR_SIZES[size] ?? ECHO_BAR_SIZES.default;

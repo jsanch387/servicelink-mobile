@@ -1,6 +1,7 @@
 import { supabase } from '../../../lib/supabase';
 import { shouldStampNewOnboardingFlow } from '../utils/onboardingFlow';
 import { stampAppOnboardingForNewProfile } from './stampAppOnboarding';
+import { i18n } from '../../../i18n';
 
 function clampOnboardingStep(raw) {
   const n = Number(raw);
@@ -34,7 +35,7 @@ export async function fetchProfilesOnboardingState(userId) {
     .maybeSingle();
 
   if (error) {
-    throw new Error(error.message ?? 'Could not load onboarding state');
+    throw new Error(error.message ?? i18n.t('errors.couldNotLoadOnboardingState'));
   }
 
   const onboarding_status =

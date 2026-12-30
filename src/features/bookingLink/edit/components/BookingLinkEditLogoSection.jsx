@@ -8,12 +8,8 @@ export function BookingLinkEditLogoSection({ styles, colors, logoDisplayUri, onL
   const { t } = useTranslation();
   return (
     <View style={styles.logoSection}>
-      <AppText style={styles.sectionTitle}>
-        {t('bookingLink.businessLogo')}
-      </AppText>
-      <AppText style={styles.sectionBody}>
-        {t('bookingLink.shownNextToName')}
-      </AppText>
+      <AppText style={styles.sectionTitle}>{t('bookingLink.businessLogo')}</AppText>
+      <AppText style={styles.sectionBody}>{t('bookingLink.shownNextToName')}</AppText>
 
       <SurfaceCard outlined padding="sm" style={styles.logoSurfaceCard}>
         <Pressable

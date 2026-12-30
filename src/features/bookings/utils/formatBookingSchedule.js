@@ -1,3 +1,4 @@
+import { appDateLocale, i18n } from '../../../i18n';
 import { formatStartsRelative, parseBookingStartLocalMs } from '../../home/utils/bookingStart';
 
 /**
@@ -19,10 +20,11 @@ export function formatBookingCardSchedule(
     return { dateTimeLine: '—', relativeLine: '' };
   }
   const d = new Date(ms);
+  const locale = appDateLocale(i18n.language);
   const dateTimeLine =
     variant === 'timeOnly'
-      ? d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
-      : d.toLocaleString(undefined, {
+      ? d.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' })
+      : d.toLocaleString(locale, {
           weekday: 'short',
           month: 'short',
           day: 'numeric',

@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
@@ -18,6 +19,7 @@ import { Button } from './Button';
  * }} props
  */
 export function SpecialtyChips({ options, value, onChange, error, fieldStyle }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
   const selected = useMemo(() => new Set(value), [value]);
@@ -194,20 +196,20 @@ export function SpecialtyChips({ options, value, onChange, error, fieldStyle }) 
   return (
     <View style={[styles.field, fieldStyle]}>
       <AppText style={styles.fieldLabel}>
-        Your services <AppText style={styles.required}>*</AppText>
+        {t('common.yourServices')} <AppText style={styles.required}>*</AppText>
       </AppText>
 
       {selectedOptions.length === 0 ? (
         <Pressable
-          accessibilityHint="Opens a list of services to add"
-          accessibilityLabel="Add a service"
+          accessibilityHint={t('onboarding.addServicesHint')}
+          accessibilityLabel={t('onboarding.addAService')}
           accessibilityRole="button"
           onPress={() => setOpen(true)}
         >
           {({ pressed }) => (
             <View style={[styles.emptyShell, pressed && styles.chipPressed]}>
               <Ionicons color={colors.textMuted} name="add" size={20} />
-              <AppText style={styles.emptyLabel}>Add a service</AppText>
+              <AppText style={styles.emptyLabel}>{t('onboarding.addAService')}</AppText>
             </View>
           )}
         </Pressable>
@@ -216,7 +218,7 @@ export function SpecialtyChips({ options, value, onChange, error, fieldStyle }) 
           {selectedOptions.map((option) => (
             <Pressable
               key={option.slug}
-              accessibilityLabel={`Remove ${option.label}`}
+              accessibilityLabel={t('onboarding.removeSpecialty', { name: option.label })}
               accessibilityRole="button"
               onPress={() => remove(option.slug)}
             >
@@ -237,15 +239,15 @@ export function SpecialtyChips({ options, value, onChange, error, fieldStyle }) 
 
           {canAddMore ? (
             <Pressable
-              accessibilityHint="Opens a list of services to add"
-              accessibilityLabel="Add a service"
+              accessibilityHint={t('onboarding.addServicesHint')}
+              accessibilityLabel={t('onboarding.addAService')}
               accessibilityRole="button"
               onPress={() => setOpen(true)}
             >
               {({ pressed }) => (
                 <View style={[styles.addChip, pressed && styles.chipPressed]}>
                   <View style={styles.chipLabelCol}>
-                    <AppText style={styles.addLabel}>Add</AppText>
+                    <AppText style={styles.addLabel}>{t('common.add')}</AppText>
                   </View>
                   <View style={styles.addIconCol}>
                     <Ionicons color={colors.textMuted} name="add" size={16} />
@@ -268,14 +270,16 @@ export function SpecialtyChips({ options, value, onChange, error, fieldStyle }) 
         fitContent
         footer={
           <View style={styles.footer}>
-            <Button fullWidth title="Done" variant="primary" onPress={close} />
+            <Button fullWidth title={t('common.done')} variant="primary" onPress={close} />
           </View>
         }
         showCloseButton={false}
         subtitle={
-          selectedOptions.length ? `${selectedOptions.length} selected` : 'Select all that apply.'
+          selectedOptions.length
+            ? t('onboarding.selectedCount', { count: selectedOptions.length })
+            : t('onboarding.selectAllThatApply')
         }
-        title="Your services"
+        title={t('common.yourServices')}
         visible={open}
         onRequestClose={close}
       >

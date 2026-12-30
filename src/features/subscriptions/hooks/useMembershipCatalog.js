@@ -71,7 +71,7 @@ export function useMembershipCatalog() {
     errorMessage:
       businessQ.error?.message ||
       catalogQ.error?.message ||
-      (businessQ.isSuccess && !hasBusinessRow ? 'Business profile not found' : null),
+      (businessQ.isSuccess && !hasBusinessRow ? i18n.t('errors.businessProfileNotFound') : null),
     refetch: async () => {
       await businessQ.refetch();
       if (hasBusinessRow) await catalogQ.refetch();

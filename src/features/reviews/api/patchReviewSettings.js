@@ -83,7 +83,7 @@ export async function patchReviewSettings(accessToken, destination) {
 
   const token = String(accessToken ?? '').trim();
   if (!token) {
-    const error = new Error('Not signed in');
+    const error = new Error(i18n.t('common.notSignedIn'));
     return {
       ok: false,
       error,

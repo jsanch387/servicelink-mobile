@@ -30,6 +30,21 @@ describe('native and store catalog', () => {
     expect(collectKeys(nativeEs).sort()).toEqual(collectKeys(nativeEn).sort());
   });
 
+  it('translates the iPhone calendar permission prompt', () => {
+    expect(nativeEn.ios.NSCalendarsUsageDescription).toBe(
+      'ServiceLink adds your jobs to a calendar on this phone.',
+    );
+    expect(nativeEs.ios.NSCalendarsUsageDescription).toBe(
+      'ServiceLink agrega tus trabajos a un calendario en este teléfono.',
+    );
+    expect(nativeEs.ios.NSCalendarsFullAccessUsageDescription).toBe(
+      nativeEs.ios.NSCalendarsUsageDescription,
+    );
+    expect(nativeEs.ios.NSCalendarsWriteOnlyAccessUsageDescription).toBe(
+      nativeEs.ios.NSCalendarsUsageDescription,
+    );
+  });
+
   it('keeps store listing files in sync', () => {
     expect(collectKeys(storeEs).sort()).toEqual(collectKeys(storeEn).sort());
   });

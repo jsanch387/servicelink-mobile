@@ -1,5 +1,6 @@
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
+import { i18n } from '../../../i18n';
 
 /**
  * Owner cancels a confirmed availability booking via the web API.
@@ -20,11 +21,11 @@ export async function patchCancelAvailabilityBooking(accessToken, bookingId) {
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
   const id = String(bookingId ?? '').trim();
   if (!id) {
-    return { ok: false, error: new Error('Missing booking id'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('errors.missingBookingId')), httpStatus: 0 };
   }
 
   const encodedId = encodeURIComponent(id);
@@ -90,16 +91,16 @@ export async function patchCancelAvailabilityBooking(accessToken, bookingId) {
 function mapCancelHttpError(httpStatus) {
   switch (httpStatus) {
     case 400:
-      return 'Could not cancel this appointment.';
+      return i18n.t('errors.couldNotCancelAppointment');
     case 401:
-      return 'Sign in again to cancel this appointment.';
+      return i18n.t('errors.signInAgainCancel');
     case 404:
-      return 'Appointment not found.';
+      return i18n.t('errors.appointmentNotFound');
     case 500:
-      return 'Something went wrong on the server. Try again in a moment.';
+      return i18n.t('errors.serverTryAgain');
     case 0:
-      return 'Network error. Check your connection and try again.';
+      return i18n.t('errors.networkError');
     default:
-      return `Couldn’t cancel the appointment (${httpStatus}).`;
+      return i18n.t('errors.couldNotCancelStatus', { status: httpStatus });
   }
 }

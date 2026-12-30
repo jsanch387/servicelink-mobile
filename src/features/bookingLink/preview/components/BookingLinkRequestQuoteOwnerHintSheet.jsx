@@ -49,12 +49,7 @@ export function BookingLinkRequestQuoteOwnerHintSheet({ visible, onRequestClose 
     <BottomSheetModal
       footer={
         <View style={styles.footer}>
-          <Button
-            fullWidth
-            title={copy.dismissLabel}
-            variant="secondary"
-            onPress={dismiss}
-          />
+          <Button fullWidth title={copy.dismissLabel} variant="secondary" onPress={dismiss} />
         </View>
       }
       sheetHeightPercent={42}

@@ -190,7 +190,13 @@ export function SentTextsScreen() {
         style={styles.list}
         renderItem={({ item: block }) => (
           <View style={styles.dayBlock}>
-            <AppText style={styles.sectionHeader}>{block.title}</AppText>
+            <AppText style={styles.sectionHeader}>
+              {block.title === 'Today'
+                ? t('common.today')
+                : block.title === 'Yesterday'
+                  ? t('common.yesterday')
+                  : t('inbox.older')}
+            </AppText>
             {block.data.map((row, index) => (
               <SentTextRow
                 key={row.id}

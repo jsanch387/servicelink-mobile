@@ -4,6 +4,7 @@ import {
   MAINTENANCE_CREATION_DISABLED,
   MAINTENANCE_CREATION_DISABLED_MESSAGE,
 } from '../../../maintenance/constants';
+import { i18n } from '../../../../i18n';
 
 /**
  * @typedef {object} MaintenanceEnrollmentSendData
@@ -45,30 +46,27 @@ function readRequestIdHeader(headers) {
 export function mapMaintenanceEnrollmentHttpError(httpStatus, serverMessage) {
   const fallback = serverMessage?.trim() || null;
   if (httpStatus === 401) {
-    return 'Sign in to send maintenance offers.';
+    return i18n.t('errors.signInToSendMaintenanceOffers');
   }
   if (httpStatus === 403) {
-    return "You don't have permission to send offers for this business.";
+    return i18n.t('errors.noPermissionSendOffers');
   }
   if (httpStatus === 404) {
-    return 'Customer not found. They may have been removed.';
+    return i18n.t('errors.customerNotFoundRemoved');
   }
   if (httpStatus === 400) {
-    return fallback || 'Check the form and try again.';
+    return fallback || i18n.t('errors.checkFormAndRetry');
   }
   if (httpStatus === 409) {
-    return (
-      fallback ||
-      'That time is unavailable. Try a different date or time, or try again in a moment.'
-    );
+    return fallback || i18n.t('errors.timeUnavailableTryAgain');
   }
   if (httpStatus === 500) {
-    return fallback || 'Something went wrong on the server. Try again in a moment.';
+    return fallback || i18n.t('errors.serverTryAgain');
   }
   if (httpStatus === 0) {
-    return fallback || 'Network error. Check your connection and try again.';
+    return fallback || i18n.t('errors.networkError');
   }
-  return fallback || `Could not send offer (${httpStatus}).`;
+  return fallback || i18n.t('errors.couldNotSendOfferStatus', { status: httpStatus });
 }
 
 /**
@@ -96,7 +94,7 @@ export async function postMaintenanceEnrollment(accessToken, body) {
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
 
   const requestId = createRequestId();

@@ -10,10 +10,7 @@ export const STORED_JPEG_QUALITY = 0.85;
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 
 export function getPrepareImageError() {
-  return i18n.t(
-    'bookingLink.prepareImageError',
-    'Could not prepare this image for upload. Try a different photo.',
-  );
+  return i18n.t('bookingLink.prepareImageError', i18n.t('errors.couldNotPrepareImage'));
 }
 
 export function getFileTooLargeError() {

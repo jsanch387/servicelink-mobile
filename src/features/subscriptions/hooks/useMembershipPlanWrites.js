@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import {
   MEMBERSHIP_PLAN_DELETE_HAS_SUBSCRIBERS,
@@ -29,9 +30,12 @@ export function useMembershipPlanWrites({ businessId }) {
   const createMutation = useMutation({
     mutationFn: async (draft) => {
       const body = buildMembershipPlanCreateBody(draft);
-      if (!body.name) throw Object.assign(new Error('Name is required'), { httpStatus: 400 });
+      if (!body.name)
+        throw Object.assign(new Error(i18n.t('errors.nameRequired')), { httpStatus: 400 });
       if (!(body.cadenceOptions?.length || body.priceOptions?.length)) {
-        throw Object.assign(new Error('Add at least one price'), { httpStatus: 400 });
+        throw Object.assign(new Error(i18n.t('subscriptions.addAtLeastOnePrice')), {
+          httpStatus: 400,
+        });
       }
       const result = await createMembershipPlanViaApi(accessToken, body);
       if (!result.ok) {
@@ -49,9 +53,12 @@ export function useMembershipPlanWrites({ businessId }) {
   const updateMutation = useMutation({
     mutationFn: async ({ planId, draft }) => {
       const body = buildMembershipPlanEditBody(draft);
-      if (!body.name) throw Object.assign(new Error('Name is required'), { httpStatus: 400 });
+      if (!body.name)
+        throw Object.assign(new Error(i18n.t('errors.nameRequired')), { httpStatus: 400 });
       if (!(body.cadenceOptions?.length || body.priceOptions?.length)) {
-        throw Object.assign(new Error('Add at least one price'), { httpStatus: 400 });
+        throw Object.assign(new Error(i18n.t('subscriptions.addAtLeastOnePrice')), {
+          httpStatus: 400,
+        });
       }
       const result = await updateMembershipPlanViaApi(accessToken, planId, body);
       if (!result.ok) {

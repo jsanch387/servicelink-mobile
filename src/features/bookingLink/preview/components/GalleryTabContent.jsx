@@ -147,9 +147,7 @@ export function GalleryTabContent({ images, scrollHandlerRef }) {
         </View>
       ) : (
         <SurfaceCard padding="none" style={styles.card}>
-          <AppText style={styles.emptyStateText}>
-            {t('bookingLink.noGalleryImages')}
-          </AppText>
+          <AppText style={styles.emptyStateText}>{t('bookingLink.noGalleryImages')}</AppText>
         </SurfaceCard>
       )}
       <GalleryLightbox images={images} openIndex={openIndex} onClose={() => setOpenIndex(null)} />

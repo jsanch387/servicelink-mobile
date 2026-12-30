@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { formatMaintenancePrice } from './formatMaintenanceDisplay';
 import {
   MAINTENANCE_ENROLLMENT_PENDING_STATUS,
@@ -68,24 +69,29 @@ export function buildMaintenancePaymentSection({
 
   if (pay === 'paid') {
     const detail = priceFormatted !== '—' ? priceFormatted : null;
-    const accessibilityLabel = detail ? `Paid online. ${detail}.` : 'Paid online.';
+    const accessibilityLabel = detail
+      ? i18n.t('bookings.paidOnlineAmountA11y', { amount: detail })
+      : i18n.t('bookings.paidOnlineA11y');
     return {
       visible: true,
-      status: 'Paid online',
+      status: i18n.t('bookings.paidOnline'),
       detail,
       accessibilityLabel,
     };
   }
 
   if (pay === 'pay_in_person') {
-    const detail = priceFormatted !== '—' ? `${priceFormatted} due` : 'Amount due at visit';
+    const detail =
+      priceFormatted !== '—'
+        ? i18n.t('bookings.amountDue', { amount: priceFormatted })
+        : i18n.t('bookings.amountDueAtVisit');
     const accessibilityLabel =
       priceFormatted !== '—'
-        ? `Pay in person. ${priceFormatted} due.`
-        : 'Pay in person. Amount due at visit.';
+        ? i18n.t('bookings.payInPersonAmountDueA11y', { amount: priceFormatted })
+        : i18n.t('bookings.payInPersonDueAtVisitA11y');
     return {
       visible: true,
-      status: 'Pay in person',
+      status: i18n.t('bookings.payInPerson'),
       detail,
       accessibilityLabel,
     };

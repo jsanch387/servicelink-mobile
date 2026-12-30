@@ -1,5 +1,8 @@
 /* Permission prompts — keep in sync with src/i18n/native/en.json */
 "NSBluetoothAlwaysUsageDescription" = "This app uses Bluetooth to connect to supported card readers.";
+"NSCalendarsUsageDescription" = "ServiceLink adds your jobs to a calendar on this phone.";
+"NSCalendarsFullAccessUsageDescription" = "ServiceLink adds your jobs to a calendar on this phone.";
+"NSCalendarsWriteOnlyAccessUsageDescription" = "ServiceLink adds your jobs to a calendar on this phone.";
 "NSBluetoothPeripheralUsageDescription" = "Bluetooth access is required to connect to supported card readers.";
 "NSCameraUsageDescription" = "Allow Servicelink to use your camera so you can take photos for your profile.";
 "NSFaceIDUsageDescription" = "Allow $(PRODUCT_NAME) to access your Face ID biometric data.";

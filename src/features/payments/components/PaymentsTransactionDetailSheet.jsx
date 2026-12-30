@@ -172,7 +172,7 @@ export function PaymentsTransactionDetailSheet({ item, visible, onRequestClose }
           {detail.services.length > 0 ? (
             <View style={styles.services}>
               <AppText style={styles.servicesLabel}>
-                {detail.services.length === 1 ? t('common.service') : 'Services'}
+                {detail.services.length === 1 ? t('common.service') : t('nav.services')}
               </AppText>
               {detail.services.map((service, index) => (
                 <View key={`${service.name}-${index}`} style={styles.serviceBlock}>

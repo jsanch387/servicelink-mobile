@@ -672,7 +672,7 @@ export function NextUpCard({
                 <>
                   <View collapsable={false} style={styles.actionCell}>
                     <Button
-                      accessibilityHint="Asks to confirm before skipping the done text"
+                      accessibilityHint={t('common.skipDoneTextHint')}
                       accessibilityLabel={t('common.skip')}
                       disabled={actionDisabled}
                       fullWidth
@@ -690,8 +690,8 @@ export function NextUpCard({
                       <Button
                         accessibilityHint={
                           hasCustomerSmsNumber
-                            ? 'Asks to confirm before texting the customer that you are done'
-                            : 'Add a phone on this booking to notify the customer'
+                            ? t('common.confirmDoneTextHint')
+                            : t('common.addPhoneToNotify')
                         }
                         accessibilityLabel={t('home.sectionDone')}
                         disabled={actionDisabled || !hasCustomerSmsNumber}
@@ -747,9 +747,9 @@ export function NextUpCard({
                         accessibilityHint={
                           hasCustomerSmsNumber
                             ? useLifecycleActions
-                              ? 'Asks to confirm before texting the customer that you are on the way'
-                              : 'Opens Messages with a prefilled on-my-way text'
-                            : 'Add a phone on this booking to notify the customer'
+                              ? t('common.confirmOnMyWayHint')
+                              : t('common.opensOnMyWayMessages')
+                            : t('common.addPhoneToNotify')
                         }
                         accessibilityLabel={t('home.onMyWay')}
                         disabled={actionDisabled || !hasCustomerSmsNumber}
@@ -774,9 +774,7 @@ export function NextUpCard({
                   <View collapsable={false} style={styles.actionCell}>
                     <Button
                       accessibilityHint={
-                        canMaps
-                          ? t('home.opensMaps')
-                          : 'Shows a message when this booking has no address'
+                        canMaps ? t('home.opensMaps') : t('common.noAddressMessage')
                       }
                       accessibilityLabel={t('home.navigate')}
                       fullWidth
@@ -796,8 +794,8 @@ export function NextUpCard({
       </SpotlightCard>
       <OnMyWayConfirmModal
         designPreview={ON_MY_WAY_CONFIRM_DESIGN_PREVIEW}
-        sendAccessibilityHint="Texts the customer that you are on the way"
-        skipAccessibilityHint="Marks on the way without texting the customer"
+        sendAccessibilityHint={t('common.textsOnTheWay')}
+        skipAccessibilityHint={t('common.marksOnTheWayWithoutText')}
         visible={onMyWayConfirmVisible}
         onConfirm={confirmOnMyWay}
         onRequestClose={closeOnMyWayConfirm}
@@ -806,8 +804,8 @@ export function NextUpCard({
       <OnMyWayConfirmModal
         designPreview={ON_MY_WAY_CONFIRM_DESIGN_PREVIEW}
         idleBody={t('home.letCustomerKnowDone')}
-        sendAccessibilityHint="Texts the customer that your service is finished"
-        skipAccessibilityHint="Skips texting and moves to mark complete"
+        sendAccessibilityHint={t('common.textsServiceFinished')}
+        skipAccessibilityHint={t('common.skipsTextMarkComplete')}
         successBody={t('home.customerKnowsDone')}
         successTitle={t('home.textSent')}
         visible={workFinishedConfirmVisible}

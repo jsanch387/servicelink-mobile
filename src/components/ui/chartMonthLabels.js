@@ -1,17 +1,4 @@
-export const CHART_MONTH_SHORT = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
+import { appMonthShort } from '../../i18n';
 
 /**
  * Axis tick — always the short month.
@@ -19,7 +6,8 @@ export const CHART_MONTH_SHORT = [
  * @param {number} monthIndex
  */
 export function chartMonthTick(monthIndex) {
-  return CHART_MONTH_SHORT[monthIndex] ?? '';
+  if (!Number.isInteger(monthIndex) || monthIndex < 0 || monthIndex > 11) return '';
+  return appMonthShort(monthIndex);
 }
 
 /**

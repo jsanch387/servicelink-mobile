@@ -1,4 +1,4 @@
-import { i18n } from '../../../i18n';
+import { clock12hTo24Hour, i18n, parseClock12h } from '../../../i18n';
 import { serviceDurationHHmmToMinutes } from '../../../components/ui/durationTime';
 import {
   QUOTE_CUSTOMER_EMAIL_MAX,
@@ -20,17 +20,10 @@ import { isQuoteVehicleFilled } from './quoteVehicles';
  * @returns {string | null} `HH:mm` 24h or null if invalid
  */
 export function twelveHourDisplayToHhMm(display) {
-  const raw = String(display ?? '').trim();
-  const match = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!match) return null;
-  let h = Number(match[1]);
-  const m = match[2];
-  if (m !== '00' && m !== '30') return null;
-  const ap = match[3].toUpperCase();
-  if (!Number.isFinite(h) || h < 1 || h > 12) return null;
-  if (ap === 'PM' && h !== 12) h += 12;
-  if (ap === 'AM' && h === 12) h = 0;
-  return `${String(h).padStart(2, '0')}:${m}`;
+  const parsed = parseClock12h(display);
+  if (!parsed) return null;
+  if (parsed.minute !== '00' && parsed.minute !== '30') return null;
+  return clock12hTo24Hour(display, '');
 }
 
 /**

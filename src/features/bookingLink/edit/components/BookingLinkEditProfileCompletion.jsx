@@ -155,9 +155,7 @@ export function BookingLinkEditProfileCompletion({ percent = 0, onPress }) {
 
       <View style={styles.copy}>
         <View style={styles.titleRow}>
-          <AppText style={styles.title}>
-            {t('bookingLink.profileCompletion')}
-          </AppText>
+          <AppText style={styles.title}>{t('bookingLink.profileCompletion')}</AppText>
           <AppText style={[styles.percent, { color: percentColor }]}>{clampedPercent}%</AppText>
         </View>
         <AppText style={styles.subtitle}>{getCompletionSubtitle(clampedPercent, t)}</AppText>

@@ -16,7 +16,7 @@ import {
   toLocalYyyyMmDd,
 } from '../../../../components/ui/calendarDateKey';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
-import { appDateLocale, i18n } from '../../../../i18n';
+import { appDateLocale, clock12hTo24Hour, formatClock12h, i18n } from '../../../../i18n';
 import { useTheme } from '../../../../theme';
 import { safeUserFacingMessage } from '../../../../utils/safeUserFacingMessage';
 import { BOOKING_CALENDAR_MAX_DAYS_AHEAD } from '../../../availability/booking';
@@ -53,12 +53,7 @@ function formatTimeForSelectField(date) {
   const h24 = date.getHours();
   const mins = date.getMinutes();
   const minute = mins >= 30 ? '30' : '00';
-  const period = h24 >= 12 ? 'PM' : 'AM';
-  let h12 = h24 % 12;
-  if (h12 === 0) {
-    h12 = 12;
-  }
-  return `${h12}:${minute} ${period}`;
+  return formatClock12h(h24, minute);
 }
 
 function mergeDateKeepingTime(baseDate, nextCalendarDate) {
@@ -76,22 +71,13 @@ function mergeDateKeepingTime(baseDate, nextCalendarDate) {
 }
 
 function parseSelectTimeToDate(baseDate, timeLabel) {
-  const raw = String(timeLabel ?? '').trim();
-  const match = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!match) {
+  const hhmm = clock12hTo24Hour(timeLabel, '');
+  if (!hhmm) {
     return baseDate;
   }
-  let hour = Number(match[1]);
-  const minute = match[2] === '30' ? 30 : 0;
-  const period = match[3].toUpperCase();
-  if (period === 'PM' && hour !== 12) {
-    hour += 12;
-  }
-  if (period === 'AM' && hour === 12) {
-    hour = 0;
-  }
+  const [hourRaw, minuteRaw] = hhmm.split(':');
   const next = new Date(baseDate);
-  next.setHours(hour, minute, 0, 0);
+  next.setHours(Number(hourRaw), minuteRaw === '30' ? 30 : 0, 0, 0);
   return next;
 }
 

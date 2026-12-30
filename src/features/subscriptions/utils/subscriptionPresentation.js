@@ -1,6 +1,6 @@
 import { i18n } from '../../../i18n';
 import { formatPlanPriceCents } from '../constants/planCadence';
-import { formatDisplayDate as formatYmdDisplay } from './subscriptionDates';
+import { formatDisplayDate as formatYmdDisplay, formatDisplayTime } from './subscriptionDates';
 import { formatMembershipCadenceLabel, mapOwnerSubscriberStatus } from './membershipDerived';
 import { formatCadencePriceSuffix } from './planPriceDisplay';
 
@@ -225,16 +225,16 @@ export function mapSubscriptionDetailModel(row) {
     currentPeriodEndDisplay: formatYmdDisplay(row.currentPeriodEnd || row.accessUntilYmd),
     cancelAtPeriodEnd: cancelScheduled,
     showEndingSoon,
-    endingSoonCopy: showEndingSoon ? `Access until ${formatYmdDisplay(accessDate)}` : null,
-    planRemovedCopy: row.planRemoved
-      ? 'This was an older subscription that’s no longer offered. History is kept for your records.'
+    endingSoonCopy: showEndingSoon
+      ? i18n.t('subscriptions.accessUntil', { date: formatYmdDisplay(accessDate) })
       : null,
+    planRemovedCopy: row.planRemoved ? i18n.t('subscriptions.planRemovedHistory') : null,
     paymentFailed:
       status === 'past_due' || status === 'unpaid'
         ? {
             visible: true,
-            title: 'Payment failed',
-            body: 'Their card didn’t go through. Visits stay paused until they update payment.',
+            title: i18n.t('subscriptions.paymentFailed'),
+            body: i18n.t('subscriptions.cardDidntGoThroughPaused'),
           }
         : { visible: false },
     manageLink: row.manageLink || '',
@@ -244,7 +244,7 @@ export function mapSubscriptionDetailModel(row) {
     canCancel,
     canCancelImmediateNote:
       status === 'past_due' || status === 'unpaid'
-        ? 'Canceling stops retries and removes them from Active.'
+        ? i18n.t('subscriptions.cancelStopsRetries')
         : null,
   };
 }
@@ -255,8 +255,5 @@ function formatDisplayTimeSafe(hhmm) {
   if (!match) return raw || null;
   let hour = Number(match[1]);
   const minute = match[2];
-  const suffix = hour >= 12 ? 'PM' : 'AM';
-  hour = hour % 12;
-  if (hour === 0) hour = 12;
-  return `${hour}:${minute} ${suffix}`;
+  return formatDisplayTime(`${String(hour).padStart(2, '0')}:${minute}`);
 }

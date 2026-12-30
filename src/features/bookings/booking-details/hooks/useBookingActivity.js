@@ -4,6 +4,7 @@ import { bookingsActivityQueryKey } from '../../queryKeys';
 import { shouldRetryBookingsQuery } from '../../utils/queryRetryPolicy';
 import { fetchBookingActivity } from '../api/fetchBookingActivity';
 import { buildBookingActivityModel } from '../utils/buildBookingActivityModel';
+import { i18n } from '../../../../i18n';
 
 export function useBookingActivity(bookingId) {
   const query = useQuery({
@@ -28,7 +29,8 @@ export function useBookingActivity(bookingId) {
   );
 
   const errorMessage = useMemo(
-    () => (query.isError ? (query.error?.message ?? 'Could not load customer updates') : null),
+    () =>
+      query.isError ? (query.error?.message ?? i18n.t('errors.couldNotLoadCustomerUpdates')) : null,
     [query.error?.message, query.isError],
   );
 

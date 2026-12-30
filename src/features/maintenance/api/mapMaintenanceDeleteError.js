@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /**
  * @param {unknown} error
  * @returns {string}
@@ -17,12 +19,12 @@ export function mapMaintenanceDeleteError(error) {
     lower.includes('permission denied') ||
     lower.includes('row-level security')
   ) {
-    return 'You do not have permission to remove this maintenance detail.';
+    return i18n.t('maintenance.noPermissionRemove');
   }
 
   if (message) {
     return message;
   }
 
-  return 'Could not remove this maintenance detail. Try again.';
+  return i18n.t('maintenance.couldNotRemoveRetry');
 }

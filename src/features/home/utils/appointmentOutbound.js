@@ -37,8 +37,8 @@ async function openSmsToCustomer(booking, body) {
     address: addr,
     body,
     unsupportedMessage: addr
-      ? 'Open your SMS app manually to contact the customer.'
-      : 'Open your SMS app manually. Add a customer phone on this booking to prefill their number next time.',
+      ? i18n.t('customers.openSmsManually')
+      : i18n.t('errors.openSmsManuallyAddPhone'),
   });
 }
 

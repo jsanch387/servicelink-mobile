@@ -96,8 +96,7 @@ export function assistantSendResultMessage({ results, backlogLeft = false }) {
   else if (okCount > 1) parts.push(getAssistantSentCountLabel(okCount));
 
   if (failed.length === 1) {
-    const phrase =
-      copy.failPhrases[String(failed[0].reason ?? '')] || copy.failCouldntBeSent;
+    const phrase = copy.failPhrases[String(failed[0].reason ?? '')] || copy.failCouldntBeSent;
     const name = String(failed[0].name ?? '').trim();
     parts.push(name ? getAssistantFailNamed(name, phrase) : getAssistantFailUnnamed(phrase));
   } else if (failed.length > 1) {

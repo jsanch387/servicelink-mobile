@@ -1,4 +1,5 @@
 import { supabase } from '../../../../lib/supabase';
+import { i18n } from '../../../../i18n';
 
 const SMS_ACTIVITY_SELECT = 'id, type, status, sent_at, created_at';
 const REVIEW_INVITE_SELECT = 'id, email_sent_at, sms_sent_at, created_at';
@@ -22,7 +23,7 @@ const BOOKING_ACTIVITY_SELECT = 'id, status, customer_email, created_at';
 export async function fetchBookingActivity(bookingId) {
   const id = typeof bookingId === 'string' ? bookingId.trim() : '';
   if (!id) {
-    return { data: null, error: new Error('Missing booking') };
+    return { data: null, error: new Error(i18n.t('errors.missingBooking')) };
   }
 
   const [bookingResult, smsResult, inviteResult] = await Promise.all([
@@ -45,19 +46,19 @@ export async function fetchBookingActivity(bookingId) {
   if (bookingResult.error) {
     return {
       data: null,
-      error: new Error(bookingResult.error.message ?? 'Could not load booking'),
+      error: new Error(bookingResult.error.message ?? i18n.t('errors.couldNotLoadBooking')),
     };
   }
   if (smsResult.error) {
     return {
       data: null,
-      error: new Error(smsResult.error.message ?? 'Could not load texts'),
+      error: new Error(smsResult.error.message ?? i18n.t('errors.couldNotLoadTexts')),
     };
   }
   if (inviteResult.error && inviteResult.error.code !== 'PGRST116') {
     return {
       data: null,
-      error: new Error(inviteResult.error.message ?? 'Could not load review link'),
+      error: new Error(inviteResult.error.message ?? i18n.t('errors.couldNotLoadReviewLink')),
     };
   }
 

@@ -3,6 +3,7 @@
  * Slugs and labels must match web `businessSpecialties.ts`.
  */
 
+import { i18n } from '../i18n';
 import { resolveBusinessIndustry } from './businessTypes';
 
 export const BUSINESS_SPECIALTY_SLUGS = [
@@ -57,6 +58,10 @@ const SLUG_SET = new Set(BUSINESS_SPECIALTY_SLUGS);
 
 export const SPECIALTIES_REQUIRED_ERROR = 'Pick at least one thing people hire you for';
 
+export function specialtiesRequiredError() {
+  return i18n.t('onboarding.pickSpecialties', { defaultValue: SPECIALTIES_REQUIRED_ERROR });
+}
+
 export function isBusinessSpecialtySlug(value) {
   return SLUG_SET.has(value);
 }
@@ -81,14 +86,16 @@ export function specialtiesFingerprint(values) {
 }
 
 export function getSpecialtyLabel(slug) {
-  return SPECIALTY_LABELS[slug] ?? 'Service';
+  const fallback = SPECIALTY_LABELS[slug] ?? 'Service';
+  if (!SPECIALTY_LABELS[slug]) return i18n.t('common.service', { defaultValue: fallback });
+  return i18n.t(`onboarding.specialty.${slug}`, { defaultValue: fallback });
 }
 
 export function getSpecialtiesForBusinessType(businessType) {
   const template = resolveBusinessIndustry(businessType).template;
   return SPECIALTIES_BY_TEMPLATE[template].map((slug) => ({
     slug,
-    label: SPECIALTY_LABELS[slug],
+    label: getSpecialtyLabel(slug),
   }));
 }
 

@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 import { MAINTENANCE_ENROLLMENT_PENDING_STATUS } from '../utils/maintenanceEnrollmentUtils';
 
@@ -16,7 +17,7 @@ export async function deleteMaintenanceEnrollmentForBusiness(businessId, custome
   const id = String(enrollmentId ?? '').trim();
 
   if (!bizId || !custId || !id) {
-    return { deleted: false, error: new Error('Missing maintenance detail context') };
+    return { deleted: false, error: new Error(i18n.t('errors.missingMaintenanceContext')) };
   }
 
   const { data, error } = await supabase
@@ -35,10 +36,6 @@ export async function deleteMaintenanceEnrollmentForBusiness(businessId, custome
   const deleted = Array.isArray(data) && data.length > 0;
   return {
     deleted,
-    error: deleted
-      ? null
-      : new Error(
-          'This maintenance detail could not be removed. It may already be confirmed, or you may not have permission.',
-        ),
+    error: deleted ? null : new Error(i18n.t('errors.couldNotRemoveMaintenance')),
   };
 }

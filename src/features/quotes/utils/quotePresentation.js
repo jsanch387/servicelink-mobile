@@ -1,4 +1,4 @@
-import { i18n } from '../../../i18n';
+import { i18n, localizeClockLabel } from '../../../i18n';
 import { appDateLocale } from '../../../i18n/appDateLocale';
 import {
   QUOTE_DETAIL_KIND_REQUEST,
@@ -248,7 +248,7 @@ function formatCardWhen(row, nowMs) {
     dbTimeToCreateQuoteTime12hSnapped(
       String(row?.scheduled_start_time ?? row?.scheduledTime ?? '').trim(),
     ) || '';
-  return time ? `${day} - ${time.replace(':00', '')}` : day;
+  return time ? `${day} - ${localizeClockLabel(time).replace(':00', '')}` : day;
 }
 
 /**
@@ -537,7 +537,9 @@ export function mapQuoteDetailModel(row, kind, opts = {}) {
     const requestedDateLabel = scheduledDateYyyyMmDd
       ? formatScheduledDateUserFacing(scheduledDateYyyyMmDd)
       : null;
-    const requestedTimeLabel = scheduledStartTime12h || null;
+    const requestedTimeLabel = scheduledStartTime12h
+      ? localizeClockLabel(scheduledStartTime12h)
+      : null;
     return {
       ...base,
       summary: summarizeInboundQuote(

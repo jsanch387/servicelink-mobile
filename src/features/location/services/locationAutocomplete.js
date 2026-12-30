@@ -2,6 +2,7 @@
  * Location autocomplete service — MapTiler-backed (web-aligned).
  */
 
+import { i18n } from '../../../i18n';
 import {
   formatLocationDisplayLabel,
   formatLocationSuggestionKind,
@@ -23,7 +24,7 @@ import {
 export async function searchLocations(query, options = {}) {
   const { mode = 'service-origin', signal } = options;
   if (!hasMapTilerApiKey()) {
-    throw new Error('Location suggestions are not configured.');
+    throw new Error(i18n.t('errors.locationSuggestionsNotConfigured'));
   }
   return searchMapTilerLocations(query, mode, signal);
 }

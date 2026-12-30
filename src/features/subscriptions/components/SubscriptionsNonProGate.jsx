@@ -125,12 +125,7 @@ export function SubscriptionsNonProGate() {
         </View>
 
         <View style={styles.ctaWrap}>
-          <Button
-            fullWidth
-            title={copy.cta}
-            variant="secondary"
-            onPress={handleSignInOnWeb}
-          />
+          <Button fullWidth title={copy.cta} variant="secondary" onPress={handleSignInOnWeb} />
         </View>
       </SurfaceCard>
     </View>

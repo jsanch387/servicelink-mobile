@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { formatUsdFromCents } from '../../../bookings/create-appointment/utils/priceLabelMath';
 import { formatTaxLineLabel, previewTaxCents } from '../../utils/taxRateModel';
 
@@ -28,6 +29,10 @@ export function resolveWalkUpCharge({ priceCents, taxEnabled = false, taxRateBps
         ? `${formatTaxLineLabel(rate)} ${formatUsdFromCents(taxCents, { forceCents: true })}`
         : null,
     totalCaption:
-      taxCents > 0 ? `Total ${formatUsdFromCents(chargeCents, { forceCents: true })}` : null,
+      taxCents > 0
+        ? i18n.t('common.totalAmount', {
+            amount: formatUsdFromCents(chargeCents, { forceCents: true }),
+          })
+        : null,
   };
 }

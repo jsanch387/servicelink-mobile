@@ -103,7 +103,7 @@ export async function patchTeamMemberRole(accessToken, row) {
   if (!accessToken) {
     return {
       ok: false,
-      error: new Error('Not signed in'),
+      error: new Error(i18n.t('common.notSignedIn')),
       httpStatus: 0,
       userMessage: mapTeamRoleHttpError(401, null),
     };
@@ -115,7 +115,7 @@ export async function patchTeamMemberRole(accessToken, row) {
   if (!id || !source) {
     return {
       ok: false,
-      error: new Error('Missing id or source'),
+      error: new Error(i18n.t('errors.missingIdOrSource')),
       httpStatus: 0,
       userMessage: mapTeamRoleHttpError(400, null),
     };

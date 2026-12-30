@@ -1,7 +1,10 @@
 import { formatAddonDurationMinutes } from '../../../components/ui/durationTime';
+import { appDateLocale, formatClock12h, i18n } from '../../../i18n';
 import { formatHumanReadableCalendarDate } from '../../customers/maintenance-invite/utils/formatPreferredDateDisplay';
 
-const NOT_SET_LABEL = 'Not set yet';
+function notSetLabel() {
+  return i18n.t('maintenance.notSetYet');
+}
 
 /**
  * @param {string | null | undefined} anchorDate
@@ -21,7 +24,7 @@ export function formatMaintenancePrice(cents) {
   if (!Number.isFinite(value) || value <= 0) {
     return '—';
   }
-  return `$${Math.round(value / 100).toLocaleString()}`;
+  return `$${Math.round(value / 100).toLocaleString(appDateLocale(i18n.language))}`;
 }
 
 /**
@@ -46,14 +49,7 @@ export function formatMaintenanceAnchorTime12h(anchorTime) {
   if (!timeMatch) {
     return '';
   }
-  const h = Number(timeMatch[1]) % 24;
-  const min = timeMatch[2];
-  const period = h >= 12 ? 'PM' : 'AM';
-  let h12 = h % 12;
-  if (h12 === 0) {
-    h12 = 12;
-  }
-  return `${h12}:${min} ${period}`;
+  return formatClock12h(Number(timeMatch[1]), timeMatch[2]);
 }
 
 /**
@@ -62,10 +58,10 @@ export function formatMaintenanceAnchorTime12h(anchorTime) {
  */
 export function formatMaintenanceAnchorDate(anchorDate) {
   if (maintenanceAnchorDateIsPlaceholder(anchorDate)) {
-    return NOT_SET_LABEL;
+    return notSetLabel();
   }
   const formatted = formatHumanReadableCalendarDate(anchorDate);
-  return formatted || NOT_SET_LABEL;
+  return formatted || notSetLabel();
 }
 
 /**
@@ -75,10 +71,10 @@ export function formatMaintenanceAnchorDate(anchorDate) {
  */
 export function formatMaintenanceAnchorTime(anchorDate, anchorTime) {
   if (maintenanceAnchorDateIsPlaceholder(anchorDate)) {
-    return NOT_SET_LABEL;
+    return notSetLabel();
   }
   const formatted = formatMaintenanceAnchorTime12h(anchorTime);
-  return formatted || NOT_SET_LABEL;
+  return formatted || notSetLabel();
 }
 
 /**
@@ -88,11 +84,11 @@ export function formatMaintenanceAnchorTime(anchorDate, anchorTime) {
  */
 export function formatMaintenanceAnchor(anchorDate, anchorTime) {
   const dateLabel = formatMaintenanceAnchorDate(anchorDate);
-  if (dateLabel === NOT_SET_LABEL) {
-    return NOT_SET_LABEL;
+  if (dateLabel === notSetLabel()) {
+    return notSetLabel();
   }
   const timeLabel = formatMaintenanceAnchorTime(anchorDate, anchorTime);
-  if (timeLabel === NOT_SET_LABEL) {
+  if (timeLabel === notSetLabel()) {
     return dateLabel;
   }
   return `${dateLabel} · ${timeLabel}`;

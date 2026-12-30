@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 import {
   SMS_MESSAGE_TYPE_ON_THE_WAY,
@@ -25,7 +26,7 @@ export async function fetchOnTheWaySentForBookings(bookingIds) {
     .in('status', SMS_ON_THE_WAY_SUCCESS_STATUSES);
 
   if (error) {
-    throw new Error(error.message ?? 'Could not load SMS send state');
+    throw new Error(error.message ?? i18n.t('errors.couldNotLoadSmsSendState'));
   }
 
   for (const row of data ?? []) {

@@ -62,8 +62,8 @@ export function OnMyWayConfirmModal({
   successTitle,
   successBody,
   pendingMessages,
-  skipAccessibilityHint = 'Continues without texting the customer',
-  sendAccessibilityHint = 'Texts the customer',
+  skipAccessibilityHint,
+  sendAccessibilityHint,
   showSkip = true,
   onRequestClose,
   onConfirm,
@@ -72,6 +72,9 @@ export function OnMyWayConfirmModal({
   const { colors } = useTheme();
   const { t } = useTranslation();
   const resolvedIdleBody = idleBody ?? t('home.letCustomerKnowOnWay');
+  const resolvedSkipAccessibilityHint =
+    skipAccessibilityHint ?? t('common.continuesWithoutTexting');
+  const resolvedSendAccessibilityHint = sendAccessibilityHint ?? t('home.textsTheCustomer');
   const resolvedSuccessTitle = successTitle ?? t('home.textSent');
   const resolvedSuccessBody = successBody ?? t('home.customerKnowsOnWay');
   const resolvedPendingMessages = pendingMessages ?? [
@@ -432,7 +435,7 @@ export function OnMyWayConfirmModal({
               {showSkip ? (
                 <View style={styles.rowGrow}>
                   <Button
-                    accessibilityHint={skipAccessibilityHint}
+                    accessibilityHint={resolvedSkipAccessibilityHint}
                     accessibilityLabel={t('common.skip')}
                     fullWidth
                     title={t('common.skip')}
@@ -443,7 +446,7 @@ export function OnMyWayConfirmModal({
               ) : null}
               <View style={styles.rowGrow}>
                 <Button
-                  accessibilityHint={sendAccessibilityHint}
+                  accessibilityHint={resolvedSendAccessibilityHint}
                   accessibilityLabel={t('home.send')}
                   fullWidth
                   iconName="paper-plane-outline"

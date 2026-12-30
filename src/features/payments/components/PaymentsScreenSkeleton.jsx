@@ -55,12 +55,7 @@ export function PaymentsScreenSkeleton({ accessibilityLabel }) {
   );
 
   return (
-    <View
-      accessibilityLabel={label}
-      accessibilityRole="progressbar"
-      accessible
-      style={styles.root}
-    >
+    <View accessibilityLabel={label} accessibilityRole="progressbar" accessible style={styles.root}>
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"

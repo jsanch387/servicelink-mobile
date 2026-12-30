@@ -75,7 +75,7 @@ export async function postGoogleReviewConnect(accessToken) {
   if (!token) {
     return {
       ok: false,
-      error: new Error('Not signed in'),
+      error: new Error(i18n.t('common.notSignedIn')),
       httpStatus: 401,
       userMessage: mapGoogleReviewConnectError(401, null),
     };

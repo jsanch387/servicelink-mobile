@@ -46,9 +46,7 @@ export function useAssistantToday() {
     usage: query.data?.usage ?? null,
     isPending: query.isPending,
     isRefreshing: query.isRefetching && !query.isPending,
-    errorMessage: query.isError
-      ? (query.error?.message ?? getAssistantCopy().loadError)
-      : null,
+    errorMessage: query.isError ? (query.error?.message ?? getAssistantCopy().loadError) : null,
     refetch: query.refetch,
   };
 }

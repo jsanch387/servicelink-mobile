@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 
 /**
@@ -15,7 +16,7 @@ export async function fetchShopTaxSettings(businessId) {
     .maybeSingle();
 
   if (error) {
-    throw new Error(error.message ?? 'Could not load tax settings');
+    throw new Error(error.message ?? i18n.t('errors.couldNotLoadTaxSettings'));
   }
 
   return data ?? null;

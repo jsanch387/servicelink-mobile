@@ -178,17 +178,13 @@ export function ServicesTabContent({ services, serviceCategories = [], isLoading
 
         {!isLoading && services.length === 0 ? (
           <SurfaceCard outlined={false} padding="none" style={styles.serviceCard}>
-            <AppText style={styles.emptyStateText}>
-              {t('bookingLink.noActiveServices')}
-            </AppText>
+            <AppText style={styles.emptyStateText}>{t('bookingLink.noActiveServices')}</AppText>
           </SurfaceCard>
         ) : null}
 
         {!isLoading && services.length > 0 && visibleServices.length === 0 ? (
           <SurfaceCard outlined={false} padding="none" style={styles.serviceCard}>
-            <AppText style={styles.emptyStateText}>
-              {t('bookingLink.noServicesInGroup')}
-            </AppText>
+            <AppText style={styles.emptyStateText}>{t('bookingLink.noServicesInGroup')}</AppText>
           </SurfaceCard>
         ) : null}
 

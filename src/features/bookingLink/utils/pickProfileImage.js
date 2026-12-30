@@ -152,10 +152,7 @@ export function pickCoverPhotoUri() {
 
 export function pickLogoPhotoUri() {
   return pickProfileImage({
-    message: i18n.t(
-      'bookingLink.logoPickerMessage',
-      'A clear mark works best next to your name.',
-    ),
+    message: i18n.t('bookingLink.logoPickerMessage', 'A clear mark works best next to your name.'),
     title: i18n.t('bookingLink.businessLogoPicker', 'Business logo'),
   });
 }

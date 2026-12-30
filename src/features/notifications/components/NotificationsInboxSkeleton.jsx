@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBox } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
@@ -28,6 +29,7 @@ function SkeletonRow({ dividerColor, showDivider }) {
 
 /** Placeholder while inbox loads (segment + rows, no card wrapper). */
 export function NotificationsInboxSkeleton() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const dividerColor = colors.border;
 
@@ -42,7 +44,7 @@ export function NotificationsInboxSkeleton() {
   );
 
   return (
-    <View accessibilityLabel="Loading notifications" style={styles.root}>
+    <View accessibilityLabel={t('inbox.loading')} style={styles.root}>
       {segmentRow}
       <View style={styles.actionsRow}>
         <SkeletonBox borderRadius={6} height={14} pulse width={96} />

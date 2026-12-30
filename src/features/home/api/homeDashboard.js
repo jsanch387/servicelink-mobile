@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 
 const BUSINESS_PROFILE_SELECT =
@@ -85,7 +86,7 @@ export function applyMembershipRealtimeRow(current, row, eventType) {
  */
 export async function fetchBusinessMembershipForUser(userId) {
   if (!userId) {
-    return { data: null, error: new Error('Not signed in') };
+    return { data: null, error: new Error(i18n.t('common.notSignedIn')) };
   }
 
   const { data, error } = await supabase

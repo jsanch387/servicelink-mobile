@@ -1,4 +1,8 @@
-import { i18n } from '../../../../i18n';
+import {
+  appDateLocale,
+  formatCompactClockLabel as localizeCompactClock,
+  i18n,
+} from '../../../../i18n';
 import { formatScheduledDateUserFacing } from '../../../quotes/utils/formatScheduledDateDisplay';
 import { CREATE_APPOINTMENT_STEP } from '../../create-appointment/constants';
 import {
@@ -55,7 +59,7 @@ export function formatEditHubScheduleSummary(selectedDateKey, selectedTime) {
     const [y, mo, d] = s.split('-').map((x) => Number(x));
     const dt = new Date(y, mo - 1, d);
     if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) {
-      dateLabel = dt.toLocaleDateString(undefined, {
+      dateLabel = dt.toLocaleDateString(appDateLocale(i18n.language), {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
@@ -77,17 +81,7 @@ export function formatEditHubScheduleSummary(selectedDateKey, selectedTime) {
  * @param {string | null | undefined} timeLabel
  */
 export function formatCompactClockLabel(timeLabel) {
-  const raw = String(timeLabel ?? '').trim();
-  if (!raw) return '';
-  const m = /^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i.exec(raw);
-  if (!m) return raw;
-  const hour = String(Number(m[1]));
-  const mins = m[2] ?? '00';
-  const meridiem = m[3].toUpperCase();
-  if (mins === '00') {
-    return `${hour} ${meridiem}`;
-  }
-  return `${hour}:${mins} ${meridiem}`;
+  return localizeCompactClock(timeLabel);
 }
 
 /**

@@ -9,6 +9,7 @@ import { fetchBookingsForPlannerDay } from '../api/bookings';
 import { useBookingListScope } from './useBookingListScope';
 import { bookingListScopeKey } from '../utils/bookingListScope';
 import { BOOKINGS_QUERY_ROOT, bookingsPlannerDayQueryKey } from '../queryKeys';
+import { i18n } from '../../../i18n';
 
 /**
  * @param {string | null | undefined} yyyyMmDd - `YYYY-MM-DD`, or null when planner is inactive
@@ -49,7 +50,7 @@ export function useBookingsPlannerDay(yyyyMmDd, options = {}) {
         includeUnassigned: scope.includeUnassigned,
       });
       if (error) {
-        throw new Error(error.message ?? 'Could not load day');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadDay'));
       }
       return stampBookingsWithAssigneeQuery(queryClient, {
         accessToken,
@@ -64,9 +65,9 @@ export function useBookingsPlannerDay(yyyyMmDd, options = {}) {
   });
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ?? i18n.t('common.couldNotLoadBusiness'))
     : null;
-  const dayError = dayQ.isError ? (dayQ.error?.message ?? 'Could not load day') : null;
+  const dayError = dayQ.isError ? (dayQ.error?.message ?? i18n.t('common.couldNotLoadDay')) : null;
 
   const isDayPending = dayQueryEnabled && dayQ.isPending;
   const scopePending = Boolean(userId) && Boolean(dateKey) && !scope.scopeReady;

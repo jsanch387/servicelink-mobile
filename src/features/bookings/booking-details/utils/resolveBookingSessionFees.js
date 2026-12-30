@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { resolveBookingTaxCents } from '../../utils/resolveBookingPaymentTotals';
 import { parseSessionFeeLinesFromBooking } from './parseSessionFeeLinesFromBooking';
 import { parseSessionFeesFromInvoiceSnapshot } from './parseSessionFeesFromInvoiceSnapshot';
@@ -66,7 +67,7 @@ export function resolveBookingSessionFees({
     fees = [
       {
         id: 'session-fees-total',
-        name: 'Additional fees',
+        name: i18n.t('bookings.additionalFees'),
         price: sessionFeesTotalCents / 100,
         kind: 'fee',
       },
@@ -90,7 +91,7 @@ export function resolveBookingSessionFees({
         fees = [
           {
             id: 'inferred-session-fees',
-            name: 'Additional fees',
+            name: i18n.t('bookings.additionalFees'),
             price: feeCents / 100,
             kind: 'fee',
           },
@@ -107,7 +108,7 @@ export function resolveBookingSessionFees({
       fees = [
         {
           id: 'inferred-session-fees',
-          name: 'Additional fees',
+          name: i18n.t('bookings.additionalFees'),
           price: inferredCents / 100,
           kind: 'fee',
         },

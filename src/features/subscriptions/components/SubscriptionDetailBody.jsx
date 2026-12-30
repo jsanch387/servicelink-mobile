@@ -289,7 +289,12 @@ export function SubscriptionDetailBody({
   ].filter(Boolean);
 
   const summaryStats = [
-    { key: 'amount', label: t('subscriptions.amount'), value: model.amountShort, icon: 'cash-outline' },
+    {
+      key: 'amount',
+      label: t('subscriptions.amount'),
+      value: model.amountShort,
+      icon: 'cash-outline',
+    },
     {
       key: 'nextBill',
       label: t('subscriptions.nextBill'),
@@ -457,8 +462,7 @@ export function SubscriptionDetailBody({
                   label={t('subscriptions.visitComplete')}
                   labelUppercase={false}
                   value={
-                    completedVisitValue ??
-                    t('subscriptions.complete', { defaultValue: 'Complete' })
+                    completedVisitValue ?? t('subscriptions.complete', { defaultValue: 'Complete' })
                   }
                   onPress={canOpenVisit ? onOpenVisit : undefined}
                 />

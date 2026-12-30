@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Picker } from '@react-native-picker/picker';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Dimensions, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
@@ -39,6 +40,7 @@ export function TimeRangePicker({
   customToYmd = null,
   onSelectCustom,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const allowsCustom = Boolean(onSelectCustom) && options.some((opt) => opt.key === customKey);
   const [open, setOpen] = useState(false);
@@ -103,10 +105,10 @@ export function TimeRangePicker({
 
   const footerTitle =
     allowsCustom && step === 'custom'
-      ? 'View'
+      ? t('common.view')
       : allowsCustom && draft === customKey
-        ? 'Pick dates'
-        : 'View';
+        ? t('common.pickDates')
+        : t('common.view');
 
   const styles = useMemo(
     () =>
@@ -164,8 +166,8 @@ export function TimeRangePicker({
   return (
     <>
       <Pressable
-        accessibilityHint="Opens a picker to choose a time range"
-        accessibilityLabel={`Time range: ${selectedLabel}. Tap to change.`}
+        accessibilityHint={t('common.opensTimeRangePicker')}
+        accessibilityLabel={t('common.timeRangeA11y', { label: selectedLabel })}
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
@@ -199,7 +201,7 @@ export function TimeRangePicker({
           </View>
         }
         showCloseButton
-        title={step === 'custom' ? 'Custom range' : 'Time range'}
+        title={step === 'custom' ? t('common.customRange') : t('common.timeRange')}
         visible={open}
         onRequestClose={close}
       >

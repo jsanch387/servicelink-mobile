@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { fetchMembershipVisitForBooking } from '../api/fetchMembershipVisitForBooking';
 import { membershipVisitForBookingQueryKey } from '../queryKeys';
 import { useSubscriptionsAccess } from './useSubscriptionsAccess';
@@ -24,7 +25,7 @@ export function useMembershipVisitForBooking({ businessId, bookingId }) {
         bookingId: id,
       });
       if (error) {
-        throw new Error(error.message ?? 'Could not check membership visit');
+        throw new Error(error.message ?? i18n.t('errors.couldNotCheckMembershipVisit'));
       }
       return { linked, membershipId };
     },

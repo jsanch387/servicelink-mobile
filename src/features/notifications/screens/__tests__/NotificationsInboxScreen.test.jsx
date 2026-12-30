@@ -1,4 +1,5 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { APP_LANGUAGE_EN, APP_LANGUAGE_ES, i18n } from '../../../../i18n';
 import { NotificationsInboxScreen } from '../NotificationsInboxScreen';
 import { renderWithProviders } from '../../../home/__tests__/testUtils';
 import { ROUTES } from '../../../../routes/routes';
@@ -72,6 +73,7 @@ describe('NotificationsInboxScreen', () => {
 
   /** TanStack Query + `VirtualizedList` flush deferred updates (`updateCellsBatchingPeriod` defaults to 50ms). */
   afterEach(async () => {
+    await i18n.changeLanguage(APP_LANGUAGE_EN);
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
       await new Promise((resolve) => setTimeout(resolve, 0));
@@ -187,6 +189,20 @@ describe('NotificationsInboxScreen', () => {
 
     const markAll = screen.getByLabelText('Mark all as read');
     expect(markAll.props.accessibilityState?.disabled).toBe(true);
+  });
+
+  it('translates inbox chrome and notification copy in Spanish', async () => {
+    await i18n.changeLanguage(APP_LANGUAGE_ES);
+    fetchUnreadNotificationsInbox.mockResolvedValue([inboxItem()]);
+    fetchNotificationUnreadCount.mockResolvedValue(1);
+
+    renderWithProviders(<NotificationsInboxScreen />);
+
+    expect(await screen.findByText('Nuevas')).toBeTruthy();
+    expect(screen.getByText('Recientes')).toBeTruthy();
+    expect(screen.getByText('Marcar todo como leído')).toBeTruthy();
+    expect(screen.getByText('Cita nueva')).toBeTruthy();
+    expect(screen.getByText('De Alex')).toBeTruthy();
   });
 
   it('shows error with Try again when fetch fails, then recovers after retry', async () => {

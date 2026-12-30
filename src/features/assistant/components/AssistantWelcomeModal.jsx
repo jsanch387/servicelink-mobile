@@ -278,11 +278,7 @@ export function AssistantWelcomeModal({ visible = false, onDismiss }) {
         <View style={styles.dim} />
       </View>
       <Modal animationType="fade" statusBarTranslucent transparent visible onRequestClose={dismiss}>
-        <View
-          accessibilityLabel={copy.welcomeTitle}
-          accessibilityViewIsModal
-          style={styles.stage}
-        >
+        <View accessibilityLabel={copy.welcomeTitle} accessibilityViewIsModal style={styles.stage}>
           <Pressable
             accessibilityLabel={copy.dismiss}
             accessibilityRole="button"

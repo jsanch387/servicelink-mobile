@@ -46,7 +46,7 @@ export {
   isCompleteCustomDateRange,
 } from './customDateRange';
 export { advanceDateRangeSelection } from './dateRangeSelection';
-export { CHART_MONTH_SHORT, chartMonthTick, chartMonthTooltip } from './chartMonthLabels';
+export { chartMonthTick, chartMonthTooltip } from './chartMonthLabels';
 export { TrendAreaChart } from './TrendAreaChart';
 export { SpecialtyChips } from './SpecialtyChips';
 export { SegmentedToggle } from './SegmentedToggle';

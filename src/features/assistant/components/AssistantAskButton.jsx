@@ -58,11 +58,7 @@ export function AssistantAskButton({ onPress }) {
   );
 
   return (
-    <Pressable
-      accessibilityLabel={copy.askLabel}
-      accessibilityRole="button"
-      onPress={onPress}
-    >
+    <Pressable accessibilityLabel={copy.askLabel} accessibilityRole="button" onPress={onPress}>
       {({ pressed }) => (
         <View style={[styles.face, pressed && styles.pressed]}>
           <View style={styles.row}>

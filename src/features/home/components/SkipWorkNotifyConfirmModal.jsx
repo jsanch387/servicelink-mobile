@@ -85,7 +85,7 @@ export function SkipWorkNotifyConfirmModal({ visible, onRequestClose, onConfirmS
             </View>
             <View style={styles.rowGrow}>
               <Button
-                accessibilityHint="Continues without texting the customer"
+                accessibilityHint={t('common.continuesWithoutTexting')}
                 accessibilityLabel={t('common.continue')}
                 fullWidth
                 title={t('common.continue')}

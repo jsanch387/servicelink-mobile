@@ -546,7 +546,7 @@ export function HomeScreen() {
           <View style={styles.profileCopy}>
             {dashboard.isPendingBusiness ? (
               <SkeletonBox
-                accessibilityLabel="Loading business name"
+                accessibilityLabel={t('common.loadingBusinessName')}
                 accessibilityRole="progressbar"
                 borderRadius={8}
                 height={31}

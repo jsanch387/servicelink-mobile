@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
@@ -66,20 +67,21 @@ function PathCard({ title, subtitle, icon, onPress, testID }) {
 }
 
 export function ServicePathChooser({ onChooseServices, onChooseCustomJob }) {
+  const { t } = useTranslation();
   return (
     <View>
       <PathCard
         icon="grid-outline"
-        subtitle="Choose something you already offer."
+        subtitle={t('common.yourServicesHint')}
         testID="create-appt-path-services"
-        title="Your services"
+        title={t('common.yourServices')}
         onPress={onChooseServices}
       />
       <PathCard
         icon="create-outline"
-        subtitle="Name the work and set your own price."
+        subtitle={t('common.customJobHint')}
         testID="create-appt-path-custom"
-        title="Custom job"
+        title={t('common.customJob')}
         onPress={onChooseCustomJob}
       />
     </View>

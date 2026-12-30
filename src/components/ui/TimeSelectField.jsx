@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FlatList, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { appMeridiem, localizeClockLabel } from '../../i18n';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
 import { BottomSheetModal } from './BottomSheetModal';
@@ -38,7 +40,7 @@ function formatTime(hour, minute, period) {
   return `${hour}:${minute} ${period}`;
 }
 
-function TimeWheelColumn({ values, selected, onSelectedChange, listRef, width }) {
+function TimeWheelColumn({ values, selected, onSelectedChange, listRef, width, formatLabel }) {
   const { colors } = useTheme();
   const paddedData = useMemo(() => paddedValues(values), [values]);
   const initialIndex = Math.max(
@@ -111,7 +113,7 @@ function TimeWheelColumn({ values, selected, onSelectedChange, listRef, width })
                 { color: item === highlightedValue ? colors.text : colors.textMuted },
               ]}
             >
-              {item ?? ''}
+              {item == null ? '' : formatLabel ? formatLabel(item) : item}
             </AppText>
           </View>
         )}
@@ -131,14 +133,11 @@ function TimeWheelColumn({ values, selected, onSelectedChange, listRef, width })
   );
 }
 
-export function TimeSelectField({
-  value,
-  onValueChange,
-  placeholder = 'Select time',
-  title = 'Select time',
-  triggerStyle,
-}) {
+export function TimeSelectField({ value, onValueChange, placeholder, title, triggerStyle }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const resolvedPlaceholder = placeholder ?? t('common.selectTime');
+  const resolvedTitle = title ?? t('common.selectTime');
   const [open, setOpen] = useState(false);
 
   const close = useCallback(() => {
@@ -176,8 +175,8 @@ export function TimeSelectField({
 
   const display = useMemo(() => {
     const trimmed = String(value ?? '').trim();
-    return trimmed || placeholder;
-  }, [value, placeholder]);
+    return trimmed ? localizeClockLabel(trimmed) : resolvedPlaceholder;
+  }, [value, resolvedPlaceholder]);
 
   function openSheet() {
     const parsed = parseTime(value);
@@ -220,9 +219,9 @@ export function TimeSelectField({
       <BottomSheetModal
         allowBackdropClose
         fitContent
-        footer={<Button fullWidth title="Set time" onPress={applySelection} />}
+        footer={<Button fullWidth title={t('common.setTime')} onPress={applySelection} />}
         showCloseButton
-        title={title}
+        title={resolvedTitle}
         visible={open}
         onRequestClose={close}
       >
@@ -246,6 +245,7 @@ export function TimeSelectField({
           <TimeWheelColumn
             listRef={periodsRef}
             selected={draftPeriod}
+            formatLabel={(period) => appMeridiem(period === 'PM')}
             values={PERIODS}
             width={84}
             onSelectedChange={setDraftPeriod}

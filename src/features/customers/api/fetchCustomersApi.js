@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 
@@ -120,7 +121,7 @@ function parseCustomersPayload(payload) {
       const email = String(row.email ?? '').trim();
       return {
         id,
-        fullName: fullName || 'Customer',
+        fullName: fullName || i18n.t('common.customer'),
         email,
         maintenanceEnrollment,
         maintenanceVisitsCompleted,
@@ -145,7 +146,7 @@ export async function fetchCustomersApi(accessToken) {
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
 
   const requestId = createRequestId();
@@ -189,7 +190,7 @@ export async function fetchCustomersApi(accessToken) {
   const msg =
     serverError ||
     (res.status === 401
-      ? 'Sign in to load customers.'
-      : `Could not load customers (${res.status}).`);
+      ? i18n.t('errors.signInToLoadCustomers')
+      : i18n.t('errors.couldNotLoadCustomersStatus', { status: res.status }));
   return { ok: false, error: new Error(msg), httpStatus: res.status };
 }

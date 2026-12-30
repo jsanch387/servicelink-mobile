@@ -1,6 +1,7 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -17,12 +18,8 @@ import { MaintenanceEndingNotice } from '../components/MaintenanceEndingNotice';
 import { MaintenanceEnrollmentCard } from '../components/MaintenanceEnrollmentCard';
 import { MaintenanceHowItWorks } from '../components/MaintenanceHowItWorks';
 import {
-  MAINTENANCE_LIST_EMPTY_COMPLETED,
-  MAINTENANCE_LIST_EMPTY_CONFIRMED,
-  MAINTENANCE_LIST_EMPTY_PENDING,
   MAINTENANCE_TAB_COMPLETED,
   MAINTENANCE_TAB_CONFIRMED,
-  MAINTENANCE_TAB_OPTIONS,
   MAINTENANCE_TAB_PENDING,
 } from '../constants';
 import { useMaintenanceInbox } from '../hooks/useMaintenanceInbox';
@@ -42,6 +39,7 @@ function MaintenanceListSkeleton() {
 }
 
 export function MaintenanceScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
@@ -118,17 +116,35 @@ export function MaintenanceScreen() {
     [inbox.completedCards, inbox.confirmedCards, inbox.pendingCards],
   );
 
+  const tabOptions = useMemo(
+    () => [
+      { key: MAINTENANCE_TAB_PENDING, label: t('maintenance.pending') },
+      { key: MAINTENANCE_TAB_CONFIRMED, label: t('maintenance.confirmed') },
+      { key: MAINTENANCE_TAB_COMPLETED, label: t('maintenance.completed') },
+    ],
+    [t],
+  );
+
   const emptyCopyByTab = useMemo(
     () => ({
-      [MAINTENANCE_TAB_PENDING]: MAINTENANCE_LIST_EMPTY_PENDING,
-      [MAINTENANCE_TAB_CONFIRMED]: MAINTENANCE_LIST_EMPTY_CONFIRMED,
-      [MAINTENANCE_TAB_COMPLETED]: MAINTENANCE_LIST_EMPTY_COMPLETED,
+      [MAINTENANCE_TAB_PENDING]: {
+        title: t('maintenance.emptyPendingTitle'),
+        body: t('maintenance.emptyPendingBody'),
+      },
+      [MAINTENANCE_TAB_CONFIRMED]: {
+        title: t('maintenance.emptyConfirmedTitle'),
+        body: t('maintenance.emptyConfirmedBody'),
+      },
+      [MAINTENANCE_TAB_COMPLETED]: {
+        title: t('maintenance.emptyCompletedTitle'),
+        body: t('maintenance.emptyCompletedBody'),
+      },
     }),
-    [],
+    [t],
   );
 
   const cards = cardsByTab[listTab] ?? [];
-  const emptyCopy = emptyCopyByTab[listTab] ?? MAINTENANCE_LIST_EMPTY_PENDING;
+  const emptyCopy = emptyCopyByTab[listTab] ?? emptyCopyByTab[MAINTENANCE_TAB_PENDING];
 
   const showBusinessMissing = !inbox.isLoading && !inbox.businessError && !inbox.business?.id;
 
@@ -153,11 +169,7 @@ export function MaintenanceScreen() {
         </View>
 
         <View style={styles.pills}>
-          <FilterPills
-            onSelect={setListTab}
-            options={MAINTENANCE_TAB_OPTIONS}
-            selectedKey={listTab}
-          />
+          <FilterPills onSelect={setListTab} options={tabOptions} selectedKey={listTab} />
         </View>
 
         <View style={styles.howItWorksBlock}>
@@ -183,10 +195,8 @@ export function MaintenanceScreen() {
           <MaintenanceListSkeleton />
         ) : showBusinessMissing ? (
           <View style={styles.emptyWrap}>
-            <AppText style={styles.emptyTitle}>Business profile not found</AppText>
-            <AppText style={styles.emptyBody}>
-              Finish onboarding on this account so we can load maintenance offers.
-            </AppText>
+            <AppText style={styles.emptyTitle}>{t('maintenance.businessMissingTitle')}</AppText>
+            <AppText style={styles.emptyBody}>{t('maintenance.businessMissingBody')}</AppText>
           </View>
         ) : inbox.listError ? null : cards.length === 0 ? (
           <View style={styles.emptyWrap}>

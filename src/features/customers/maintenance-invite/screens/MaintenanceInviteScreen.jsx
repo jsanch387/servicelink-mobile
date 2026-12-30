@@ -1,23 +1,21 @@
 import { useLayoutEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { AppText } from '../../../../components/ui';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
 import { useTheme } from '../../../../theme';
-import {
-  MAINTENANCE_CREATION_DISABLED_MESSAGE,
-  MAINTENANCE_SUNSET_NOTICE_TITLE,
-} from '../../../maintenance/constants';
 
 /** New maintenance offers are retired; this screen only explains the sunset. */
 export function MaintenanceInviteScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: MAINTENANCE_SUNSET_NOTICE_TITLE });
-  }, [navigation]);
+    navigation.setOptions({ title: t('maintenance.sunsetTitle') });
+  }, [navigation, t]);
 
   const styles = useMemo(
     () =>
@@ -53,8 +51,8 @@ export function MaintenanceInviteScreen() {
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.root}>
       <View style={styles.content}>
-        <AppText style={styles.title}>{MAINTENANCE_SUNSET_NOTICE_TITLE}</AppText>
-        <AppText style={styles.body}>{MAINTENANCE_CREATION_DISABLED_MESSAGE}</AppText>
+        <AppText style={styles.title}>{t('maintenance.sunsetTitle')}</AppText>
+        <AppText style={styles.body}>{t('maintenance.sunsetBody')}</AppText>
       </View>
     </SafeAreaView>
   );

@@ -53,7 +53,7 @@ export async function fetchOwnerReviewPage(accessToken, offset = 0) {
   if (!token) {
     return {
       ok: false,
-      error: new Error('Not signed in'),
+      error: new Error(i18n.t('common.notSignedIn')),
       httpStatus: 401,
       userMessage: mapReviewsInboxError(401, null),
     };

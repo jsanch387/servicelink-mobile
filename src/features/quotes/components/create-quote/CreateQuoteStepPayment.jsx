@@ -157,7 +157,10 @@ export function CreateQuoteStepPayment({
   if (loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator accessibilityLabel={t('quotes.loadingPaymentOptions')} color={colors.accent} />
+        <ActivityIndicator
+          accessibilityLabel={t('quotes.loadingPaymentOptions')}
+          color={colors.accent}
+        />
       </View>
     );
   }

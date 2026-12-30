@@ -86,7 +86,7 @@ export async function postCreatePaymentLink(accessToken, options) {
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
 
   const amountCents = Math.max(0, Math.round(Number(options?.amountCents) || 0));

@@ -1,6 +1,11 @@
+import { APP_LANGUAGE_EN, APP_LANGUAGE_ES, i18n } from '../../../i18n';
 import { presentPaymentsTransactionRow } from '../utils/presentPaymentsTransactionRow';
 
 describe('presentPaymentsTransactionRow', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage(APP_LANGUAGE_EN);
+  });
+
   it('puts the service on the row and keeps the customer for the receipt', () => {
     expect(
       presentPaymentsTransactionRow({
@@ -176,5 +181,36 @@ describe('presentPaymentsTransactionRow', () => {
       subtitle: 'Arrived',
       customer: '',
     });
+  });
+
+  it('translates method and payout status labels in Spanish', async () => {
+    await i18n.changeLanguage(APP_LANGUAGE_ES);
+
+    expect(
+      presentPaymentsTransactionRow({
+        title: 'Lights',
+        extraCount: 0,
+        subtitle: 'Jordan Lee · Card',
+        statusLabel: 'Paid',
+      }).subtitle,
+    ).toBe('Tarjeta');
+    expect(
+      presentPaymentsTransactionRow({
+        title: 'Wax',
+        extraCount: 0,
+        subtitle: 'Cash',
+      }).subtitle,
+    ).toBe('Efectivo');
+    expect(
+      presentPaymentsTransactionRow({
+        kind: 'payout',
+        source: 'payout',
+        tone: 'payout',
+        title: 'Payout',
+        subtitle: '',
+        statusLabel: 'Arrived',
+        extraCount: 0,
+      }).subtitle,
+    ).toBe('Llegó');
   });
 });

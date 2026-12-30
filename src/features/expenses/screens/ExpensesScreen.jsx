@@ -222,11 +222,7 @@ export function ExpensesScreen() {
 
   const pageBody = (
     <>
-      <SegmentedToggle
-        options={screenTabOptions}
-        selected={screenTab}
-        onSelect={setScreenTab}
-      />
+      <SegmentedToggle options={screenTabOptions} selected={screenTab} onSelect={setScreenTab} />
 
       {activeError ? (
         <View style={styles.error}>

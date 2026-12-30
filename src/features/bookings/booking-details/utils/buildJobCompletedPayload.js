@@ -1,6 +1,7 @@
 import { BOOKING_ACTION } from '../../constants/jobStatus';
 import { parseAddonLineItemsFromBooking } from './parseAddonLineItemsFromBooking';
 import { parseJobDetailsFromBooking } from './parseJobDetailsFromBooking';
+import { i18n } from '../../../../i18n';
 
 /**
  * @typedef {object} CompleteVisitCheckoutState
@@ -98,7 +99,7 @@ export function mapSessionPaymentToCents(sessionPayment) {
   }
 
   if (method === 'tap_to_pay' && !sessionPayment.stripePaymentIntentId?.trim()) {
-    throw new Error('Tap to Pay is not ready yet. Record payment with Mark as paid.');
+    throw new Error(i18n.t('errors.tapToPayNotReady'));
   }
 
   /** @type {NonNullable<JobCompletedRequestBody['sessionPayment']>} */

@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /**
  * Whole seconds the visit actually ran. Null when the server has not sealed a duration.
  * Never derived from `duration_minutes` or the device clock.
@@ -36,13 +38,13 @@ export function formatActualDurationCompact(seconds) {
   const remainder = whole % 60;
   const parts = [];
   if (hours > 0) {
-    parts.push(`${hours} ${hours === 1 ? 'hr' : 'hrs'}`);
+    parts.push(i18n.t('common.durationHr', { count: hours }));
   }
   if (minutes > 0) {
-    parts.push(`${minutes} min`);
+    parts.push(i18n.t('common.durationMin', { count: minutes }));
   }
   if (remainder > 0 || parts.length === 0) {
-    parts.push(`${remainder} sec`);
+    parts.push(i18n.t('common.durationSec', { count: remainder }));
   }
   return parts.join(' ');
 }
@@ -82,12 +84,12 @@ export function formatActualDurationSpoken(seconds) {
   const remainder = whole % 60;
   const parts = [];
   if (hours > 0) {
-    parts.push(`${hours} ${hours === 1 ? 'hour' : 'hours'}`);
+    parts.push(i18n.t('common.hour', { count: hours }));
   }
   if (minutes > 0 || hours > 0) {
-    parts.push(`${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`);
+    parts.push(i18n.t('common.minute', { count: minutes }));
   }
-  parts.push(`${remainder} ${remainder === 1 ? 'second' : 'seconds'}`);
+  parts.push(i18n.t('common.second', { count: remainder }));
   return parts.join(' ');
 }
 

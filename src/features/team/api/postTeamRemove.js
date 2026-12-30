@@ -108,7 +108,7 @@ export async function postTeamRemove(accessToken, row) {
   if (!accessToken) {
     return {
       ok: false,
-      error: new Error('Not signed in'),
+      error: new Error(i18n.t('common.notSignedIn')),
       httpStatus: 0,
       userMessage: mapTeamRemoveHttpError(401, null),
     };
@@ -119,7 +119,7 @@ export async function postTeamRemove(accessToken, row) {
   if (!id || !source) {
     return {
       ok: false,
-      error: new Error('Missing id or source'),
+      error: new Error(i18n.t('errors.missingIdOrSource')),
       httpStatus: 0,
       userMessage: mapTeamRemoveHttpError(400, null),
     };

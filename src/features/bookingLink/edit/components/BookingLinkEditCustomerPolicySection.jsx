@@ -24,9 +24,7 @@ export function BookingLinkEditCustomerPolicySection({
 
   return (
     <View style={styles.bookingBlock}>
-      <AppText style={styles.sectionTitle}>
-        {t('bookingLink.customerPolicy')}
-      </AppText>
+      <AppText style={styles.sectionTitle}>{t('bookingLink.customerPolicy')}</AppText>
       <AppText style={[styles.sectionBody, styles.bookingPolicyHint]}>
         {t('bookingLink.policyMustAgree', 'Customers must agree before they can book.')}
       </AppText>
@@ -53,9 +51,7 @@ export function BookingLinkEditCustomerPolicySection({
 
         {policyEnabled ? (
           <View style={styles.bookingPolicyFields}>
-            <AppText style={styles.bookingPolicyLabel}>
-              {t('bookingLink.policy')}
-            </AppText>
+            <AppText style={styles.bookingPolicyLabel}>{t('bookingLink.policy')}</AppText>
             <View style={styles.multilineInputShell}>
               <AppTextInput
                 accessibilityLabel={t('bookingLink.policy')}

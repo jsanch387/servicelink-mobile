@@ -78,7 +78,7 @@ function formatCompactTime(hhmm) {
   }
   let hour = Number(match[1]);
   const minute = match[2];
-  const period = hour >= 12 ? 'PM' : 'AM';
+  const period = hour >= 12 ? i18n.t('common.pm') : i18n.t('common.am');
   if (hour === 0) hour = 12;
   else if (hour > 12) hour -= 12;
   if (minute === '00') return `${hour}${period}`;

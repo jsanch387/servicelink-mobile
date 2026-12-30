@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
 
 /** Small pill badge for features that are sunsetting. */
 export function EndingLabel({ style }) {
+  const { t } = useTranslation();
   const { isDark } = useTheme();
   const textColor = isDark ? '#FBBF24' : '#B45309';
 
@@ -40,7 +42,7 @@ export function EndingLabel({ style }) {
 
   return (
     <View style={[styles.root, style]}>
-      <AppText style={styles.text}>Ending</AppText>
+      <AppText style={styles.text}>{t('common.ending')}</AppText>
     </View>
   );
 }

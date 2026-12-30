@@ -300,8 +300,14 @@ export function formatTapToPayErrorStatusLine(message, context = 'intent') {
   if (lower.includes('too quickly')) {
     return i18n.t('tapToPay.tryAgainShortly');
   }
-  if (lower.includes('nothing to collect')) {
+  if (lower.includes('nothing to collect') || lower.includes('nada que cobrar')) {
     return i18n.t('tapToPay.nothingToCharge');
+  }
+  if (lower.includes('could not be verified') || lower.includes('no se pudo verificar')) {
+    return i18n.t('tapToPay.paymentNotCompleted');
+  }
+  if (lower.includes('amount does not match') || lower.includes('monto del pago no coincide')) {
+    return i18n.t('tapToPay.paymentNotCompleted');
   }
 
   if (context === 'collection') {
@@ -393,8 +399,10 @@ export function resolveTapToPaySheetCopy(phase, amountDue, intentError, options 
   if (phase === 'loading_intent') {
     return {
       title: i18n.t('tapToPay.title'),
-      hint: TAP_TO_PAY_PREPARING_HINT,
-      statusLine: options.readerWasWarm ? TAP_TO_PAY_PREPARING_WARM : TAP_TO_PAY_PREPARING_COLD,
+      hint: i18n.t('tapToPay.preparingHint'),
+      statusLine: options.readerWasWarm
+        ? i18n.t('tapToPay.preparingWarm')
+        : i18n.t('tapToPay.preparingCold'),
     };
   }
 
@@ -408,7 +416,7 @@ export function resolveTapToPaySheetCopy(phase, amountDue, intentError, options 
 
   if (phase === 'error') {
     const statusLine = formatTapToPayErrorStatusLine(intentError, 'collection');
-    let title = TAP_TO_PAY_PAYMENT_NOT_COMPLETED;
+    let title = i18n.t('tapToPay.paymentNotCompleted');
     if (statusLine === i18n.t('tapToPay.paymentCanceledTitle')) {
       title = i18n.t('tapToPay.paymentCanceledTitle');
     } else if (statusLine === i18n.t('tapToPay.paymentTimedOutTitle')) {
@@ -427,16 +435,18 @@ export function resolveTapToPaySheetCopy(phase, amountDue, intentError, options 
   if (phase === 'preparing') {
     return {
       title: i18n.t('tapToPay.title'),
-      hint: TAP_TO_PAY_PREPARING_HINT,
-      statusLine: options.readerWasWarm ? TAP_TO_PAY_PREPARING_WARM : TAP_TO_PAY_PREPARING_COLD,
+      hint: i18n.t('tapToPay.preparingHint'),
+      statusLine: options.readerWasWarm
+        ? i18n.t('tapToPay.preparingWarm')
+        : i18n.t('tapToPay.preparingCold'),
     };
   }
 
   if (phase === 'processing') {
     return {
       title: i18n.t('tapToPay.title'),
-      hint: TAP_TO_PAY_PROCESSING_HINT,
-      statusLine: TAP_TO_PAY_PROCESSING_STATUS,
+      hint: i18n.t('tapToPay.processingHint'),
+      statusLine: i18n.t('tapToPay.processing'),
     };
   }
 

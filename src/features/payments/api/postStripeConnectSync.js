@@ -2,6 +2,7 @@ import {
   assertStripeCheckoutOriginAllowed,
   resolveStripeMobileCheckoutOrigin,
 } from '../../../lib/stripeMobileCheckoutOrigin';
+import { i18n } from '../../../i18n';
 
 /**
  * Refresh `payment_accounts` from Stripe after Connect redirect (mobile).
@@ -17,7 +18,7 @@ export async function postStripeConnectSync(accessToken) {
     return { error: new Error('EXPO_PUBLIC_WEB_APP_URL is not set'), httpStatus: 0 };
   }
   if (!accessToken) {
-    return { error: new Error('Not signed in'), httpStatus: 0 };
+    return { error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
   try {
     assertStripeCheckoutOriginAllowed(origin);
@@ -75,7 +76,7 @@ export async function postStripeConnectSync(accessToken) {
   }
 
   return {
-    error: new Error(serverError || 'Invalid response'),
+    error: new Error(serverError || i18n.t('errors.invalidResponse')),
     httpStatus: res.status,
   };
 }

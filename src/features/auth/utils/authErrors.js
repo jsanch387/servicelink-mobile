@@ -60,6 +60,9 @@ export function getAuthErrorMessage(error) {
     if (lower.includes('email not confirmed')) {
       return i18n.t('auth.confirmEmailFirst');
     }
+    if (lower.includes('invalid login credentials')) {
+      return i18n.t('auth.invalidCredentials');
+    }
     if (lower.includes('token has expired') || lower.includes('otp_expired')) {
       return i18n.t('auth.codeExpired');
     }

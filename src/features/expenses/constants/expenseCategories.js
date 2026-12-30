@@ -23,7 +23,10 @@ export const EXPENSE_CATEGORY_OPTIONS = getExpenseCategoryOptions();
 export const EXPENSE_CATEGORY_DEFAULT = EXPENSE_CATEGORY.OTHER;
 
 export function expenseCategoryLabel(key) {
-  return getExpenseCategoryOptions().find((option) => option.key === key)?.label ?? i18n.t('expenses.other');
+  return (
+    getExpenseCategoryOptions().find((option) => option.key === key)?.label ??
+    i18n.t('expenses.other')
+  );
 }
 
 export function normalizeExpenseCategory(key) {

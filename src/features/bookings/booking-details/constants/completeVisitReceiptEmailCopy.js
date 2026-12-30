@@ -15,17 +15,13 @@ export function getCompleteVisitReceiptContactCopy() {
   };
 }
 
-export const COMPLETE_VISIT_RECEIPT_CONTACT_NEEDED = i18n.t(
-  'bookings.complete.emailOrPhoneNeeded',
-);
+export const COMPLETE_VISIT_RECEIPT_CONTACT_NEEDED = i18n.t('bookings.complete.emailOrPhoneNeeded');
 
 export const COMPLETE_VISIT_RECEIPT_CONTACT_CTA_DETAIL = i18n.t(
   'bookings.complete.tapToPayReceiptInfo',
 );
 
-export const COMPLETE_VISIT_RECEIPT_CONTACT_ADD_LINK = i18n.t(
-  'bookings.complete.addEmailOrPhone',
-);
+export const COMPLETE_VISIT_RECEIPT_CONTACT_ADD_LINK = i18n.t('bookings.complete.addEmailOrPhone');
 
 export const COMPLETE_VISIT_RECEIPT_CONTACT_DIALOG_TITLE = i18n.t(
   'bookings.complete.addContactInfo',

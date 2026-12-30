@@ -3,6 +3,7 @@ import { fetchServiceCategories } from '../../services/categories/api/serviceCat
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { hasProAccessFromProfile } from '../../more/utils/subscriptionPresentation';
 import { socialMediaFromDb } from '../utils/socialMedia';
+import { i18n } from '../../../i18n';
 
 const MEDIA_BUCKET_NAME = 'business_images';
 
@@ -101,7 +102,7 @@ export function readProfileWelcomeModalSeenFromRow(row) {
  */
 export async function markProfileWelcomeModalSeen(userId) {
   if (!userId) {
-    return { error: new Error('Not signed in') };
+    return { error: new Error(i18n.t('common.notSignedIn')) };
   }
   const { error } = await supabase
     .from('profiles')
@@ -110,7 +111,7 @@ export async function markProfileWelcomeModalSeen(userId) {
       updated_at: new Date().toISOString(),
     })
     .eq('user_id', userId);
-  return { error: error ? new Error(error.message ?? 'Update failed') : null };
+  return { error: error ? new Error(error.message ?? i18n.t('errors.couldNotUpdateLink')) : null };
 }
 
 export async function fetchBusinessProfileForOwner(userId) {

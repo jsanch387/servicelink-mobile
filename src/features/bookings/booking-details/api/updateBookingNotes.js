@@ -15,7 +15,7 @@ export const BOOKING_NOTES_MAX_LENGTH = 280;
 export async function updateBookingNotes(bookingId, notes, businessId) {
   const id = String(bookingId ?? '').trim();
   if (!id) {
-    return { ok: false, error: new Error('Missing booking.') };
+    return { ok: false, error: new Error(i18n.t('errors.missingBooking')) };
   }
 
   const trimmed = String(notes ?? '')

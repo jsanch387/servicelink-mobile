@@ -18,9 +18,7 @@ export function BookingLinkEditContactSection({
   return (
     <View style={[editStyles.contactSection, rootStyle]}>
       <View>
-        <AppText style={editStyles.sectionTitle}>
-          {t('bookingLink.phoneNumber')}
-        </AppText>
+        <AppText style={editStyles.sectionTitle}>{t('bookingLink.phoneNumber')}</AppText>
         <SurfacePhoneField
           accessibilityLabel={t('bookingLink.phoneNumber')}
           compact

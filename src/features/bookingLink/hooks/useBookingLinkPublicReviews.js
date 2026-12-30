@@ -39,7 +39,8 @@ export function useBookingLinkPublicReviews(businessId, enabled) {
     isLoading: listQ.isPending,
     isFetching: listQ.isFetching,
     error: listQ.isError
-      ? (listQ.error?.message ?? i18n.t('bookingLink.couldNotLoadReviews', 'Could not load reviews'))
+      ? (listQ.error?.message ??
+        i18n.t('bookingLink.couldNotLoadReviews', 'Could not load reviews'))
       : null,
     refetch: listQ.refetch,
   };

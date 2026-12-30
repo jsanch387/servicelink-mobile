@@ -5,12 +5,16 @@ import {
   stripGenericMultiJobLabel,
 } from './splitPaymentsTransactionTitle';
 import { stripPaymentsCardDetails } from './stripPaymentsCardDetails';
+import {
+  translatePaymentsMethodLabel,
+  translatePaymentsStatusLabel,
+} from './translatePaymentsTransactionCopy';
 
 function notableStatus(item) {
   const status = typeof item?.statusLabel === 'string' ? item.statusLabel.trim() : '';
   if (!status) return '';
   if (status.toLowerCase() === 'paid') return '';
-  return status;
+  return translatePaymentsStatusLabel(status);
 }
 
 function isPayout(item) {
@@ -96,7 +100,7 @@ export function presentPaymentsTransactionRow(item) {
   return {
     primary,
     extraLabel,
-    subtitle: method || notableStatus(item),
+    subtitle: translatePaymentsMethodLabel(method) || notableStatus(item),
     customer,
   };
 }

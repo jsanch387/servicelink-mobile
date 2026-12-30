@@ -15,7 +15,7 @@ export function useExpenseBusiness() {
     isPendingBusiness: Boolean(userId) && businessQ.isPending,
     businessError: businessQ.isError
       ? (businessQ.error?.message ??
-          i18n.t('expenses.couldNotLoadBusiness', { defaultValue: 'Could not load business' }))
+        i18n.t('expenses.couldNotLoadBusiness', { defaultValue: 'Could not load business' }))
       : null,
   };
 }

@@ -25,11 +25,12 @@ function buildCategoryBreakdown(expenses) {
     const key = normalizeExpenseCategory(item?.category);
     totals.set(key, (totals.get(key) ?? 0) + (Number(item?.amount) || 0));
   }
-  return categoryOptions.map((option) => ({
-    key: option.key,
-    label: option.label,
-    amount: totals.get(option.key) ?? 0,
-  }))
+  return categoryOptions
+    .map((option) => ({
+      key: option.key,
+      label: option.label,
+      amount: totals.get(option.key) ?? 0,
+    }))
     .filter((row) => row.amount > 0)
     .sort((a, b) => b.amount - a.amount);
 }

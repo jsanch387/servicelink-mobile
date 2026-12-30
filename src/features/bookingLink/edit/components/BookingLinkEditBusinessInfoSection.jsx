@@ -28,9 +28,7 @@ export function BookingLinkEditBusinessInfoSection({
 
   return (
     <View style={[styles.infoSection, rootStyle]}>
-      <AppText style={styles.sectionTitle}>
-        {t('bookingLink.businessInformation')}
-      </AppText>
+      <AppText style={styles.sectionTitle}>{t('bookingLink.businessInformation')}</AppText>
       <SurfaceCard style={styles.editSectionCard} padding="md">
         <SurfaceTextField
           containerStyle={styles.infoField}
@@ -68,18 +66,13 @@ export function BookingLinkEditBioSection({ styles, bioInput, onBioInputChange }
 
   return (
     <View style={styles.bioSection}>
-      <AppText style={styles.sectionTitle}>
-        {t('bookingLink.businessBioOptional')}
-      </AppText>
+      <AppText style={styles.sectionTitle}>{t('bookingLink.businessBioOptional')}</AppText>
       <View style={[styles.multilineInputShell, styles.bioFieldWrap]}>
         <AppTextInput
           accessibilityLabel={t('bookingLink.businessBio', 'Business bio')}
           multiline
           nestedScrollEnabled
-          placeholder={t(
-            'bookingLink.bioPlaceholder',
-            'Tell customers about your business',
-          )}
+          placeholder={t('bookingLink.bioPlaceholder', 'Tell customers about your business')}
           placeholderTextColor={colors.placeholder}
           scrollEnabled
           style={styles.multilineInput}

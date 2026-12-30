@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import {
   fetchRecentNotificationsPage,
@@ -46,7 +47,7 @@ export function useNotificationsInbox(scope) {
       isFetching: unreadQuery.isFetching,
       loadError:
         unreadQuery.isError && !unreadHasData
-          ? (unreadQuery.error?.message ?? 'Could not load notifications')
+          ? (unreadQuery.error?.message ?? i18n.t('inbox.couldNotLoad'))
           : null,
       refetch: unreadQuery.refetch,
       fetchNextPage: async () => {},
@@ -64,7 +65,7 @@ export function useNotificationsInbox(scope) {
     isFetching: recentQuery.isFetching,
     loadError:
       recentQuery.isError && !recentHasData
-        ? (recentQuery.error?.message ?? 'Could not load notifications')
+        ? (recentQuery.error?.message ?? i18n.t('inbox.couldNotLoad'))
         : null,
     refetch: recentQuery.refetch,
     fetchNextPage: recentQuery.fetchNextPage,

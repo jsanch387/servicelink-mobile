@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 
 /**
@@ -48,10 +49,10 @@ export async function fetchPaymentDashboardRows(businessId) {
   ]);
 
   if (acctRes.error) {
-    throw new Error(acctRes.error.message ?? 'Could not load payment account');
+    throw new Error(acctRes.error.message ?? i18n.t('errors.couldNotLoadPaymentAccount'));
   }
   if (settingsRes.error) {
-    throw new Error(settingsRes.error.message ?? 'Could not load payment settings');
+    throw new Error(settingsRes.error.message ?? i18n.t('errors.couldNotLoadPaymentSettings'));
   }
 
   return {

@@ -89,7 +89,7 @@ function sortLines(lines) {
  */
 function lineName(line) {
   const name = String(line?.description ?? '').trim();
-  return name || 'Item';
+  return name || i18n.t('invoices.item');
 }
 
 /**

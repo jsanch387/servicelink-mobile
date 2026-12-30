@@ -23,7 +23,9 @@ export function useBusinessAvailability() {
       if (error) {
         throw new Error(
           error.message ??
-            i18n.t('availability.couldNotLoadBusiness', { defaultValue: 'Could not load business' }),
+            i18n.t('availability.couldNotLoadBusiness', {
+              defaultValue: 'Could not load business',
+            }),
         );
       }
       return data;

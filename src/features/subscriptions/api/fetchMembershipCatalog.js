@@ -4,6 +4,7 @@ import {
   mapMembershipSubscriber,
   mapPlanPriceRow,
 } from '../utils/mapMembershipModels';
+import { i18n } from '../../../i18n';
 
 const PLAN_SELECT =
   'id, business_id, name, description, is_published, is_popular, sort_order, visit_duration_minutes, deleted_at, created_at, updated_at';
@@ -30,7 +31,7 @@ const BOOKING_SELECT = 'id, scheduled_date, start_time, status';
 export async function fetchMembershipCatalog(businessId) {
   const bid = String(businessId ?? '').trim();
   if (!bid) {
-    return { plans: [], subscribers: [], error: new Error('Missing business') };
+    return { plans: [], subscribers: [], error: new Error(i18n.t('errors.missingBusiness')) };
   }
 
   const [plansRes, pricesRes, optionsRes, membersRes] = await Promise.all([

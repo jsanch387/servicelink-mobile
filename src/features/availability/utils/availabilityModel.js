@@ -1,4 +1,4 @@
-import { i18n } from '../../../i18n';
+import { appMeridiem, clock12hTo24Hour, i18n } from '../../../i18n';
 
 export const PRESET_OPTIONS = [
   { value: 'mon_fri_9_5', label: 'Mon–Fri 9–5' },
@@ -176,13 +176,13 @@ const DEFAULT_WEEKLY_SCHEDULE = {
 function to12Hour(hhmm) {
   const raw = String(hhmm ?? '').trim();
   const match = raw.match(/^(\d{1,2}):(\d{2})/);
-  if (!match) return '9:00 AM';
+  if (!match) return `9:00 ${appMeridiem(false)}`;
   let hour = Number(match[1]);
   const minute = match[2];
-  const period = hour >= 12 ? 'PM' : 'AM';
+  const isPm = hour >= 12;
   if (hour === 0) hour = 12;
   if (hour > 12) hour -= 12;
-  return `${hour}:${minute} ${period}`;
+  return `${hour}:${minute} ${appMeridiem(isPm)}`;
 }
 
 export function format24HourTo12Hour(hhmm) {
@@ -190,15 +190,7 @@ export function format24HourTo12Hour(hhmm) {
 }
 
 export function to24Hour(time12h) {
-  const raw = String(time12h ?? '').trim();
-  const match = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!match) return '09:00';
-  let hour = Number(match[1]);
-  const minute = match[2];
-  const period = match[3].toUpperCase();
-  if (period === 'AM' && hour === 12) hour = 0;
-  if (period === 'PM' && hour !== 12) hour += 12;
-  return `${String(hour).padStart(2, '0')}:${minute}`;
+  return clock12hTo24Hour(time12h, '09:00');
 }
 
 function normalizeHourMinute(raw) {

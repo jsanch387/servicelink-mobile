@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { getWebAppOrigin } from '../../../lib/webAppOrigin';
+import { i18n } from '../../../i18n';
 
 const PROD_WEB_ORIGIN = 'https://myservicelink.app';
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '10.0.2.2']);
@@ -65,10 +66,10 @@ export async function deleteAccountViaWeb({ accessToken, confirmEmail }) {
   const token = String(accessToken ?? '').trim();
   const email = String(confirmEmail ?? '').trim();
   if (!token) {
-    throw new Error('Not signed in');
+    throw new Error(i18n.t('common.notSignedIn'));
   }
   if (!email) {
-    throw new Error('Enter your email to confirm.');
+    throw new Error(i18n.t('errors.enterEmailToConfirm'));
   }
 
   const origin = resolveDeleteAccountOrigin();

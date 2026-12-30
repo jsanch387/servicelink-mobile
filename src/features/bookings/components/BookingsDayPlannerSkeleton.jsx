@@ -1,5 +1,6 @@
 import { Platform, StyleSheet, View } from 'react-native';
 import { AppText, SkeletonBox } from '../../../components/ui';
+import { i18n } from '../../../i18n';
 import { useTheme } from '../../../theme';
 import { getPlannerDayMetrics } from '../utils/plannerDayLayout';
 
@@ -10,7 +11,7 @@ function plannerHourClockMeridiem(hour0to23) {
   const h = ((hour0to23 % 24) + 24) % 24;
   const isPm = h >= 12;
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return { clock: `${h12}:00`, meridiem: isPm ? 'PM' : 'AM' };
+  return { clock: `${h12}:00`, meridiem: isPm ? i18n.t('common.pm') : i18n.t('common.am') };
 }
 
 /** Placeholder blocks — offsets from planner start hour (5 AM). */
@@ -112,7 +113,7 @@ export function BookingsDayPlannerSkeleton() {
 
   return (
     <View
-      accessibilityLabel="Loading day planner"
+      accessibilityLabel={i18n.t('common.loadingDayPlanner')}
       accessibilityRole="progressbar"
       style={styles.timelineRow}
     >

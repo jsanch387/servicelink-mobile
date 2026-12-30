@@ -1,7 +1,7 @@
 import { supabase } from '../../../lib/supabase';
 import {
   sanitizeBusinessSpecialties,
-  SPECIALTIES_REQUIRED_ERROR,
+  specialtiesRequiredError,
 } from '../../../constants/businessSpecialties';
 import {
   canonicalizeBusinessType,
@@ -29,6 +29,7 @@ import {
   deleteAllBusinessServicesForBusiness,
   insertBusinessService,
 } from '../../services/api/services';
+import { i18n } from '../../../i18n';
 
 function isAllowedBusinessType(value) {
   return isAllowedBusinessTypeValue(value);
@@ -54,7 +55,7 @@ async function readProfileOnboardingStep(userId) {
   if (error) {
     return {
       ok: false,
-      error: new Error(error.message ?? 'Could not read onboarding progress'),
+      error: new Error(error.message ?? i18n.t('errors.couldNotReadOnboarding')),
       step: 1,
     };
   }
@@ -73,7 +74,10 @@ async function updateProfileOnboardingStepAtLeast(userId, minStep) {
     .update({ onboarding_step: next })
     .eq('user_id', userId);
   if (error) {
-    return { ok: false, error: new Error(error.message ?? 'Could not update onboarding progress') };
+    return {
+      ok: false,
+      error: new Error(error.message ?? i18n.t('errors.couldNotUpdateOnboarding')),
+    };
   }
   return { ok: true };
 }
@@ -104,16 +108,16 @@ export async function saveOnboardingStep1({ businessName, businessType, specialt
   const type = canonicalizeBusinessType(businessType) ?? String(businessType ?? '').trim();
   const specialtiesToStore = sanitizeBusinessSpecialties(specialties);
   if (!name || !type || !isAllowedBusinessType(type)) {
-    return { ok: false, error: new Error('Enter a valid business name and type.') };
+    return { ok: false, error: new Error(i18n.t('errors.enterValidBusinessNameType')) };
   }
   if (specialtiesToStore.length === 0) {
-    return { ok: false, error: new Error(SPECIALTIES_REQUIRED_ERROR) };
+    return { ok: false, error: new Error(specialtiesRequiredError()) };
   }
   if (name.length > MAX_ONBOARDING_BUSINESS_NAME_LENGTH) {
     return {
       ok: false,
       error: new Error(
-        `Business name must be ${MAX_ONBOARDING_BUSINESS_NAME_LENGTH} characters or fewer.`,
+        i18n.t('errors.businessNameTooLong', { count: MAX_ONBOARDING_BUSINESS_NAME_LENGTH }),
       ),
     };
   }
@@ -121,7 +125,7 @@ export async function saveOnboardingStep1({ businessName, businessType, specialt
   const { data: sessWrap } = await getSession();
   const userId = sessWrap?.session?.user?.id;
   if (!userId) {
-    return { ok: false, error: new Error('Not signed in') };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')) };
   }
 
   const { data: existing, error: readBpError } = await supabase
@@ -133,7 +137,7 @@ export async function saveOnboardingStep1({ businessName, businessType, specialt
   if (readBpError) {
     return {
       ok: false,
-      error: new Error(readBpError.message ?? 'Could not load business profile'),
+      error: new Error(readBpError.message ?? i18n.t('errors.couldNotLoadBusinessProfileShort')),
     };
   }
 
@@ -149,7 +153,10 @@ export async function saveOnboardingStep1({ businessName, businessType, specialt
       .eq('profile_id', userId);
 
     if (upErr) {
-      return { ok: false, error: new Error(upErr.message ?? 'Could not update business profile') };
+      return {
+        ok: false,
+        error: new Error(upErr.message ?? i18n.t('errors.couldNotUpdateBusinessProfile')),
+      };
     }
   } else {
     let lastError = null;
@@ -179,7 +186,7 @@ export async function saveOnboardingStep1({ businessName, businessType, specialt
       }
       return {
         ok: false,
-        error: new Error(insErr?.message ?? 'Could not create business profile'),
+        error: new Error(insErr?.message ?? i18n.t('errors.couldNotCreateBusinessProfile')),
       };
     }
     if (lastError) {
@@ -191,7 +198,7 @@ export async function saveOnboardingStep1({ businessName, businessType, specialt
       if (raceReadErr || !raced?.id) {
         return {
           ok: false,
-          error: new Error(lastError.message ?? 'Could not create business profile'),
+          error: new Error(lastError.message ?? i18n.t('errors.couldNotCreateBusinessProfile')),
         };
       }
       const { error: raceUpErr } = await supabase
@@ -206,7 +213,7 @@ export async function saveOnboardingStep1({ businessName, businessType, specialt
       if (raceUpErr) {
         return {
           ok: false,
-          error: new Error(raceUpErr.message ?? 'Could not update business profile'),
+          error: new Error(raceUpErr.message ?? i18n.t('errors.couldNotUpdateBusinessProfile')),
         };
       }
     }
@@ -225,7 +232,7 @@ export async function saveOnboardingStep1({ businessName, businessType, specialt
   if (profErr) {
     return {
       ok: false,
-      error: new Error(profErr.message ?? 'Could not update onboarding progress'),
+      error: new Error(profErr.message ?? i18n.t('errors.couldNotUpdateOnboarding')),
     };
   }
 
@@ -240,10 +247,13 @@ async function requireBusinessProfileId(userId) {
     .maybeSingle();
 
   if (error) {
-    return { ok: false, error: new Error(error.message ?? 'Could not load business profile') };
+    return {
+      ok: false,
+      error: new Error(error.message ?? i18n.t('errors.couldNotLoadBusinessProfileShort')),
+    };
   }
   if (!data?.id) {
-    return { ok: false, error: new Error('Complete the business step first.') };
+    return { ok: false, error: new Error(i18n.t('errors.completeBusinessStep')) };
   }
   return { ok: true, businessId: data.id };
 }
@@ -258,19 +268,19 @@ export async function saveOnboardingStep2Services({ services }) {
   const { data: sessWrap } = await getSession();
   const userId = sessWrap?.session?.user?.id;
   if (!userId) {
-    return { ok: false, error: new Error('Not signed in') };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')) };
   }
 
   const list = (Array.isArray(services) ? services : []).map(fillOnboardingServiceDescription);
   if (!list.length) {
-    return { ok: false, error: new Error('Add at least one service.') };
+    return { ok: false, error: new Error(i18n.t('errors.addAtLeastOneService')) };
   }
 
   for (const s of list) {
     const name = String(s?.name ?? '').trim();
     const description = String(s?.description ?? '').trim();
     if (!name || !description) {
-      return { ok: false, error: new Error('Each service needs a name and description.') };
+      return { ok: false, error: new Error(i18n.t('errors.serviceNeedsNameDescription')) };
     }
     if (name.length > MAX_ONBOARDING_SERVICE_NAME_LENGTH) {
       return {
@@ -293,17 +303,17 @@ export async function saveOnboardingStep2Services({ services }) {
       .replace(/\$/g, '')
       .trim();
     if (!priceDigits) {
-      return { ok: false, error: new Error('Each service needs a price.') };
+      return { ok: false, error: new Error(i18n.t('errors.serviceNeedsPrice')) };
     }
     if (priceDigits.length > MAX_ONBOARDING_SERVICE_PRICE_INPUT_LENGTH) {
       return {
         ok: false,
-        error: new Error('Each service price is too long. Enter a smaller amount.'),
+        error: new Error(i18n.t('errors.servicePriceTooLong')),
       };
     }
     const durationMinutes = Math.max(30, Number(s?.durationMinutes) || 0);
     if (!Number.isFinite(durationMinutes) || durationMinutes < 30) {
-      return { ok: false, error: new Error('Each service needs a duration.') };
+      return { ok: false, error: new Error(i18n.t('errors.serviceNeedsDuration')) };
     }
   }
 
@@ -316,7 +326,7 @@ export async function saveOnboardingStep2Services({ services }) {
   if (delErr) {
     return {
       ok: false,
-      error: new Error(delErr.message ?? 'Could not clear existing services'),
+      error: new Error(delErr.message ?? i18n.t('errors.couldNotClearServices')),
     };
   }
 
@@ -331,7 +341,10 @@ export async function saveOnboardingStep2Services({ services }) {
       sortOrder: i * 10,
     });
     if (insErr) {
-      return { ok: false, error: new Error(insErr.message ?? 'Could not save services') };
+      return {
+        ok: false,
+        error: new Error(insErr.message ?? i18n.t('errors.couldNotSaveServices')),
+      };
     }
   }
 
@@ -357,7 +370,7 @@ export async function saveOnboardingStep3Availability({
   const { data: sessWrap } = await getSession();
   const userId = sessWrap?.session?.user?.id;
   if (!userId) {
-    return { ok: false, error: new Error('Not signed in') };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')) };
   }
 
   const bp = await requireBusinessProfileId(userId);
@@ -369,7 +382,7 @@ export async function saveOnboardingStep3Availability({
   if (availRes.error) {
     return {
       ok: false,
-      error: new Error(availRes.error.message ?? 'Could not load availability'),
+      error: new Error(availRes.error.message ?? i18n.t('common.couldNotLoadAvailability')),
     };
   }
 
@@ -391,7 +404,10 @@ export async function saveOnboardingStep3Availability({
   });
 
   if (saveRes.error) {
-    return { ok: false, error: new Error(saveRes.error.message ?? 'Could not save availability') };
+    return {
+      ok: false,
+      error: new Error(saveRes.error.message ?? i18n.t('errors.couldNotSaveAvailability')),
+    };
   }
 
   const prof = await updateProfileOnboardingStepAtLeast(userId, 4);
@@ -411,7 +427,7 @@ export async function saveOnboardingStep4Slug({ slugRaw }) {
   const { data: sessWrap } = await getSession();
   const userId = sessWrap?.session?.user?.id;
   if (!userId) {
-    return { ok: false, error: new Error('Not signed in') };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')) };
   }
 
   const bp = await requireBusinessProfileId(userId);
@@ -442,7 +458,7 @@ export async function saveOnboardingStep4Slug({ slugRaw }) {
  */
 export async function markOnboardingCompleted(userId) {
   if (!userId) {
-    return { ok: false, error: new Error('Not signed in') };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')) };
   }
 
   const { data, error } = await supabase
@@ -456,14 +472,15 @@ export async function markOnboardingCompleted(userId) {
     .select('user_id');
 
   if (error) {
-    return { ok: false, error: new Error(error.message ?? 'Could not complete onboarding') };
+    return {
+      ok: false,
+      error: new Error(error.message ?? i18n.t('errors.couldNotCompleteOnboarding')),
+    };
   }
   if (!Array.isArray(data) || data.length === 0) {
     return {
       ok: false,
-      error: new Error(
-        'Could not update your profile. Check that you are still signed in, then try again.',
-      ),
+      error: new Error(i18n.t('errors.couldNotUpdateProfileSignedIn')),
     };
   }
   return { ok: true };

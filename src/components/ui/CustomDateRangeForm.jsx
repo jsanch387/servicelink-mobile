@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
@@ -26,6 +27,7 @@ export function CustomDateRangeForm({
   onCanViewChange,
   onConfirmRef,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [rangeStartKey, setRangeStartKey] = useState(/** @type {string | null} */ (null));
   const [rangeEndKey, setRangeEndKey] = useState(/** @type {string | null} */ (null));
@@ -124,21 +126,21 @@ export function CustomDateRangeForm({
           {rangeStartKey ? (
             <AppText numberOfLines={1} style={styles.summary}>
               {selectionSummary}
-              {!rangeEndKey ? ' · tap end date' : ''}
+              {!rangeEndKey ? ` · ${t('common.tapEndDate')}` : ''}
             </AppText>
           ) : (
-            <AppText style={styles.hint}>Tap a start date and an end date</AppText>
+            <AppText style={styles.hint}>{t('common.tapStartAndEnd')}</AppText>
           )}
         </View>
         {rangeStartKey ? (
           <View style={styles.sideCol}>
             <Pressable
-              accessibilityLabel="Clear dates"
+              accessibilityLabel={t('common.clearDates')}
               accessibilityRole="button"
               hitSlop={8}
               onPress={handleClear}
             >
-              <AppText style={styles.sideLabel}>Clear</AppText>
+              <AppText style={styles.sideLabel}>{t('common.clear')}</AppText>
             </Pressable>
           </View>
         ) : null}

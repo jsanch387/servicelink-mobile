@@ -3,6 +3,7 @@ import { parseJobDetailsFromBooking } from '../../bookings/booking-details/utils
 import { splitBookingServiceName } from '../../../utils/splitBookingServiceName';
 import { i18n } from '../../../i18n';
 import { presentPaymentsTransactionRow } from './presentPaymentsTransactionRow';
+import { translatePaymentsStatusLabel } from './translatePaymentsTransactionCopy';
 import { isGenericMultiJobTitle, stripGenericMultiJobLabel } from './splitPaymentsTransactionTitle';
 
 export function isPayoutTransaction(item) {
@@ -92,7 +93,7 @@ export function buildTransactionDetail(item, visitLines = null) {
   if (item?.dateLabel) rows.push({ label: i18n.t('payments.date'), value: item.dateLabel });
   const status = String(item?.statusLabel ?? '').trim();
   if (status && status.toLowerCase() !== 'paid' && item?.tone !== 'out') {
-    rows.push({ label: i18n.t('payments.status'), value: status });
+    rows.push({ label: i18n.t('payments.status'), value: translatePaymentsStatusLabel(status) });
   }
   if (feeCents != null && feeCents !== 0) {
     rows.push({ label: i18n.t('payments.stripeFees'), value: formatUsd(-Math.abs(feeCents)) });

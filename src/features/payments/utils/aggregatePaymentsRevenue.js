@@ -1,4 +1,4 @@
-import { CHART_MONTH_SHORT, chartMonthTick, chartMonthTooltip } from '../../../components/ui';
+import { chartMonthTick, chartMonthTooltip } from '../../../components/ui';
 import { i18n } from '../../../i18n';
 import { calendarYyyyMmDdFromScheduledDate, localYyyyMmDd } from '../../home/utils/bookingStart';
 import { computeBookingEarningsCents } from '../../home/utils/todaysEarnings';
@@ -225,12 +225,12 @@ function barsForMonth(byDay, fromYmd, toYmd) {
  * @returns {RevenueBar[]}
  */
 function barsForYear(byDay, year) {
-  return CHART_MONTH_SHORT.map((label, monthIndex) => {
+  return Array.from({ length: 12 }, (_, monthIndex) => {
     const from = new Date(year, monthIndex, 1);
     const to = new Date(year, monthIndex + 1, 0);
     return {
       key: `${year}-${monthIndex + 1}`,
-      label,
+      label: chartMonthTick(monthIndex),
       fullLabel: chartMonthTooltip(monthIndex, year),
       cents: sumDaysInRange(byDay, localYyyyMmDd(from), localYyyyMmDd(to)),
     };
