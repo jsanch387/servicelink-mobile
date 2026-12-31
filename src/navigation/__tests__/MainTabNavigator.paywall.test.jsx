@@ -63,6 +63,13 @@ jest.mock('../../features/bookingLink/components/ShopAddressUpdatePrompt', () =>
   ShopAddressUpdatePrompt: () => null,
 }));
 
+jest.mock(
+  '../../features/bookings/customer-appointment-link/components/CustomerAppointmentLinkBootstrap',
+  () => ({
+    CustomerAppointmentLinkBootstrap: () => null,
+  }),
+);
+
 jest.mock('../../features/location', () => ({
   LocationCollectionModal: () => null,
   useLocationPrompt: () => ({

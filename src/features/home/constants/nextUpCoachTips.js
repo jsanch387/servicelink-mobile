@@ -75,11 +75,12 @@ export const NEXT_UP_COACH_TIPS = {
  *
  * @param {'upcoming' | 'en_route' | 'working' | 'complete'} actionMode
  * @param {'handoff' | 'ready' | null | undefined} workingPhase
+ * @param {{ skipOnTheWay?: boolean }} [options]
  * @returns {string | null}
  */
-export function resolveNextUpCoachTipId(actionMode, workingPhase) {
+export function resolveNextUpCoachTipId(actionMode, workingPhase, options = {}) {
   if (actionMode === 'upcoming') {
-    return NEXT_UP_COACH_TIP_ON_MY_WAY;
+    return options.skipOnTheWay ? NEXT_UP_COACH_TIP_SLIDE_TO_START : NEXT_UP_COACH_TIP_ON_MY_WAY;
   }
   if (actionMode === 'en_route') {
     return NEXT_UP_COACH_TIP_SLIDE_TO_START;

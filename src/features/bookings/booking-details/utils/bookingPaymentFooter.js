@@ -44,7 +44,11 @@ export function bookingPaymentFooter(payment) {
   }
 
   const dueAmount = detail.match(/(\$[\d,]+(?:\.\d{2})?)\s+due/i);
-  const isDue = Boolean(dueAmount) || variant === 'pay_in_person' || variant === 'deposit';
+  const isDue =
+    Boolean(dueAmount) ||
+    variant === 'pay_in_person' ||
+    variant === 'deposit' ||
+    variant === 'deposit_due';
   if (isDue) {
     const payInPerson =
       variant === 'pay_in_person' ||
@@ -52,7 +56,11 @@ export function bookingPaymentFooter(payment) {
       /pay in person/i.test(detail) ||
       /pay in person/i.test(method);
     return {
-      method: payInPerson ? i18n.t('bookings.payInPerson') : '',
+      method: payInPerson
+        ? i18n.t('bookings.payInPerson')
+        : variant === 'deposit_due'
+          ? i18n.t('bookings.depositDue')
+          : '',
       badge: i18n.t('bookings.due'),
       tone: 'due',
       detail: null,

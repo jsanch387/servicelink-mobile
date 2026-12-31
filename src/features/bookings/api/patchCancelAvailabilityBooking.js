@@ -9,12 +9,13 @@ import { i18n } from '../../../i18n';
  *
  * @param {string | null | undefined} accessToken
  * @param {string} bookingId
+ * @param {'refund' | 'keep' | null | undefined} [depositResolution]
  * @returns {Promise<
  *   | { ok: true; booking: { id: string; status: string; [key: string]: unknown } }
  *   | { ok: false; error: Error; httpStatus: number }
  * >}
  */
-export async function patchCancelAvailabilityBooking(accessToken, bookingId) {
+export async function patchCancelAvailabilityBooking(accessToken, bookingId, depositResolution) {
   const origin = resolveStripeMobileCheckoutOrigin();
   const httpsErr = productionWebApiHttpsGuard(origin);
   if (httpsErr) {
@@ -29,6 +30,8 @@ export async function patchCancelAvailabilityBooking(accessToken, bookingId) {
   }
 
   const encodedId = encodeURIComponent(id);
+  const resolution =
+    depositResolution === 'refund' || depositResolution === 'keep' ? depositResolution : null;
   let res;
   try {
     res = await fetch(`${origin}/api/availability/bookings/${encodedId}`, {
@@ -38,7 +41,11 @@ export async function patchCancelAvailabilityBooking(accessToken, bookingId) {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ status: 'cancelled' }),
+      body: JSON.stringify(
+        resolution
+          ? { status: 'cancelled', depositResolution: resolution }
+          : { status: 'cancelled' },
+      ),
     });
   } catch (err) {
     return {
@@ -94,9 +101,14 @@ function mapCancelHttpError(httpStatus) {
       return i18n.t('errors.couldNotCancelAppointment');
     case 401:
       return i18n.t('errors.signInAgainCancel');
+    case 403:
+      return i18n.t('errors.couldNotCancelAppointment');
     case 404:
       return i18n.t('errors.appointmentNotFound');
+    case 409:
+      return i18n.t('errors.chooseRefundOrKeepDeposit');
     case 500:
+    case 502:
       return i18n.t('errors.serverTryAgain');
     case 0:
       return i18n.t('errors.networkError');

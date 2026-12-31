@@ -14,6 +14,9 @@ export function createAppointmentFlowStyles() {
       paddingHorizontal: SCREEN_GUTTER,
       paddingTop: 0,
     },
+    contentReview: {
+      paddingTop: 8,
+    },
     contentConfirmed: {
       alignItems: 'center',
       flexGrow: 1,

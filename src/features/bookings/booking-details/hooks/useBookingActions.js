@@ -79,10 +79,18 @@ export function useBookingActions(bookingId) {
   });
 
   const cancelBookingMutation = useMutation({
-    mutationFn: async () => {
-      const result = await patchCancelAvailabilityBooking(accessToken, bookingId);
+    mutationFn: async (depositResolution) => {
+      const result = await patchCancelAvailabilityBooking(
+        accessToken,
+        bookingId,
+        depositResolution,
+      );
       if (!result.ok) {
-        throw result.error;
+        const error = result.error;
+        if (error && typeof error === 'object') {
+          error.httpStatus = result.httpStatus;
+        }
+        throw error;
       }
       return result.booking;
     },
@@ -91,7 +99,17 @@ export function useBookingActions(bookingId) {
       if (id && booking?.status) {
         queryClient.setQueryData(bookingsDetailsQueryKey(id), (prev) => {
           if (!prev || typeof prev !== 'object') return prev;
-          return { ...prev, status: booking.status };
+          const next = { ...prev, status: booking.status };
+          if (booking.payment && typeof booking.payment === 'object') {
+            return {
+              ...next,
+              payment: {
+                ...(prev.payment && typeof prev.payment === 'object' ? prev.payment : {}),
+                ...booking.payment,
+              },
+            };
+          }
+          return next;
         });
       }
       await invalidateBookingCachesAfterMutation(queryClient, id || bookingId);

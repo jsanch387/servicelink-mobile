@@ -27,6 +27,7 @@ import { JOB_STATUS, normalizeJobStatus } from '../constants/jobStatus';
  * @property {string | null} [job_finished_at] server stamp when Done or Skip succeeded
  * @property {number | null} [actual_duration_seconds] whole seconds, sealed at mark complete
  * @property {string} [job_status] `not_started` | `on_the_way` | `in_progress` | `completed`
+ * @property {string | null} [service_location_type] `shop` | `mobile`
  * @property {string | null} [work_handoff_status] `notified` | `skipped` while in progress
  * @property {string | null} [assigned_user_id] `auth.users.id` on the job; null is Unassigned
  * @property {string | null} [assigned_user_name] display name stamped on list/planner fetches
@@ -35,7 +36,7 @@ import { JOB_STATUS, normalizeJobStatus } from '../constants/jobStatus';
 
 /** Keep in sync with `formatBookingAddressForMaps` in `home/utils/bookingAddress.js`. */
 export const BOOKING_LIST_SELECT =
-  'id, scheduled_date, start_time, status, job_status, work_handoff_status, assigned_user_id, service_name, job_details, visit_job_count, customer_name, customer_phone, customer_email, customer_id, customer_street_address, customer_unit_apt, customer_city, customer_state, customer_zip, customer_vehicle_year, customer_vehicle_make, customer_vehicle_model, duration_minutes, job_started_at, job_finished_at, actual_duration_seconds';
+  'id, scheduled_date, start_time, status, job_status, work_handoff_status, assigned_user_id, service_name, job_details, visit_job_count, service_location_type, customer_name, customer_phone, customer_email, customer_id, customer_street_address, customer_unit_apt, customer_city, customer_state, customer_zip, customer_vehicle_year, customer_vehicle_make, customer_vehicle_model, duration_minutes, job_started_at, job_finished_at, actual_duration_seconds, booking_payments (payment_status, paid_online_amount_cents, required_online_amount_cents, remaining_amount_cents)';
 
 /**
  * @param {import('@supabase/supabase-js').PostgrestFilterBuilder} query

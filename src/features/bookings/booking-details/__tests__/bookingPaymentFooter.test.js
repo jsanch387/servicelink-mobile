@@ -18,6 +18,21 @@ describe('bookingPaymentFooter', () => {
     });
   });
 
+  it('shows Deposit due when the required deposit is unpaid', () => {
+    expect(
+      bookingPaymentFooter({
+        visible: true,
+        variant: 'deposit_due',
+        status: 'Deposit due',
+        detail: '$25.00 due',
+      }),
+    ).toMatchObject({
+      method: 'Deposit due',
+      badge: 'Due',
+      tone: 'due',
+    });
+  });
+
   it('shows Due under pay in person when a deposit is still outstanding', () => {
     expect(
       bookingPaymentFooter({

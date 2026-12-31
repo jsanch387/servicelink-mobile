@@ -1,5 +1,5 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { useLayoutEffect, useMemo } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Keyboard,
@@ -18,6 +18,8 @@ import { useSubscriptionsAccess } from '../../subscriptions/hooks/useSubscriptio
 import { CreateAppointmentStepContent } from './components/CreateAppointmentStepContent';
 import { CreateAppointmentSubmittingState } from './components/CreateAppointmentSubmittingState';
 import { CreateFlowFooter } from './components/CreateFlowFooter';
+import { CREATE_APPOINTMENT_STEP } from './constants';
+import { requestCustomerAppointmentLinkSheet } from '../customer-appointment-link/customerAppointmentLinkEvents';
 import { useCreateAppointmentController } from './hooks/useCreateAppointmentController';
 import { parseMembershipVisitRouteParams } from './utils/membershipVisitPrefill';
 
@@ -69,10 +71,20 @@ export function CreateAppointmentFlow({ onImmersiveSubmitChange, prefilledCustom
   });
 
   const hideNavigationHeader = flow.showSubmitPanel || flow.appointmentConfirmed;
+  const appointmentConfirmedRef = useRef(false);
+  appointmentConfirmedRef.current = flow.appointmentConfirmed;
 
   useLayoutEffect(() => {
     onImmersiveSubmitChange?.(hideNavigationHeader);
   }, [hideNavigationHeader, onImmersiveSubmitChange]);
+
+  useEffect(() => {
+    return () => {
+      if (appointmentConfirmedRef.current) {
+        requestCustomerAppointmentLinkSheet();
+      }
+    };
+  }, []);
 
   const wizardHeaderProps = flow.wizardHeader
     ? {
@@ -99,6 +111,7 @@ export function CreateAppointmentFlow({ onImmersiveSubmitChange, prefilledCustom
           automaticallyAdjustKeyboardInsets={Platform.OS === 'ios'}
           contentContainerStyle={[
             flow.styles.content,
+            flow.step === CREATE_APPOINTMENT_STEP.REVIEW && flow.styles.contentReview,
             flow.appointmentConfirmed && flow.styles.contentConfirmed,
           ]}
           keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}

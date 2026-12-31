@@ -11,8 +11,9 @@ import { AppText } from './AppText';
  * @param {string} props.selected
  * @param {(key: string) => void} props.onSelect
  * @param {'default' | 'lifted'} [props.appearance] `lifted` is lighter on a card (not shell-dark).
+ * @param {import('react-native').StyleProp<import('react-native').ViewStyle>} [props.style]
  */
-export function SegmentedToggle({ options, selected, onSelect, appearance = 'default' }) {
+export function SegmentedToggle({ options, selected, onSelect, appearance = 'default', style }) {
   const { colors, isDark } = useTheme();
   const lifted = appearance === 'lifted';
   const trackBg = lifted ? colors.inputBg : colors.shell;
@@ -20,7 +21,9 @@ export function SegmentedToggle({ options, selected, onSelect, appearance = 'def
   const wrapBorder = lifted ? colors.inputBorder : colors.border;
 
   return (
-    <View style={[styles.wrapper, lifted && styles.wrapperLifted, { borderColor: wrapBorder }]}>
+    <View
+      style={[styles.wrapper, lifted && styles.wrapperLifted, { borderColor: wrapBorder }, style]}
+    >
       <View style={[styles.track, { backgroundColor: trackBg }]}>
         {options.map((option) => {
           const isSelected = option.key === selected;

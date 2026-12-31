@@ -73,8 +73,10 @@ export function BookingJobsSummarySection({
         },
         body: {
           paddingBottom: 8,
-          paddingHorizontal: 16,
           paddingTop: 16,
+        },
+        inset: {
+          paddingHorizontal: 16,
         },
         jobTopRow: {
           alignItems: 'flex-start',
@@ -114,6 +116,9 @@ export function BookingJobsSummarySection({
           marginTop: 2,
         },
         metaLineContinued: {
+          marginBottom: 0,
+        },
+        metaLineLast: {
           marginBottom: 0,
         },
         priceCol: {
@@ -161,8 +166,7 @@ export function BookingJobsSummarySection({
           opacity: 1,
         },
         footerDivider: {
-          marginBottom: 8,
-          marginTop: 10,
+          marginVertical: 12,
           opacity: 1,
         },
         balanceFooter: {
@@ -306,6 +310,9 @@ export function BookingJobsSummarySection({
                       style={[
                         styles.metaLine,
                         lineIndex < metaLines.length - 1 && styles.metaLineContinued,
+                        lineIndex === metaLines.length - 1 &&
+                          addonRows.length === 0 &&
+                          styles.metaLineLast,
                       ]}
                     >
                       {line}
@@ -340,93 +347,97 @@ export function BookingJobsSummarySection({
           return (
             <View key={job.id ?? `job-card-${index}`}>
               {index > 0 ? <Divider style={styles.jobDivider} /> : null}
-              {typeof wrapJob === 'function' ? wrapJob(jobBody, job, index) : jobBody}
+              <View style={styles.inset}>
+                {typeof wrapJob === 'function' ? wrapJob(jobBody, job, index) : jobBody}
+              </View>
             </View>
           );
         })}
 
         {showSubtotal ? <Divider style={styles.footerDivider} /> : null}
 
-        {showSubtotal ? (
-          <View style={styles.adjustmentRow}>
-            <View style={styles.adjustmentLabelCol}>
-              <AppText numberOfLines={1} style={styles.adjustmentLabel}>
-                Subtotal
-              </AppText>
-            </View>
-            <AppText style={styles.adjustmentValue}>{formattedPrice.subtotal}</AppText>
-          </View>
-        ) : null}
-        {formattedPrice?.hasDiscount && formattedPrice.discount ? (
-          <View style={styles.adjustmentRow}>
-            <View style={styles.adjustmentLabelCol}>
-              <AppText numberOfLines={2} style={styles.discountLabel}>
-                {formattedPrice.discount.label}
-              </AppText>
-            </View>
-            <AppText style={styles.discountValue}>{formattedPrice.discount.value}</AppText>
-          </View>
-        ) : null}
-        {formattedPrice?.hasSessionFees
-          ? (formattedPrice.sessionFees ?? []).map((item) => (
-              <View key={item.id} style={styles.adjustmentRow}>
-                <View style={styles.adjustmentLabelCol}>
-                  <AppText numberOfLines={2} style={styles.adjustmentLabel}>
-                    {item.name}
-                  </AppText>
-                </View>
-                <AppText style={styles.adjustmentValue}>{item.priceLabel}</AppText>
+        <View style={styles.inset}>
+          {showSubtotal ? (
+            <View style={styles.adjustmentRow}>
+              <View style={styles.adjustmentLabelCol}>
+                <AppText numberOfLines={1} style={styles.adjustmentLabel}>
+                  Subtotal
+                </AppText>
               </View>
-            ))
-          : null}
-        {formattedPrice?.hasSessionDiscounts
-          ? (formattedPrice.sessionDiscounts ?? []).map((item) => (
-              <View key={item.id} style={styles.adjustmentRow}>
-                <View style={styles.adjustmentLabelCol}>
-                  <AppText numberOfLines={2} style={styles.discountLabel}>
-                    {item.name}
-                  </AppText>
-                </View>
-                <AppText style={styles.discountValue}>{item.priceLabel}</AppText>
+              <AppText style={styles.adjustmentValue}>{formattedPrice.subtotal}</AppText>
+            </View>
+          ) : null}
+          {formattedPrice?.hasDiscount && formattedPrice.discount ? (
+            <View style={styles.adjustmentRow}>
+              <View style={styles.adjustmentLabelCol}>
+                <AppText numberOfLines={2} style={styles.discountLabel}>
+                  {formattedPrice.discount.label}
+                </AppText>
               </View>
-            ))
-          : null}
-        {formattedPrice?.hasTax && formattedPrice.tax ? (
-          <View style={styles.adjustmentRow}>
-            <View style={styles.adjustmentLabelCol}>
-              <AppText numberOfLines={1} style={styles.adjustmentLabel}>
-                {formattedPrice.tax.label}
-              </AppText>
+              <AppText style={styles.discountValue}>{formattedPrice.discount.value}</AppText>
             </View>
-            <AppText style={styles.adjustmentValue}>{formattedPrice.tax.value}</AppText>
-          </View>
-        ) : null}
-        {formattedPrice?.hasTip && formattedPrice.tip ? (
-          <View style={styles.adjustmentRow}>
-            <View style={styles.adjustmentLabelCol}>
-              <AppText numberOfLines={1} style={styles.adjustmentLabel}>
-                {formattedPrice.tip.label}
-              </AppText>
+          ) : null}
+          {formattedPrice?.hasSessionFees
+            ? (formattedPrice.sessionFees ?? []).map((item) => (
+                <View key={item.id} style={styles.adjustmentRow}>
+                  <View style={styles.adjustmentLabelCol}>
+                    <AppText numberOfLines={2} style={styles.adjustmentLabel}>
+                      {item.name}
+                    </AppText>
+                  </View>
+                  <AppText style={styles.adjustmentValue}>{item.priceLabel}</AppText>
+                </View>
+              ))
+            : null}
+          {formattedPrice?.hasSessionDiscounts
+            ? (formattedPrice.sessionDiscounts ?? []).map((item) => (
+                <View key={item.id} style={styles.adjustmentRow}>
+                  <View style={styles.adjustmentLabelCol}>
+                    <AppText numberOfLines={2} style={styles.discountLabel}>
+                      {item.name}
+                    </AppText>
+                  </View>
+                  <AppText style={styles.discountValue}>{item.priceLabel}</AppText>
+                </View>
+              ))
+            : null}
+          {formattedPrice?.hasTax && formattedPrice.tax ? (
+            <View style={styles.adjustmentRow}>
+              <View style={styles.adjustmentLabelCol}>
+                <AppText numberOfLines={1} style={styles.adjustmentLabel}>
+                  {formattedPrice.tax.label}
+                </AppText>
+              </View>
+              <AppText style={styles.adjustmentValue}>{formattedPrice.tax.value}</AppText>
             </View>
-            <AppText style={styles.adjustmentValue}>{formattedPrice.tip.value}</AppText>
-          </View>
-        ) : null}
-        {collected.map((item) => (
-          <View key={item.id} style={styles.adjustmentRow}>
-            <View style={styles.adjustmentLabelCol}>
-              <AppText numberOfLines={1} style={styles.adjustmentLabel}>
-                {item.label}
-              </AppText>
+          ) : null}
+          {formattedPrice?.hasTip && formattedPrice.tip ? (
+            <View style={styles.adjustmentRow}>
+              <View style={styles.adjustmentLabelCol}>
+                <AppText numberOfLines={1} style={styles.adjustmentLabel}>
+                  {formattedPrice.tip.label}
+                </AppText>
+              </View>
+              <AppText style={styles.adjustmentValue}>{formattedPrice.tip.value}</AppText>
             </View>
-            <AppText style={styles.collectedValue}>{item.value}</AppText>
-          </View>
-        ))}
+          ) : null}
+          {collected.map((item) => (
+            <View key={item.id} style={styles.adjustmentRow}>
+              <View style={styles.adjustmentLabelCol}>
+                <AppText numberOfLines={1} style={styles.adjustmentLabel}>
+                  {item.label}
+                </AppText>
+              </View>
+              <AppText style={styles.collectedValue}>{item.value}</AppText>
+            </View>
+          ))}
 
-        {footer?.detail ? <AppText style={styles.payDetail}>{footer.detail}</AppText> : null}
+          {footer?.detail ? <AppText style={styles.payDetail}>{footer.detail}</AppText> : null}
 
-        {isMembershipVisit ? (
-          <AppText style={styles.membershipHint}>{t('bookings.includedInMembership')}</AppText>
-        ) : null}
+          {isMembershipVisit ? (
+            <AppText style={styles.membershipHint}>{t('bookings.includedInMembership')}</AppText>
+          ) : null}
+        </View>
       </View>
 
       <View

@@ -70,7 +70,9 @@ import {
   sumVisitJobsPriceCents,
 } from '../utils/createAppointmentJobs';
 import { buildReviewTaxPreview } from '../utils/reviewTaxPreview';
+import { buildReviewDepositPreview } from '../utils/reviewDepositPreview';
 import { useShopTaxSettings } from '../../../payments/hooks/useShopTaxSettings';
+import { usePaymentDashboardRead } from '../../../payments/hooks/usePaymentDashboardRead';
 import { useBookingCalendar } from '../../../availability/booking';
 import { isSelectedScheduleStillValid } from '../../../availability/booking/utils/bookingCalendar';
 import { parseScheduleInputs } from '../../../availability/booking/utils/scheduleInputs';
@@ -572,6 +574,7 @@ export function useCreateAppointmentController({
 
   const appliedSaleDiscount = applySaleDiscount ? availableSaleDiscount : null;
   const shopTax = useShopTaxSettings(catalog.businessId);
+  const paymentDashboard = usePaymentDashboardRead();
   const priceAfterDiscountCents = appliedSaleDiscount?.totalCents ?? visitSubtotalCents;
   const reviewTax = useMemo(
     () =>
@@ -582,6 +585,52 @@ export function useCreateAppointmentController({
         taxRateBps: shopTax.taxRateBps,
       }),
     [isMembershipVisit, priceAfterDiscountCents, shopTax.taxEnabled, shopTax.taxRateBps],
+  );
+  const reviewDeposit = useMemo(
+    () =>
+      buildReviewDepositPreview({
+        isMembershipVisit,
+        visitTotalCents: reviewTax.customerPaysCents,
+        hasProAccess: server.ownerHasPro,
+        ownerProfileLoading: server.ownerProfileLoading,
+        paymentsEnabled: Boolean(paymentDashboard.paymentSettings?.payments_enabled),
+        stripeReady: paymentDashboard.stripeConnectReady,
+        depositsEnabled: Boolean(paymentDashboard.paymentSettings?.deposits_enabled),
+        depositType: paymentDashboard.paymentSettings?.deposit_type ?? null,
+        depositValue: paymentDashboard.paymentSettings?.deposit_value ?? 0,
+        settingsReady: !paymentDashboard.isPendingBusiness && !paymentDashboard.isPendingPayments,
+      }),
+    [
+      isMembershipVisit,
+      paymentDashboard.isPendingBusiness,
+      paymentDashboard.isPendingPayments,
+      paymentDashboard.paymentSettings?.deposit_type,
+      paymentDashboard.paymentSettings?.deposit_value,
+      paymentDashboard.paymentSettings?.deposits_enabled,
+      paymentDashboard.paymentSettings?.payments_enabled,
+      paymentDashboard.stripeConnectReady,
+      reviewTax.customerPaysCents,
+      server.ownerHasPro,
+      server.ownerProfileLoading,
+    ],
+  );
+  const [requireDeposit, setRequireDeposit] = useState(false);
+
+  useEffect(() => {
+    if (!reviewDeposit.canEnable && requireDeposit) {
+      setRequireDeposit(false);
+    }
+  }, [requireDeposit, reviewDeposit.canEnable]);
+
+  const handleRequireDepositChange = useCallback(
+    (next) => {
+      if (!reviewDeposit.canEnable) {
+        setRequireDeposit(false);
+        return;
+      }
+      setRequireDeposit(Boolean(next));
+    },
+    [reviewDeposit.canEnable],
   );
 
   const toggleApplySaleDiscount = useCallback(() => {
@@ -737,6 +786,8 @@ export function useCreateAppointmentController({
         availableSaleDiscount,
         applySaleDiscount: isMembershipVisit ? false : applySaleDiscount,
         membershipId: membershipVisitPrefill?.membershipId ?? null,
+        requireDeposit:
+          !isMembershipVisit && Boolean(requireDeposit) && Boolean(reviewDeposit.canEnable),
       });
       const res = await postOwnerManualPublicBooking(token, body);
       if (!res.ok) {
@@ -750,6 +801,7 @@ export function useCreateAppointmentController({
         is_membership_visit: isMembershipVisit,
         location_type: appointmentLocationType ?? 'unspecified',
         sale_discount_applied: Boolean(appliedSaleDiscount),
+        require_deposit: Boolean(requireDeposit) && !isMembershipVisit,
       });
       posthogLog.info('appointment created', {
         event: 'appointment.created',
@@ -757,6 +809,7 @@ export function useCreateAppointmentController({
         is_membership_visit: isMembershipVisit,
         location_type: appointmentLocationType ?? 'unspecified',
         sale_discount_applied: Boolean(appliedSaleDiscount),
+        require_deposit: Boolean(requireDeposit) && !isMembershipVisit,
       });
       await Promise.all([
         invalidateBookingCachesAfterMutation(queryClient, data?.id),
@@ -922,7 +975,7 @@ export function useCreateAppointmentController({
   );
 
   const wizardHeader = useMemo(() => {
-    if (appointmentConfirmed) {
+    if (appointmentConfirmed || step === CREATE_APPOINTMENT_STEP.REVIEW) {
       return null;
     }
     const stepCount = getCreateAppointmentWizardStepCount(navArgs);
@@ -1257,6 +1310,12 @@ export function useCreateAppointmentController({
       onRemoveJob: handleRemoveVisitJob,
       isMembershipVisit,
       reviewTax,
+      showRequireDeposit: reviewDeposit.visible,
+      requireDeposit: requireDeposit && reviewDeposit.canEnable,
+      onRequireDepositChange: handleRequireDepositChange,
+      requireDepositDisabled: !reviewDeposit.canEnable,
+      requireDepositPreviewCents: reviewDeposit.previewCents,
+      requireDepositLockReason: reviewDeposit.lockReason,
     }),
     [
       step,
@@ -1324,6 +1383,12 @@ export function useCreateAppointmentController({
       handleRemoveVisitJob,
       isMembershipVisit,
       reviewTax,
+      reviewDeposit.visible,
+      reviewDeposit.canEnable,
+      reviewDeposit.previewCents,
+      reviewDeposit.lockReason,
+      requireDeposit,
+      handleRequireDepositChange,
     ],
   );
 

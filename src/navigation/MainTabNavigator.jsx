@@ -8,6 +8,7 @@ import { MoreNavigator } from '../features/more';
 import { IosAppPresenceRegistration } from '../features/auth/components/IosAppPresenceRegistration';
 import { TapToPayWarmupBootstrap } from '../features/tap-to-pay/components/TapToPayWarmupBootstrap';
 import { AppUpdateAnnouncementsBootstrap } from '../features/appUpdates';
+import { CustomerAppointmentLinkBootstrap } from '../features/bookings/customer-appointment-link/components/CustomerAppointmentLinkBootstrap';
 import { NotificationsRealtimeBridge } from '../features/notifications/components/NotificationsRealtimeBridge';
 import { PushTokenRegistration } from '../features/notifications/components/PushTokenRegistration';
 import { PaymentsScreen } from '../features/payments/screens/PaymentsScreen';
@@ -62,6 +63,7 @@ export function MainTabNavigator() {
       <TapToPayWarmupBootstrap />
       <PushTokenRegistration />
       <AppUpdateAnnouncementsBootstrap />
+      <CustomerAppointmentLinkBootstrap />
       {canSeeOwnerHome ? (
         <LocationCollectionModal
           visible={showWhereYouServe}

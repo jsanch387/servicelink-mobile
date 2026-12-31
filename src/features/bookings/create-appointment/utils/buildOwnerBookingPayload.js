@@ -140,6 +140,7 @@ export function buildOwnerManualJobItem(job) {
  * } | null} [args.availableSaleDiscount] - qualifying sale preview for the appointment date
  * @param {boolean} [args.applySaleDiscount] - owner opt-in on Review; server applies sale only when true
  * @param {string | null} [args.membershipId] - when set, period-visit link on server + membership payment
+ * @param {boolean} [args.requireDeposit] - owner opt-in on Review; server recomputes the amount
  */
 export function buildOwnerManualPublicBookingBody({
   catalog,
@@ -153,6 +154,7 @@ export function buildOwnerManualPublicBookingBody({
   availableSaleDiscount = null,
   applySaleDiscount = false,
   membershipId = null,
+  requireDeposit = false,
 }) {
   const notesTrimmed = typeof notes === 'string' ? notes.trim() : '';
   const jobItems = (jobs ?? []).map((job) => buildOwnerManualJobItem(job));
@@ -192,6 +194,8 @@ export function buildOwnerManualPublicBookingBody({
   if (isMembershipVisit) {
     body.membershipId = membershipIdTrimmed;
     body.applySale = false;
+  } else if (requireDeposit) {
+    body.requireDeposit = true;
   }
 
   const saleAvailable =

@@ -14,7 +14,9 @@ import {
 import { useTheme } from '../../../theme';
 import { fireLightImpactHaptic } from '../../../utils/feedbackHaptics';
 import { phoneForSmsUri } from '../../../utils/phone';
+import { JOB_STATUS, normalizeJobStatus } from '../../bookings/constants/jobStatus';
 import { useBookingAction } from '../../bookings/hooks/useBookingAction';
+import { isShopBooking } from '../../bookings/utils/isShopBooking';
 import {
   NEXT_UP_ON_MY_WAY_TRY_IT_BADGE,
   NEXT_UP_USE_JOB_LIFECYCLE_ACTIONS,
@@ -174,6 +176,9 @@ export function NextUpCard({
     return resolveNextUpCardActionMode(nextBooking?.job_status);
   }, [nextBooking?.job_status, useLifecycleActions]);
 
+  const isShopVisit = useMemo(() => isShopBooking(nextBooking), [nextBooking]);
+  const skipOnTheWay = useLifecycleActions && isShopVisit && actionMode === 'upcoming';
+
   const showLivePulse = useMemo(() => shouldShowNextUpLivePulse(actionMode), [actionMode]);
 
   const headlines = useMemo(() => {
@@ -326,6 +331,7 @@ export function NextUpCard({
   const [onMyWayConfirmVisible, setOnMyWayConfirmVisible] = useState(false);
   const [workFinishedConfirmVisible, setWorkFinishedConfirmVisible] = useState(false);
   const [skipWorkNotifyConfirmVisible, setSkipWorkNotifyConfirmVisible] = useState(false);
+  const [shopStartBusy, setShopStartBusy] = useState(false);
   const [coachWin, setCoachWin] = useState(
     /** @type {{ label: string; color: string } | null} */ (null),
   );
@@ -398,15 +404,34 @@ export function NextUpCard({
     ]);
   }, [skipOnMyWay, t]);
 
-  const startJob = useCallback(() => {
+  const startJob = useCallback(async () => {
     if (actionHandlers?.onStartJob) {
       actionHandlers.onStartJob();
       return;
     }
-    if (nextBooking?.id) {
-      bookingAction.startJob(nextBooking.id);
+    if (!nextBooking?.id) {
+      return;
     }
-  }, [actionHandlers, bookingAction, nextBooking?.id]);
+    const bookingId = nextBooking.id;
+    const needsSilentOnTheWay =
+      isShopVisit && normalizeJobStatus(nextBooking.job_status) === JOB_STATUS.NOT_STARTED;
+    if (!needsSilentOnTheWay) {
+      bookingAction.startJob(bookingId);
+      return;
+    }
+    setShopStartBusy(true);
+    try {
+      const onTheWay = await bookingAction.notifyOnTheWay(bookingId, false, {
+        suppressUiFeedback: true,
+      });
+      if (!onTheWay?.ok && !onTheWay?.skipped) {
+        return;
+      }
+      bookingAction.startJob(bookingId);
+    } finally {
+      setShopStartBusy(false);
+    }
+  }, [actionHandlers, bookingAction, isShopVisit, nextBooking?.id, nextBooking?.job_status]);
 
   const navigate = useCallback(() => {
     if (nextBooking) {
@@ -455,6 +480,7 @@ export function NextUpCard({
     enabled: useLifecycleActions && !empty && !scheduleError,
     actionMode,
     workingPhase: resolvedWorkingPhase,
+    skipOnTheWay,
   });
 
   const {
@@ -494,7 +520,7 @@ export function NextUpCard({
 
   const handleStartJob = useCallback(() => {
     completeCoachTipWithWin();
-    startJob();
+    void startJob();
   }, [completeCoachTipWithWin, startJob]);
 
   const handleOpenWorkFinishedConfirm = useCallback(() => {
@@ -513,10 +539,10 @@ export function NextUpCard({
   }, [completeCoachTipWithWin, onMarkComplete]);
 
   const actionSending = useLifecycleActions
-    ? (actionHandlers?.isSending ?? bookingAction.isSending)
+    ? Boolean(shopStartBusy || (actionHandlers?.isSending ?? bookingAction.isSending))
     : false;
   const actionDisabled = useLifecycleActions
-    ? (actionHandlers?.disabled ?? bookingAction.disabled)
+    ? Boolean(shopStartBusy || (actionHandlers?.disabled ?? bookingAction.disabled))
     : false;
 
   if (isLoading) {
@@ -527,6 +553,8 @@ export function NextUpCard({
   const isWorking = actionMode === 'working';
   const isEnRoute = actionMode === 'en_route';
   const isUpcoming = actionMode === 'upcoming';
+  const showStartJobSlider = isEnRoute || skipOnTheWay;
+  const showOnMyWayActions = isUpcoming && !skipOnTheWay;
   const isHandoff = isWorking && resolvedWorkingPhase === 'handoff';
 
   return (
@@ -554,7 +582,7 @@ export function NextUpCard({
           </View>
         ) : (
           <View style={styles.contentColumn}>
-            {isEnRoute ? (
+            {isEnRoute && !isShopVisit ? (
               <View pointerEvents="box-none" style={styles.navigateIconOverlay}>
                 <NextUpNavigateIconButton testID="next-up-navigate-icon" onPress={navigate} />
               </View>
@@ -581,7 +609,7 @@ export function NextUpCard({
                 numberOfLines={2}
                 style={[
                   styles.customerName,
-                  isEnRoute && styles.customerNameWithNavigateOverlay,
+                  isEnRoute && !isShopVisit && styles.customerNameWithNavigateOverlay,
                   { color: colors.nextUpText },
                 ]}
               >
@@ -666,7 +694,7 @@ export function NextUpCard({
             ) : null}
             <View
               collapsable={false}
-              style={isHandoff || isUpcoming ? styles.actions : styles.actionsSingle}
+              style={isHandoff || showOnMyWayActions ? styles.actions : styles.actionsSingle}
             >
               {isHandoff ? (
                 <>
@@ -724,7 +752,7 @@ export function NextUpCard({
                     onPress={handleMarkCompletePress}
                   />
                 </NextUpCoachTargetGlow>
-              ) : isEnRoute ? (
+              ) : showStartJobSlider ? (
                 <NextUpCoachTargetGlow
                   active={coachTip?.id === NEXT_UP_COACH_TIP_SLIDE_TO_START}
                   color={coachTip?.iconColor ?? '#10b981'}
@@ -736,7 +764,7 @@ export function NextUpCard({
                     onComplete={handleStartJob}
                   />
                 </NextUpCoachTargetGlow>
-              ) : isUpcoming ? (
+              ) : showOnMyWayActions ? (
                 <>
                   <View collapsable={false} style={styles.actionCell}>
                     <NextUpCoachTargetGlow

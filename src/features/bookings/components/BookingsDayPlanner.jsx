@@ -8,6 +8,7 @@ import { formatBookingsCalendarDayLabel } from '../utils/formatBookingsCalendarD
 import { useTheme } from '../../../theme';
 import { localYyyyMmDd } from '../../home/utils/bookingStart';
 import { BOOKINGS_LIST_SCREEN_PADDING } from '../constants';
+import { bookingShowsDepositDue } from '../utils/bookingDepositStatus';
 import { getBookingStatusLabel, getBookingStatusVisualKind } from '../utils/bookingStatusVisual';
 import { getBookingServiceLabelParts } from '../utils/formatBookingServiceLabel';
 import { layoutPlannerDay } from '../utils/plannerDayLayout';
@@ -434,7 +435,10 @@ export function BookingsDayPlanner({
 
             {layout.blocks.map((b) => {
               const kind = getBookingStatusVisualKind(b.booking.status);
-              const statusLabel = getBookingStatusLabel(b.booking.status);
+              const depositDue = kind === 'scheduled' && bookingShowsDepositDue(b.booking);
+              const statusLabel = depositDue
+                ? t('bookings.depositDue')
+                : getBookingStatusLabel(b.booking.status);
               const serviceParts = getBookingServiceLabelParts(b.booking);
               const service = serviceParts.primary;
               const extraJobs = serviceParts.extraCount;
@@ -454,7 +458,7 @@ export function BookingsDayPlanner({
                     ? isDark
                       ? '#60a5fa'
                       : '#2563eb'
-                    : kind === 'requested'
+                    : kind === 'requested' || depositDue
                       ? '#F5B83D'
                       : isDark
                         ? '#4ade80'
@@ -474,7 +478,7 @@ export function BookingsDayPlanner({
                   ? styles.blockStatusCancelled
                   : kind === 'completed'
                     ? styles.blockStatusCompleted
-                    : kind === 'requested'
+                    : kind === 'requested' || depositDue
                       ? styles.blockStatusRequested
                       : styles.blockStatusScheduled;
               const statusIconName =
@@ -492,7 +496,7 @@ export function BookingsDayPlanner({
                     ? isDark
                       ? '#bfdbfe'
                       : '#1e40af'
-                    : kind === 'requested'
+                    : kind === 'requested' || depositDue
                       ? '#F5B83D'
                       : isDark
                         ? '#bbf7d0'

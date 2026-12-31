@@ -136,6 +136,27 @@ describe('NextUpCard', () => {
     expect(screen.queryByLabelText('Mark complete')).toBeNull();
   });
 
+  it('shop upcoming: shows slide to start job and hides On my way', () => {
+    renderWithProviders(
+      <NextUpCard
+        bookingsError={null}
+        businessError={null}
+        isLoading={false}
+        nextBooking={{
+          ...baseBooking,
+          job_status: 'not_started',
+          service_location_type: 'shop',
+        }}
+        spotlightMode="upcoming"
+        subtitle="Today at 2:00 PM"
+      />,
+    );
+    expect(screen.getByTestId('slide-to-start-job-track')).toBeTruthy();
+    expect(screen.queryByLabelText('On my way')).toBeNull();
+    expect(screen.queryByLabelText('Navigate')).toBeNull();
+    expect(screen.queryByTestId('next-up-navigate-icon')).toBeNull();
+  });
+
   it('upcoming: shows On my way coach tip when SMS lifecycle is on', async () => {
     renderWithProviders(
       <NextUpCard
@@ -785,6 +806,28 @@ describe('NextUpCard', () => {
     act(() => {
       track.props.onAccessibilityAction({ nativeEvent: { actionName: 'activate' } });
     });
+    expect(mockStartJob).toHaveBeenCalledWith('1');
+  });
+
+  it('shop upcoming: start job silently marks on the way, then starts', async () => {
+    renderWithProviders(
+      <NextUpCard
+        bookingsError={null}
+        businessError={null}
+        isLoading={false}
+        nextBooking={{
+          ...baseBooking,
+          job_status: 'not_started',
+          service_location_type: 'shop',
+        }}
+        subtitle="Today at 2:00 PM"
+      />,
+    );
+    const track = screen.getByTestId('slide-to-start-job-track');
+    await act(async () => {
+      track.props.onAccessibilityAction({ nativeEvent: { actionName: 'activate' } });
+    });
+    expect(mockNotifyOnTheWay).toHaveBeenCalledWith('1', false, { suppressUiFeedback: true });
     expect(mockStartJob).toHaveBeenCalledWith('1');
   });
 

@@ -54,6 +54,25 @@ describe('BookingCard', () => {
     expect(screen.getByText('Requested')).toBeTruthy();
   });
 
+  it('shows Deposit due instead of Confirmed when the deposit is unpaid', () => {
+    renderWithProviders(
+      <BookingCard
+        booking={makeBooking({
+          booking_payments: [
+            {
+              payment_status: 'awaiting_payment',
+              paid_online_amount_cents: 0,
+              required_online_amount_cents: 2500,
+              remaining_amount_cents: 8500,
+            },
+          ],
+        })}
+      />,
+    );
+    expect(screen.getByText('Deposit due')).toBeTruthy();
+    expect(screen.queryByText('Confirmed')).toBeNull();
+  });
+
   it('shows vehicle line when vehicle fields are present', () => {
     renderWithProviders(<BookingCard booking={makeBooking()} />);
     expect(screen.getByText('2021 Tesla Model 3')).toBeTruthy();

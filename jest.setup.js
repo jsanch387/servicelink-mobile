@@ -101,6 +101,13 @@ jest.mock('./src/features/appUpdates/components/AppUpdateAnnouncementsBootstrap'
   AppUpdateAnnouncementsBootstrap: () => null,
 }));
 
+jest.mock(
+  './src/features/bookings/customer-appointment-link/components/CustomerAppointmentLinkBootstrap',
+  () => ({
+    CustomerAppointmentLinkBootstrap: () => null,
+  }),
+);
+
 jest.mock('@stripe/stripe-terminal-react-native', () => ({
   StripeTerminalProvider: ({ children }) => children,
   useStripeTerminal: () => ({

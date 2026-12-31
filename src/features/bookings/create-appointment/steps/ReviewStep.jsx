@@ -16,6 +16,7 @@ import {
 } from '../../booking-details/utils/formatBookingScheduleHeadline';
 import { formatTaxLineLabel } from '../../../payments/utils/taxRateModel';
 import { AddAnotherJobCard } from '../components/AddAnotherJobCard';
+import { ReviewRequireDepositToggle } from '../components/ReviewRequireDepositToggle';
 import { SwipeToDeleteRow } from '../components/SwipeToDeleteRow';
 import { SwipeToRemoveJobTip } from '../components/SwipeToRemoveJobTip';
 import { CREATE_APPOINTMENT_LOCATION_SHOP } from '../utils/createAppointmentServiceLocation';
@@ -96,6 +97,12 @@ function reviewStartMs(dateKey, time12h) {
  *   priceAfterDiscountCents?: number;
  *   taxCents?: number;
  *   taxRateBps?: number | null;
+ *   showRequireDeposit?: boolean;
+ *   requireDeposit?: boolean;
+ *   onRequireDepositChange?: (next: boolean) => void;
+ *   requireDepositDisabled?: boolean;
+ *   requireDepositPreviewCents?: number;
+ *   requireDepositLockReason?: string | null;
  * }} props
  */
 export function ReviewStep({
@@ -124,6 +131,12 @@ export function ReviewStep({
   priceAfterDiscountCents = 0,
   taxCents = 0,
   taxRateBps = null,
+  showRequireDeposit = false,
+  requireDeposit = false,
+  onRequireDepositChange,
+  requireDepositDisabled = false,
+  requireDepositPreviewCents = 0,
+  requireDepositLockReason = null,
 }) {
   const { colors } = useTheme();
   const { t } = useTranslation();
@@ -430,6 +443,16 @@ export function ReviewStep({
             </Pressable>
           ) : null}
         </View>
+
+        {showRequireDeposit && !isMembershipVisit ? (
+          <ReviewRequireDepositToggle
+            disabled={requireDepositDisabled}
+            lockReason={requireDepositLockReason}
+            previewCents={requireDepositPreviewCents}
+            value={requireDeposit}
+            onValueChange={onRequireDepositChange}
+          />
+        ) : null}
 
         {showAddressSection ? (
           <BookingLocationCard

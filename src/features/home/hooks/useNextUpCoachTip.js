@@ -15,9 +15,15 @@ export const NEXT_UP_COACH_TIPS_DEV_RESET_EVENT = 'servicelink.nextUp.coachTips.
  *   enabled?: boolean;
  *   actionMode: 'upcoming' | 'en_route' | 'working' | 'complete';
  *   workingPhase?: 'handoff' | 'ready' | null;
+ *   skipOnTheWay?: boolean;
  * }} args
  */
-export function useNextUpCoachTip({ enabled = false, actionMode, workingPhase = null }) {
+export function useNextUpCoachTip({
+  enabled = false,
+  actionMode,
+  workingPhase = null,
+  skipOnTheWay = false,
+}) {
   const [seenIds, setSeenIds] = useState(/** @type {string[]} */ ([]));
   const [isReady, setIsReady] = useState(false);
 
@@ -45,8 +51,8 @@ export function useNextUpCoachTip({ enabled = false, actionMode, workingPhase = 
     if (!enabled) {
       return null;
     }
-    return resolveNextUpCoachTipId(actionMode, workingPhase);
-  }, [actionMode, enabled, workingPhase]);
+    return resolveNextUpCoachTipId(actionMode, workingPhase, { skipOnTheWay });
+  }, [actionMode, enabled, skipOnTheWay, workingPhase]);
 
   const tip = useMemo(() => {
     if (!isReady || !tipId || seenIds.includes(tipId)) {

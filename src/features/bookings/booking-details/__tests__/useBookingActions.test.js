@@ -173,7 +173,7 @@ describe('useBookingActions', () => {
     patchCancelAvailabilityBooking.mockClear();
 
     const booking = await cancelMutation.mutationFn();
-    expect(patchCancelAvailabilityBooking).toHaveBeenCalledWith('token-1', 'book-1');
+    expect(patchCancelAvailabilityBooking).toHaveBeenCalledWith('token-1', 'book-1', undefined);
     expect(booking).toEqual({ id: 'book-1', status: 'cancelled' });
 
     await cancelMutation.onSuccess(booking);

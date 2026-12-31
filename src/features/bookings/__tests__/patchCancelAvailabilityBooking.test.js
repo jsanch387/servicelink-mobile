@@ -56,6 +56,26 @@ describe('patchCancelAvailabilityBooking', () => {
     );
   });
 
+  it('PATCHes depositResolution refund when asked', async () => {
+    global.fetch.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        success: true,
+        data: { id: 'booking-1', status: 'cancelled' },
+      }),
+    });
+
+    await patchCancelAvailabilityBooking('token-1', 'booking-1', 'refund');
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'https://app.example.com/api/availability/bookings/booking-1',
+      expect.objectContaining({
+        body: JSON.stringify({ status: 'cancelled', depositResolution: 'refund' }),
+      }),
+    );
+  });
+
   it('returns server error message on failure', async () => {
     global.fetch.mockResolvedValue({
       ok: false,

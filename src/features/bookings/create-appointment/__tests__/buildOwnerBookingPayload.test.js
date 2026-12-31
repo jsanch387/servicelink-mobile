@@ -311,6 +311,31 @@ describe('buildOwnerBookingPayload', () => {
       expect(b.discountCents).toBeUndefined();
     });
 
+    it('sends requireDeposit true only when the owner opted in', () => {
+      const on = buildOwnerManualPublicBookingBody({
+        ...base,
+        requireDeposit: true,
+      });
+      expect(on.requireDeposit).toBe(true);
+      expect(on.paymentMethodSelected).toBe('none');
+      expect(on.depositAmount).toBeUndefined();
+      expect(on.depositCents).toBeUndefined();
+      expect(on.requiredOnlineAmountCents).toBeUndefined();
+
+      const off = buildOwnerManualPublicBookingBody(base);
+      expect(off.requireDeposit).toBeUndefined();
+    });
+
+    it('never sends requireDeposit on a membership visit', () => {
+      const b = buildOwnerManualPublicBookingBody({
+        ...base,
+        membershipId: 'mem-1',
+        requireDeposit: true,
+      });
+      expect(b.requireDeposit).toBeUndefined();
+      expect(b.paymentMethodSelected).toBe('membership');
+    });
+
     it('omits discount fields when no sale is available', () => {
       const b = buildOwnerManualPublicBookingBody(base);
       expect(b.applySaleDiscount).toBeUndefined();

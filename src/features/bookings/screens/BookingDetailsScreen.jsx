@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
 import { useAuth } from '../../auth';
 import { AppText, Button, InlineCardError, SurfaceCard, useToast } from '../../../components/ui';
@@ -31,6 +32,8 @@ import { BookingMarkCompleteSheet } from '../booking-details/components/BookingM
 import { BookingCustomerCard } from '../booking-details/components/BookingCustomerCard';
 import { BookingDetailsHero } from '../booking-details/components/BookingDetailsHero';
 import { BookingDetailsMetaSection } from '../booking-details/components/BookingDetailsMetaSection';
+import { BookingCancelConfirmSheet } from '../booking-details/components/BookingCancelConfirmSheet';
+import { BookingDepositCancelSheet } from '../booking-details/components/BookingDepositCancelSheet';
 import { BookingNotesSheet } from '../booking-details/components/BookingNotesSheet';
 import { BookingDetailsSkeleton } from '../booking-details/components/BookingDetailsSkeleton';
 import { BookingJobsSummarySection } from '../booking-details/components/BookingJobsSummarySection';
@@ -47,18 +50,34 @@ import { useBookingDetails } from '../booking-details/hooks/useBookingDetails';
 import { useUpdateBookingNotes } from '../booking-details/hooks/useUpdateBookingNotes';
 import { bookingRequestState } from '../booking-details/utils/bookingRequestState';
 import { buildBookingDetailsModel } from '../booking-details/utils/buildBookingDetailsModel';
+import { fetchAvailabilityBookingById } from '../api/fetchAvailabilityBookingById';
+import {
+  bookingDepositCancelOutcome,
+  bookingPaidOnlineCancelCents,
+  formatBookingCancelAmount,
+} from '../booking-details/utils/bookingPaidOnlineCancelCents';
+import { mergeAvailabilityBookingPayment } from '../booking-details/utils/mergeAvailabilityBookingPayment';
 import { useShopAccess } from '../../shop';
 import { useCustomerSmsAccess } from '../../sms/hooks/useCustomerSmsAccess';
 import { useMembershipVisitForBooking } from '../../subscriptions/hooks/useMembershipVisitForBooking';
 
 export function BookingDetailsScreen({ route }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
-  const { user } = useAuth();
+  const tabBarHeight = useBottomTabBarHeight();
+  const { user, session } = useAuth();
   const toast = useToast();
   const bookingId = route?.params?.bookingId;
   const [actionsSheetOpen, setActionsSheetOpen] = useState(false);
+  const [cancelConfirmSheetOpen, setCancelConfirmSheetOpen] = useState(false);
+  const [depositCancelSheetOpen, setDepositCancelSheetOpen] = useState(false);
+  const [cancelSheetError, setCancelSheetError] = useState(null);
+  const [cancelUpdatingKind, setCancelUpdatingKind] = useState(
+    /** @type {'simple' | 'keep' | 'refund' | null} */ (null),
+  );
+  const [cancelPaymentSnapshot, setCancelPaymentSnapshot] = useState(null);
+  const [apiBookingOverlay, setApiBookingOverlay] = useState(null);
   const [jobStatusSheetOpen, setJobStatusSheetOpen] = useState(false);
   const [notesSheetOpen, setNotesSheetOpen] = useState(false);
   const [completeScrollRequestId, setCompleteScrollRequestId] = useState(0);
@@ -75,10 +94,11 @@ export function BookingDetailsScreen({ route }) {
     canWriteBookings,
   } = useShopAccess();
   const smsAccess = useCustomerSmsAccess();
-  const details = useMemo(
-    () => buildBookingDetailsModel(detailsQuery.booking),
-    [detailsQuery.booking],
+  const bookingForDetails = useMemo(
+    () => mergeAvailabilityBookingPayment(detailsQuery.booking, apiBookingOverlay),
+    [apiBookingOverlay, detailsQuery.booking],
   );
+  const details = useMemo(() => buildBookingDetailsModel(bookingForDetails), [bookingForDetails]);
   const membershipVisit = useMembershipVisitForBooking({
     businessId: detailsQuery.booking?.business_id,
     bookingId,
@@ -162,7 +182,23 @@ export function BookingDetailsScreen({ route }) {
 
   useEffect(() => {
     setCompleteScrollRequestId(0);
+    setApiBookingOverlay(null);
   }, [bookingId]);
+
+  useEffect(() => {
+    if (!bookingId || !session?.access_token) {
+      return undefined;
+    }
+    let cancelled = false;
+    void fetchAvailabilityBookingById(session.access_token, bookingId).then((result) => {
+      if (!cancelled && result.ok) {
+        setApiBookingOverlay(result.booking);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [bookingId, detailsQuery.booking?.status, session?.access_token]);
 
   useEffect(() => {
     if (completeScrollRequestId === 0 || !isCompletedStatus) {
@@ -379,29 +415,97 @@ export function BookingDetailsScreen({ route }) {
     ]);
   }, [bookingActions, bookingId, requestState.kind, t, toast]);
 
-  const handleCancelBooking = useCallback(() => {
-    if (isCancelledStatus || isCompletedStatus || !bookingId) {
+  const cancelPayment = cancelPaymentSnapshot ?? bookingForDetails?.payment;
+  const paidOnlineCancelCents = bookingPaidOnlineCancelCents(cancelPayment);
+  const paidOnlineCancelAmountLabel = formatBookingCancelAmount(
+    paidOnlineCancelCents,
+    cancelPayment?.currency,
+    i18n.language,
+  );
+
+  const closeCancelSheets = useCallback(() => {
+    if (cancelUpdatingKind) return;
+    setCancelConfirmSheetOpen(false);
+    setDepositCancelSheetOpen(false);
+    setCancelSheetError(null);
+    setCancelPaymentSnapshot(null);
+  }, [cancelUpdatingKind]);
+
+  const handleCancelBooking = useCallback(async () => {
+    if (!isConfirmedStatus || !canWriteBookings || !bookingId) {
       return;
     }
-    Alert.alert(t('bookings.cancelAppointmentTitle'), t('bookings.cancelAppointmentBody'), [
-      { text: t('bookings.keepAppointment'), style: 'cancel' },
-      {
-        text: t('bookings.cancelAppointment'),
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await bookingActions.cancelBooking();
-            toast.success(t('bookings.appointmentCanceled'));
-          } catch (error) {
-            Alert.alert(
-              t('bookings.couldNotCancel'),
-              safeUserFacingMessage(error, { fallback: t('bookings.pleaseTryAgain') }),
-            );
+    setCancelSheetError(null);
+    let payment = bookingForDetails?.payment ?? null;
+    const loaded = await fetchAvailabilityBookingById(session?.access_token, bookingId);
+    if (loaded.ok) {
+      payment = loaded.booking?.payment ?? payment;
+      setCancelPaymentSnapshot(payment);
+      const status = String(loaded.booking?.status ?? '')
+        .trim()
+        .toLowerCase();
+      if (status && status !== 'confirmed') {
+        void detailsQuery.refetch();
+        return;
+      }
+    } else if (loaded.httpStatus === 404) {
+      void detailsQuery.refetch();
+      return;
+    }
+    if (bookingPaidOnlineCancelCents(payment) > 0) {
+      setDepositCancelSheetOpen(true);
+      return;
+    }
+    setCancelConfirmSheetOpen(true);
+  }, [
+    bookingForDetails?.payment,
+    bookingId,
+    canWriteBookings,
+    detailsQuery,
+    isConfirmedStatus,
+    session?.access_token,
+  ]);
+
+  const submitCancel = useCallback(
+    async (depositResolution) => {
+      const kind =
+        depositResolution === 'keep'
+          ? 'keep'
+          : depositResolution === 'refund'
+            ? 'refund'
+            : 'simple';
+      setCancelUpdatingKind(kind);
+      setCancelSheetError(null);
+      try {
+        await bookingActions.cancelBooking(depositResolution);
+        setCancelConfirmSheetOpen(false);
+        setDepositCancelSheetOpen(false);
+        setCancelPaymentSnapshot(null);
+        const refreshed = await fetchAvailabilityBookingById(session?.access_token, bookingId);
+        if (refreshed.ok) {
+          setApiBookingOverlay(refreshed.booking);
+        }
+        toast.success(t('bookings.appointmentCanceled'));
+      } catch (error) {
+        const httpStatus = Number(error?.httpStatus) || 0;
+        const message = safeUserFacingMessage(error, { fallback: t('bookings.pleaseTryAgain') });
+        if (httpStatus === 409) {
+          const loaded = await fetchAvailabilityBookingById(session?.access_token, bookingId);
+          if (loaded.ok) {
+            setCancelPaymentSnapshot(loaded.booking?.payment ?? null);
           }
-        },
-      },
-    ]);
-  }, [bookingActions, bookingId, isCancelledStatus, isCompletedStatus, t, toast]);
+          setCancelConfirmSheetOpen(false);
+          setDepositCancelSheetOpen(true);
+          setCancelSheetError(message);
+          return;
+        }
+        setCancelSheetError(message);
+      } finally {
+        setCancelUpdatingKind(null);
+      }
+    },
+    [bookingActions, bookingId, session?.access_token, t, toast],
+  );
 
   const actionsBusy =
     bookingActions.isApprovingBooking ||
@@ -444,12 +548,12 @@ export function BookingDetailsScreen({ route }) {
         },
         content: {
           gap: 22,
-          paddingBottom: 36,
+          paddingBottom: 28 + Math.max(tabBarHeight, 72),
           paddingHorizontal: SCREEN_GUTTER,
           paddingTop: 16,
         },
         contentWithDock: {
-          paddingBottom: 16,
+          paddingBottom: 16 + Math.max(tabBarHeight, 72),
         },
         scroll: {
           flex: 1,
@@ -500,7 +604,7 @@ export function BookingDetailsScreen({ route }) {
           marginTop: 12,
         },
       }),
-    [colors],
+    [colors, tabBarHeight],
   );
 
   return (
@@ -526,10 +630,31 @@ export function BookingDetailsScreen({ route }) {
           onRequestClose={markCompleteFlow.closeSheet}
         />
       )}
+      <BookingCancelConfirmSheet
+        error={cancelSheetError}
+        isUpdating={cancelUpdatingKind === 'simple'}
+        visible={cancelConfirmSheetOpen}
+        onConfirm={() => void submitCancel()}
+        onRequestClose={closeCancelSheets}
+      />
+      <BookingDepositCancelSheet
+        amountLabel={paidOnlineCancelAmountLabel}
+        error={cancelSheetError}
+        isUpdating={cancelUpdatingKind === 'keep' || cancelUpdatingKind === 'refund'}
+        updatingKind={
+          cancelUpdatingKind === 'keep' || cancelUpdatingKind === 'refund'
+            ? cancelUpdatingKind
+            : null
+        }
+        visible={depositCancelSheetOpen}
+        onConfirmRefund={() => void submitCancel('refund')}
+        onKeepDeposit={() => void submitCancel('keep')}
+        onRequestClose={closeCancelSheets}
+      />
       <BookingActionsSheet
         canDeleteBookings={canDeleteBookings}
         canWriteBookings={canWriteBookings}
-        isCancelDisabled={isCancelledStatus || isCompletedStatus}
+        isCancelDisabled={!isConfirmedStatus}
         isCancellingBooking={bookingActions.isCancellingBooking}
         isDeletingBooking={bookingActions.isDeletingBooking}
         isEditDisabled={isCancelledStatus || isCompletedStatus}
@@ -601,7 +726,9 @@ export function BookingDetailsScreen({ route }) {
         {!detailsQuery.isLoading && !detailsQuery.errorMessage ? (
           <>
             <BookingDetailsHero
+              cancelOutcome={bookingDepositCancelOutcome(details.payment)}
               date={details.schedule.headlineDate || details.schedule.date}
+              depositDue={details.payment?.variant === 'deposit_due'}
               status={details.status}
               subtitle={scheduleSubtitle}
             />

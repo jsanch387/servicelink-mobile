@@ -5,17 +5,24 @@ import { SuccessMoment } from '../../../../components/ui';
 /**
  * @param {object} props
  * @param {string | number} [props.replayKey]
+ * @param {boolean} [props.depositRequested]
  */
-export function AppointmentConfirmedStep({ replayKey = 'default' }) {
+export function AppointmentConfirmedStep({ replayKey = 'default', depositRequested = false }) {
   const { t } = useTranslation();
+  const title = depositRequested
+    ? t('bookings.create.appointmentPending')
+    : t('bookings.create.appointmentConfirmed');
+  const body = depositRequested
+    ? t('bookings.create.depositHasBeenRequested')
+    : t('bookings.create.itsOnYourCalendar');
   return (
     <View style={styles.root} testID="create-appt-confirmed">
       <SuccessMoment
-        body={t('bookings.create.itsOnYourCalendar')}
+        body={body}
         centered
-        iconAccessibilityLabel={t('bookings.create.appointmentConfirmed')}
+        iconAccessibilityLabel={title}
         replayKey={replayKey}
-        title={t('bookings.create.appointmentConfirmed')}
+        title={title}
         variant="inline"
       />
     </View>

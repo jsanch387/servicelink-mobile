@@ -26,10 +26,31 @@ const PILL = {
 };
 
 /**
+ * @param {'refunded' | 'refundPending' | 'refundFailed' | 'kept' | null | undefined} outcome
+ * @param {(key: string) => string} t
+ * @returns {{ label: string, tone: 'success' | 'danger' | 'neutral' | 'requested' } | null}
+ */
+function cancelOutcomePill(outcome, t) {
+  if (outcome === 'kept') {
+    return { label: t('bookings.depositKept'), tone: 'neutral' };
+  }
+  if (outcome === 'refundFailed') {
+    return { label: t('bookings.depositRefundFailed'), tone: 'danger' };
+  }
+  if (outcome === 'refundPending') {
+    return { label: t('bookings.depositRefundPending'), tone: 'requested' };
+  }
+  if (outcome === 'refunded') {
+    return { label: t('bookings.depositRefunded'), tone: 'success' };
+  }
+  return null;
+}
+
+/**
  * @param {string | null | undefined} status
  * @returns {{ label: string, tone: 'success' | 'danger' | 'neutral' | 'requested', icon?: 'time-outline' }}
  */
-function statusPill(status, t) {
+function statusPill(status, t, depositDue) {
   const raw = String(status ?? '').trim();
   const kind = getBookingStatusVisualKind(status);
   if (kind === 'cancelled') {
@@ -40,6 +61,9 @@ function statusPill(status, t) {
   }
   if (kind === 'requested') {
     return { label: t('bookings.statusRequested'), tone: 'requested', icon: 'time-outline' };
+  }
+  if (depositDue) {
+    return { label: t('bookings.depositDue'), tone: 'requested', icon: 'time-outline' };
   }
   const lower = raw.toLowerCase();
   if (lower === 'confirmed' || !raw) {
@@ -58,12 +82,22 @@ function statusPill(status, t) {
  * @param {string} props.date
  * @param {string} [props.subtitle]
  * @param {string} [props.status]
+ * @param {boolean} [props.depositDue]
+ * @param {'refunded' | 'refundPending' | 'refundFailed' | 'kept' | null} [props.cancelOutcome]
  * @param {boolean} [props.showStatus] Hide the status pill on drafts, such as create-appointment review.
  */
-export function BookingDetailsHero({ date, subtitle = '', status, showStatus = true }) {
+export function BookingDetailsHero({
+  date,
+  subtitle = '',
+  status,
+  depositDue = false,
+  cancelOutcome = null,
+  showStatus = true,
+}) {
   const { t } = useTranslation();
   const { colors, isDark } = useTheme();
-  const pill = statusPill(status, t);
+  const pill = statusPill(status, t, depositDue);
+  const outcomePill = cancelOutcomePill(cancelOutcome, t);
   const tone = PILL[pill.tone][isDark ? 'dark' : 'light'];
   const subtitleText = String(subtitle ?? '').trim();
 
@@ -88,7 +122,6 @@ export function BookingDetailsHero({ date, subtitle = '', status, showStatus = t
         },
         pill: {
           alignItems: 'center',
-          backgroundColor: tone.bg,
           borderRadius: 999,
           flexDirection: 'row',
           flexShrink: 0,
@@ -96,8 +129,23 @@ export function BookingDetailsHero({ date, subtitle = '', status, showStatus = t
           paddingHorizontal: 10,
           paddingVertical: 5,
         },
+        metaRow: {
+          alignItems: 'center',
+          flexDirection: 'row',
+          marginTop: 4,
+          width: '100%',
+        },
+        subtitleCol: {
+          flex: 1,
+          justifyContent: 'center',
+          minWidth: 0,
+        },
+        outcomeLabelWrap: {
+          flexShrink: 0,
+          marginLeft: 12,
+          paddingRight: 10,
+        },
         dot: {
-          backgroundColor: tone.dot,
           borderRadius: 4,
           height: 7,
           marginRight: 6,
@@ -107,20 +155,25 @@ export function BookingDetailsHero({ date, subtitle = '', status, showStatus = t
           marginRight: 6,
         },
         pillLabel: {
-          color: tone.text,
           fontSize: 13,
           fontWeight: '600',
           letterSpacing: -0.1,
+        },
+        outcomeLabel: {
+          color: colors.textMuted,
+          fontSize: 12,
+          fontWeight: '500',
+          letterSpacing: -0.05,
+          textAlign: 'right',
         },
         subtitle: {
           color: colors.textMuted,
           fontSize: 15,
           fontWeight: '400',
           letterSpacing: -0.15,
-          marginTop: 4,
         },
       }),
-    [colors.text, colors.textMuted, tone.bg, tone.dot, tone.text],
+    [colors.text, colors.textMuted],
   );
 
   return (
@@ -132,7 +185,11 @@ export function BookingDetailsHero({ date, subtitle = '', status, showStatus = t
           </AppText>
         </View>
         {showStatus ? (
-          <View accessibilityLabel={pill.label} accessible style={styles.pill}>
+          <View
+            accessibilityLabel={pill.label}
+            accessible
+            style={[styles.pill, { backgroundColor: tone.bg }]}
+          >
             {pill.icon ? (
               <Ionicons
                 accessibilityElementsHidden
@@ -143,19 +200,36 @@ export function BookingDetailsHero({ date, subtitle = '', status, showStatus = t
                 style={styles.pillIcon}
               />
             ) : (
-              <View accessibilityElementsHidden importantForAccessibility="no" style={styles.dot} />
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+                style={[styles.dot, { backgroundColor: tone.dot }]}
+              />
             )}
             <AppText
               accessibilityElementsHidden
               importantForAccessibility="no"
-              style={styles.pillLabel}
+              style={[styles.pillLabel, { color: tone.text }]}
             >
               {pill.label}
             </AppText>
           </View>
         ) : null}
       </View>
-      {subtitleText ? <AppText style={styles.subtitle}>{subtitleText}</AppText> : null}
+      {subtitleText || (showStatus && outcomePill) ? (
+        <View style={styles.metaRow}>
+          <View style={styles.subtitleCol}>
+            {subtitleText ? <AppText style={styles.subtitle}>{subtitleText}</AppText> : null}
+          </View>
+          {showStatus && outcomePill ? (
+            <View style={styles.outcomeLabelWrap}>
+              <AppText accessibilityLabel={outcomePill.label} style={styles.outcomeLabel}>
+                {outcomePill.label}
+              </AppText>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
     </View>
   );
 }

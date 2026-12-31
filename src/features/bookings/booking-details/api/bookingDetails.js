@@ -51,6 +51,7 @@ const BOOKING_PAYMENTS_SELECT = [
   'currency',
   'total_amount_cents',
   'paid_online_amount_cents',
+  'required_online_amount_cents',
   'remaining_amount_cents',
   'tax_cents',
   'tax_rate_bps',
@@ -62,6 +63,9 @@ const BOOKING_PAYMENTS_SELECT = [
   'tax_cents',
   'tax_rate_bps',
   'tip_cents',
+  'deposit_resolution',
+  'refund_status',
+  'refunded_amount_cents',
 ].join(', ');
 
 const BOOKING_SESSION_FEE_LINES_SELECT = ['id', 'label', 'amount_cents', 'kind', 'sort_order'].join(
@@ -98,6 +102,10 @@ export function mapBookingPaymentRowToSummary(row) {
         .toLowerCase() || 'usd',
     totalAmountCents: Math.max(0, Math.round(Number(row.total_amount_cents ?? 0) || 0)),
     paidOnlineAmountCents: Math.max(0, Math.round(Number(row.paid_online_amount_cents ?? 0) || 0)),
+    requiredOnlineAmountCents: Math.max(
+      0,
+      Math.round(Number(row.required_online_amount_cents ?? 0) || 0),
+    ),
     remainingAmountCents: Math.max(0, Math.round(Number(row.remaining_amount_cents ?? 0) || 0)),
     taxCents: Math.max(0, Math.round(Number(row.tax_cents ?? 0) || 0)),
     taxRateBps: readTaxRateBps(row.tax_rate_bps),
@@ -117,6 +125,19 @@ export function mapBookingPaymentRowToSummary(row) {
         ? row.session_payment_stripe_payment_intent_id
         : null,
     tipCents: Math.max(0, Math.round(Number(row.tip_cents ?? 0) || 0)),
+    depositResolution: (() => {
+      const value = String(row.deposit_resolution ?? '')
+        .trim()
+        .toLowerCase();
+      return value === 'refunded' || value === 'kept' ? value : null;
+    })(),
+    refundStatus: (() => {
+      const value = String(row.refund_status ?? '')
+        .trim()
+        .toLowerCase();
+      return value === 'pending' || value === 'succeeded' || value === 'failed' ? value : null;
+    })(),
+    refundedAmountCents: Math.max(0, Math.round(Number(row.refunded_amount_cents ?? 0) || 0)),
   };
 }
 

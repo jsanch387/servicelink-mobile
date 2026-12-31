@@ -124,6 +124,10 @@ function normalizeBookingPaymentSummary(raw) {
       0,
       Number(read('paidOnlineAmountCents', 'paid_online_amount_cents') ?? 0) || 0,
     ),
+    requiredOnlineAmountCents: Math.max(
+      0,
+      Number(read('requiredOnlineAmountCents', 'required_online_amount_cents') ?? 0) || 0,
+    ),
     remainingAmountCents: Math.max(
       0,
       Number(read('remainingAmountCents', 'remaining_amount_cents') ?? 0) || 0,
@@ -155,13 +159,29 @@ function normalizeBookingPaymentSummary(raw) {
       'string'
         ? read('sessionPaymentStripeIntentId', 'session_payment_stripe_payment_intent_id')
         : null,
+    depositResolution: (() => {
+      const value = String(read('depositResolution', 'deposit_resolution') ?? '')
+        .trim()
+        .toLowerCase();
+      return value === 'refunded' || value === 'kept' ? value : null;
+    })(),
+    refundStatus: (() => {
+      const value = String(read('refundStatus', 'refund_status') ?? '')
+        .trim()
+        .toLowerCase();
+      return value === 'pending' || value === 'succeeded' || value === 'failed' ? value : null;
+    })(),
+    refundedAmountCents: Math.max(
+      0,
+      Number(read('refundedAmountCents', 'refunded_amount_cents') ?? 0) || 0,
+    ),
   };
 }
 
 /**
  * @typedef {{
  *   visible: boolean;
- *   variant: 'pay_in_person' | 'deposit' | 'paid_full' | 'session_paid' | null;
+ *   variant: 'pay_in_person' | 'deposit' | 'deposit_due' | 'paid_full' | 'session_paid' | null;
  *   status: string;
  *   detail: string | null;
  *   accessibilityLabel: string;
@@ -386,12 +406,20 @@ export function buildBookingPaymentSection(paymentRaw, bookingStatus, jobStatus)
     };
   }
 
-  const isCollectAtServiceNoOnlinePaid =
-    paid <= 0 && (method === 'pay_in_person' || method === 'none' || method === '');
+  const requiredOnline = Math.max(0, Math.round(payment.requiredOnlineAmountCents ?? 0));
+  const depositAwaitingPayment =
+    paid <= 0 && rem > 0 && (paymentStatus === 'awaiting_payment' || requiredOnline > 0);
 
-  /** @type {'pay_in_person' | 'deposit' | 'paid_full' | 'other'} */
+  const isCollectAtServiceNoOnlinePaid =
+    !depositAwaitingPayment &&
+    paid <= 0 &&
+    (method === 'pay_in_person' || method === 'none' || method === '');
+
+  /** @type {'pay_in_person' | 'deposit' | 'deposit_due' | 'paid_full' | 'other'} */
   let variant;
-  if (isCollectAtServiceNoOnlinePaid) {
+  if (depositAwaitingPayment) {
+    variant = 'deposit_due';
+  } else if (isCollectAtServiceNoOnlinePaid) {
     variant = 'pay_in_person';
   } else if (paid > 0 && rem > 0) {
     variant = 'deposit';
@@ -427,6 +455,20 @@ export function buildBookingPaymentSection(paymentRaw, bookingStatus, jobStatus)
       status: i18n.t('bookings.payInPerson'),
       detail,
       accessibilityLabel,
+    };
+  }
+
+  if (variant === 'deposit_due') {
+    const dueCents = requiredOnline > 0 ? requiredOnline : rem;
+    const detail = i18n.t('bookings.amountDue', { amount: fmt(dueCents) });
+    return {
+      visible: true,
+      variant,
+      status: i18n.t('bookings.depositDue'),
+      detail,
+      accessibilityLabel: i18n.t('bookings.depositDueUnpaidA11y', {
+        amount: fmt(dueCents),
+      }),
     };
   }
 
@@ -863,6 +905,10 @@ export function buildBookingDetailsModel(booking) {
         priceLabel: `−${formatMoney(item.price)}`,
       })),
     },
-    payment: buildBookingPaymentSection(paymentSummary, booking?.status, booking?.job_status),
+    payment: {
+      ...buildBookingPaymentSection(paymentSummary, booking?.status, booking?.job_status),
+      depositResolution: paymentSummary?.depositResolution ?? null,
+      refundStatus: paymentSummary?.refundStatus ?? null,
+    },
   };
 }

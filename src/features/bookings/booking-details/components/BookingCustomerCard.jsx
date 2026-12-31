@@ -6,6 +6,7 @@ import { AppText, DetailsSectionCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
 import { openNativeSms } from '../../../../utils/openNativeSms';
 import { phoneForSmsUri } from '../../../../utils/phone';
+import { customerInitials } from '../../../customers/customer-details/utils/customerInitials';
 
 const CARD_RADIUS = 16;
 const ACTION_SIZE = 44;
@@ -65,6 +66,7 @@ export function BookingCustomerCard({ customer, onOpenCustomer }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const name = String(customer?.name ?? '').trim() || t('common.customer');
+  const initials = useMemo(() => customerInitials(name), [name]);
   const phone = String(customer?.phone ?? '').trim();
   const phoneUri = phoneForSmsUri(phone);
   const canOpen = typeof onOpenCustomer === 'function';
@@ -84,35 +86,46 @@ export function BookingCustomerCard({ customer, onOpenCustomer }) {
           flexDirection: 'row',
           width: '100%',
         },
-        nameCol: {
+        namePress: {
           flex: 1,
-          justifyContent: 'center',
           minWidth: 0,
         },
-        identity: {
+        identityRow: {
           alignItems: 'center',
           flexDirection: 'row',
+          minHeight: ACTION_SIZE,
           width: '100%',
         },
         namePressed: {
           opacity: 0.72,
         },
-        iconCol: {
+        avatar: {
           alignItems: 'center',
+          backgroundColor: colors.shellElevated,
+          borderColor: colors.cardBorder,
+          borderRadius: 20,
+          borderWidth: 1,
+          height: 40,
           justifyContent: 'center',
-          marginRight: 10,
-          width: 28,
+          marginRight: 12,
+          width: 40,
         },
-        nameTextCol: {
+        initials: {
+          color: colors.text,
+          fontSize: 14,
+          fontWeight: '600',
+          letterSpacing: -0.2,
+        },
+        nameCol: {
           flex: 1,
           justifyContent: 'center',
           minWidth: 0,
         },
         name: {
           color: colors.text,
-          fontSize: 17,
-          fontWeight: '700',
-          letterSpacing: -0.3,
+          fontSize: 16,
+          fontWeight: '600',
+          letterSpacing: -0.2,
         },
         actions: {
           alignItems: 'center',
@@ -151,11 +164,11 @@ export function BookingCustomerCard({ customer, onOpenCustomer }) {
   }, [phoneUri, t]);
 
   const nameBlock = (
-    <View style={styles.identity}>
-      <View style={styles.iconCol}>
-        <Ionicons color={colors.text} name="person" size={22} />
+    <View style={styles.identityRow}>
+      <View style={styles.avatar}>
+        <AppText style={styles.initials}>{initials}</AppText>
       </View>
-      <View style={styles.nameTextCol}>
+      <View style={styles.nameCol}>
         <AppText numberOfLines={2} style={styles.name}>
           {name}
         </AppText>
@@ -167,22 +180,21 @@ export function BookingCustomerCard({ customer, onOpenCustomer }) {
     <DetailsSectionCard flush cardStyle={styles.card} title={t('common.customer')}>
       <View style={styles.body}>
         <View style={styles.row}>
-          <View style={styles.nameCol}>
-            {canOpen ? (
-              <Pressable
-                accessibilityHint={t('bookings.opensThisCustomer')}
-                accessibilityLabel={t('bookings.viewCustomer', { name })}
-                accessibilityRole="button"
-                onPress={onOpenCustomer}
-              >
-                {({ pressed }) => (
-                  <View style={pressed ? styles.namePressed : null}>{nameBlock}</View>
-                )}
-              </Pressable>
-            ) : (
-              nameBlock
-            )}
-          </View>
+          {canOpen ? (
+            <Pressable
+              accessibilityHint={t('bookings.opensThisCustomer')}
+              accessibilityLabel={t('bookings.viewCustomer', { name })}
+              accessibilityRole="button"
+              onPress={onOpenCustomer}
+              style={styles.namePress}
+            >
+              {({ pressed }) => (
+                <View style={pressed ? styles.namePressed : null}>{nameBlock}</View>
+              )}
+            </Pressable>
+          ) : (
+            <View style={styles.namePress}>{nameBlock}</View>
+          )}
           {phoneUri ? (
             <View style={styles.actions}>
               <ContactAction

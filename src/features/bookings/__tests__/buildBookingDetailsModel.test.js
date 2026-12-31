@@ -811,6 +811,41 @@ describe('buildBookingDetailsModel', () => {
     expect(model.payment.showMembershipMark).toBe(true);
   });
 
+  it('shows Deposit due when a required deposit is still unpaid', () => {
+    const model = buildBookingDetailsModel({
+      payment: {
+        paymentMethodSelected: 'none',
+        paymentStatus: 'awaiting_payment',
+        paidOnlineAmountCents: 0,
+        requiredOnlineAmountCents: 2500,
+        remainingAmountCents: 8500,
+        totalAmountCents: 8500,
+        currency: 'usd',
+      },
+    });
+    expect(model.payment.visible).toBe(true);
+    expect(model.payment.variant).toBe('deposit_due');
+    expect(model.payment.status).toBe('Deposit due');
+    expect(model.payment.detail).toBe('$25.00 due');
+  });
+
+  it('keeps refund resolution on the payment model after cancel', () => {
+    const model = buildBookingDetailsModel({
+      status: 'cancelled',
+      payment: {
+        paymentMethodSelected: 'pay_now',
+        paidOnlineAmountCents: 2500,
+        remainingAmountCents: 7500,
+        totalAmountCents: 10000,
+        currency: 'usd',
+        depositResolution: 'refunded',
+        refundStatus: 'pending',
+      },
+    });
+    expect(model.payment.depositResolution).toBe('refunded');
+    expect(model.payment.refundStatus).toBe('pending');
+  });
+
   it('deposit variant: status + amount due without deposit amount', () => {
     const model = buildBookingDetailsModel({
       payment: {

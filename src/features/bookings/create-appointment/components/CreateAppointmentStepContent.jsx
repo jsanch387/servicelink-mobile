@@ -91,10 +91,21 @@ export function CreateAppointmentStepContent(p) {
     onRemoveJob,
     isMembershipVisit = false,
     reviewTax = null,
+    showRequireDeposit = false,
+    requireDeposit = false,
+    onRequireDepositChange,
+    requireDepositDisabled = false,
+    requireDepositPreviewCents = 0,
+    requireDepositLockReason = null,
   } = p;
 
   if (appointmentConfirmed) {
-    return <AppointmentConfirmedStep replayKey={confirmationReplayKey} />;
+    return (
+      <AppointmentConfirmedStep
+        depositRequested={Boolean(requireDeposit)}
+        replayKey={confirmationReplayKey}
+      />
+    );
   }
 
   /** Notes are visit-level — only collect on the first vehicle pass (or custom job). */
@@ -232,6 +243,12 @@ export function CreateAppointmentStepContent(p) {
           priceAfterDiscountCents={reviewTax?.priceAfterDiscountCents ?? 0}
           taxCents={reviewTax?.taxCents ?? 0}
           taxRateBps={reviewTax?.taxRateBps ?? null}
+          showRequireDeposit={showRequireDeposit}
+          requireDeposit={requireDeposit}
+          onRequireDepositChange={onRequireDepositChange}
+          requireDepositDisabled={requireDepositDisabled}
+          requireDepositPreviewCents={requireDepositPreviewCents}
+          requireDepositLockReason={requireDepositLockReason}
           notes={notes}
           selectedAddonIds={selectedAddonIds}
           selectedDateKey={selectedDateKey}

@@ -140,6 +140,12 @@ export function AddressStep({ address, isReturningCustomerAddress = false, onCha
   const styles = useMemo(
     () =>
       StyleSheet.create({
+        step: {
+          gap: 8,
+        },
+        toggle: {
+          marginBottom: 0,
+        },
         fieldStack: {
           gap: 18,
         },
@@ -233,115 +239,117 @@ export function AddressStep({ address, isReturningCustomerAddress = false, onCha
   );
 
   return (
-    <SurfaceCard padding="none" style={styles.card}>
-      <View style={styles.fieldStack}>
-        {isReturningCustomerAddress ? (
-          <View style={styles.returningBanner}>
-            <Ionicons color={colors.accent} name="repeat-outline" size={15} />
-            <AppText style={styles.returningBannerText}>
-              {t('bookings.create.prefilledLastAppointment')}
-            </AppText>
-          </View>
-        ) : null}
-        {showAutocomplete ? (
-          <SegmentedToggle
-            appearance="lifted"
-            options={addressModeOptions}
-            selected={mode}
-            onSelect={setMode}
-          />
-        ) : null}
-        {searchUnavailable ? (
-          <View style={styles.searchDownRow}>
-            <View style={styles.searchDownIcon}>
-              <Ionicons color={colors.textMuted} name="information-circle-outline" size={14} />
-            </View>
-            <View style={styles.searchDownTextCol}>
-              <AppText style={styles.searchDownText}>
-                {t('bookings.create.addressSearchDown')}
+    <View style={styles.step}>
+      {showAutocomplete ? (
+        <SegmentedToggle
+          options={addressModeOptions}
+          selected={mode}
+          style={styles.toggle}
+          onSelect={setMode}
+        />
+      ) : null}
+      <SurfaceCard padding="none" style={styles.card}>
+        <View style={styles.fieldStack}>
+          {isReturningCustomerAddress ? (
+            <View style={styles.returningBanner}>
+              <Ionicons color={colors.accent} name="repeat-outline" size={15} />
+              <AppText style={styles.returningBannerText}>
+                {t('bookings.create.prefilledLastAppointment')}
               </AppText>
             </View>
-          </View>
-        ) : null}
-        {showAutocomplete && mode === ADDRESS_MODE.SEARCH ? (
-          <>
-            <LocationAutocompleteField
-              containerStyle={FIELD_SHELL}
-              label={t('bookings.create.searchAddress')}
-              mode="customer-address"
-              placeholder={t('bookings.create.startTypingAddress')}
-              selectedLocation={selectedLocation}
-              showProviderFooter={false}
-              value={searchQuery}
-              onChangeText={(next) => {
-                setSelectedLocation(null);
-                setSearchQuery(next);
-              }}
-              onFocus={() => {
-                setSelectedLocation(null);
-                setSearchQuery('');
-              }}
-              onProviderUnavailable={handleSearchUnavailable}
-              onSelect={(location) => {
-                setSearchUnavailable(false);
-                setSelectedLocation(location);
-                setSearchQuery('');
-                onChangeAddress(addressFormFromStructuredLocation(location, address));
-              }}
-            />
-            <SurfaceTextField
-              compact
-              containerStyle={FIELD_SHELL}
-              label={t('bookings.create.unitOptional')}
-              maxLength={50}
-              placeholder="Apt 4B"
-              testID="create-appt-address-unit-search"
-              value={address.unit}
-              onChangeText={(value) => onChangeAddress({ ...address, unit: value })}
-            />
-            {streetLine ? (
-              <View style={styles.pickedCard}>
-                <View style={styles.pickedIcon}>
-                  <Ionicons color="#0a0a0a" name="location" size={18} />
-                </View>
-                <View style={styles.pickedTextCol}>
-                  <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.pickedStreet}>
-                    {streetLine}
-                  </AppText>
-                  {cityLine ? (
-                    <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.pickedCity}>
-                      {cityLine}
-                    </AppText>
-                  ) : null}
-                </View>
-                <Pressable
-                  accessibilityLabel={t('bookings.create.clearSelectedAddress')}
-                  accessibilityRole="button"
-                  testID="create-appt-address-clear"
-                  onPress={() => {
-                    setSelectedLocation(null);
-                    setSearchQuery('');
-                    onChangeAddress({ ...createEmptyAddressForm(), unit: address.unit });
-                  }}
-                >
-                  {({ pressed }) => (
-                    <View style={[styles.pickedClear, pressed && { opacity: 0.55 }]}>
-                      <Ionicons color="#737373" name="close-circle" size={22} />
-                    </View>
-                  )}
-                </Pressable>
+          ) : null}
+          {searchUnavailable ? (
+            <View style={styles.searchDownRow}>
+              <View style={styles.searchDownIcon}>
+                <Ionicons color={colors.textMuted} name="information-circle-outline" size={14} />
               </View>
-            ) : null}
-          </>
-        ) : (
-          <AddressManualFields
-            address={address}
-            styles={styles}
-            onChangeAddress={onChangeAddress}
-          />
-        )}
-      </View>
-    </SurfaceCard>
+              <View style={styles.searchDownTextCol}>
+                <AppText style={styles.searchDownText}>
+                  {t('bookings.create.addressSearchDown')}
+                </AppText>
+              </View>
+            </View>
+          ) : null}
+          {showAutocomplete && mode === ADDRESS_MODE.SEARCH ? (
+            <>
+              <LocationAutocompleteField
+                containerStyle={FIELD_SHELL}
+                label={t('bookings.create.searchAddress')}
+                mode="customer-address"
+                placeholder={t('bookings.create.startTypingAddress')}
+                selectedLocation={selectedLocation}
+                showProviderFooter={false}
+                value={searchQuery}
+                onChangeText={(next) => {
+                  setSelectedLocation(null);
+                  setSearchQuery(next);
+                }}
+                onFocus={() => {
+                  setSelectedLocation(null);
+                  setSearchQuery('');
+                }}
+                onProviderUnavailable={handleSearchUnavailable}
+                onSelect={(location) => {
+                  setSearchUnavailable(false);
+                  setSelectedLocation(location);
+                  setSearchQuery('');
+                  onChangeAddress(addressFormFromStructuredLocation(location, address));
+                }}
+              />
+              <SurfaceTextField
+                compact
+                containerStyle={FIELD_SHELL}
+                label={t('bookings.create.unitOptional')}
+                maxLength={50}
+                placeholder="Apt 4B"
+                testID="create-appt-address-unit-search"
+                value={address.unit}
+                onChangeText={(value) => onChangeAddress({ ...address, unit: value })}
+              />
+              {streetLine ? (
+                <View style={styles.pickedCard}>
+                  <View style={styles.pickedIcon}>
+                    <Ionicons color="#0a0a0a" name="location" size={18} />
+                  </View>
+                  <View style={styles.pickedTextCol}>
+                    <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.pickedStreet}>
+                      {streetLine}
+                    </AppText>
+                    {cityLine ? (
+                      <AppText ellipsizeMode="tail" numberOfLines={1} style={styles.pickedCity}>
+                        {cityLine}
+                      </AppText>
+                    ) : null}
+                  </View>
+                  <Pressable
+                    accessibilityLabel={t('bookings.create.clearSelectedAddress')}
+                    accessibilityRole="button"
+                    testID="create-appt-address-clear"
+                    onPress={() => {
+                      setSelectedLocation(null);
+                      setSearchQuery('');
+                      onChangeAddress({ ...createEmptyAddressForm(), unit: address.unit });
+                    }}
+                  >
+                    {({ pressed }) => (
+                      <View style={[styles.pickedClear, pressed && { opacity: 0.55 }]}>
+                        <Ionicons color="#737373" name="close-circle" size={22} />
+                      </View>
+                    )}
+                  </Pressable>
+                </View>
+              ) : null}
+            </>
+          ) : (
+            <AddressManualFields
+              address={address}
+              styles={styles}
+              onChangeAddress={onChangeAddress}
+            />
+          )}
+        </View>
+      </SurfaceCard>
+    </View>
   );
 }
 

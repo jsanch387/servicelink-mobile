@@ -6,6 +6,7 @@ import { AppText, SurfaceCard } from '../../../components/ui';
 import { appDateLocale } from '../../../i18n';
 import { useTheme } from '../../../theme';
 import { parseBookingStartLocalMs } from '../../home/utils/bookingStart';
+import { bookingShowsDepositDue } from '../utils/bookingDepositStatus';
 import { getBookingStatusVisualKind } from '../utils/bookingStatusVisual';
 import { formatBookingServiceLabel } from '../utils/formatBookingServiceLabel';
 
@@ -98,6 +99,7 @@ export function BookingCard({ booking, variant = 'standalone', showRelativeLine 
   ]);
   const hasVehicleLine = vehicleLine.length > 0;
   const statusKind = getBookingStatusVisualKind(booking.status);
+  const depositDue = statusKind === 'scheduled' && bookingShowsDepositDue(booking);
   const statusLabel = useMemo(() => {
     if (statusKind === 'cancelled') {
       return t('bookings.statusCanceled');
@@ -108,8 +110,11 @@ export function BookingCard({ booking, variant = 'standalone', showRelativeLine 
     if (statusKind === 'requested') {
       return t('bookings.statusRequested');
     }
+    if (depositDue) {
+      return t('bookings.depositDue');
+    }
     return t('bookings.statusConfirmed');
-  }, [statusKind, t]);
+  }, [depositDue, statusKind, t]);
   const statusStyle = useMemo(() => {
     if (statusKind === 'cancelled') {
       return {
@@ -127,7 +132,7 @@ export function BookingCard({ booking, variant = 'standalone', showRelativeLine 
         iconName: 'checkmark-done-circle',
       };
     }
-    if (statusKind === 'requested') {
+    if (statusKind === 'requested' || depositDue) {
       return {
         bg: 'rgba(245,184,61,0.16)',
         text: '#F5B83D',
@@ -141,7 +146,7 @@ export function BookingCard({ booking, variant = 'standalone', showRelativeLine 
       icon: '#10b981',
       iconName: 'checkmark-circle',
     };
-  }, [statusKind]);
+  }, [depositDue, statusKind]);
 
   const styles = useMemo(
     () =>

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
+import { bookingDepositCancelOutcome } from '../utils/bookingPaidOnlineCancelCents';
 
 /**
  * `$80.00 due` becomes a bold figure plus a quiet suffix.
@@ -75,6 +76,18 @@ export function BookingPaymentSection({ payment }) {
           fontWeight: '400',
           lineHeight: 18,
         },
+        outcomePill: {
+          backgroundColor: colors.cardBorder,
+          borderRadius: 999,
+          paddingHorizontal: 8,
+          paddingVertical: 3,
+        },
+        outcomeLabel: {
+          color: colors.textMuted,
+          fontSize: 12,
+          fontWeight: '600',
+          lineHeight: 16,
+        },
       }),
     [colors],
   );
@@ -85,9 +98,29 @@ export function BookingPaymentSection({ payment }) {
 
   const status = String(payment.status).trim();
   const price = splitPrice(payment.detail);
+  const outcome = bookingDepositCancelOutcome(payment);
+  const outcomeLabel =
+    outcome === 'kept'
+      ? t('bookings.depositKept')
+      : outcome === 'refundFailed'
+        ? t('bookings.depositRefundFailed')
+        : outcome === 'refundPending'
+          ? t('bookings.depositRefundPending')
+          : outcome === 'refunded'
+            ? t('bookings.depositRefunded')
+            : null;
 
   return (
-    <DetailsSectionCard title={t('bookings.create.payment')}>
+    <DetailsSectionCard
+      title={t('bookings.create.payment')}
+      titleRight={
+        outcomeLabel ? (
+          <View style={styles.outcomePill}>
+            <AppText style={styles.outcomeLabel}>{outcomeLabel}</AppText>
+          </View>
+        ) : null
+      }
+    >
       <View accessibilityLabel={payment.accessibilityLabel || status} style={styles.row}>
         <View style={styles.labelCol}>
           <AppText numberOfLines={1} style={styles.label}>

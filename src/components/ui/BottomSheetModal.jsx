@@ -448,6 +448,7 @@ function OverlayBottomSheetModal({
         <View style={[scrollContentStyle, styles.sheetFitInner]}>{sheetBody}</View>
       ) : useStickyFooter ? (
         <>
+          {headerBlock}
           <ScrollView
             automaticallyAdjustKeyboardInsets
             contentContainerStyle={scrollContentStyle}
@@ -456,8 +457,7 @@ function OverlayBottomSheetModal({
             showsVerticalScrollIndicator={false}
             style={styles.sheetScroll}
           >
-            {headerBlock}
-            {children}
+            {centerContent ? <View style={styles.centerFill}>{children}</View> : children}
           </ScrollView>
           <View
             style={[
@@ -748,6 +748,11 @@ function createSharedSheetStyles(colors, insets, { nativePageSheet }) {
     centerContent: {
       alignItems: 'center',
       justifyContent: 'center',
+    },
+    centerFill: {
+      flexGrow: 1,
+      justifyContent: 'center',
+      width: '100%',
     },
     sheetTitle: {
       flex: 1,
