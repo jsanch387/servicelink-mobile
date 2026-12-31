@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { i18n } from '../../../i18n';
 import { isWorkHandoffDone, JOB_STATUS } from '../../bookings/constants/jobStatus';
 import { NEXT_UP_LIFECYCLE_DESIGN_BOOKING_ID } from '../constants/nextUpLifecycleDesignMock';
 import {
@@ -56,14 +57,14 @@ export function useHomeJobTimer({ booking, designActive }) {
     /** @type {string | null | undefined} */ (booking?.work_handoff_status),
   );
   const headlines = booking ? buildNextUpHeadlines(booking) : null;
-  const customerName = headlines?.customerName ?? 'Customer';
+  const customerName = headlines?.customerName ?? i18n.t('common.customer');
   const serviceName = headlines
     ? formatNextUpServiceLine(
         headlines.servicePrimary,
         headlines.serviceDetail,
         headlines.serviceExtraCount,
       )
-    : 'Service';
+    : i18n.t('common.service');
   const namesRef = useRef({ customerName, serviceName });
   namesRef.current = { customerName, serviceName };
   const serverStartedAtMs = parseJobStartedAtMs(booking?.job_started_at);
@@ -226,7 +227,7 @@ export function useHomeJobTimer({ booking, designActive }) {
   const clock = visibleSession ? formatJobElapsedClock(elapsedSeconds) : null;
   const elapsedLabel = clock;
   const elapsedAccessibilityLabel = visibleSession
-    ? `${isRunning ? 'Job timer' : 'Job finished in'} ${formatJobElapsedSpoken(elapsedSeconds)}`
+    ? `${isRunning ? i18n.t('common.jobTimer') : i18n.t('common.jobFinishedIn')} ${formatJobElapsedSpoken(elapsedSeconds)}`
     : null;
 
   return {

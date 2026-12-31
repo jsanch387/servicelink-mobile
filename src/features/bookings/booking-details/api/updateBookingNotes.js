@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { updateBookingById } from '../../edit-appointment/api/updateBookingById';
 
 /** Same cap as the appointment notes field. */
@@ -14,7 +15,7 @@ export const BOOKING_NOTES_MAX_LENGTH = 280;
 export async function updateBookingNotes(bookingId, notes, businessId) {
   const id = String(bookingId ?? '').trim();
   if (!id) {
-    return { ok: false, error: new Error('Missing booking.') };
+    return { ok: false, error: new Error(i18n.t('errors.missingBooking')) };
   }
 
   const trimmed = String(notes ?? '')
@@ -22,7 +23,7 @@ export async function updateBookingNotes(bookingId, notes, businessId) {
     .slice(0, BOOKING_NOTES_MAX_LENGTH);
   const { data, error } = await updateBookingById(id, { customer_notes: trimmed }, businessId);
   if (error || !data?.id) {
-    return { ok: false, error: error ?? new Error('Could not save notes.') };
+    return { ok: false, error: error ?? new Error(i18n.t('bookings.couldNotSaveNotes')) };
   }
 
   return { ok: true, bookingId: data.id, notes: trimmed };

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -13,13 +14,27 @@ import { FONT_FAMILIES, useTheme } from '../../../theme';
  * @param {() => void} props.onPress
  */
 export function PlanSubscribersSummary({ activeCount = 0, canceledCount = 0, onPress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const active = Math.max(0, Math.round(Number(activeCount)) || 0);
   const canceled = Math.max(0, Math.round(Number(canceledCount)) || 0);
   const isEmpty = active === 0 && canceled === 0;
   const detail = isEmpty
-    ? 'No subscribers yet'
-    : [active > 0 ? `${active} active` : null, canceled > 0 ? `${canceled} canceled` : null]
+    ? t('subscriptions.noSubscribersYet')
+    : [
+        active > 0
+          ? t('subscriptions.activeCount', {
+              count: active,
+              defaultValue: '{{count}} active',
+            })
+          : null,
+        canceled > 0
+          ? t('subscriptions.canceledCount', {
+              count: canceled,
+              defaultValue: '{{count}} canceled',
+            })
+          : null,
+      ]
         .filter(Boolean)
         .join(', ');
 
@@ -78,7 +93,7 @@ export function PlanSubscribersSummary({ activeCount = 0, canceledCount = 0, onP
 
   return (
     <View>
-      <AppText style={styles.label}>Subscribers</AppText>
+      <AppText style={styles.label}>{t('subscriptions.hubSubscribers')}</AppText>
       <SurfaceCard outlined padding="none" style={styles.card}>
         {isEmpty ? (
           <View style={styles.row}>
@@ -88,8 +103,10 @@ export function PlanSubscribersSummary({ activeCount = 0, canceledCount = 0, onP
           </View>
         ) : (
           <Pressable
-            accessibilityHint="Opens everyone on this subscription"
-            accessibilityLabel={`Subscribers, ${detail}`}
+            accessibilityHint={t('subscriptions.opensEveryone', {
+              defaultValue: 'Opens everyone on this subscription',
+            })}
+            accessibilityLabel={`${t('subscriptions.hubSubscribers')}, ${detail}`}
             accessibilityRole="button"
             onPress={onPress}
           >

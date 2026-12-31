@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { tapToPayRequest } from './tapToPayRequest';
 
 /**
@@ -22,7 +23,7 @@ export async function postTapToPayConnectionToken(accessToken, bookingId, option
   if (!secret) {
     return {
       ok: false,
-      error: new Error('Couldn’t connect to payments. Try again or mark as paid.'),
+      error: new Error(i18n.t('errors.couldNotConnectPayments')),
       httpStatus: 500,
       requestId: result.requestId,
     };

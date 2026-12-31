@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Animated,
   Easing,
@@ -28,6 +29,7 @@ import {
  * @param {(sale: import('../utils/marketingCampaignModel').MarketingCampaign) => void} [props.onShare]
  */
 export function SaleSuccessModal({ visible, sale, onDone, onShare }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
   const [mounted, setMounted] = useState(false);
@@ -232,13 +234,16 @@ export function SaleSuccessModal({ visible, sale, onDone, onShare }) {
           textAlign: 'center',
         },
         shareBtn: {
-          alignItems: 'center',
           backgroundColor: colors.text,
           borderRadius: 12,
+          paddingVertical: 14,
+        },
+        shareBtnRow: {
+          alignItems: 'center',
           flexDirection: 'row',
           gap: 8,
           justifyContent: 'center',
-          paddingVertical: 14,
+          width: '100%',
         },
         shareLabel: {
           color: colors.surface,
@@ -263,7 +268,11 @@ export function SaleSuccessModal({ visible, sale, onDone, onShare }) {
   return (
     <Modal animationType="none" transparent visible={mounted} onRequestClose={handleClose}>
       <View style={styles.root}>
-        <Pressable accessibilityLabel="Close" style={StyleSheet.absoluteFill} onPress={handleClose}>
+        <Pressable
+          accessibilityLabel={t('common.close')}
+          style={StyleSheet.absoluteFill}
+          onPress={handleClose}
+        >
           <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]} />
         </Pressable>
 
@@ -278,7 +287,7 @@ export function SaleSuccessModal({ visible, sale, onDone, onShare }) {
           ]}
         >
           <Pressable
-            accessibilityLabel="Close"
+            accessibilityLabel={t('common.close')}
             accessibilityRole="button"
             hitSlop={8}
             style={styles.closeHit}
@@ -291,14 +300,21 @@ export function SaleSuccessModal({ visible, sale, onDone, onShare }) {
             <Animated.View style={[styles.iconRing, { transform: [{ scale: iconScale }] }]}>
               <Ionicons color={SUBMIT_OUTCOME_SUCCESS.color} name="megaphone" size={22} />
             </Animated.View>
-            <AppText style={styles.title}>Sale created</AppText>
+            <AppText style={styles.title}>
+              {t('marketing.saleCreated', { defaultValue: 'Sale created' })}
+            </AppText>
             <AppText style={styles.subtitle}>
-              Customers see this discount on your booking link during these dates.
+              {t('marketing.saleCreatedSubtitle', {
+                defaultValue:
+                  'Customers see this discount on your booking link during these dates.',
+              })}
             </AppText>
           </View>
 
           <View style={styles.summary}>
-            <AppText style={styles.summaryLabel}>Your sale</AppText>
+            <AppText style={styles.summaryLabel}>
+              {t('marketing.yourSale', { defaultValue: 'Your sale' })}
+            </AppText>
             {name ? (
               <AppText selectable style={styles.saleName}>
                 {name}
@@ -314,13 +330,15 @@ export function SaleSuccessModal({ visible, sale, onDone, onShare }) {
 
           {onShare ? (
             <Pressable
-              accessibilityLabel="Share"
+              accessibilityLabel={t('common.share')}
               accessibilityRole="button"
               style={styles.shareBtn}
               onPress={handleShare}
             >
-              <Ionicons color={colors.surface} name="share-social-outline" size={18} />
-              <AppText style={styles.shareLabel}>Share</AppText>
+              <View style={styles.shareBtnRow}>
+                <Ionicons color={colors.surface} name="share-social-outline" size={18} />
+                <AppText style={styles.shareLabel}>{t('common.share')}</AppText>
+              </View>
             </Pressable>
           ) : null}
         </Animated.View>

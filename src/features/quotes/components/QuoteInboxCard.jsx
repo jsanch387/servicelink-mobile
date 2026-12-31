@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -31,6 +32,7 @@ export function QuoteInboxCard({
   statusRaw,
   onPress,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const pillTheme = useMemo(
     () => getQuoteStatusPillTheme(statusRaw, colors, isDark),
@@ -141,8 +143,8 @@ export function QuoteInboxCard({
 
   return (
     <Pressable
-      accessibilityHint={isRequest ? 'Opens quote request details' : 'Opens sent quote details'}
-      accessibilityLabel={`Quote for ${customerName}`}
+      accessibilityHint={isRequest ? t('quotes.opensRequestDetails') : t('quotes.opensSentDetails')}
+      accessibilityLabel={t('quotes.quoteFor', { name: customerName })}
       accessibilityRole="button"
       onPress={onPress}
     >

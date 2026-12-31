@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -32,6 +33,7 @@ export function ServiceEntityCard({
   deleteDisabled = false,
   toggleDisabled = false,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [isDescriptionExpanded, setIsDescriptionExpanded] = useState(false);
   const dragPulse = useRef(new Animated.Value(0.72)).current;
@@ -90,7 +92,9 @@ export function ServiceEntityCard({
             <Animated.View style={{ opacity: dragPulse }}>
               <Ionicons color="#22c55e" name="reorder-three-outline" size={18} />
             </Animated.View>
-            <AppText style={styles.dragLabel}>Hold</AppText>
+            <AppText style={styles.dragLabel}>
+              {t('services.hold', { defaultValue: 'Hold' })}
+            </AppText>
           </View>
         </View>
       ) : null}
@@ -111,7 +115,7 @@ export function ServiceEntityCard({
             <View style={styles.priceWrap}>
               {showPriceCaption ? (
                 <AppText style={[styles.priceCaption, { color: colors.textMuted }]}>
-                  Starting at
+                  {t('services.startingAt', { defaultValue: 'Starting at' })}
                 </AppText>
               ) : null}
               <AppText style={[styles.price, { color: colors.text }]}>{item.priceLabel}</AppText>
@@ -138,16 +142,19 @@ export function ServiceEntityCard({
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setIsDescriptionExpanded((value) => !value)}
-                style={styles.seeMoreRow}
               >
-                <Ionicons
-                  color={colors.textMuted}
-                  name={isDescriptionExpanded ? 'chevron-up' : 'chevron-down'}
-                  size={14}
-                />
-                <AppText style={[styles.seeMoreText, { color: colors.textMuted }]}>
-                  {isDescriptionExpanded ? 'See less' : 'See more'}
-                </AppText>
+                <View style={styles.seeMoreRow}>
+                  <Ionicons
+                    color={colors.textMuted}
+                    name={isDescriptionExpanded ? 'chevron-up' : 'chevron-down'}
+                    size={14}
+                  />
+                  <AppText style={[styles.seeMoreText, { color: colors.textMuted }]}>
+                    {isDescriptionExpanded
+                      ? t('services.seeLess', { defaultValue: 'See less' })
+                      : t('services.seeMore', { defaultValue: 'See more' })}
+                  </AppText>
+                </View>
               </Pressable>
             ) : null}
           </View>
@@ -175,16 +182,18 @@ export function ServiceEntityCard({
                   { borderColor: 'rgba(255,255,255,0.2)' },
                 ]}
               >
-                <Ionicons color={EDIT_ACCENT} name="create-outline" size={16} />
-                <AppText
-                  style={[
-                    styles.actionText,
-                    fullWidthActions ? styles.actionTextWide : styles.actionTextCompact,
-                    { color: EDIT_ACCENT },
-                  ]}
-                >
-                  Edit
-                </AppText>
+                <View style={styles.actionFace}>
+                  <Ionicons color={EDIT_ACCENT} name="create-outline" size={16} />
+                  <AppText
+                    style={[
+                      styles.actionText,
+                      fullWidthActions ? styles.actionTextWide : styles.actionTextCompact,
+                      { color: EDIT_ACCENT },
+                    ]}
+                  >
+                    {t('common.edit')}
+                  </AppText>
+                </View>
               </Pressable>
               <Pressable
                 accessibilityRole="button"
@@ -196,16 +205,18 @@ export function ServiceEntityCard({
                   { borderColor: 'rgba(255,255,255,0.2)' },
                 ]}
               >
-                <Ionicons color={DELETE_ACCENT} name="trash-outline" size={16} />
-                <AppText
-                  style={[
-                    styles.actionText,
-                    fullWidthActions ? styles.actionTextWide : styles.actionTextCompact,
-                    { color: DELETE_ACCENT },
-                  ]}
-                >
-                  Delete
-                </AppText>
+                <View style={styles.actionFace}>
+                  <Ionicons color={DELETE_ACCENT} name="trash-outline" size={16} />
+                  <AppText
+                    style={[
+                      styles.actionText,
+                      fullWidthActions ? styles.actionTextWide : styles.actionTextCompact,
+                      { color: DELETE_ACCENT },
+                    ]}
+                  >
+                    {t('common.delete')}
+                  </AppText>
+                </View>
               </Pressable>
             </View>
 
@@ -389,12 +400,15 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   actionButton: {
-    alignItems: 'center',
     borderRadius: 12,
     borderWidth: 1,
-    flexDirection: 'row',
     minHeight: 42,
     paddingHorizontal: 18,
+  },
+  actionFace: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    minHeight: 42,
   },
   actionButtonCompact: {
     marginRight: 8,

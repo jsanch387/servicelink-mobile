@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /**
  * @param {number} totalSeconds
  * @returns {string}
@@ -25,12 +27,12 @@ export function formatJobElapsedSpoken(totalSeconds) {
   const seconds = total % 60;
   const parts = [];
   if (hours > 0) {
-    parts.push(`${hours} ${hours === 1 ? 'hour' : 'hours'}`);
+    parts.push(i18n.t('common.hour', { count: hours }));
   }
   if (minutes > 0 || hours > 0) {
-    parts.push(`${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`);
+    parts.push(i18n.t('common.minute', { count: minutes }));
   }
-  parts.push(`${seconds} ${seconds === 1 ? 'second' : 'seconds'}`);
+  parts.push(i18n.t('common.second', { count: seconds }));
   return parts.join(' ');
 }
 

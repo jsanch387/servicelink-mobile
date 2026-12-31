@@ -1,5 +1,6 @@
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
+import { i18n } from '../../../i18n';
 
 /**
  * Owner denies a requested appointment via the web API.
@@ -21,11 +22,11 @@ export async function patchDenyAvailabilityBooking(accessToken, bookingId) {
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
   const id = String(bookingId ?? '').trim();
   if (!id) {
-    return { ok: false, error: new Error('Missing booking id'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('errors.missingBookingId')), httpStatus: 0 };
   }
 
   const encodedId = encodeURIComponent(id);
@@ -91,20 +92,20 @@ export async function patchDenyAvailabilityBooking(accessToken, bookingId) {
 function mapDenyHttpError(httpStatus) {
   switch (httpStatus) {
     case 400:
-      return 'Could not deny this request.';
+      return i18n.t('errors.couldNotDeny');
     case 401:
-      return 'Sign in again to deny this request.';
+      return i18n.t('errors.signInAgainDeny');
     case 403:
-      return 'You don’t have permission to deny this request.';
+      return i18n.t('errors.noPermissionDeny');
     case 404:
-      return 'Booking not found';
+      return i18n.t('errors.bookingNotFound');
     case 409:
-      return 'Could not deny this request.';
+      return i18n.t('errors.couldNotDeny');
     case 500:
-      return 'Failed to update booking';
+      return i18n.t('errors.failedToUpdateBooking');
     case 0:
-      return 'Network error. Check your connection and try again.';
+      return i18n.t('errors.networkError');
     default:
-      return `Couldn’t deny this request (${httpStatus}).`;
+      return i18n.t('errors.couldNotDenyStatus', { status: httpStatus });
   }
 }

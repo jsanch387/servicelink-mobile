@@ -1,6 +1,7 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import {
   customDateWindow,
@@ -21,7 +22,7 @@ import { ExpenseListSkeleton } from '../components/ExpenseListSkeleton';
 import { ExpenseOverviewSkeleton } from '../components/ExpenseOverviewSkeleton';
 import { EXPENSE_CATEGORY_DEFAULT } from '../constants/expenseCategories';
 import { EXPENSE_RANGE, EXPENSE_RANGE_DEFAULT } from '../constants/expenseRanges';
-import { EXPENSE_SCREEN_TAB, EXPENSE_SCREEN_TAB_OPTIONS } from '../constants/expenseScreenTabs';
+import { EXPENSE_SCREEN_TAB, getExpenseScreenTabOptions } from '../constants/expenseScreenTabs';
 import { useExpenseAccess } from '../hooks/useExpenseAccess';
 import { useExpensesList } from '../hooks/useExpensesList';
 import { useExpensesOverview } from '../hooks/useExpensesOverview';
@@ -29,7 +30,9 @@ import { useExpenseWrites } from '../hooks/useExpenseWrites';
 import { summarizeExpenseOutflow } from '../utils/summarizeExpenseOutflow';
 
 export function ExpensesScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const screenTabOptions = getExpenseScreenTabOptions();
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
   const access = useExpenseAccess();
@@ -140,39 +143,43 @@ export function ExpensesScreen() {
         closeEditor();
       } catch (error) {
         Alert.alert(
-          'Could not save expense',
-          error instanceof Error ? error.message : 'Try again.',
+          t('expenses.couldNotSave'),
+          error instanceof Error ? error.message : t('common.tryAgain'),
         );
       }
     },
-    [closeEditor, editingExpense, save],
+    [closeEditor, editingExpense, save, t],
   );
 
   const handleDelete = useCallback(() => {
     if (!viewingExpense?.id) return;
     const label = viewingExpense.name;
     const expenseId = viewingExpense.id;
-    Alert.alert('Remove expense?', `Remove ${label}?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: () => {
-          void remove.mutateAsync(expenseId).then(
-            () => {
-              setViewingExpense(null);
-            },
-            (error) => {
-              Alert.alert(
-                'Could not remove expense',
-                error instanceof Error ? error.message : 'Try again.',
-              );
-            },
-          );
+    Alert.alert(
+      t('expenses.removeExpense'),
+      t('expenses.removeNamed', { name: label, defaultValue: `Remove ${label}?` }),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.remove'),
+          style: 'destructive',
+          onPress: () => {
+            void remove.mutateAsync(expenseId).then(
+              () => {
+                setViewingExpense(null);
+              },
+              (error) => {
+                Alert.alert(
+                  t('expenses.couldNotRemove'),
+                  error instanceof Error ? error.message : t('common.tryAgain'),
+                );
+              },
+            );
+          },
         },
-      },
-    ]);
-  }, [remove, viewingExpense]);
+      ],
+    );
+  }, [remove, t, viewingExpense]);
 
   const activeError = showOverview ? overview.error : list.error;
   const activeLoading = showOverview ? overview.isLoading : list.isLoading;
@@ -215,11 +222,7 @@ export function ExpensesScreen() {
 
   const pageBody = (
     <>
-      <SegmentedToggle
-        options={EXPENSE_SCREEN_TAB_OPTIONS}
-        selected={screenTab}
-        onSelect={setScreenTab}
-      />
+      <SegmentedToggle options={screenTabOptions} selected={screenTab} onSelect={setScreenTab} />
 
       {activeError ? (
         <View style={styles.error}>

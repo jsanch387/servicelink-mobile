@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /** Shop sales tax cap: 25% is 2500 basis points. Smallest on rate is 1 (0.01%). */
 export const TAX_RATE_MAX_PERCENT = 25;
 export const TAX_RATE_MAX_BPS = 2500;
@@ -132,9 +134,9 @@ export function previewTaxCents(priceAfterDiscountCents, taxRateBps) {
  */
 export function formatTaxLineLabel(taxRateBps) {
   const n = Math.round(Number(taxRateBps));
-  if (!Number.isFinite(n) || n < 1) return 'Tax';
+  if (!Number.isFinite(n) || n < 1) return i18n.t('common.tax');
   const percent = (n / 100).toFixed(2).replace(/\.?0+$/, '');
-  return `Tax (${percent}%)`;
+  return i18n.t('common.taxWithRate', { rate: percent });
 }
 
 /**
@@ -156,7 +158,7 @@ export function buildTaxSettingsPatch({ collectTax, taxRate } = {}) {
   if (bps == null) {
     return {
       fields: {},
-      error: new Error('Enter a sales tax rate from 0.01% to 25%.'),
+      error: new Error(i18n.t('payments.taxRateRange')),
     };
   }
   return { fields: { tax_enabled: true, tax_rate_bps: bps }, error: null };

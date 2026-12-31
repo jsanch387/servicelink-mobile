@@ -1,5 +1,11 @@
+import { i18n } from '../../../i18n';
+
 /** One-line subheading under “Set up payments” (first-time Connect). */
-export const STRIPE_CONNECT_SETUP_MARKETING_DESCRIPTION = 'Secure payment setup with Stripe.';
+export function getStripeConnectSetupMarketingDescription() {
+  return i18n.t('payments.connectMarketing');
+}
+
+export const STRIPE_CONNECT_SETUP_MARKETING_DESCRIPTION = i18n.t('payments.connectMarketing');
 
 /**
  * Card headline / body / button labels for `PaymentsStripeConnectSetupCard`.
@@ -21,15 +27,15 @@ export function resolveStripeConnectSetupPresentation(account, copy) {
 
   if (!stripeId) {
     return {
-      title: 'Set up payments',
-      description: STRIPE_CONNECT_SETUP_MARKETING_DESCRIPTION,
-      buttonTitle: 'Connect with Stripe',
+      title: i18n.t('payments.setUpPayments'),
+      description: i18n.t('payments.connectMarketing'),
+      buttonTitle: i18n.t('payments.connectWithStripe'),
     };
   }
 
   return {
-    title: 'Set up payments',
-    description: 'Finish onboarding in Stripe to enable payouts.',
+    title: i18n.t('payments.setUpPayments'),
+    description: i18n.t('payments.finishOnboardingPayouts'),
     buttonTitle: copy.cta,
   };
 }
@@ -46,23 +52,23 @@ export function getStripeConnectSetupCopy(account) {
 
   if (!stripeId) {
     return {
-      title: 'Get started with Stripe',
-      body: 'Connect a Stripe account to accept booking payments through ServiceLink. It only takes a few minutes.',
-      cta: 'Continue with Stripe',
+      title: i18n.t('payments.getStartedWithStripe'),
+      body: i18n.t('payments.connectBody'),
+      cta: i18n.t('payments.continueWithStripe'),
     };
   }
 
   if (status === 'restricted') {
     return {
-      title: 'Stripe needs attention',
-      body: 'Your connected account has restrictions. Continue in Stripe to finish verification or resolve outstanding requirements.',
-      cta: 'Continue in Stripe',
+      title: i18n.t('payments.stripeNeedsAttention'),
+      body: i18n.t('payments.restrictedBody'),
+      cta: i18n.t('payments.continueInStripe'),
     };
   }
 
   return {
-    title: 'Finish Stripe setup',
-    body: 'You started connecting Stripe but onboarding is not complete yet. Pick up where you left off.',
-    cta: 'Resume Stripe setup',
+    title: i18n.t('payments.finishStripeSetup'),
+    body: i18n.t('payments.resumeBody'),
+    cta: i18n.t('payments.resumeStripeSetup'),
   };
 }

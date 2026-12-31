@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { FlatList, Modal, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '../../../../components/ui';
@@ -16,6 +17,7 @@ import { BookingImage } from '../../components/BookingImage';
  * }} props
  */
 export function GalleryLightbox({ images, openIndex, onClose }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -67,7 +69,7 @@ export function GalleryLightbox({ images, openIndex, onClose }) {
           />
         ) : null}
         <Pressable
-          accessibilityLabel="Close photo"
+          accessibilityLabel={t('bookingLink.closePhoto', 'Close photo')}
           accessibilityRole="button"
           hitSlop={8}
           style={[styles.close, { top: insets.top + 8 }]}
@@ -77,7 +79,11 @@ export function GalleryLightbox({ images, openIndex, onClose }) {
         </Pressable>
         {images.length > 1 ? (
           <AppText style={[styles.count, { color: colors.textMuted, bottom: insets.bottom + 16 }]}>
-            {activeIndex + 1} of {images.length}
+            {t('bookingLink.photoOf', {
+              current: activeIndex + 1,
+              total: images.length,
+              defaultValue: '{{current}} of {{total}}',
+            })}
           </AppText>
         ) : null}
       </View>

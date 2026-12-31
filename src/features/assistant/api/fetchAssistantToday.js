@@ -1,17 +1,20 @@
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { ASSISTANT_API_ROUTES } from '../constants/assistantApiRoutes';
+import { getAssistantCopy } from '../constants/assistantCopy';
+import { i18n } from '../../../i18n';
 
 /**
  * @param {number} httpStatus
  * @param {string | null} serverMessage
  */
 function mapAssistantTodayError(httpStatus, serverMessage) {
+  const copy = getAssistantCopy();
   const message = serverMessage?.trim() || '';
-  if (httpStatus === 401) return message || 'Sign in again to use the assistant.';
-  if (httpStatus === 403) return message || "You don't have access to customers.";
-  if (httpStatus === 0) return message || 'Network error. Check your connection and try again.';
-  return message || 'Could not load your assistant.';
+  if (httpStatus === 401) return message || copy.signInAgain;
+  if (httpStatus === 403) return message || copy.noAccessToCustomers;
+  if (httpStatus === 0) return message || copy.networkError;
+  return message || copy.loadError;
 }
 
 /**
@@ -47,7 +50,7 @@ export async function fetchAssistantToday(accessToken) {
   if (!token) {
     return {
       ok: false,
-      error: new Error('Not signed in'),
+      error: new Error(i18n.t('common.notSignedIn')),
       httpStatus: 401,
       userMessage: mapAssistantTodayError(401, null),
     };
@@ -82,7 +85,7 @@ export async function fetchAssistantToday(accessToken) {
   if (!res.ok || !payload || payload.success !== true || !payload.today) {
     return {
       ok: false,
-      error: new Error(serverMessage || 'Could not load your assistant.'),
+      error: new Error(serverMessage || getAssistantCopy().loadError),
       httpStatus: res.status,
       userMessage: mapAssistantTodayError(res.status, serverMessage),
     };

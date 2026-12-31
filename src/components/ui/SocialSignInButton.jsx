@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 import { Button } from './Button';
 
@@ -13,15 +14,16 @@ export function SocialSignInButton({
   style,
   ...rest
 }) {
+  const { t } = useTranslation();
   const isGoogle = provider === 'google';
   const label = compact
     ? isGoogle
-      ? 'Google'
-      : 'Apple'
+      ? t('auth.google')
+      : t('auth.apple')
     : isGoogle
-      ? 'Continue with Google'
-      : 'Continue with Apple';
-  const a11yLabel = isGoogle ? 'Continue with Google' : 'Continue with Apple';
+      ? t('auth.continueWithGoogle')
+      : t('auth.continueWithApple');
+  const a11yLabel = isGoogle ? t('auth.continueWithGoogle') : t('auth.continueWithApple');
 
   return (
     <Button

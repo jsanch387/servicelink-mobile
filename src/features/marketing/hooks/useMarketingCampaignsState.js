@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { posthog } from '../../../lib/posthog';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
@@ -35,7 +36,10 @@ export function useMarketingCampaignsState() {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(
+          error.message ??
+            i18n.t('marketing.couldNotLoadBusiness', { defaultValue: 'Could not load business' }),
+        );
       }
       return data;
     },
@@ -52,7 +56,12 @@ export function useMarketingCampaignsState() {
     queryFn: async () => {
       const { data, error } = await fetchPromoCodesForBusiness(businessId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load promo codes');
+        throw new Error(
+          error.message ??
+            i18n.t('marketing.couldNotLoadPromoCodes', {
+              defaultValue: 'Could not load promo codes',
+            }),
+        );
       }
       return data ?? [];
     },
@@ -66,7 +75,10 @@ export function useMarketingCampaignsState() {
     queryFn: async () => {
       const { data, error } = await fetchSalesForBusiness(businessId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load sales');
+        throw new Error(
+          error.message ??
+            i18n.t('marketing.couldNotLoadSales', { defaultValue: 'Could not load sales' }),
+        );
       }
       return data ?? [];
     },
@@ -90,7 +102,12 @@ export function useMarketingCampaignsState() {
   const addCampaign = useCallback(
     async (campaign) => {
       if (!businessId) {
-        return { data: null, error: new Error('Business profile not found.') };
+        return {
+          data: null,
+          error: new Error(
+            i18n.t('marketing.businessNotFound', { defaultValue: 'Business profile not found.' }),
+          ),
+        };
       }
 
       if (campaign.kind === MARKETING_CAMPAIGN_KIND.SALE) {
@@ -118,7 +135,12 @@ export function useMarketingCampaignsState() {
   const updateCampaign = useCallback(
     async (id, campaign) => {
       if (!businessId) {
-        return { data: null, error: new Error('Business profile not found.') };
+        return {
+          data: null,
+          error: new Error(
+            i18n.t('marketing.businessNotFound', { defaultValue: 'Business profile not found.' }),
+          ),
+        };
       }
 
       const existing = campaigns.find((c) => c.id === id);
@@ -158,12 +180,20 @@ export function useMarketingCampaignsState() {
   const toggleCampaignEnabled = useCallback(
     async (id, isEnabled) => {
       if (!businessId) {
-        return { data: null, error: new Error('Business profile not found.') };
+        return {
+          data: null,
+          error: new Error(
+            i18n.t('marketing.businessNotFound', { defaultValue: 'Business profile not found.' }),
+          ),
+        };
       }
 
       const existing = campaigns.find((c) => c.id === id);
       if (!existing) {
-        return { data: null, error: new Error('Offer not found.') };
+        return {
+          data: null,
+          error: new Error(i18n.t('marketing.offerNotFound', { defaultValue: 'Offer not found.' })),
+        };
       }
 
       if (existing.kind === MARKETING_CAMPAIGN_KIND.SALE) {
@@ -200,12 +230,18 @@ export function useMarketingCampaignsState() {
   const deleteCampaign = useCallback(
     async (id) => {
       if (!businessId) {
-        return { error: new Error('Business profile not found.') };
+        return {
+          error: new Error(
+            i18n.t('marketing.businessNotFound', { defaultValue: 'Business profile not found.' }),
+          ),
+        };
       }
 
       const existing = campaigns.find((c) => c.id === id);
       if (!existing) {
-        return { error: new Error('Offer not found.') };
+        return {
+          error: new Error(i18n.t('marketing.offerNotFound', { defaultValue: 'Offer not found.' })),
+        };
       }
 
       if (existing.kind === MARKETING_CAMPAIGN_KIND.SALE) {

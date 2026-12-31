@@ -1,3 +1,5 @@
+import { i18n } from '../../../../i18n';
+
 /**
  * Canonical customer-update catalog for a booking.
  */
@@ -30,63 +32,30 @@
  * @property {BookingActivityChannel} channel
  */
 
+function activityDef(icon, titleKey, channel) {
+  return {
+    icon,
+    titleKey,
+    channel,
+    get title() {
+      return i18n.t(titleKey);
+    },
+  };
+}
+
 /** @type {Record<string, BookingActivityEventDef>} */
 export const BOOKING_ACTIVITY_EVENT_DEFS = {
-  'confirmation-email': {
-    icon: 'checkmark-done',
-    title: 'Confirmation',
-    channel: 'email',
-  },
-  'confirmation-sms': {
-    icon: 'checkmark-done',
-    title: 'Confirmation',
-    channel: 'text',
-  },
-  'reminder-email': {
-    icon: 'alarm',
-    title: 'Reminder',
-    channel: 'email',
-  },
-  'reminder-sms': {
-    icon: 'alarm',
-    title: 'Reminder',
-    channel: 'text',
-  },
-  'on-the-way': {
-    icon: 'navigate',
-    title: 'On the way',
-    channel: 'text',
-  },
-  'job-started': {
-    icon: 'play',
-    title: 'Job started',
-    channel: 'text',
-  },
-  'work-finished': {
-    icon: 'flag',
-    title: 'Job done',
-    channel: 'text',
-  },
-  'cancellation-email': {
-    icon: 'close-circle',
-    title: 'Cancellation',
-    channel: 'email',
-  },
-  'receipt-sms': {
-    icon: 'receipt',
-    title: 'Receipt',
-    channel: 'text',
-  },
-  'review-email': {
-    icon: 'star',
-    title: 'Review request',
-    channel: 'email',
-  },
-  'review-sms': {
-    icon: 'star',
-    title: 'Review request',
-    channel: 'text',
-  },
+  'confirmation-email': activityDef('checkmark-done', 'bookings.activityConfirmation', 'email'),
+  'confirmation-sms': activityDef('checkmark-done', 'bookings.activityConfirmation', 'text'),
+  'reminder-email': activityDef('alarm', 'bookings.activityReminder', 'email'),
+  'reminder-sms': activityDef('alarm', 'bookings.activityReminder', 'text'),
+  'on-the-way': activityDef('navigate', 'bookings.onTheWay', 'text'),
+  'job-started': activityDef('play', 'bookings.jobStarted', 'text'),
+  'work-finished': activityDef('flag', 'bookings.jobDone', 'text'),
+  'cancellation-email': activityDef('close-circle', 'bookings.activityCancellation', 'email'),
+  'receipt-sms': activityDef('receipt', 'bookings.activityReceipt', 'text'),
+  'review-email': activityDef('star', 'bookings.reviewRequest', 'email'),
+  'review-sms': activityDef('star', 'bookings.reviewRequest', 'text'),
 };
 
 export const BOOKING_ACTIVITY_SMS_SUCCESS_STATUSES = ['queued', 'sent', 'delivered'];

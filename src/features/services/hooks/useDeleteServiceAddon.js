@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
 import { deleteServiceAddon } from '../api/services';
 import {
@@ -29,7 +30,11 @@ export function useDeleteServiceAddon({ businessId, userId, serviceId: _serviceI
   const mutation = useMutation({
     mutationFn: async ({ addonId }) => {
       const { error } = await deleteServiceAddon({ businessId, addonId });
-      if (error) throw new Error(error.message ?? 'Could not delete add-on');
+      if (error)
+        throw new Error(
+          error.message ??
+            i18n.t('services.couldNotDeleteAddon', { defaultValue: 'Could not delete add-on' }),
+        );
     },
     onSuccess: async (_data, variables) => {
       const addonId = variables?.addonId;

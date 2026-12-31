@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -91,18 +92,19 @@ function PathCard({ title, subtitle, icon, onPress }) {
  * }} props
  */
 export function CreateQuoteStepSchedule({ onChooseDate, onLetCustomerChoose }) {
+  const { t } = useTranslation();
   return (
     <View>
       <PathCard
         icon="calendar-outline"
-        subtitle="Set a proposed date and time."
-        title="Choose a date"
+        subtitle={t('quotes.setProposedDateTime')}
+        title={t('quotes.chooseADate')}
         onPress={onChooseDate}
       />
       <PathCard
         icon="person-outline"
-        subtitle="They’ll pick when they review the quote."
-        title="Let the customer choose"
+        subtitle={t('quotes.theyllPickWhenReviewing')}
+        title={t('quotes.letTheCustomerChoose')}
         onPress={onLetCustomerChoose}
       />
     </View>

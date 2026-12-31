@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Animated,
@@ -309,6 +310,7 @@ const dancingDotStyles = StyleSheet.create({
  * }} props
  */
 export function BookingActionsHeaderButton({ highlight = false, onPress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -333,8 +335,8 @@ export function BookingActionsHeaderButton({ highlight = false, onPress }) {
 
   return (
     <Pressable
-      accessibilityHint="Opens edit, reschedule, cancel, and delete"
-      accessibilityLabel="More actions"
+      accessibilityHint={t('bookings.opensActions')}
+      accessibilityLabel={t('bookings.moreActions')}
       accessibilityRole="button"
       onPress={onPress}
     >
@@ -379,6 +381,7 @@ export function BookingActionsSheet({
   showRescheduleAction = true,
   visible,
 }) {
+  const { t } = useTranslation();
   const actionsBusy = isCancellingBooking || isReschedulingBooking || isDeletingBooking;
   const gridTileCount = canWriteBookings
     ? 1 + (showRescheduleAction ? 1 : 0) + (showCancelAction ? 1 : 0) + (canDeleteBookings ? 1 : 0)
@@ -464,7 +467,7 @@ export function BookingActionsSheet({
       fitContent
       showCloseButton
       showHeaderDivider
-      title="Actions"
+      title={t('bookings.actions')}
       visible={visible}
       onDismiss={handleSheetDismissed}
       onRequestClose={onRequestClose}
@@ -473,12 +476,12 @@ export function BookingActionsSheet({
         {showJobStatusAction ? (
           <View style={styles.jobStatusWrap}>
             <Button
-              accessibilityHint="Opens on my way, start job, and finish job"
-              accessibilityLabel="Job status"
+              accessibilityHint={t('bookings.opensJobStatus')}
+              accessibilityLabel={t('bookings.jobStatus')}
               disabled={actionsBusy}
               fullWidth
               iconName="pulse-outline"
-              title="Job status"
+              title={t('bookings.jobStatus')}
               variant="secondary"
               onPress={() => runAction(onJobStatusPress)}
             />
@@ -489,31 +492,33 @@ export function BookingActionsSheet({
             {chunkActionTiles([
               <ActionGridTile
                 key="edit"
-                accessibilityHint="Edit appointment details"
-                accessibilityLabel="Edit booking"
+                accessibilityHint={t('bookings.editAppointmentDetails')}
+                accessibilityLabel={t('bookings.editBooking')}
                 config={ACTION_CONFIG.edit}
                 disabled={isEditDisabled || actionsBusy}
-                label="Edit"
+                label={t('common.edit')}
                 onPress={() => runAction(onEdit)}
               />,
               showRescheduleAction ? (
                 <ActionGridTile
                   key="reschedule"
-                  accessibilityHint="Opens a screen to choose a new date and time"
-                  accessibilityLabel="Reschedule booking"
+                  accessibilityHint={t('bookings.opensReschedule')}
+                  accessibilityLabel={t('bookings.rescheduleBooking')}
                   config={ACTION_CONFIG.reschedule}
                   disabled={isRescheduleDisabled || actionsBusy}
-                  label="Reschedule"
+                  label={t('bookings.reschedule')}
                   onPress={() => runAction(onReschedule)}
                 />
               ) : null,
               showCancelAction ? (
                 <ActionGridTile
                   key="cancel"
-                  accessibilityLabel={isCancelDisabled ? 'Booking canceled' : 'Cancel booking'}
+                  accessibilityLabel={
+                    isCancelDisabled ? t('bookings.bookingCanceled') : t('bookings.cancelBooking')
+                  }
                   config={ACTION_CONFIG.cancel}
                   disabled={isCancelDisabled || actionsBusy}
-                  label={isCancelDisabled ? 'Canceled' : 'Cancel'}
+                  label={isCancelDisabled ? t('bookings.statusCanceled') : t('common.cancel')}
                   loading={isCancellingBooking}
                   onPress={() => runAction(onCancelBooking)}
                 />
@@ -521,11 +526,11 @@ export function BookingActionsSheet({
               canDeleteBookings ? (
                 <ActionGridTile
                   key="delete"
-                  accessibilityHint="Removes this appointment from your calendar. This can't be undone."
-                  accessibilityLabel="Delete booking"
+                  accessibilityHint={t('bookings.deleteBookingHint')}
+                  accessibilityLabel={t('bookings.deleteBooking')}
                   config={ACTION_CONFIG.delete}
                   disabled={actionsBusy}
-                  label="Delete"
+                  label={t('common.delete')}
                   loading={isDeletingBooking}
                   onPress={() => runAction(onDeleteBooking)}
                 />
@@ -539,13 +544,13 @@ export function BookingActionsSheet({
           </View>
         ) : canDeleteBookings ? (
           <Button
-            accessibilityHint="Removes this appointment from your calendar. This can't be undone."
-            accessibilityLabel="Delete booking"
+            accessibilityHint={t('bookings.deleteBookingHint')}
+            accessibilityLabel={t('bookings.deleteBooking')}
             disabled={actionsBusy}
             fullWidth
             iconName="trash-outline"
             loading={isDeletingBooking}
-            title="Delete booking"
+            title={t('bookings.deleteBooking')}
             variant="danger"
             onPress={() => runAction(onDeleteBooking)}
           />

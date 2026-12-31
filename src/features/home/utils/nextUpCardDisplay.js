@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { getBookingServiceLabelParts } from '../../bookings/utils/formatBookingServiceLabel';
 import { splitBookingServiceName } from '../../../utils/splitBookingServiceName';
 
@@ -22,7 +23,7 @@ export function splitServiceNameForNextUp(serviceName) {
  * }}
  */
 export function buildNextUpHeadlines(booking) {
-  const customerName = String(booking?.customer_name ?? '').trim() || 'Customer';
+  const customerName = String(booking?.customer_name ?? '').trim() || i18n.t('common.customer');
   const parts = getBookingServiceLabelParts(booking);
   return {
     customerName,
@@ -42,10 +43,10 @@ export function buildNextUpHeadlines(booking) {
  */
 export function formatNextUpServiceLine(primary, _detail, extraCount = 0) {
   const p = String(primary ?? '').trim();
-  const label = p || 'Service';
+  const label = p || i18n.t('common.service');
   const extra = Math.max(0, Math.round(Number(extraCount) || 0));
   if (extra > 0) {
-    return `${label} +${extra} more`;
+    return `${label} ${i18n.t('home.plusMore', { count: extra })}`;
   }
   return label;
 }

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -30,6 +31,7 @@ export function BookingAssigneePickerSheet({
   onRequestClose,
   onSelect,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -112,12 +114,15 @@ export function BookingAssigneePickerSheet({
       fitContent
       showCloseButton={!saving}
       showHeaderDivider
-      title="Assignee"
+      title={t('bookings.assignee')}
       visible={visible}
       onRequestClose={saving ? () => {} : onRequestClose}
     >
       {saving ? (
-        <SubmitOutcomePending accessibilityLabel="Assigning job" title="Assigning job" />
+        <SubmitOutcomePending
+          accessibilityLabel={t('bookings.assigningJob')}
+          title={t('bookings.assigningJob')}
+        />
       ) : (
         <View style={styles.list}>
           {errorMessage ? (

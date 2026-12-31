@@ -1,13 +1,14 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal } from '../../../components/ui';
 import { showWebAccountFeatureAlert } from '../../subscription';
 import { useTheme } from '../../../theme';
 import { linkViewsPeriodAccessCopy } from '../constants/linkViewsAccessCopy';
 import {
-  LINK_VIEWS_PERIOD_DROPDOWN_LABELS,
-  LINK_VIEWS_PERIOD_LABELS,
+  getLinkViewsPeriodDropdownLabels,
+  getLinkViewsPeriodLabels,
   LINK_VIEWS_PERIODS,
 } from '../constants/linkViews';
 import { isProOnlyLinkViewsPeriod } from '../utils/linkViewsPeriod';
@@ -22,6 +23,7 @@ function showLinkViewsPeriodWebAlert() {
 
 function LinkViewsPeriodOption({ label, selected, locked, onPress }) {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
 
   const styles = useMemo(
     () =>
@@ -79,10 +81,8 @@ function LinkViewsPeriodOption({ label, selected, locked, onPress }) {
 
   return (
     <Pressable
-      accessibilityHint={
-        locked ? 'Opens information about managing your account on the web' : undefined
-      }
-      accessibilityLabel={`${label}${locked ? ', available on the web' : ''}`}
+      accessibilityHint={locked ? t('home.opensWebAccountInfo') : undefined}
+      accessibilityLabel={locked ? t('home.availableOnTheWeb', { label }) : label}
       accessibilityRole="button"
       accessibilityState={{ selected: locked ? false : selected }}
       onPress={onPress}
@@ -117,10 +117,12 @@ export function LinkViewsPeriodPicker({
   disabled = false,
 }) {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const dropdownLabels = getLinkViewsPeriodDropdownLabels();
+  const periodLabels = getLinkViewsPeriodLabels();
 
-  const dropdownLabel =
-    LINK_VIEWS_PERIOD_DROPDOWN_LABELS[period] ?? LINK_VIEWS_PERIOD_DROPDOWN_LABELS['24h'];
+  const dropdownLabel = dropdownLabels[period] ?? dropdownLabels['24h'];
 
   const close = useCallback(() => setOpen(false), []);
 
@@ -175,8 +177,8 @@ export function LinkViewsPeriodPicker({
   return (
     <>
       <Pressable
-        accessibilityHint="Opens time range options"
-        accessibilityLabel={`Time range: ${dropdownLabel}. Tap to change.`}
+        accessibilityHint={t('home.opensTimeRange')}
+        accessibilityLabel={t('home.timeRangeA11y', { label: dropdownLabel })}
         accessibilityRole="button"
         accessibilityState={{ disabled, expanded: open }}
         disabled={disabled}
@@ -197,7 +199,7 @@ export function LinkViewsPeriodPicker({
         footer={sheetFooter}
         showCloseButton
         showHeaderDivider
-        title="Time range"
+        title={t('home.timeRange')}
         visible={open}
         onRequestClose={close}
       >
@@ -205,7 +207,7 @@ export function LinkViewsPeriodPicker({
           {LINK_VIEWS_PERIODS.map((key) => (
             <LinkViewsPeriodOption
               key={key}
-              label={LINK_VIEWS_PERIOD_LABELS[key]}
+              label={periodLabels[key]}
               locked={!hasProAccess && isProOnlyLinkViewsPeriod(key)}
               onPress={() => onSelect(key)}
               selected={key === period}

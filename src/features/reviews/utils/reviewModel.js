@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import {
   REVIEW_REPLY_MAX_LENGTH,
   REVIEWS_FILTER_NEEDS_REPLY,
@@ -51,7 +52,7 @@ export function mapReviewRowToModel(row) {
     authorDisplayName:
       typeof row.author_display_name === 'string' && row.author_display_name.trim()
         ? row.author_display_name.trim()
-        : 'Customer',
+        : i18n.t('common.customer'),
     rating: typeof row.rating === 'number' ? row.rating : Number(row.rating) || 0,
     body: typeof row.body === 'string' ? row.body : '',
     createdAt: typeof row.created_at === 'string' ? row.created_at : '',
@@ -86,7 +87,7 @@ export function mapDashboardReviewToModel(review) {
     authorDisplayName:
       typeof review?.authorDisplayName === 'string' && review.authorDisplayName.trim()
         ? review.authorDisplayName.trim()
-        : 'Customer',
+        : i18n.t('common.customer'),
     rating: typeof review?.rating === 'number' ? review.rating : Number(review?.rating) || 0,
     body: typeof review?.body === 'string' ? review.body : '',
     createdAt,
@@ -106,13 +107,19 @@ export function validateReviewReply(text) {
   const trimmed = typeof text === 'string' ? text.trim() : '';
 
   if (!trimmed) {
-    return { ok: false, message: 'Enter a reply before posting.' };
+    return {
+      ok: false,
+      message: i18n.t('reviews.enterReply', { defaultValue: 'Enter a reply before posting.' }),
+    };
   }
 
   if (trimmed.length > REVIEW_REPLY_MAX_LENGTH) {
     return {
       ok: false,
-      message: `Reply must be ${REVIEW_REPLY_MAX_LENGTH} characters or less.`,
+      message: i18n.t('reviews.replyTooLong', {
+        count: REVIEW_REPLY_MAX_LENGTH,
+        defaultValue: 'Reply must be {{count}} characters or less.',
+      }),
     };
   }
 

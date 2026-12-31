@@ -4,6 +4,8 @@
  * SMS/tel URLs still use `+1` + national digits via {@link phoneForSmsUri}.
  */
 
+import { i18n } from '../i18n';
+
 /** Formatted US NANP max length: `(512) 321-4324` → 14 chars */
 export const US_NANP_FORMATTED_MAX_LENGTH = 14;
 
@@ -77,7 +79,7 @@ export function getPhoneInputValidationMessage(raw) {
     return null;
   }
   if (d.length < 10 || !isValidUsNanpTenDigits(d)) {
-    return 'Enter a valid phone number, or leave empty.';
+    return i18n.t('common.enterValidPhoneOrEmpty');
   }
   return null;
 }

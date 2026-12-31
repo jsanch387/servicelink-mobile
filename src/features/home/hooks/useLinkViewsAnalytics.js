@@ -13,6 +13,7 @@ import {
   isProOnlyLinkViewsPeriod,
   resolveEffectiveLinkViewsPeriod,
 } from '../utils/linkViewsPeriod';
+import { i18n } from '../../../i18n';
 
 /**
  * Link view count (rolling window) + last visit from `public_analytics_events`.
@@ -32,7 +33,7 @@ export function useLinkViewsAnalytics(businessProfileId, options = {}) {
     queryFn: async () => {
       const { count, error } = await fetchLinkViewsCount(businessProfileId, period, hasProAccess);
       if (error) {
-        throw new Error(error.message ?? 'Could not load link visits');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadLinkVisits'));
       }
       return count;
     },
@@ -46,7 +47,7 @@ export function useLinkViewsAnalytics(businessProfileId, options = {}) {
     queryFn: async () => {
       const { lastViewedAt, error } = await fetchLinkViewsLastViewedAt(businessProfileId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load last visit');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadLastVisit'));
       }
       return lastViewedAt;
     },
@@ -74,7 +75,7 @@ export function useLinkViewsAnalytics(businessProfileId, options = {}) {
   }, [queryClient]);
 
   const viewsError = countQ.isError
-    ? (countQ.error?.message ?? 'Could not load link visits')
+    ? (countQ.error?.message ?? i18n.t('common.couldNotLoadLinkVisits'))
     : null;
 
   return {

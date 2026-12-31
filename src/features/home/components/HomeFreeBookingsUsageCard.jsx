@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -10,6 +11,7 @@ import { FONT_FAMILIES, useTheme } from '../../../theme';
  */
 export function HomeFreeBookingsUsageCard({ used, limit }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const safeUsed = Math.max(0, Math.min(used, limit));
   const atLimit = safeUsed >= limit;
 
@@ -69,7 +71,7 @@ export function HomeFreeBookingsUsageCard({ used, limit }) {
     [atLimit, colors],
   );
 
-  const a11yLabel = `Free bookings used: ${safeUsed} of ${limit}.`;
+  const a11yLabel = t('home.freeBookingsUsedCount', { used: safeUsed, limit });
 
   return (
     <SurfaceCard
@@ -82,7 +84,7 @@ export function HomeFreeBookingsUsageCard({ used, limit }) {
       <View style={styles.header}>
         <View style={styles.labelCol}>
           <AppText includeFontPadding={false} numberOfLines={1} style={styles.label}>
-            Free bookings used
+            {t('home.freeBookingsUsed')}
           </AppText>
         </View>
         <View style={styles.fraction}>

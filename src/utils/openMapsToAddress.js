@@ -1,4 +1,5 @@
 import { Alert, Linking, Platform } from 'react-native';
+import { i18n } from '../i18n';
 
 /**
  * Opens directions to an address in the device maps app: Apple Maps on iOS,
@@ -11,10 +12,7 @@ import { Alert, Linking, Platform } from 'react-native';
 export async function openMapsToAddress(address, options = {}) {
   const line = typeof address === 'string' ? address.trim() : '';
   if (!line) {
-    Alert.alert(
-      'No address provided',
-      options.noAddressMessage ?? 'Add an address to get directions.',
-    );
+    Alert.alert(i18n.t('maps.noAddress'), options.noAddressMessage ?? i18n.t('maps.addAddress'));
     return;
   }
 
@@ -39,6 +37,6 @@ export async function openMapsToAddress(address, options = {}) {
     }
     await Linking.openURL(google);
   } catch {
-    Alert.alert('Unable to open Maps', 'Try opening maps and searching for the address.');
+    Alert.alert(i18n.t('maps.unableToOpen'), i18n.t('maps.trySearching'));
   }
 }

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -36,6 +37,7 @@ export function ServicePreviewCard({
   hideDescription = false,
   compact = false,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [expanded, setExpanded] = useState(false);
 
@@ -228,7 +230,7 @@ export function ServicePreviewCard({
           ) : null}
         </View>
         <View style={styles.priceCol}>
-          <AppText style={styles.startingAt}>Starting at</AppText>
+          <AppText style={styles.startingAt}>{t('services.startingAt')}</AppText>
           <View style={styles.priceRow}>
             {service.compareAtPrice ? (
               <AppText style={styles.compareAtPrice}>{service.compareAtPrice}</AppText>
@@ -246,17 +248,19 @@ export function ServicePreviewCard({
           </AppText>
 
           {service.isLongDescription ? (
-            <Pressable
-              accessibilityRole="button"
-              style={styles.seeMoreRow}
-              onPress={() => setExpanded((v) => !v)}
-            >
-              <Ionicons
-                color={colors.textMuted}
-                name={expanded ? 'chevron-up' : 'chevron-down'}
-                size={14}
-              />
-              <AppText style={styles.seeMoreText}>{expanded ? 'See less' : 'See more'}</AppText>
+            <Pressable accessibilityRole="button" onPress={() => setExpanded((v) => !v)}>
+              <View style={styles.seeMoreRow}>
+                <Ionicons
+                  color={colors.textMuted}
+                  name={expanded ? 'chevron-up' : 'chevron-down'}
+                  size={14}
+                />
+                <AppText style={styles.seeMoreText}>
+                  {expanded
+                    ? t('services.seeLess', { defaultValue: 'See less' })
+                    : t('services.seeMore', { defaultValue: 'See more' })}
+                </AppText>
+              </View>
             </Pressable>
           ) : null}
         </>
@@ -278,7 +282,17 @@ export function ServicePreviewCard({
   if (onPress) {
     return (
       <Pressable
-        accessibilityLabel={selected ? `${service.title} selected` : `Select ${service.title}`}
+        accessibilityLabel={
+          selected
+            ? t('services.serviceSelected', {
+                title: service.title,
+                defaultValue: '{{title}} selected',
+              })
+            : t('services.selectService', {
+                title: service.title,
+                defaultValue: 'Select {{title}}',
+              })
+        }
         accessibilityRole="button"
         accessibilityState={{ selected }}
         style={{ marginBottom: 12 }}

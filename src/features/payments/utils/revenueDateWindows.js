@@ -4,6 +4,7 @@ import {
   inclusiveDayCount as sharedInclusiveDayCount,
   isCompleteCustomDateRange,
 } from '../../../components/ui';
+import { appMonthDay } from '../../../i18n';
 import { localYyyyMmDd } from '../../home/utils/bookingStart';
 import { REVENUE_RANGE } from '../constants/paymentsRevenueRanges';
 
@@ -102,21 +103,6 @@ export function revenueDateWindow(range, now = new Date()) {
   };
 }
 
-const MONTH_SHORT = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-];
-
 /**
  * Caption under the range picker: "Aug 1 – Aug 31".
  * @param {string | null | undefined} fromYmd
@@ -130,7 +116,7 @@ export function formatRevenueWindowCaption(fromYmd, toYmd) {
 
   const from = parseLocalYmd(fromKey);
   const to = parseLocalYmd(toKey);
-  const monthDay = (d) => `${MONTH_SHORT[d.getMonth()]} ${d.getDate()}`;
+  const monthDay = (d) => appMonthDay(d);
   if (from.getFullYear() !== to.getFullYear()) {
     return `${monthDay(from)}, ${from.getFullYear()} – ${monthDay(to)}, ${to.getFullYear()}`;
   }

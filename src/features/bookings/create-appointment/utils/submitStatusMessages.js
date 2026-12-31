@@ -1,12 +1,26 @@
+import { i18n } from '../../../../i18n';
+
 /** Status copy shown while a booking is being created. */
-export const SUBMIT_STATUS_COPY = Object.freeze({
-  submitting: 'Submitting appointment',
-  saving: 'Saving customer details',
-  calendar: 'Adding to calendar',
-  notifying: 'Notifying customer',
-  confirming: 'Confirming appointment',
-  finishing: 'Finishing up',
-});
+export const SUBMIT_STATUS_COPY = {
+  get submitting() {
+    return i18n.t('bookings.create.submitting');
+  },
+  get saving() {
+    return i18n.t('bookings.create.savingCustomer');
+  },
+  get calendar() {
+    return i18n.t('bookings.create.addingToCalendar');
+  },
+  get notifying() {
+    return i18n.t('bookings.create.notifyingCustomer');
+  },
+  get confirming() {
+    return i18n.t('bookings.create.confirming');
+  },
+  get finishing() {
+    return i18n.t('bookings.create.finishingUp');
+  },
+};
 
 /**
  * @param {{ shouldNotifyCustomer?: boolean }} [options]

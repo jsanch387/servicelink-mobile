@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard, TimeRangePicker, TrendAreaChart } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import { EXPENSE_RANGE, EXPENSE_RANGE_FILTERS } from '../constants/expenseRanges';
+import { EXPENSE_RANGE, getExpenseRangeFilters } from '../constants/expenseRanges';
 import { formatExpenseDollars } from '../utils/expenseMoney';
 import { ExpenseCategoryBars } from './ExpenseCategoryBars';
 import { ExpenseEmptyState } from './ExpenseEmptyState';
@@ -26,7 +27,19 @@ export function ExpenseInsights({
   onRangeChange,
   onSelectCustom,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
+  const rangeFilters = getExpenseRangeFilters();
+  const compareLabel =
+    range === EXPENSE_RANGE.WEEK
+      ? t('expenses.vsLastWeek')
+      : range === EXPENSE_RANGE.YEAR
+        ? t('expenses.vsLastYear')
+        : range === EXPENSE_RANGE.CUSTOM
+          ? t('expenses.vsPriorPeriod', { defaultValue: 'vs prior period' })
+          : range === EXPENSE_RANGE.ALL
+            ? ''
+            : t('expenses.vsLastMonth');
   const spendingUp = (outflow.changePct ?? 0) > 0;
   const spendingDown = (outflow.changePct ?? 0) < 0;
   const spendingFlat = outflow.changePct === 0;
@@ -159,13 +172,13 @@ export function ExpenseInsights({
               customFromYmd={customFromYmd}
               customKey={EXPENSE_RANGE.CUSTOM}
               customToYmd={customToYmd}
-              options={EXPENSE_RANGE_FILTERS}
+              options={rangeFilters}
               value={range}
               onChange={onRangeChange}
               onSelectCustom={onSelectCustom}
             />
           </View>
-          <ExpenseEmptyState body="Add an expense to track it here." title="No expenses yet" />
+          <ExpenseEmptyState />
         </View>
       ) : (
         <>
@@ -180,7 +193,7 @@ export function ExpenseInsights({
                     customFromYmd={customFromYmd}
                     customKey={EXPENSE_RANGE.CUSTOM}
                     customToYmd={customToYmd}
-                    options={EXPENSE_RANGE_FILTERS}
+                    options={rangeFilters}
                     value={range}
                     onChange={onRangeChange}
                     onSelectCustom={onSelectCustom}
@@ -206,13 +219,13 @@ export function ExpenseInsights({
                       >
                         {spendingUp ? '↑' : spendingDown ? '↓' : ''}
                         {spendingFlat ? '' : ' '}
-                        {Math.abs(outflow.changePct)}% {outflow.compareLabel}
+                        {Math.abs(outflow.changePct)}% {compareLabel}
                       </AppText>
                     </View>
                   ) : range === EXPENSE_RANGE.ALL ? (
                     <View style={[styles.changePill, styles.changePillMuted]}>
                       <AppText style={[styles.changePillText, styles.changePillTextMuted]}>
-                        All expenses
+                        {t('expenses.allExpenses')}
                       </AppText>
                     </View>
                   ) : null}
@@ -228,7 +241,9 @@ export function ExpenseInsights({
             <View style={styles.chartWrap}>
               <TrendAreaChart
                 color={colors.danger}
-                fallbackAccessibilityLabel="Expense chart"
+                fallbackAccessibilityLabel={t('expenses.expenseChart', {
+                  defaultValue: 'Expense chart',
+                })}
                 formatValue={formatExpenseDollars}
                 gradientId="expenseFill"
                 initialSelection="none"

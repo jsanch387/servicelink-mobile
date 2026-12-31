@@ -1,3 +1,5 @@
+import { i18n } from '../../i18n';
+
 /** @typedef {'promo_code' | 'sale'} MarketingCampaignKind */
 /** @typedef {'active' | 'scheduled' | 'ended' | 'disabled'} MarketingCampaignStatus */
 
@@ -9,12 +11,19 @@ export const MARKETING_CAMPAIGN_KIND = {
 export const MARKETING_TAB_PROMOS = 'promos';
 export const MARKETING_TAB_SALES = 'sales';
 
-export const PROMO_CODES_EMPTY = {
-  title: 'No promo codes',
-  body: "You don't have any promo codes yet.",
-};
+export function getPromoCodesEmpty() {
+  return {
+    title: i18n.t('marketing.noPromoCodes'),
+    body: i18n.t('marketing.noPromoCodesBody'),
+  };
+}
 
-export const SALES_EMPTY = {
-  title: 'No sales',
-  body: "You don't have any sales yet.",
-};
+export function getSalesEmpty() {
+  return {
+    title: i18n.t('marketing.noSales'),
+    body: i18n.t('marketing.noSalesBody'),
+  };
+}
+
+export const PROMO_CODES_EMPTY = getPromoCodesEmpty();
+export const SALES_EMPTY = getSalesEmpty();

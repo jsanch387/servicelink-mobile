@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   FlatList,
@@ -23,7 +24,9 @@ import { markNotificationRead } from '../api/markNotificationRead';
 import { NotificationsInboxSkeleton } from '../components/NotificationsInboxSkeleton';
 import { useNotificationsInbox } from '../hooks/useNotificationsInbox';
 import { groupRecentNotificationsByDay } from '../utils/groupRecentNotificationsByDay';
+import { formatNotificationRelativeTime } from '../utils/notificationInboxPresentation';
 import { openNotificationTarget } from '../utils/openNotificationTarget';
+import { translateInboxHeadline, translateInboxSubtitle } from '../utils/translateInboxCopy';
 
 const INBOX_ICON_SIZE = 44;
 const INBOX_ICON_GAP = 14;
@@ -36,6 +39,7 @@ function iconForNotificationType(type) {
 }
 
 function NotificationRow({ item, isMarking, onPress, showDivider }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -123,14 +127,15 @@ function NotificationRow({ item, isMarking, onPress, showDivider }) {
     [colors],
   );
 
-  const headline = item.displayTitle ?? item.title;
-  const sub = item.subtitle?.trim() ?? '';
-  const a11yLabel = [headline, sub, item.time].filter(Boolean).join('. ');
+  const headline = translateInboxHeadline(item.displayTitle ?? item.title);
+  const sub = translateInboxSubtitle(item.subtitle?.trim() ?? '');
+  const time = item.createdAt ? formatNotificationRelativeTime(item.createdAt) : item.time;
+  const a11yLabel = [headline, sub, time].filter(Boolean).join('. ');
 
   return (
     <View>
       <Pressable
-        accessibilityHint={item.unread ? 'Marks as read and opens details' : 'Opens related screen'}
+        accessibilityHint={item.unread ? t('inbox.openHintUnread') : t('inbox.openHintRead')}
         accessibilityLabel={a11yLabel}
         accessibilityRole="button"
         disabled={isMarking}
@@ -158,7 +163,7 @@ function NotificationRow({ item, isMarking, onPress, showDivider }) {
                 <AppText numberOfLines={2} style={styles.title}>
                   {headline}
                 </AppText>
-                <AppText style={styles.time}>{item.time}</AppText>
+                <AppText style={styles.time}>{time}</AppText>
               </View>
               {sub ? (
                 <AppText numberOfLines={2} style={styles.subtitle}>
@@ -175,6 +180,7 @@ function NotificationRow({ item, isMarking, onPress, showDivider }) {
 }
 
 function InboxSegment({ activeScope, onSelect }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useMemo(
     () =>
@@ -229,7 +235,7 @@ function InboxSegment({ activeScope, onSelect }) {
             activeScope === 'unread' ? styles.labelActive : styles.labelIdle,
           ]}
         >
-          New
+          {t('inbox.new')}
         </AppText>
       </Pressable>
       <Pressable
@@ -244,7 +250,7 @@ function InboxSegment({ activeScope, onSelect }) {
             activeScope === 'recent' ? styles.labelActive : styles.labelIdle,
           ]}
         >
-          Recent
+          {t('inbox.recent')}
         </AppText>
       </Pressable>
     </View>
@@ -253,6 +259,7 @@ function InboxSegment({ activeScope, onSelect }) {
 
 /** In-app notification feed: unread-first “New”, paginated “Recent”, tap row to mark read. */
 export function NotificationsInboxScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const { user } = useAuth();
@@ -295,8 +302,8 @@ export function NotificationsInboxScreen() {
     },
     onError: (error) => {
       Alert.alert(
-        'Could not update',
-        safeUserFacingMessage(error, { fallback: 'Please try again.' }),
+        t('inbox.couldNotUpdate'),
+        safeUserFacingMessage(error, { fallback: t('common.tryAgain') }),
       );
     },
   });
@@ -308,12 +315,12 @@ export function NotificationsInboxScreen() {
     markAllMutation.mutate(undefined, {
       onError: (error) => {
         Alert.alert(
-          'Could not mark as read',
-          safeUserFacingMessage(error, { fallback: 'Please try again.' }),
+          t('inbox.couldNotMarkRead'),
+          safeUserFacingMessage(error, { fallback: t('common.tryAgain') }),
         );
       },
     });
-  }, [markAllMutation, unreadCount, user?.id]);
+  }, [markAllMutation, t, unreadCount, user?.id]);
 
   const handleRowPress = useCallback(
     (item) => {
@@ -414,8 +421,8 @@ export function NotificationsInboxScreen() {
         <InboxSegment activeScope={scope} onSelect={setScope} />
         <View style={styles.actionsRow}>
           <Pressable
-            accessibilityHint="Marks every notification as read"
-            accessibilityLabel="Mark all as read"
+            accessibilityHint={t('inbox.markAllReadHint')}
+            accessibilityLabel={t('inbox.markAllReadA11y')}
             accessibilityRole="button"
             accessibilityState={{ disabled: unreadCount === 0 || markAllMutation.isPending }}
             disabled={unreadCount === 0 || markAllMutation.isPending}
@@ -428,7 +435,7 @@ export function NotificationsInboxScreen() {
                 (unreadCount === 0 || markAllMutation.isPending) && styles.markAllTextDisabled,
               ]}
             >
-              {markAllMutation.isPending ? 'Marking…' : 'Mark all read'}
+              {markAllMutation.isPending ? t('inbox.marking') : t('inbox.markAllRead')}
             </AppText>
           </Pressable>
         </View>
@@ -442,6 +449,7 @@ export function NotificationsInboxScreen() {
       styles.headerBlock,
       styles.markAllText,
       styles.markAllTextDisabled,
+      t,
       unreadCount,
     ],
   );
@@ -449,15 +457,15 @@ export function NotificationsInboxScreen() {
   const emptyCopy = useMemo(() => {
     if (scope === 'unread') {
       return {
-        title: 'All caught up',
-        body: 'When something new needs your attention, it will show up here.',
+        title: t('inbox.allCaughtUp'),
+        body: t('inbox.allCaughtUpBody'),
       };
     }
     return {
-      title: 'No activity yet',
-      body: 'When you receive notifications, the most recent ones will appear here.',
+      title: t('inbox.noActivityYet'),
+      body: t('inbox.noActivityBody'),
     };
-  }, [scope]);
+  }, [scope, t]);
 
   const listEmpty = useMemo(
     () => (
@@ -478,13 +486,13 @@ export function NotificationsInboxScreen() {
         <Button
           fullWidth
           loading={isFetchingNextPage}
-          title="Load more"
+          title={t('inbox.loadMore')}
           variant="secondary"
           onPress={() => void fetchNextPage()}
         />
       </View>
     );
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage, scope, styles.footerPad]);
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage, scope, styles.footerPad, t]);
 
   const renderItem = useCallback(
     ({ item, index }) => (
@@ -529,11 +537,17 @@ export function NotificationsInboxScreen() {
           accessibilityRole="header"
           style={[styles.sectionHeader, isFirst && styles.sectionHeaderFirst]}
         >
-          <AppText style={styles.sectionHeaderLabel}>{section.title}</AppText>
+          <AppText style={styles.sectionHeaderLabel}>
+            {section.title === 'Today'
+              ? t('common.today')
+              : section.title === 'Yesterday'
+                ? t('common.yesterday')
+                : t('inbox.older')}
+          </AppText>
         </View>
       );
     },
-    [recentSections, styles.sectionHeader, styles.sectionHeaderFirst, styles.sectionHeaderLabel],
+    [recentSections, styles.sectionHeader, styles.sectionHeaderFirst, styles.sectionHeaderLabel, t],
   );
 
   const recentUsesDaySections = scope === 'recent' && items.length > 0;
@@ -559,11 +573,11 @@ export function NotificationsInboxScreen() {
           <InlineCardError message={loadError} />
           <View style={styles.errorRetryWrap}>
             <Button
-              accessibilityHint="Attempts to load notifications again"
-              accessibilityLabel="Try again"
+              accessibilityHint={t('inbox.retryHint')}
+              accessibilityLabel={t('common.tryAgain')}
               fullWidth
               loading={isFetching}
-              title="Try again"
+              title={t('common.tryAgain')}
               variant="secondary"
               onPress={() => void refetch()}
             />

@@ -1,20 +1,18 @@
 import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
 import { AppText, Button, Divider, SurfaceCard } from '../../../components/ui';
 import { getWebAccountAdminUrl } from '../../../lib/webAppOrigin';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  TEAM_PLAN_ACCESS_BENEFITS,
-  TEAM_PLAN_ACCESS_CTA,
-  TEAM_PLAN_ACCESS_SUBTITLE,
-  TEAM_PLAN_ACCESS_TITLE,
-} from '../constants/teamPlanAccessCopy';
+import { getTeamPlanAccessCopy } from '../constants/teamPlanAccessCopy';
 
 /**
  * Free and Pro owners can open Team. Inviting requires the Team plan, which is sold on the web.
  */
 export function TeamPlanCta() {
   const { colors } = useTheme();
+  useTranslation();
+  const copy = getTeamPlanAccessCopy();
 
   const handleSubscribeOnWeb = useCallback(() => {
     void Linking.openURL(getWebAccountAdminUrl());
@@ -96,13 +94,13 @@ export function TeamPlanCta() {
     <SurfaceCard outlined padding="md" style={styles.card}>
       <View style={styles.headerBlock}>
         <AppText accessibilityRole="header" style={styles.title}>
-          {TEAM_PLAN_ACCESS_TITLE}
+          {copy.title}
         </AppText>
-        <AppText style={styles.subtitle}>{TEAM_PLAN_ACCESS_SUBTITLE}</AppText>
+        <AppText style={styles.subtitle}>{copy.subtitle}</AppText>
       </View>
 
       <View style={styles.list}>
-        {TEAM_PLAN_ACCESS_BENEFITS.map(({ lead, rest }, index) => (
+        {copy.benefits.map(({ lead, rest }, index) => (
           <View key={lead}>
             {index > 0 ? <Divider /> : null}
             <View style={styles.benefitRow}>
@@ -126,7 +124,7 @@ export function TeamPlanCta() {
           fullWidth
           iconName="open-outline"
           iconPosition="right"
-          title={TEAM_PLAN_ACCESS_CTA}
+          title={copy.cta}
           variant="secondary"
           onPress={handleSubscribeOnWeb}
         />

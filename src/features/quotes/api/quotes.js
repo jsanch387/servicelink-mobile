@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 import { quotesDebugError, quotesDebugWarn, quotesFormatSupabaseError } from '../utils/quotesDebug';
 
@@ -38,7 +39,7 @@ export async function fetchQuoteByIdForBusiness(businessId, quoteId) {
   const id = String(quoteId ?? '').trim();
 
   if (!id) {
-    return { data: null, error: new Error('Missing quote id') };
+    return { data: null, error: new Error(i18n.t('quotes.missingQuoteId')) };
   }
 
   const { data, error } = await supabase
@@ -96,7 +97,7 @@ export async function fetchActiveQuoteLinkExpiry(quoteId) {
 export async function updateQuoteForBusiness(businessId, quoteId, fields) {
   const id = String(quoteId ?? '').trim();
   if (!id) {
-    return { data: null, error: new Error('Missing quote id') };
+    return { data: null, error: new Error(i18n.t('quotes.missingQuoteId')) };
   }
 
   /** @type {Record<string, unknown>} */
@@ -107,7 +108,7 @@ export async function updateQuoteForBusiness(businessId, quoteId, fields) {
   }
 
   if (Object.keys(patch).length === 0) {
-    return { data: null, error: new Error('Nothing to update') };
+    return { data: null, error: new Error(i18n.t('quotes.nothingToUpdate')) };
   }
 
   const { data, error } = await supabase
@@ -140,7 +141,7 @@ export async function deleteQuoteForBusiness(businessId, quoteId) {
   const id = String(quoteId ?? '').trim();
 
   if (!id) {
-    return { deleted: false, error: new Error('Missing quote id') };
+    return { deleted: false, error: new Error(i18n.t('quotes.missingQuoteId')) };
   }
 
   const { data, error } = await supabase
@@ -167,5 +168,5 @@ export async function deleteQuoteForBusiness(businessId, quoteId) {
     });
   }
 
-  return { deleted, error: deleted ? null : new Error('Quote could not be deleted') };
+  return { deleted, error: deleted ? null : new Error(i18n.t('quotes.quoteCouldNotBeDeleted')) };
 }

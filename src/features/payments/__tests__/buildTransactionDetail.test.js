@@ -1,3 +1,4 @@
+import { APP_LANGUAGE_EN, APP_LANGUAGE_ES, i18n } from '../../../i18n';
 import { buildTransactionDetail, visitLinesFromBooking } from '../utils/buildTransactionDetail';
 
 const payment = {
@@ -14,6 +15,10 @@ const payment = {
 };
 
 describe('buildTransactionDetail', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage(APP_LANGUAGE_EN);
+  });
+
   it('leads with the customer and keeps how they paid, the fee, and the service', () => {
     const detail = buildTransactionDetail(payment);
 
@@ -57,5 +62,21 @@ describe('buildTransactionDetail', () => {
     expect(detail.caption).toBe('Payout');
     expect(detail.rows.map((row) => row.label)).toEqual(['Date', 'Status', 'Paid out']);
     expect(detail.services).toEqual([]);
+  });
+
+  it('translates payout status on the receipt in Spanish', async () => {
+    await i18n.changeLanguage(APP_LANGUAGE_ES);
+    const detail = buildTransactionDetail({
+      kind: 'payout',
+      tone: 'payout',
+      title: 'Payout',
+      subtitle: '',
+      amountLabel: '$84.71',
+      dateLabel: 'Nov 18, 2026',
+      statusLabel: 'Arrived',
+      feeLabel: null,
+    });
+
+    expect(detail.rows).toEqual(expect.arrayContaining([{ label: 'Estado', value: 'Llegó' }]));
   });
 });

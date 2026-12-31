@@ -1,6 +1,7 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -53,6 +54,7 @@ function BookingsListSkeleton() {
 }
 
 export function BookingsScreen() {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
@@ -296,13 +298,13 @@ export function BookingsScreen() {
     }
     return (
       <LoadMoreLink
-        accessibilityHint="Loads appointments from an earlier month"
+        accessibilityHint={t('bookings.loadEarlierMonth')}
         label={list.loadMoreLabel}
         loading={list.isFetchingNextPage}
         onPress={list.loadMore}
       />
     );
-  }, [list, scheduleError]);
+  }, [list, scheduleError, t]);
 
   const listHeader = useMemo(
     () => (
@@ -312,12 +314,12 @@ export function BookingsScreen() {
             <SurfaceCard>
               <InlineCardError message={list.businessError} />
               <Button
-                accessibilityHint="Attempts to load bookings again"
-                accessibilityLabel="Try again"
+                accessibilityHint={t('bookings.attemptsLoadBookings')}
+                accessibilityLabel={t('common.tryAgain')}
                 fullWidth
                 loading={list.isFetching && !list.isLoading}
                 style={styles.errorRetry}
-                title="Try again"
+                title={t('common.tryAgain')}
                 variant="secondary"
                 onPress={() => void list.refetch()}
               />
@@ -329,12 +331,12 @@ export function BookingsScreen() {
             <SurfaceCard>
               <InlineCardError message={list.listError} />
               <Button
-                accessibilityHint="Attempts to load bookings again"
-                accessibilityLabel="Try again"
+                accessibilityHint={t('bookings.attemptsLoadBookings')}
+                accessibilityLabel={t('common.tryAgain')}
                 fullWidth
                 loading={list.isFetching && !list.isLoading}
                 style={styles.errorRetry}
-                title="Try again"
+                title={t('common.tryAgain')}
                 variant="secondary"
                 onPress={() => void list.refetch()}
               />
@@ -343,7 +345,7 @@ export function BookingsScreen() {
         ) : null}
       </View>
     ),
-    [list, styles.errorBlock, styles.errorRetry],
+    [list, styles.errorBlock, styles.errorRetry, t],
   );
 
   const listEmpty = useMemo(() => {
@@ -354,17 +356,19 @@ export function BookingsScreen() {
       return null;
     }
     if (!list.business?.id) {
-      return <BookingsEmptyState iconName="business-outline" title="No business profile" />;
+      return (
+        <BookingsEmptyState iconName="business-outline" title={t('bookings.noBusinessProfile')} />
+      );
     }
     if (list.listFilter === BOOKINGS_FILTER_UPCOMING) {
-      return <BookingsEmptyState title="Nothing upcoming" />;
+      return <BookingsEmptyState title={t('bookings.nothingUpcoming')} />;
     }
     if (list.listFilter === BOOKINGS_FILTER_PAST) {
       if (list.hasNextPage) {
         return (
           <View style={styles.pastLoadMoreEmpty}>
             <LoadMoreLink
-              accessibilityHint="Loads appointments from an earlier month"
+              accessibilityHint={t('bookings.loadEarlierMonth')}
               label={list.loadMoreLabel}
               loading={list.isFetchingNextPage}
               onPress={list.loadMore}
@@ -372,9 +376,16 @@ export function BookingsScreen() {
           </View>
         );
       }
-      return <BookingsEmptyState iconName="time-outline" title="No past appointments" />;
+      return (
+        <BookingsEmptyState iconName="time-outline" title={t('bookings.noPastAppointments')} />
+      );
     }
-    return <BookingsEmptyState iconName="close-circle-outline" title="No canceled appointments" />;
+    return (
+      <BookingsEmptyState
+        iconName="close-circle-outline"
+        title={t('bookings.noCanceledAppointments')}
+      />
+    );
   }, [
     list.business?.id,
     list.hasNextPage,
@@ -385,6 +396,7 @@ export function BookingsScreen() {
     list.loadMoreLabel,
     scheduleError,
     styles.pastLoadMoreEmpty,
+    t,
   ]);
 
   const freeTierUsageStrip = useMemo(() => {

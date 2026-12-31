@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AppText, InlineCardError } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -41,6 +42,7 @@ export function BookingDateTimePicker({
   belowCalendar = null,
   belowTimes = null,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -95,8 +97,10 @@ export function BookingDateTimePicker({
     <View>
       {!acceptBookings ? (
         <AppText style={styles.banner}>
-          This business is not accepting new bookings right now. You can still review settings in
-          Availability.
+          {t('availability.notAcceptingBookings', {
+            defaultValue:
+              'This business is not accepting new bookings right now. You can still review settings in Availability.',
+          })}
         </AppText>
       ) : null}
 
@@ -123,11 +127,15 @@ export function BookingDateTimePicker({
       <View style={styles.timeBlock}>
         {selectedDateKey ? (
           <>
-            <AppText style={styles.timeLabel}>Choose time</AppText>
+            <AppText style={styles.timeLabel}>
+              {t('availability.chooseTime', { defaultValue: 'Choose time' })}
+            </AppText>
             {scheduleLoading ? (
               <View style={styles.loadingRow}>
                 <ActivityIndicator color={colors.accent} />
-                <AppText style={styles.hint}>Loading open times…</AppText>
+                <AppText style={styles.hint}>
+                  {t('availability.loadingOpenTimes', { defaultValue: 'Loading open times…' })}
+                </AppText>
               </View>
             ) : (
               <>
@@ -141,7 +149,11 @@ export function BookingDateTimePicker({
             )}
           </>
         ) : (
-          <AppText style={styles.hint}>Select a date to see open times.</AppText>
+          <AppText style={styles.hint}>
+            {t('availability.selectDateForTimes', {
+              defaultValue: 'Select a date to see open times.',
+            })}
+          </AppText>
         )}
       </View>
     </View>

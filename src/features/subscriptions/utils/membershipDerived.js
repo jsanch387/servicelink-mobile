@@ -1,6 +1,7 @@
 /**
  * Derived membership fields — ported from web owner subscriber rules.
  */
+import { i18n } from '../../../i18n';
 
 /** @typedef {'week' | 'month' | 'year'} CadenceUnit */
 /** @typedef {'active' | 'trialing' | 'past_due' | 'unpaid' | 'paused' | 'canceled' | 'incomplete'} OwnerSubscriberStatus */
@@ -101,12 +102,21 @@ export function formatMembershipCadenceLabel(count, unit) {
   const u = String(unit ?? 'month')
     .trim()
     .toLowerCase();
-  if (u === 'week' && n === 1) return 'Weekly';
-  if (u === 'week' && n === 2) return 'Biweekly';
-  if (u === 'month' && n === 1) return 'Monthly';
-  if (u === 'year' && n === 1) return 'Yearly';
-  const plural = n === 1 ? u : `${u}s`;
-  return `Every ${n} ${plural}`;
+  if (u === 'week' && n === 1) return i18n.t('subscriptions.weekly');
+  if (u === 'week' && n === 2) return i18n.t('subscriptions.biweekly');
+  if (u === 'month' && n === 1) return i18n.t('subscriptions.monthly');
+  if (u === 'year' && n === 1) {
+    return i18n.t('subscriptions.yearly', { defaultValue: 'Yearly' });
+  }
+  if (u === 'month' && n === 2) return i18n.t('subscriptions.every2Months');
+  if (u === 'month' && n === 3) return i18n.t('subscriptions.every3Months');
+  if (u === 'month' && n === 6) return i18n.t('subscriptions.every6Months');
+  const unitLabel = n === 1 ? u : `${u}s`;
+  return i18n.t('subscriptions.everyCountUnit', {
+    count: n,
+    unit: unitLabel,
+    defaultValue: `Every ${n} ${unitLabel}`,
+  });
 }
 
 /**
@@ -181,30 +191,33 @@ export function resolveSubscriberPill(args) {
   const { status, cancelScheduled, visitStatus } = args;
 
   if (status === 'past_due') {
-    return { label: 'Past due', tone: 'past_due' };
+    return { label: i18n.t('subscriptions.pastDue'), tone: 'past_due' };
   }
   if (status === 'unpaid') {
-    return { label: 'Unpaid', tone: 'past_due' };
+    return { label: i18n.t('subscriptions.unpaid'), tone: 'past_due' };
   }
   if (cancelScheduled || status === 'canceled') {
     return {
-      label: 'Canceled',
+      label: i18n.t('subscriptions.tabCanceled'),
       tone: cancelScheduled && status !== 'canceled' ? 'cancel_scheduled' : 'canceled',
     };
   }
   if (visitStatus === 'needs_visit') {
-    return { label: 'Needs visit', tone: 'needs_visit' };
+    return {
+      label: i18n.t('subscriptions.needsVisitPill', { defaultValue: 'Needs visit' }),
+      tone: 'needs_visit',
+    };
   }
   if (status === 'trialing') {
-    return { label: 'Trial', tone: 'trialing' };
+    return { label: i18n.t('subscriptions.trial'), tone: 'trialing' };
   }
   if (status === 'paused') {
-    return { label: 'Paused', tone: 'paused' };
+    return { label: i18n.t('subscriptions.paused'), tone: 'paused' };
   }
   if (status === 'incomplete') {
-    return { label: 'Incomplete', tone: 'incomplete' };
+    return { label: i18n.t('subscriptions.incomplete'), tone: 'incomplete' };
   }
-  return { label: 'Active', tone: 'active' };
+  return { label: i18n.t('subscriptions.tabActive'), tone: 'active' };
 }
 
 /**
@@ -228,9 +241,12 @@ export function formatLastPaymentLabel(lastInvoiceStatus, paidAtYmd) {
     .trim()
     .toLowerCase();
   if (status === 'paid' && paidAtYmd) {
-    return `Paid ${paidAtYmd}`;
+    return i18n.t('subscriptions.paidOn', {
+      date: paidAtYmd,
+      defaultValue: `Paid ${paidAtYmd}`,
+    });
   }
-  if (status === 'paid') return 'Paid';
+  if (status === 'paid') return i18n.t('subscriptions.paid', { defaultValue: 'Paid' });
   if (status === 'open' || status === 'draft') return null;
   if (status) return status.charAt(0).toUpperCase() + status.slice(1);
   return null;

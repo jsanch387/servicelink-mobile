@@ -10,6 +10,15 @@ export const nativeStackHeaderTitleStyle = {
   fontFamily: FONT_FAMILIES.semibold,
 };
 
+/** Centered title, no back-button label — use with every titled stack screen. */
+export function nativeStackTitledOptions(title) {
+  return {
+    title,
+    headerBackButtonDisplayMode: 'minimal',
+    headerBackTitleVisible: false,
+  };
+}
+
 /**
  * Shared native-stack chrome: shell background, centered title, app header type.
  *

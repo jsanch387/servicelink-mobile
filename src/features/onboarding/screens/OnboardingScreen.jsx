@@ -1,5 +1,6 @@
 import Constants from 'expo-constants';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText, Button, InlineCardError } from '../../../components/ui';
@@ -9,7 +10,6 @@ import {
   sanitizeBusinessSpecialties,
   specialtiesAllowedForBusinessType,
   resolveBusinessSpecialties,
-  SPECIALTIES_REQUIRED_ERROR,
 } from '../../../constants/businessSpecialties';
 import { isAllowedBusinessTypeValue } from '../../../constants/businessTypes';
 import { useTheme } from '../../../theme';
@@ -57,20 +57,20 @@ import { useOnboardingGate } from '../context/OnboardingGateContext';
 
 const STEP_COUNT = 5;
 
-const STEP_TITLES = [
-  'Business details',
-  'Add a service',
-  'Set your schedule',
-  'Claim your link',
-  'Go live',
+const STEP_TITLE_KEYS = [
+  'onboarding.stepBusiness',
+  'onboarding.stepService',
+  'onboarding.stepSchedule',
+  'onboarding.stepLink',
+  'onboarding.stepLive',
 ];
 
-const STEP_SUBTITLES = [
-  '',
-  'Add at least one service — you can add the rest later.',
-  'Set your hours so customers can book when you are free.',
-  'This will be the booking link you share with customers.',
-  'Go live, share your link, get bookings.',
+const STEP_SUBTITLE_KEYS = [
+  null,
+  'onboarding.addOneService',
+  'onboarding.setHours',
+  'onboarding.linkYouShare',
+  'onboarding.goLiveShare',
 ];
 
 function isValidBusinessType(value) {
@@ -86,6 +86,7 @@ function centsToPriceInput(cents) {
 }
 
 export function OnboardingScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { session, user } = useAuth();
   const userId = user?.id ?? null;
@@ -358,21 +359,21 @@ export function OnboardingScreen() {
     if (stepIndex === 0) {
       const name = businessName.trim();
       if (!name) {
-        setStepError('Enter your business name.');
+        setStepError(t('onboarding.enterBusinessName'));
         return;
       }
       if (name.length > MAX_ONBOARDING_BUSINESS_NAME_LENGTH) {
         setStepError(
-          `Business name must be ${MAX_ONBOARDING_BUSINESS_NAME_LENGTH} characters or fewer.`,
+          t('onboarding.businessNameTooLong', { count: MAX_ONBOARDING_BUSINESS_NAME_LENGTH }),
         );
         return;
       }
       if (!isValidBusinessType(businessType)) {
-        setStepError('Choose your industry.');
+        setStepError(t('onboarding.chooseIndustry'));
         return;
       }
       if (sanitizeBusinessSpecialties(specialties).length === 0) {
-        setStepError(SPECIALTIES_REQUIRED_ERROR);
+        setStepError(t('onboarding.pickSpecialties'));
         return;
       }
       setStepError('');
@@ -384,7 +385,7 @@ export function OnboardingScreen() {
       });
       setStep1Submitting(false);
       if (!res.ok) {
-        setStepError(safeUserFacingMessage(res.error, { fallback: 'Could not save. Try again.' }));
+        setStepError(safeUserFacingMessage(res.error, { fallback: t('onboarding.couldNotSave') }));
         return;
       }
       await refetchOnboarding();
@@ -397,7 +398,7 @@ export function OnboardingScreen() {
         fillOnboardingServiceDescription,
       );
       if (list.length === 0) {
-        setStepError('Add at least one service to continue.');
+        setStepError(t('onboarding.addServiceToContinue'));
         return;
       }
       for (const s of list) {
@@ -408,18 +409,20 @@ export function OnboardingScreen() {
           .trim();
         if (n.length > MAX_ONBOARDING_SERVICE_NAME_LENGTH) {
           setStepError(
-            `Each service name must be ${MAX_ONBOARDING_SERVICE_NAME_LENGTH} characters or fewer.`,
+            t('onboarding.serviceNameTooLong', { count: MAX_ONBOARDING_SERVICE_NAME_LENGTH }),
           );
           return;
         }
         if (d.length > MAX_ONBOARDING_SERVICE_DESCRIPTION_LENGTH) {
           setStepError(
-            `Each description must be ${MAX_ONBOARDING_SERVICE_DESCRIPTION_LENGTH} characters or fewer.`,
+            t('onboarding.descriptionTooLong', {
+              count: MAX_ONBOARDING_SERVICE_DESCRIPTION_LENGTH,
+            }),
           );
           return;
         }
         if (p.length > MAX_ONBOARDING_SERVICE_PRICE_INPUT_LENGTH) {
-          setStepError('One of your prices is too long. Enter a smaller amount.');
+          setStepError(t('onboarding.priceTooLong'));
           return;
         }
       }
@@ -435,7 +438,9 @@ export function OnboardingScreen() {
       });
       setRemoteStepSaving(false);
       if (!res.ok) {
-        setStepError(safeUserFacingMessage(res.error, { fallback: 'Could not save services.' }));
+        setStepError(
+          safeUserFacingMessage(res.error, { fallback: t('onboarding.couldNotSaveServices') }),
+        );
         return;
       }
       await refetchOnboarding();
@@ -454,7 +459,7 @@ export function OnboardingScreen() {
       setRemoteStepSaving(false);
       if (!res.ok) {
         setStepError(
-          safeUserFacingMessage(res.error, { fallback: 'Could not save availability.' }),
+          safeUserFacingMessage(res.error, { fallback: t('onboarding.couldNotSaveAvailability') }),
         );
         return;
       }
@@ -467,7 +472,7 @@ export function OnboardingScreen() {
     if (stepIndex === 3) {
       const slug = sanitizeBusinessSlugForSave(linkSlugDraft);
       if (!slug) {
-        setStepError('Choose a link for your booking page.');
+        setStepError(t('onboarding.chooseLink'));
         return;
       }
       setStepError('');
@@ -475,7 +480,9 @@ export function OnboardingScreen() {
       const res = await saveOnboardingStep4Slug({ slugRaw: linkSlugDraft });
       setRemoteStepSaving(false);
       if (!res.ok) {
-        setStepError(safeUserFacingMessage(res.error, { fallback: 'Could not save link.' }));
+        setStepError(
+          safeUserFacingMessage(res.error, { fallback: t('onboarding.couldNotSaveLink') }),
+        );
         return;
       }
       await refetchOnboarding();
@@ -494,11 +501,11 @@ export function OnboardingScreen() {
   const onActivateLinkPress = useCallback(async () => {
     const token = session?.access_token ?? null;
     if (!token) {
-      Alert.alert('Sign in required', 'Please sign in again to continue.');
+      Alert.alert(t('onboarding.signInRequired'), t('onboarding.pleaseSignInAgain'));
       return;
     }
     if (!userId) {
-      Alert.alert('Sign in required', 'Please sign in again to continue.');
+      Alert.alert(t('onboarding.signInRequired'), t('onboarding.pleaseSignInAgain'));
       return;
     }
 
@@ -515,7 +522,7 @@ export function OnboardingScreen() {
           const tried = resolveStripeMobileCheckoutOrigin() ?? '(no origin)';
           body += `\n\nDev: could not reach your web API (${tried}). On a physical phone, set EXPO_PUBLIC_WEB_APP_URL to your computer's LAN IP (not localhost) and restart Expo.`;
         }
-        Alert.alert('Could not activate your link', body);
+        Alert.alert(t('onboarding.couldNotActivate'), body);
         return;
       }
       posthog?.capture('onboarding_completed');
@@ -538,27 +545,23 @@ export function OnboardingScreen() {
         if (!completed) {
           endPostActivationHandoff();
           await clearPendingBookingLinkNavigation();
-          Alert.alert(
-            'Almost there',
-            'Your link is active. Pull to refresh on Home if the app has not updated yet.',
-          );
+          Alert.alert(t('onboarding.almostThere'), t('onboarding.linkActiveRefresh'));
         }
       } catch (syncError) {
         endPostActivationHandoff();
         await clearPendingBookingLinkNavigation();
         Alert.alert(
-          'Almost there',
+          t('onboarding.almostThere'),
           safeUserFacingMessage(syncError, {
-            fallback:
-              'Your link is active, but we could not refresh the app. Pull to refresh on Home.',
+            fallback: t('onboarding.linkActiveCouldNotRefresh'),
           }),
         );
       }
     } catch (e) {
       endPostActivationHandoff();
       Alert.alert(
-        'Could not activate your link',
-        safeUserFacingMessage(e, { fallback: 'Something went wrong. Try again.' }),
+        t('onboarding.couldNotActivate'),
+        safeUserFacingMessage(e, { fallback: t('common.somethingWentWrong') }),
       );
     } finally {
       setActivateSubmitting(false);
@@ -569,6 +572,7 @@ export function OnboardingScreen() {
     refetchOnboarding,
     beginPostActivationHandoff,
     endPostActivationHandoff,
+    t,
   ]);
 
   const goBack = () => {
@@ -626,12 +630,12 @@ export function OnboardingScreen() {
             <View style={styles.loadErrorBox}>
               <InlineCardError
                 message={safeUserFacingMessage(profileLoadError, {
-                  fallback: 'Could not load your onboarding status.',
+                  fallback: t('onboarding.couldNotLoadStatus'),
                 })}
               />
               <Button
                 style={styles.loadErrorRetry}
-                title="Try again"
+                title={t('common.tryAgain')}
                 variant="secondary"
                 onPress={() => refetchOnboarding()}
               />
@@ -640,17 +644,19 @@ export function OnboardingScreen() {
 
           {stepIndex === 4 ? (
             <View style={styles.headingGroup}>
-              <AppText style={[styles.title, styles.goLiveTitle]}>Go live</AppText>
+              <AppText style={[styles.title, styles.goLiveTitle]}>{t('onboarding.goLive')}</AppText>
               <AppText style={styles.subtitle}>
-                Your link goes live next.{' '}
-                <AppText style={styles.goLiveInlineEmph}>Share it. Get booked.</AppText>
+                {t('onboarding.linkGoesLiveNext')}{' '}
+                <AppText style={styles.goLiveInlineEmph}>
+                  {t('onboarding.shareItGetBooked')}
+                </AppText>
               </AppText>
             </View>
           ) : (
             <View style={styles.headingGroup}>
-              <AppText style={styles.title}>{STEP_TITLES[stepIndex]}</AppText>
-              {STEP_SUBTITLES[stepIndex] ? (
-                <AppText style={styles.subtitle}>{STEP_SUBTITLES[stepIndex]}</AppText>
+              <AppText style={styles.title}>{t(STEP_TITLE_KEYS[stepIndex])}</AppText>
+              {STEP_SUBTITLE_KEYS[stepIndex] ? (
+                <AppText style={styles.subtitle}>{t(STEP_SUBTITLE_KEYS[stepIndex])}</AppText>
               ) : null}
             </View>
           )}
@@ -714,14 +720,14 @@ export function OnboardingScreen() {
         </ScrollView>
         <View style={styles.actionsBar}>
           {stepIndex === 4 ? (
-            <Button fullWidth title="Back" variant="secondary" onPress={goBack} />
+            <Button fullWidth title={t('common.back')} variant="secondary" onPress={goBack} />
           ) : stepIndex > 0 ? (
             <View style={styles.row}>
               <Button
                 fullWidth
                 onPress={goBack}
                 style={styles.flex}
-                title="Back"
+                title={t('common.back')}
                 variant="secondary"
               />
               <Button
@@ -729,7 +735,7 @@ export function OnboardingScreen() {
                 loading={nextButtonLoading}
                 onPress={() => void goNext()}
                 style={styles.flex}
-                title="Next"
+                title={t('common.next')}
               />
             </View>
           ) : (
@@ -737,7 +743,7 @@ export function OnboardingScreen() {
               fullWidth
               loading={nextButtonLoading}
               onPress={() => void goNext()}
-              title="Next"
+              title={t('common.next')}
             />
           )}
         </View>

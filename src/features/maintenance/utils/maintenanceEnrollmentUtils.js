@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /** @typedef {import('../../customers/api/fetchCustomersApi').CustomerMaintenanceEnrollmentSummary} CustomerMaintenanceEnrollmentSummary */
 
 /** Status for enrollments awaiting customer pay + confirm from their link. */
@@ -33,16 +35,16 @@ export function maintenanceEnrollmentStatusLabel(enrollment) {
   const status = String(enrollment.status ?? '').trim();
 
   if (status === PENDING_STATUS) {
-    return 'Pending';
+    return i18n.t('maintenance.pending');
   }
   if (maintenanceEnrollmentHasCompletedVisit(enrollment)) {
-    return 'Completed';
+    return i18n.t('maintenance.completed');
   }
   if (status === 'accepted') {
-    return 'Confirmed';
+    return i18n.t('maintenance.confirmed');
   }
   if (status === 'cancelled') {
-    return 'Cancelled';
+    return i18n.t('maintenance.cancelled');
   }
   return status.replaceAll('_', ' ');
 }

@@ -1,3 +1,4 @@
+import { appDateLocale, i18n } from '../../../i18n';
 import {
   isJobAssignmentNotification,
   notificationMinimalDisplayTitle,
@@ -14,24 +15,24 @@ export function formatNotificationRelativeTime(isoString) {
   }
   const diffSec = Math.floor((Date.now() - t) / 1000);
   if (diffSec < 45) {
-    return 'Now';
+    return i18n.t('inbox.now');
   }
   const min = Math.floor(diffSec / 60);
   if (min < 60) {
-    return `${min}m`;
+    return i18n.t('common.relativeMinutes', { count: min });
   }
   const hr = Math.floor(min / 60);
   if (hr < 24) {
-    return `${hr}h`;
+    return i18n.t('common.relativeHours', { count: hr });
   }
   const days = Math.floor(hr / 24);
-  if (days === 1) {
-    return '1d';
-  }
   if (days < 7) {
-    return `${days}d`;
+    return i18n.t('common.relativeDays', { count: days });
   }
-  return new Date(isoString).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  return new Date(isoString).toLocaleDateString(appDateLocale(i18n.language), {
+    month: 'short',
+    day: 'numeric',
+  });
 }
 
 /**

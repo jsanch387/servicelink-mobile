@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import {
-  REVIEW_BODY_COLLAPSED_MAX_CHARS,
-  REVIEW_SHOW_LESS_LABEL,
-  REVIEW_SHOW_MORE_LABEL,
-} from '../constants';
+import { REVIEW_BODY_COLLAPSED_MAX_CHARS } from '../constants';
 import { getCollapsedReviewBody, isReviewBodyTruncatable } from '../utils/reviewBodyPreview';
 
 /**
@@ -23,6 +20,7 @@ export function ReviewBodyText({
   showTopMargin = true,
   bodyStyle,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [expanded, setExpanded] = useState(false);
 
@@ -74,7 +72,7 @@ export function ReviewBodyText({
           style={styles.toggle}
         >
           <AppText style={styles.toggleText}>
-            {expanded ? REVIEW_SHOW_LESS_LABEL : REVIEW_SHOW_MORE_LABEL}
+            {expanded ? t('reviews.showLess', { defaultValue: 'Show less' }) : t('common.showMore')}
           </AppText>
         </Pressable>
       ) : null}

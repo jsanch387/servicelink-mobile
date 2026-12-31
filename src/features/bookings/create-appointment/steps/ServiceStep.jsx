@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -91,6 +92,7 @@ export function ServiceStep({
   onChooseCustomJob,
   onSelectServiceId,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [selectedCategoryTabId, setSelectedCategoryTabId] = useState(BOOKING_LINK_ALL_CATEGORY_ID);
 
@@ -171,11 +173,7 @@ export function ServiceStep({
   }
 
   if (!services.length) {
-    return (
-      <AppText style={styles.empty}>
-        No active services yet. Add some in Services, or go back and choose a custom job.
-      </AppText>
-    );
+    return <AppText style={styles.empty}>{t('bookings.create.noActiveServices')}</AppText>;
   }
 
   return (
@@ -194,7 +192,7 @@ export function ServiceStep({
         {visibleServices.length > 0 ? (
           visibleServices.map((svc) => renderServiceCard(svc))
         ) : (
-          <AppText style={styles.empty}>No services in this category.</AppText>
+          <AppText style={styles.empty}>{t('bookings.create.noServicesInCategory')}</AppText>
         )}
       </View>
     </View>

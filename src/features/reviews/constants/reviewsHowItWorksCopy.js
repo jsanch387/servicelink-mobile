@@ -1,22 +1,29 @@
-export const REVIEWS_EMPTY_KNOWLEDGE_TITLE = 'No reviews yet';
+import { i18n } from '../../../i18n';
 
-export const REVIEWS_EMPTY_KNOWLEDGE_LEAD =
-  'Collect reviews after a visit is complete, or bring in the ones you already have on Google.';
+export function getReviewsHowItWorksCopy() {
+  return {
+    emptyTitle: i18n.t('reviews.noReviewsYet'),
+    emptyLead: i18n.t('reviews.emptyLead'),
+    items: [
+      {
+        icon: 'checkmark-circle-outline',
+        title: i18n.t('reviews.markVisitComplete'),
+        body: i18n.t('reviews.markVisitCompleteBody'),
+      },
+      {
+        icon: 'receipt-outline',
+        title: i18n.t('reviews.goesWithReceipt'),
+        body: i18n.t('reviews.goesWithReceiptBody'),
+      },
+      {
+        icon: 'star-outline',
+        title: i18n.t('reviews.youChooseWhere'),
+        body: i18n.t('reviews.youChooseWhereBody'),
+      },
+    ],
+  };
+}
 
-export const REVIEWS_HOW_IT_WORKS_ITEMS = [
-  {
-    icon: 'checkmark-circle-outline',
-    title: 'Mark the visit complete',
-    body: 'A review link is sent to the customer.',
-  },
-  {
-    icon: 'receipt-outline',
-    title: 'It goes out with the receipt',
-    body: 'We text and email after the appointment.',
-  },
-  {
-    icon: 'star-outline',
-    title: 'You choose where reviews go',
-    body: 'ServiceLink reviews, or Google reviews.',
-  },
-];
+export const REVIEWS_EMPTY_KNOWLEDGE_TITLE = i18n.t('reviews.noReviewsYet');
+export const REVIEWS_EMPTY_KNOWLEDGE_LEAD = i18n.t('reviews.emptyLead');
+export const REVIEWS_HOW_IT_WORKS_ITEMS = getReviewsHowItWorksCopy().items;

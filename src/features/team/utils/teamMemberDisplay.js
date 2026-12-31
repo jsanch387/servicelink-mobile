@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { presentPersonDisplay } from '../../../utils/presentPersonDisplay';
 
 /**
@@ -9,7 +10,7 @@ export function presentTeamMember(member) {
   const email = String(member?.email ?? '').trim();
   const display = presentPersonDisplay(name || email, email);
   return {
-    title: display.title || 'Team member',
+    title: display.title || i18n.t('team.teamMember'),
     subtitle: email,
     initial: display.initial,
   };

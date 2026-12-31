@@ -86,6 +86,43 @@ describe('navigateFromPushPayload', () => {
     });
   });
 
+  it('maps review_settings push to Reviews Settings tab', () => {
+    const navigation = { navigate: jest.fn() };
+    navigateFromPushPayload(navigation, {
+      reference_type: 'screen',
+      reference_id: 'review_settings',
+    });
+    expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.MAIN_APP, {
+      screen: ROUTES.MORE,
+      params: {
+        state: {
+          routes: [
+            { name: ROUTES.MORE_HOME },
+            { name: ROUTES.REVIEWS, params: { screenTab: 'settings' } },
+          ],
+          index: 1,
+        },
+      },
+    });
+  });
+
+  it('maps notification_settings push to Notification settings', () => {
+    const navigation = { navigate: jest.fn() };
+    navigateFromPushPayload(navigation, {
+      reference_type: 'screen',
+      reference_id: 'notification_settings',
+    });
+    expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.MAIN_APP, {
+      screen: ROUTES.MORE,
+      params: {
+        state: {
+          routes: [{ name: ROUTES.MORE_HOME }, { name: ROUTES.NOTIFICATIONS }],
+          index: 1,
+        },
+      },
+    });
+  });
+
   it('maps review push to Reviews screen', () => {
     const navigation = { navigate: jest.fn() };
     navigateFromPushPayload(navigation, {

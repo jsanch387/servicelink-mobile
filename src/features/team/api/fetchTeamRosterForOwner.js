@@ -1,5 +1,6 @@
 import { supabase } from '../../../lib/supabase';
 import { mapTeamRoster } from '../utils/mapTeamRoster';
+import { i18n } from '../../../i18n';
 
 /**
  * Pending invites + active members for a shop (`business_profiles.id`).
@@ -45,7 +46,7 @@ export async function fetchTeamRosterForShop(shopId) {
  */
 export async function fetchTeamRosterForOwner(userId) {
   if (!userId) {
-    return { shopId: null, members: [], error: new Error('Not signed in') };
+    return { shopId: null, members: [], error: new Error(i18n.t('common.notSignedIn')) };
   }
 
   const { data: shop, error: shopError } = await supabase

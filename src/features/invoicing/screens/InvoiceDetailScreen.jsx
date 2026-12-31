@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
@@ -55,6 +56,7 @@ function InvoiceSheetStage({ children }) {
 }
 
 export function InvoiceDetailScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
@@ -67,20 +69,26 @@ export function InvoiceDetailScreen() {
     /** @type {'idle' | 'pending' | 'error'} */ ('idle'),
   );
   const [deleteError, setDeleteError] = useState('');
-  const onVoidState = useCallback((state) => {
-    if (state.phase === 'pending') {
+  const onVoidState = useCallback(
+    (state) => {
+      if (state.phase === 'pending') {
+        setVoidError('');
+        setVoidPhase('pending');
+        return;
+      }
+      if (state.phase === 'error') {
+        setVoidError(
+          state.message ||
+            t('invoices.couldNotUpdate', { defaultValue: 'Could not update this invoice.' }),
+        );
+        setVoidPhase('error');
+        return;
+      }
       setVoidError('');
-      setVoidPhase('pending');
-      return;
-    }
-    if (state.phase === 'error') {
-      setVoidError(state.message || 'Could not update this invoice.');
-      setVoidPhase('error');
-      return;
-    }
-    setVoidError('');
-    setVoidPhase('idle');
-  }, []);
+      setVoidPhase('idle');
+    },
+    [t],
+  );
   const runDelete = useCallback(async () => {
     const id = String(
       opened.invoice?.id || opened.draft?.id || route.params?.invoiceId || '',
@@ -99,7 +107,11 @@ export function InvoiceDetailScreen() {
       ]);
       if (!result.ok) {
         setDeleteError(
-          safeUserFacingMessage(result.error, { fallback: 'Could not delete this invoice.' }),
+          safeUserFacingMessage(result.error, {
+            fallback: t('invoices.couldNotDelete', {
+              defaultValue: 'Could not delete this invoice.',
+            }),
+          }),
         );
         setDeletePhase('error');
         return;
@@ -108,7 +120,13 @@ export function InvoiceDetailScreen() {
       navigation.navigate(ROUTES.INVOICES);
       void queryClient.invalidateQueries({ queryKey: INVOICES_QUERY_ROOT });
     } catch (error) {
-      setDeleteError(safeUserFacingMessage(error, { fallback: 'Could not delete this invoice.' }));
+      setDeleteError(
+        safeUserFacingMessage(error, {
+          fallback: t('invoices.couldNotDelete', {
+            defaultValue: 'Could not delete this invoice.',
+          }),
+        }),
+      );
       setDeletePhase('error');
     }
   }, [
@@ -118,6 +136,7 @@ export function InvoiceDetailScreen() {
     opened.invoice?.id,
     queryClient,
     route.params?.invoiceId,
+    t,
   ]);
   const confirmDelete = useCallback(() => {
     if (deletePhase === 'pending' || voidPhase === 'pending') return;
@@ -136,12 +155,12 @@ export function InvoiceDetailScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: openingDraft ? 'Draft' : 'Invoice',
+      title: openingDraft ? t('invoices.filterDraft') : t('invoices.invoice'),
       headerRight: showHeaderDelete
         ? () => <InvoiceHeaderDeleteButton onPress={confirmDelete} />
         : undefined,
     });
-  }, [confirmDelete, navigation, openingDraft, showHeaderDelete]);
+  }, [confirmDelete, navigation, openingDraft, showHeaderDelete, t]);
 
   useEffect(() => {
     if (skipLeaveRef.current || !opened.shouldLeave) return undefined;
@@ -166,10 +185,14 @@ export function InvoiceDetailScreen() {
   if (voidPhase === 'pending' || voidPhase === 'error') {
     return (
       <InvoiceHoldStage
-        errorAccessibilityLabel="Invoice could not be voided"
+        errorAccessibilityLabel={t('invoices.couldNotVoidA11y', {
+          defaultValue: 'Invoice could not be voided',
+        })}
         errorMessage={voidPhase === 'error' ? voidError : ''}
-        errorTitle="Couldn't void invoice"
-        pendingLabel="Voiding invoice"
+        errorTitle={t('invoices.couldntVoidInvoice', {
+          defaultValue: "Couldn't void invoice",
+        })}
+        pendingLabel={t('invoices.voidingInvoice')}
         onBack={() => onVoidState({ phase: 'done' })}
       />
     );
@@ -178,10 +201,14 @@ export function InvoiceDetailScreen() {
   if (deletePhase === 'pending' || deletePhase === 'error') {
     return (
       <InvoiceHoldStage
-        errorAccessibilityLabel="Invoice could not be deleted"
+        errorAccessibilityLabel={t('invoices.couldNotDeleteA11y', {
+          defaultValue: 'Invoice could not be deleted',
+        })}
         errorMessage={deletePhase === 'error' ? deleteError : ''}
-        errorTitle="Couldn't delete invoice"
-        pendingLabel="Deleting invoice"
+        errorTitle={t('invoices.couldntDeleteInvoice', {
+          defaultValue: "Couldn't delete invoice",
+        })}
+        pendingLabel={t('invoices.deletingInvoice')}
         onBack={() => {
           setDeleteError('');
           setDeletePhase('idle');

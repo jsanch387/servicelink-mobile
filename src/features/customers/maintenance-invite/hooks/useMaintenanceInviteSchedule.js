@@ -4,6 +4,7 @@ import { fetchBusinessAvailability } from '../../../availability/api/availabilit
 import { getBookingCalendarRange, useBookingCalendar } from '../../../availability/booking';
 import { serviceDurationHHmmToMinutes } from '../../../../components/ui/durationTime';
 import { fetchBlockingBookingsInRange } from '../../../bookings/create-appointment/api/schedulingBookings';
+import { i18n } from '../../../../i18n';
 
 export function maintenanceInviteScheduleQueryKey(businessId) {
   return ['maintenanceInvite', 'schedule', businessId ?? 'none'];
@@ -40,7 +41,7 @@ export function useMaintenanceInviteSchedule({
     queryFn: async () => {
       const { data, error } = await fetchBusinessAvailability(businessId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load availability');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadAvailability'));
       }
       return data ?? null;
     },
@@ -53,7 +54,7 @@ export function useMaintenanceInviteSchedule({
     queryFn: async () => {
       const { data, error } = await fetchBlockingBookingsInRange(businessId, rangeFrom, rangeTo);
       if (error) {
-        throw new Error(error.message ?? 'Could not load bookings');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadBookings'));
       }
       return data ?? [];
     },

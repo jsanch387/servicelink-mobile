@@ -1,7 +1,9 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
+import { getAssistantCopy } from '../constants/assistantCopy';
 import { parseAssistantInline, parseAssistantReply } from '../utils/assistantReplyMarkdown';
 
 /**
@@ -10,6 +12,8 @@ import { parseAssistantInline, parseAssistantReply } from '../utils/assistantRep
  */
 export function AssistantReplyText({ text }) {
   const { colors } = useTheme();
+  useTranslation();
+  const copy = getAssistantCopy();
   const blocks = useMemo(() => parseAssistantReply(text), [text]);
   const styles = useMemo(
     () =>
@@ -51,7 +55,7 @@ export function AssistantReplyText({ text }) {
   if (blocks.length === 0) return null;
 
   return (
-    <View accessibilityLabel="Assistant reply">
+    <View accessibilityLabel={copy.replyA11y}>
       {blocks.map((block, index) => (
         <View key={`${block.type}-${index}`} style={blockSpacer(styles, blocks, index)}>
           {block.type === 'bullets' || block.type === 'numbered' ? (

@@ -1,12 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button, InlineCardError } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
-import {
-  BOOKING_MARK_COMPLETE_CANCEL_LABEL,
-  getBookingMarkCompleteSheetCopy,
-} from '../constants/bookingCompleteCopy';
+import { getBookingMarkCompleteSheetCopy } from '../constants/bookingCompleteCopy';
 
 /**
  * Confirm mark-complete — copy reflects whether a review invite will be sent (SMS, email, or neither).
@@ -34,8 +32,9 @@ export function BookingMarkCompleteSheet({
   isSubmitting = false,
   onConfirm,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
-  const copy = useMemo(() => getBookingMarkCompleteSheetCopy(preview), [preview]);
+  const copy = getBookingMarkCompleteSheetCopy(preview);
   const showHighlight = copy.highlightVariant != null;
 
   const styles = useMemo(
@@ -58,13 +57,16 @@ export function BookingMarkCompleteSheet({
           flexDirection: 'row',
           gap: 10,
         },
+        highlightTitleCol: {
+          flex: 1,
+          justifyContent: 'center',
+          minWidth: 0,
+        },
         highlightTitle: {
           color: colors.text,
-          flex: 1,
           fontSize: 15,
           fontWeight: '700',
           letterSpacing: -0.2,
-          minWidth: 0,
         },
         highlightBody: {
           color: colors.textSecondary,
@@ -120,7 +122,7 @@ export function BookingMarkCompleteSheet({
             <Button
               disabled={busy}
               fullWidth
-              title={BOOKING_MARK_COMPLETE_CANCEL_LABEL}
+              title={t('common.cancel')}
               variant="secondary"
               onPress={onRequestClose}
             />
@@ -153,7 +155,11 @@ export function BookingMarkCompleteSheet({
             <View style={styles.highlightCard}>
               <View style={styles.highlightTopRow}>
                 {highlightIcon}
-                <AppText style={styles.highlightTitle}>{copy.highlightTitle}</AppText>
+                <View style={styles.highlightTitleCol}>
+                  <AppText numberOfLines={1} style={styles.highlightTitle}>
+                    {copy.highlightTitle}
+                  </AppText>
+                </View>
               </View>
               {copy.highlightBody ? (
                 <AppText style={styles.highlightBody}>{copy.highlightBody}</AppText>

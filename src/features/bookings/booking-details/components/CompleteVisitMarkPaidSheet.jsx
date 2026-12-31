@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button } from '../../../../components/ui';
+import { i18n } from '../../../../i18n';
 import { useTheme } from '../../../../theme';
 import { fireLightImpactHaptic } from '../../../../utils/feedbackHaptics';
 
@@ -8,11 +10,16 @@ import { fireLightImpactHaptic } from '../../../../utils/feedbackHaptics';
 
 const CLOSE_ANIMATION_MS = 280;
 
-const METHOD_OPTIONS = /** @type {const} */ ([
-  { id: 'cash', label: 'Cash' },
-  { id: 'payment_app', label: 'Payment app' },
-  { id: 'other', label: 'Other' },
-]);
+/**
+ * @returns {ReadonlyArray<{ id: InPersonPaymentMethod; label: string }>}
+ */
+function getMethodOptions() {
+  return [
+    { id: 'cash', label: i18n.t('bookings.complete.cash') },
+    { id: 'payment_app', label: i18n.t('bookings.complete.paymentApp') },
+    { id: 'other', label: i18n.t('bookings.complete.other') },
+  ];
+}
 
 /**
  * @param {InPersonPaymentMethod | string} method
@@ -20,11 +27,11 @@ const METHOD_OPTIONS = /** @type {const} */ ([
 export function getInPersonPaymentRowLabel(method) {
   switch (method) {
     case 'cash':
-      return 'Paid in cash';
+      return i18n.t('bookings.complete.paidInCash');
     case 'payment_app':
-      return 'Paid via payment app';
+      return i18n.t('bookings.complete.paidViaPaymentApp');
     default:
-      return 'Paid · Other';
+      return i18n.t('bookings.complete.paidOther');
   }
 }
 
@@ -57,7 +64,9 @@ export function CompleteVisitMarkPaidSheet({
   confirming = false,
   keepOpenOnConfirm = false,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
+  const methodOptions = getMethodOptions();
   const [visible, setVisible] = useState(true);
   const pendingAfterCloseRef = useRef(null);
   const [selectedMethod, setSelectedMethod] = useState(
@@ -183,7 +192,7 @@ export function CompleteVisitMarkPaidSheet({
               <Button
                 disabled={confirming}
                 fullWidth
-                title="Cancel"
+                title={t('common.cancel')}
                 variant="secondary"
                 onPress={close}
               />
@@ -193,7 +202,7 @@ export function CompleteVisitMarkPaidSheet({
                 disabled={!selectedMethod || confirming}
                 fullWidth
                 loading={confirming}
-                title="Mark as paid"
+                title={t('bookings.complete.markAsPaid')}
                 variant="primary"
                 onPress={handleConfirm}
               />
@@ -203,7 +212,7 @@ export function CompleteVisitMarkPaidSheet({
       }
       showCloseButton
       showHeaderDivider
-      title="Mark as paid"
+      title={t('bookings.complete.markAsPaid')}
       visible={visible}
       onRequestClose={close}
     >
@@ -214,14 +223,17 @@ export function CompleteVisitMarkPaidSheet({
           </AppText>
           <AppText style={styles.sheetHint}>
             {tipCents > 0
-              ? `Includes a ${formatUsd(tipCents / 100)} tip.`
-              : 'Record payment collected outside the app.'}
+              ? t('bookings.complete.includesTip', {
+                  amount: formatUsd(tipCents / 100),
+                  defaultValue: 'Includes a {{amount}} tip.',
+                })
+              : t('bookings.complete.recordPaymentOutside')}
           </AppText>
         </View>
 
         <View style={styles.methodPanel}>
           <View style={styles.methodTrack}>
-            {METHOD_OPTIONS.map((option) => {
+            {methodOptions.map((option) => {
               const selected = selectedMethod === option.id;
               return (
                 <Pressable

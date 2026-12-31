@@ -1,15 +1,14 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { AppText, Button, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
 
-const BULLETS = [
-  'Collect deposits',
-  'Accept payments through your booking link',
-  'Get paid out to your bank',
+const BULLET_KEYS = [
+  'payments.connectBulletDeposits',
+  'payments.connectBulletBookingLink',
+  'payments.connectBulletBank',
 ];
-
-const RESTRICTED_TITLE = 'Stripe needs attention';
 
 function BulletRow({ children }) {
   const { colors } = useTheme();
@@ -42,8 +41,9 @@ export function PaymentsStripeConnectSetupCard({
   loading,
   onConnectPress,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
-  const showBullets = title !== RESTRICTED_TITLE;
+  const showBullets = title !== t('payments.stripeNeedsAttention');
 
   return (
     <SurfaceCard outlined padding="md" style={styles.card}>
@@ -56,7 +56,7 @@ export function PaymentsStripeConnectSetupCard({
         fullWidth
         labelColor="#0b0c0f"
         loading={false}
-        title={loading ? 'Connecting…' : buttonTitle}
+        title={loading ? t('payments.connecting') : buttonTitle}
         variant="surfaceLight"
         onPress={onConnectPress}
       />
@@ -64,8 +64,8 @@ export function PaymentsStripeConnectSetupCard({
         <View style={styles.benefitsBlock}>
           <View style={[styles.rule, { backgroundColor: colors.border }]} />
           <View style={styles.bulletList}>
-            {BULLETS.map((line) => (
-              <BulletRow key={line}>{line}</BulletRow>
+            {BULLET_KEYS.map((key) => (
+              <BulletRow key={key}>{t(key)}</BulletRow>
             ))}
           </View>
         </View>

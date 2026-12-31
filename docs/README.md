@@ -19,6 +19,7 @@ Integration and product docs live **with their features** under `src/features/<f
 | [Mobile pricing & subscription](./mobile-pricing-subscription.md)             | Plans, profile fields, Pro vs Free gates, paywall cohorts, code map |
 | [App launch checklist](./app-launch-todos.md)                                 | Pre–App Store progress tracker                                      |
 | [Store release](./store-release.md)                                           | App Store and Play review builds, current version, bump checklist   |
+| [App language (i18n)](../src/i18n/PLAN.md)                                    | English / Spanish in the mobile app — one branch, phased commits    |
 | [Deploy to TestFlight](./deploy-testflight.md)                                | Ship iOS builds to internal TestFlight (EAS)                        |
 | [Offline / load-error Phase 2 checklist](./offline-error-phase2-checklist.md) | Per-screen skeleton · error · retry vs inbox/quotes                 |
 

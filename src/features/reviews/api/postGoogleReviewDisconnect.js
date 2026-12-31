@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { API_ROUTES } from '../constants/reviewsApiRoutes';
@@ -8,9 +9,26 @@ import { API_ROUTES } from '../constants/reviewsApiRoutes';
  */
 export function mapGoogleReviewDisconnectError(httpStatus, serverMessage) {
   const message = serverMessage?.trim() || '';
-  if (httpStatus === 401) return message || 'Sign in again to disconnect Google.';
-  if (httpStatus === 0) return message || 'Network error. Check your connection and try again.';
-  return message || 'Could not disconnect Google.';
+  if (httpStatus === 401) {
+    return (
+      message ||
+      i18n.t('reviews.signInAgainToDisconnectGoogle', {
+        defaultValue: 'Sign in again to disconnect Google.',
+      })
+    );
+  }
+  if (httpStatus === 0) {
+    return (
+      message ||
+      i18n.t('reviews.networkError', {
+        defaultValue: 'Network error. Check your connection and try again.',
+      })
+    );
+  }
+  return (
+    message ||
+    i18n.t('reviews.couldNotDisconnectGoogle', { defaultValue: 'Could not disconnect Google.' })
+  );
 }
 
 /**
@@ -38,7 +56,7 @@ export async function postGoogleReviewDisconnect(accessToken) {
 
   const token = String(accessToken ?? '').trim();
   if (!token) {
-    const error = new Error('Not signed in');
+    const error = new Error(i18n.t('common.notSignedIn'));
     return {
       ok: false,
       error,
@@ -84,7 +102,12 @@ export async function postGoogleReviewDisconnect(accessToken) {
   if (!res.ok || !payload || payload.success !== true) {
     return {
       ok: false,
-      error: new Error(serverMessage || 'Could not disconnect Google.'),
+      error: new Error(
+        serverMessage ||
+          i18n.t('reviews.couldNotDisconnectGoogle', {
+            defaultValue: 'Could not disconnect Google.',
+          }),
+      ),
       httpStatus: res.status,
       userMessage: mapGoogleReviewDisconnectError(res.status, serverMessage),
     };

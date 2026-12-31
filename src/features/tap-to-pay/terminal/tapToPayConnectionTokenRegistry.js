@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { logTapToPayFailure } from '../utils/logTapToPayDebug';
 
 /** @type {(() => Promise<string>) | null} */
@@ -72,7 +73,7 @@ export async function fetchTapToPayConnectionTokenFromRegistry() {
     logTapToPayFailure('connection-token.registry', {
       message: 'No Tap to Pay connection token fetcher registered',
     });
-    throw new Error('Tap to Pay is not active.');
+    throw new Error(i18n.t('errors.tapToPayNotActive'));
   }
   return fetcher();
 }

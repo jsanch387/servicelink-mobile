@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 /**
  * @param {number} httpStatus
  * @param {string | null} serverMessage
@@ -11,36 +12,36 @@ export function mapTapToPayHttpError(httpStatus, serverMessage, scope = 'booking
     case 400:
       return (
         fallback ||
-        (merchant ? 'Enter an amount greater than $0.' : 'Nothing to collect for this booking.')
+        (merchant ? i18n.t('errors.enterAmountGreaterThanZero') : i18n.t('errors.nothingToCollect'))
       );
     case 401:
-      return fallback || 'Sign in again to collect payment.';
+      return fallback || i18n.t('errors.signInAgainCollectPayment');
     case 404:
       if (merchant) {
-        return fallback || 'Business profile not found';
+        return fallback || i18n.t('errors.businessProfileNotFound');
       }
-      return fallback || 'Appointment not found.';
+      return fallback || i18n.t('errors.appointmentNotFound');
     case 409:
-      return fallback || 'Mark work done before collecting payment.';
+      return fallback || i18n.t('errors.markWorkDoneBeforeCollect');
     case 422:
-      return fallback || 'Set up Stripe payments to use Tap to Pay.';
+      return fallback || i18n.t('errors.setupStripeTapToPay');
     case 429:
       return (
         fallback ||
         (merchant
-          ? 'Too many Tap to Pay requests. Please wait a moment and try again.'
-          : 'You’re sending requests too quickly. Try again shortly.')
+          ? i18n.t('errors.tooManyTapToPayRequests')
+          : i18n.t('errors.sendingTooQuicklyShort'))
       );
     case 500:
       return (
         fallback ||
         (merchant
-          ? 'Couldn’t start Tap to Pay. Try again.'
-          : 'Couldn’t start Tap to Pay. Try again or mark as paid.')
+          ? i18n.t('errors.couldNotStartTapToPayRetry')
+          : i18n.t('errors.couldNotStartTapToPayOrMarkPaid'))
       );
     case 0:
-      return fallback || 'Network error. Check your connection and try again.';
+      return fallback || i18n.t('errors.networkError');
     default:
-      return fallback || `Couldn’t start Tap to Pay (${httpStatus}).`;
+      return fallback || i18n.t('errors.couldNotStartTapToPayStatus', { status: httpStatus });
   }
 }

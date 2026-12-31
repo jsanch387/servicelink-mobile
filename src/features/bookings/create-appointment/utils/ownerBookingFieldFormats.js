@@ -1,3 +1,4 @@
+import { clock12hTo24Hour } from '../../../../i18n';
 import { normalizePhoneForDatabase } from '../../../../utils/phone';
 
 /**
@@ -15,14 +16,9 @@ export function bookingCustomerPhoneDigits(phoneUi) {
 export function startTimeToSqlTime(time12h) {
   const raw = String(time12h ?? '').trim();
   if (!raw) return '09:00:00';
-  const m = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!m) return '09:00:00';
-  let h = Number(m[1]);
-  const min = m[2];
-  const ap = m[3].toUpperCase();
-  if (ap === 'AM' && h === 12) h = 0;
-  if (ap === 'PM' && h !== 12) h += 12;
-  return `${String(h).padStart(2, '0')}:${min}:00`;
+  const hhmm = clock12hTo24Hour(raw, '');
+  if (!hhmm) return '09:00:00';
+  return `${hhmm}:00`;
 }
 
 /**

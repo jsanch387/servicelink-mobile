@@ -2,6 +2,7 @@ import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGu
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { logTapToPayDebug, logTapToPayFailure, maskId } from '../utils/logTapToPayDebug';
 import { mapTapToPayHttpError } from '../utils/mapTapToPayHttpError';
+import { i18n } from '../../../i18n';
 
 function createRequestId() {
   if (globalThis.crypto?.randomUUID) {
@@ -56,10 +57,10 @@ export async function tapToPayRequest(accessToken, bookingId, routeSuffix, body)
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
   if (!bookingId?.trim()) {
-    return { ok: false, error: new Error('Missing booking id'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('errors.missingBookingId')), httpStatus: 0 };
   }
 
   const requestId = createRequestId();

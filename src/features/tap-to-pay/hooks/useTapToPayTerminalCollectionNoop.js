@@ -1,4 +1,8 @@
-const EXPO_GO_MESSAGE = 'Tap to Pay needs a development build. It is not available in Expo Go.';
+import { i18n } from '../../../i18n';
+
+function expoGoMessage() {
+  return i18n.t('errors.tapToPayNeedsDevBuildShort');
+}
 
 /**
  * Expo Go stub — Stripe Terminal is not available.
@@ -6,10 +10,10 @@ const EXPO_GO_MESSAGE = 'Tap to Pay needs a development build. It is not availab
 export function useTapToPayTerminalCollection() {
   return {
     collectPayment: async () => {
-      throw new Error(EXPO_GO_MESSAGE);
+      throw new Error(expoGoMessage());
     },
     prewarmReaderForCollect: async () => {
-      throw new Error(EXPO_GO_MESSAGE);
+      throw new Error(expoGoMessage());
     },
   };
 }

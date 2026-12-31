@@ -1,20 +1,17 @@
 import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
 import { AppText, Button, SurfaceCard } from '../../../components/ui';
 import { getWebAccountAdminUrl } from '../../../lib/webAppOrigin';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  SUBSCRIPTIONS_NON_PRO_BENEFITS,
-  SUBSCRIPTIONS_NON_PRO_CTA,
-  SUBSCRIPTIONS_NON_PRO_SECTION_LABEL,
-  SUBSCRIPTIONS_NON_PRO_SUBTITLE,
-  SUBSCRIPTIONS_NON_PRO_TITLE,
-} from '../constants/setupCopy';
+import { getSubscriptionsNonProCopy } from '../constants/setupCopy';
 
 /**
  * Gate when the shop is not on Pro — App Store–safe web CTA (mirrors payments upsell layout).
  */
 export function SubscriptionsNonProGate() {
+  useTranslation();
+  const copy = getSubscriptionsNonProCopy();
   const { colors } = useTheme();
 
   const handleSignInOnWeb = useCallback(() => {
@@ -105,15 +102,15 @@ export function SubscriptionsNonProGate() {
       <SurfaceCard outlined padding="md" style={styles.card}>
         <View style={styles.headerBlock}>
           <AppText accessibilityRole="header" style={styles.title}>
-            {SUBSCRIPTIONS_NON_PRO_TITLE}
+            {copy.title}
           </AppText>
-          <AppText style={styles.subtitle}>{SUBSCRIPTIONS_NON_PRO_SUBTITLE}</AppText>
+          <AppText style={styles.subtitle}>{copy.subtitle}</AppText>
         </View>
 
-        <AppText style={styles.sectionLabel}>{SUBSCRIPTIONS_NON_PRO_SECTION_LABEL}</AppText>
+        <AppText style={styles.sectionLabel}>{copy.sectionLabel}</AppText>
 
         <View style={styles.list}>
-          {SUBSCRIPTIONS_NON_PRO_BENEFITS.map(({ lead, rest }) => (
+          {copy.benefits.map(({ lead, rest }) => (
             <View key={`benefit-${lead}`} style={styles.benefitRow}>
               <View style={styles.marker} />
               <View style={styles.benefitTextCol}>
@@ -128,12 +125,7 @@ export function SubscriptionsNonProGate() {
         </View>
 
         <View style={styles.ctaWrap}>
-          <Button
-            fullWidth
-            title={SUBSCRIPTIONS_NON_PRO_CTA}
-            variant="secondary"
-            onPress={handleSignInOnWeb}
-          />
+          <Button fullWidth title={copy.cta} variant="secondary" onPress={handleSignInOnWeb} />
         </View>
       </SurfaceCard>
     </View>

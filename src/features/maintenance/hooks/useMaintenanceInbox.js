@@ -11,6 +11,7 @@ import {
   mapMaintenanceEnrollmentCard,
   partitionMaintenanceInbox,
 } from '../utils/maintenancePresentation';
+import { i18n } from '../../../i18n';
 
 export function useMaintenanceInbox() {
   const { user } = useAuth();
@@ -32,7 +33,7 @@ export function useMaintenanceInbox() {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadBusiness'));
       }
       return data;
     },
@@ -77,9 +78,11 @@ export function useMaintenanceInbox() {
   );
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ?? i18n.t('common.couldNotLoadBusiness'))
     : null;
-  const listError = listQ.isError ? (listQ.error?.message ?? 'Could not load maintenance') : null;
+  const listError = listQ.isError
+    ? (listQ.error?.message ?? i18n.t('errors.couldNotLoadMaintenance'))
+    : null;
 
   const isPendingBusiness = Boolean(userId) && businessQ.isPending;
   const isPendingList = hasBusinessRow && listQ.isPending;

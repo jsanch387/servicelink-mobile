@@ -1,4 +1,5 @@
 import { forwardRef, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 import { useTheme } from '../../../theme';
@@ -10,6 +11,7 @@ import { BOOKING_LINK_QR } from '../constants/bookingLinkQr';
  * @param {{ value: string }} props
  */
 export const BookingLinkQrCard = forwardRef(function BookingLinkQrCard({ value }, ref) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const frameInner = BOOKING_LINK_QR.displaySize + BOOKING_LINK_QR.displayPadding * 2;
 
@@ -41,7 +43,7 @@ export const BookingLinkQrCard = forwardRef(function BookingLinkQrCard({ value }
   return (
     <View
       ref={ref}
-      accessibilityLabel="Booking link QR code"
+      accessibilityLabel={t('qrCode.cardA11y', 'Booking link QR code')}
       accessibilityRole="image"
       collapsable={false}
       style={[styles.captureSurface, { height: frameInner, width: frameInner }]}
@@ -58,6 +60,7 @@ export const BookingLinkQrCard = forwardRef(function BookingLinkQrCard({ value }
 });
 
 export function BookingLinkQrCardLoading() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const frameInner = BOOKING_LINK_QR.displaySize + BOOKING_LINK_QR.displayPadding * 2;
 
@@ -79,7 +82,7 @@ export function BookingLinkQrCardLoading() {
   );
 
   return (
-    <View accessibilityLabel="Loading QR code" style={styles.frame}>
+    <View accessibilityLabel={t('qrCode.loadingA11y', 'Loading QR code')} style={styles.frame}>
       <ActivityIndicator color={colors.textMuted} />
     </View>
   );

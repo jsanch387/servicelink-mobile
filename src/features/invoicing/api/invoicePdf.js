@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 
@@ -30,10 +31,25 @@ function readServerError(body) {
  */
 export function mapInvoicePdfError(httpStatus, serverMessage) {
   const fallback = serverMessage?.trim() || null;
-  const generic = 'Could not download this invoice.';
-  if (httpStatus === 401) return 'Sign in again to download this invoice.';
-  if (httpStatus === 404) return fallback || 'Invoice not found.';
-  if (httpStatus === 0) return fallback || 'Network error. Check your connection and try again.';
+  const generic = i18n.t('invoices.couldNotDownloadThis', {
+    defaultValue: 'Could not download this invoice.',
+  });
+  if (httpStatus === 401) {
+    return i18n.t('invoices.signInToDownload', {
+      defaultValue: 'Sign in again to download this invoice.',
+    });
+  }
+  if (httpStatus === 404) {
+    return fallback || i18n.t('invoices.invoiceNotFound', { defaultValue: 'Invoice not found.' });
+  }
+  if (httpStatus === 0) {
+    return (
+      fallback ||
+      i18n.t('invoices.networkError', {
+        defaultValue: 'Network error. Check your connection and try again.',
+      })
+    );
+  }
   return fallback || generic;
 }
 

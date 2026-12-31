@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Button, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -24,6 +25,7 @@ export function ExpenseList({
   isFetchingNextPage = false,
   onLoadMore,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const monthGroups = useMemo(() => groupExpensesByMonth(expenses), [expenses]);
   const hasExpenses = monthGroups.length > 0;
@@ -73,7 +75,7 @@ export function ExpenseList({
   );
 
   if (!hasExpenses) {
-    return <ExpenseEmptyState body="Add an expense to track it here." title="No expenses yet" />;
+    return <ExpenseEmptyState />;
   }
 
   return (
@@ -110,7 +112,7 @@ export function ExpenseList({
           <Button
             fullWidth
             loading={isFetchingNextPage}
-            title="Load more"
+            title={t('expenses.loadMore')}
             variant="secondary"
             onPress={onLoadMore}
           />

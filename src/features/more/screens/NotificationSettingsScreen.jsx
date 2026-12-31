@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Linking,
@@ -28,36 +29,37 @@ import { useShopAccess } from '../../shop';
 import { useCustomerSmsAccess } from '../../sms/hooks/useCustomerSmsAccess';
 import { NotificationSettingsScreenSkeleton } from '../components/NotificationSettingsScreenSkeleton';
 
-const WHAT_YOU_GET_SECTION_TITLE = "What you'll get";
-const TEXTS_SENT_TITLE = 'Messages sent';
-const TEXTS_SENT_SUBTITLE = 'See messages sent to your customers.';
-const CUSTOMER_NOTIFICATIONS_TITLE = 'Text updates';
-const CUSTOMER_NOTIFICATIONS_SUBTITLE = 'Text customer updates';
-const CUSTOMER_TEXTS_SECTION_TITLE = 'Customer notifications';
+function getWhatYouGetOwner(t) {
+  return [
+    {
+      key: 'bookings',
+      title: t('notifications.bookings'),
+      subtitle: t('notifications.bookingsOwnerSubtitle'),
+      icon: 'calendar-outline',
+    },
+    {
+      key: 'quotes',
+      title: t('notifications.quotes'),
+      subtitle: t('notifications.quotesSubtitle'),
+      icon: 'document-text-outline',
+    },
+  ];
+}
 
-const WHAT_YOU_GET_OWNER = [
-  {
-    title: 'Bookings',
-    subtitle: 'New appointments, updates, and cancellations.',
-    icon: 'calendar-outline',
-  },
-  {
-    title: 'Quotes',
-    subtitle: 'New requests and quote decisions.',
-    icon: 'document-text-outline',
-  },
-];
-
-const WHAT_YOU_GET_MEMBER = [
-  {
-    title: 'Bookings',
-    subtitle: 'Updates on appointments assigned to you.',
-    icon: 'calendar-outline',
-  },
-];
+function getWhatYouGetMember(t) {
+  return [
+    {
+      key: 'bookings',
+      title: t('notifications.bookings'),
+      subtitle: t('notifications.bookingsMemberSubtitle'),
+      icon: 'calendar-outline',
+    },
+  ];
+}
 
 /** More tab — device push status, what alerts cover, and customer text history. */
 export function NotificationSettingsScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
@@ -94,7 +96,10 @@ export function NotificationSettingsScreen() {
       return;
     }
     if (!shop?.id) {
-      showUserFacingErrorAlert('Phone calendar', 'Add a business profile before syncing jobs.');
+      showUserFacingErrorAlert(
+        t('notifications.phoneCalendar'),
+        t('notifications.addBusinessBeforeSync'),
+      );
       return;
     }
 
@@ -114,32 +119,38 @@ export function NotificationSettingsScreen() {
         const buttons =
           error.canAskAgain === false
             ? [
-                { text: 'Not now', style: 'cancel' },
-                { text: 'Open Settings', onPress: () => void Linking.openSettings() },
+                { text: t('common.notNow'), style: 'cancel' },
+                {
+                  text: t('notifications.openSettings'),
+                  onPress: () => void Linking.openSettings(),
+                },
               ]
             : undefined;
         showUserFacingErrorAlert(
-          'Calendar access is off',
-          'Allow calendar access to add your jobs on this phone.',
+          t('notifications.calendarAccessOff'),
+          t('notifications.allowCalendarAccess'),
           { buttons },
         );
         return;
       }
       if (error?.code === 'empty') {
-        showUserFacingErrorAlert('Nothing to sync', 'There are no upcoming jobs to add yet.');
+        showUserFacingErrorAlert(
+          t('notifications.nothingToSync'),
+          t('notifications.noUpcomingJobsToAdd'),
+        );
         return;
       }
       if (error?.code === 'needs-time') {
         showUserFacingErrorAlert(
-          'These visits need a time',
-          'Add a date and time before syncing them.',
+          t('notifications.visitsNeedTime'),
+          t('notifications.addTimeBeforeSync'),
         );
         return;
       }
       showUserFacingErrorAlert(
-        'Could not sync your jobs',
-        isCalendarModuleMissing(error) ? 'Update ServiceLink, then try again.' : error,
-        { fallback: 'Try again in a moment.' },
+        t('notifications.couldNotSyncJobs'),
+        isCalendarModuleMissing(error) ? t('bookings.updateAppThenTryAgain') : error,
+        { fallback: t('bookings.tryAgainInAMoment') },
       );
     } finally {
       phoneCalendarSyncingRef.current = false;
@@ -151,6 +162,7 @@ export function NotificationSettingsScreen() {
     bookingScope.scopeReady,
     phoneCalendarSynced,
     shop?.id,
+    t,
     user?.id,
   ]);
 
@@ -177,19 +189,19 @@ export function NotificationSettingsScreen() {
 
   const statusLabel = useMemo(() => {
     if (Platform.OS === 'web' || status === 'unavailable') {
-      return 'Not available here';
+      return t('notifications.notAvailableHere');
     }
     if (status === 'granted') {
-      return 'On';
+      return t('notifications.on');
     }
     if (status === 'denied') {
-      return 'Off';
+      return t('notifications.off');
     }
     if (status === 'undetermined') {
-      return 'Not set';
+      return t('notifications.notSet');
     }
     return '—';
-  }, [status]);
+  }, [status, t]);
 
   const statusIsOn = status === 'granted';
 
@@ -199,15 +211,15 @@ export function NotificationSettingsScreen() {
     }
     if (status === 'denied') {
       return {
-        title: 'Open system settings',
-        hint: 'Opens ServiceLink in iOS or Android settings so you can allow notifications.',
+        title: t('notifications.openSystemSettings'),
+        hint: t('notifications.openSystemSettingsHint'),
         onPress: () => void Linking.openSettings(),
       };
     }
     if (status === 'undetermined') {
       return {
-        title: 'Allow notifications',
-        hint: 'Shows the system prompt to allow ServiceLink to send alerts.',
+        title: t('notifications.allowNotifications'),
+        hint: t('notifications.allowNotificationsHint'),
         onPress: async () => {
           setIsRequesting(true);
           try {
@@ -219,17 +231,17 @@ export function NotificationSettingsScreen() {
       };
     }
     return null;
-  }, [requestPermission, status]);
+  }, [requestPermission, status, t]);
 
   const footnote = useMemo(() => {
     if (Platform.OS === 'web' || status === 'unavailable') {
-      return 'Push notifications are only on our iOS and Android apps.';
+      return t('notifications.pushOnlyNative');
     }
     if (status === 'denied') {
-      return "If you previously chose Don't allow, use the button below. Your phone will not show the permission popup again.";
+      return t('notifications.deniedFootnote');
     }
     return null;
-  }, [status]);
+  }, [status, t]);
 
   const styles = useMemo(
     () =>
@@ -437,12 +449,12 @@ export function NotificationSettingsScreen() {
         >
           <InlineCardError message={loadError} />
           <Button
-            accessibilityHint="Attempts to read notification permission again"
-            accessibilityLabel="Try again"
+            accessibilityHint={t('notifications.retryHint')}
+            accessibilityLabel={t('common.tryAgain')}
             fullWidth
             loading={isManualRefreshing}
             style={styles.loadErrorRetry}
-            title="Try again"
+            title={t('common.tryAgain')}
             variant="secondary"
             onPress={() => void onRefresh()}
           />
@@ -453,15 +465,17 @@ export function NotificationSettingsScreen() {
 
   const showNativeDevice = Platform.OS !== 'web' && status !== 'unavailable';
   const showCustomerTextsSection = canSeeOffice && smsAccess.featureEnabled && smsAccess.isReady;
-  const whatYouGet = canSeeOffice ? WHAT_YOU_GET_OWNER : WHAT_YOU_GET_MEMBER;
-  const customerTextsTitle = smsAccess.canUseSms ? TEXTS_SENT_TITLE : CUSTOMER_NOTIFICATIONS_TITLE;
+  const whatYouGet = canSeeOffice ? getWhatYouGetOwner(t) : getWhatYouGetMember(t);
+  const customerTextsTitle = smsAccess.canUseSms
+    ? t('notifications.textsSentTitle')
+    : t('notifications.textUpdates');
   const customerTextsSubtitle = smsAccess.canUseSms
-    ? TEXTS_SENT_SUBTITLE
-    : CUSTOMER_NOTIFICATIONS_SUBTITLE;
+    ? t('notifications.textsSentSubtitle')
+    : t('notifications.textUpdatesSubtitle');
   const customerTextsRoute = smsAccess.canUseSms ? ROUTES.SENT_TEXTS : ROUTES.CUSTOMER_SMS_UPSELL;
   const customerTextsHint = smsAccess.canUseSms
-    ? 'Opens texts you’ve sent to customers'
-    : 'Learn about customer message updates';
+    ? t('notifications.textsSentHint')
+    : t('notifications.learnCustomerUpdates');
 
   return (
     <View style={styles.root}>
@@ -474,11 +488,11 @@ export function NotificationSettingsScreen() {
       >
         <View style={styles.sectionFirst}>
           <View style={styles.sectionTitleRow}>
-            <AppText style={styles.sectionTitle}>{WHAT_YOU_GET_SECTION_TITLE}</AppText>
+            <AppText style={styles.sectionTitle}>{t('notifications.whatYoullGet')}</AppText>
           </View>
           <SurfaceCard padding="none" style={styles.card}>
             {whatYouGet.map((item, index) => (
-              <View key={item.title}>
+              <View key={item.key}>
                 {index > 0 ? <Divider style={styles.listDivider} /> : null}
                 <View style={styles.notifyRow}>
                   <View style={styles.notifyIcon}>
@@ -497,7 +511,9 @@ export function NotificationSettingsScreen() {
         {showCustomerTextsSection ? (
           <View style={styles.section}>
             <View style={styles.sectionTitleRow}>
-              <AppText style={styles.sectionTitle}>{CUSTOMER_TEXTS_SECTION_TITLE}</AppText>
+              <AppText style={styles.sectionTitle}>
+                {t('notifications.customerNotifications')}
+              </AppText>
             </View>
             <SurfaceCard padding="none" style={styles.card}>
               <Pressable
@@ -531,11 +547,11 @@ export function NotificationSettingsScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionTitleRow}>
-            <AppText style={styles.sectionTitle}>This device</AppText>
+            <AppText style={styles.sectionTitle}>{t('notifications.thisDevice')}</AppText>
           </View>
           <SurfaceCard padding="none" style={styles.card}>
             <View style={styles.statusRow}>
-              <AppText style={styles.statusKey}>Push alerts</AppText>
+              <AppText style={styles.statusKey}>{t('notifications.pushAlerts')}</AppText>
               <AppText style={statusValueStyle}>{statusLabel}</AppText>
             </View>
             {footnote ? (
@@ -551,14 +567,14 @@ export function NotificationSettingsScreen() {
           <SurfaceCard padding="none" style={styles.card}>
             {phoneCalendarSynced ? (
               <View
-                accessibilityLabel="Phone calendar, synced"
+                accessibilityLabel={t('notifications.phoneCalendarSyncedA11y')}
                 accessibilityRole="text"
                 style={styles.calendarRow}
               >
                 <View style={styles.calendarCopy}>
-                  <AppText style={styles.notifyTitle}>Phone calendar</AppText>
+                  <AppText style={styles.notifyTitle}>{t('notifications.phoneCalendar')}</AppText>
                   <AppText style={styles.calendarSub}>
-                    Connected. New jobs appear in your calendar.
+                    {t('notifications.phoneCalendarConnected')}
                   </AppText>
                 </View>
                 <View style={styles.calendarChevron}>
@@ -567,8 +583,8 @@ export function NotificationSettingsScreen() {
               </View>
             ) : (
               <Pressable
-                accessibilityHint="Adds your jobs to your calendar and keeps them updated"
-                accessibilityLabel="Phone calendar"
+                accessibilityHint={t('notifications.phoneCalendarSyncHint')}
+                accessibilityLabel={t('notifications.phoneCalendar')}
                 accessibilityRole="button"
                 accessibilityState={{ disabled: phoneCalendarSyncing }}
                 disabled={phoneCalendarSyncing}
@@ -577,8 +593,12 @@ export function NotificationSettingsScreen() {
                 {({ pressed }) => (
                   <View style={[styles.calendarRow, pressed && styles.linkRowPressed]}>
                     <View style={styles.calendarCopy}>
-                      <AppText style={styles.notifyTitle}>Phone calendar</AppText>
-                      <AppText style={styles.calendarSub}>Sync your jobs to your calendar.</AppText>
+                      <AppText style={styles.notifyTitle}>
+                        {t('notifications.phoneCalendar')}
+                      </AppText>
+                      <AppText style={styles.calendarSub}>
+                        {t('notifications.phoneCalendarSyncBody')}
+                      </AppText>
                     </View>
                     <View style={styles.calendarChevron}>
                       {phoneCalendarSyncing ? (
@@ -608,10 +628,10 @@ export function NotificationSettingsScreen() {
             ) : null}
             {status === 'granted' ? (
               <Button
-                accessibilityHint="Opens ServiceLink notification options in system settings"
-                accessibilityLabel="Open system notification settings"
+                accessibilityHint={t('notifications.openSystemA11yHint')}
+                accessibilityLabel={t('notifications.openSystemA11y')}
                 fullWidth
-                title="Open system settings"
+                title={t('notifications.openSystemSettings')}
                 variant="secondary"
                 onPress={() => void Linking.openSettings()}
               />

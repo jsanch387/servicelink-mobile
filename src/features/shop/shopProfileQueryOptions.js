@@ -1,5 +1,6 @@
 import { fetchBusinessProfileForUser } from '../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../home/queryKeys';
+import { i18n } from '../../i18n';
 
 /**
  * Shared shop profile query. A cached `null` stays stale so a member login
@@ -15,7 +16,7 @@ export function shopProfileQueryOptions(userId) {
       if (error) {
         throw error instanceof Error
           ? error
-          : new Error(error.message ?? 'Could not load business');
+          : new Error(error.message ?? i18n.t('common.couldNotLoadBusiness'));
       }
       return data;
     },

@@ -1,5 +1,9 @@
-import { INVOICE_FILTER, INVOICE_STATUS, INVOICE_STATUS_LABEL } from '../constants/invoiceStatuses';
-import { formatTaxLineLabel } from '../../payments/utils/taxRateModel';
+import { i18n } from '../../../i18n';
+import {
+  INVOICE_FILTER,
+  INVOICE_STATUS,
+  getInvoiceStatusLabelMap,
+} from '../constants/invoiceStatuses';
 import { formatInvoiceDollars, formatInvoiceDocumentDollars } from './formatInvoiceMoney';
 
 /**
@@ -9,7 +13,7 @@ export function summarizeOpenInvoices(invoices) {
   const open = (invoices ?? []).filter((invoice) => invoice.status === INVOICE_STATUS.SENT);
   const total = open.reduce((sum, invoice) => sum + (Number(invoice.amount) || 0), 0);
   const count = open.length;
-  const caption = count === 1 ? '1 still open' : `${count} still open`;
+  const caption = i18n.t('invoices.stillOpen', { count });
   return { count, total, caption };
 }
 
@@ -55,11 +59,6 @@ export function searchInvoices(invoices, query) {
 }
 
 /**
- * @param {import('../constants/mockInvoices').MockInvoice} invoice
- */
-const FILTERED_EMPTY_BODY = 'Invoices in this status will show up here.';
-
-/**
  * @param {string | number | null | undefined} number
  */
 function invoiceNumberLabel(number) {
@@ -86,29 +85,31 @@ export function isVoidInvoiceStatus(status) {
  */
 export function invoiceListEmptyCopy(filter, query) {
   if (String(query ?? '').trim()) {
-    return { title: 'No invoices match that search.', body: '' };
+    return { title: i18n.t('invoices.noMatch'), body: '' };
   }
+  const filteredBody = i18n.t('invoices.filteredEmptyBody');
   if (filter === INVOICE_FILTER.DRAFT) {
-    return { title: 'No drafts', body: FILTERED_EMPTY_BODY };
+    return { title: i18n.t('invoices.noDrafts'), body: filteredBody };
   }
   if (filter === INVOICE_FILTER.SENT) {
-    return { title: 'No sent invoices', body: FILTERED_EMPTY_BODY };
+    return { title: i18n.t('invoices.noSent'), body: filteredBody };
   }
   if (filter === INVOICE_FILTER.PAID) {
-    return { title: 'No paid invoices', body: FILTERED_EMPTY_BODY };
+    return { title: i18n.t('invoices.noPaid'), body: filteredBody };
   }
   return {
-    title: 'No invoices yet',
-    body: 'Send your customer an invoice for the work.',
+    title: i18n.t('invoices.noInvoicesYet'),
+    body: i18n.t('invoices.noInvoicesBody'),
   };
 }
 
 export function invoiceRowModel(invoice) {
+  const statusLabelMap = getInvoiceStatusLabelMap();
   return {
     amountLabel: formatInvoiceDollars(invoice.amount),
     numberLabel: invoiceNumberLabel(invoice.number),
     dateLabel: invoice.dateLabel ?? '',
-    statusLabel: INVOICE_STATUS_LABEL[invoice.status] ?? 'Invoice',
+    statusLabel: statusLabelMap[invoice.status] ?? i18n.t('invoices.invoice'),
     voided: isVoidInvoiceStatus(invoice.status),
   };
 }
@@ -119,10 +120,10 @@ export function invoiceRowModel(invoice) {
  * @param {import('../constants/mockInvoices').MockInvoice} invoice
  */
 function billStatusLabel(status) {
-  if (status === INVOICE_STATUS.PAID) return 'Paid';
-  if (status === INVOICE_STATUS.VOID) return 'Void';
-  if (status === INVOICE_STATUS.SENT) return 'Unpaid';
-  return 'Invoice';
+  if (status === INVOICE_STATUS.PAID) return i18n.t('invoices.paid');
+  if (status === INVOICE_STATUS.VOID) return i18n.t('invoices.void');
+  if (status === INVOICE_STATUS.SENT) return i18n.t('invoices.unpaid');
+  return i18n.t('invoices.invoice');
 }
 
 function positiveCents(value) {
@@ -139,10 +140,23 @@ function dollarsFromCents(cents) {
   return Math.round(Number(cents) || 0) / 100;
 }
 
+/**
+ * @param {number | null | undefined} taxRateBpsValue
+ */
+export function formatInvoiceTaxLineLabel(taxRateBpsValue) {
+  const n = Math.round(Number(taxRateBpsValue));
+  if (!Number.isFinite(n) || n < 1) {
+    return i18n.t('invoices.tax');
+  }
+  const percent = (n / 100).toFixed(2).replace(/\.?0+$/, '');
+  return i18n.t('invoices.taxLine', { rate: percent });
+}
+
 export function invoiceDocumentModel(invoice) {
   const isBill = invoice.presentation === 'bill';
   const voided = isVoidInvoiceStatus(invoice.status);
   const paid = invoice.status === INVOICE_STATUS.PAID;
+  const statusLabelMap = getInvoiceStatusLabelMap();
   const lineItems = (invoice.lineItems ?? []).map((item) => {
     const qty = Number(item.qty) || 0;
     const unitPrice = Number(item.unitPrice) || 0;
@@ -179,20 +193,23 @@ export function invoiceDocumentModel(invoice) {
     numberLabel: invoiceNumberLabel(invoice.number),
     statusLabel: isBill
       ? billStatusLabel(invoice.status)
-      : (INVOICE_STATUS_LABEL[invoice.status] ?? 'Invoice'),
+      : (statusLabelMap[invoice.status] ?? i18n.t('invoices.invoice')),
     dueDateLabel: invoice.dueDateLabel || invoice.dateLabel || '',
     lineItems,
     subtotalLabel: formatInvoiceDocumentDollars(subtotal),
-    taxLabel: storedTaxCents > 0 ? formatTaxLineLabel(storedRate) : null,
+    taxLabel: storedTaxCents > 0 ? formatInvoiceTaxLineLabel(storedRate) : null,
     taxValueLabel: storedTaxCents > 0 ? formatInvoiceDocumentDollars(storedTaxCents / 100) : null,
     showPaid: paid,
     paidLabel: totalLabel,
     showBalance: amountDue,
-    balanceTitle: 'Amount due',
+    balanceTitle: i18n.t('invoices.amountDue'),
     balanceLabel: totalLabel,
     totalLabel,
     voided,
-    voidLabel: isBill && invoice.status === INVOICE_STATUS.VOID ? 'Void' : 'Voided',
+    voidLabel:
+      isBill && invoice.status === INVOICE_STATUS.VOID
+        ? i18n.t('invoices.void')
+        : i18n.t('invoices.voided'),
     notes: String(invoice.notes ?? '').trim(),
   };
 }

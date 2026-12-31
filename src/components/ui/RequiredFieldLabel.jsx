@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
@@ -11,6 +12,7 @@ const styles = StyleSheet.create({
 });
 
 export function RequiredFieldLabel({ text, compact = false }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const typography = compact
     ? { fontSize: 13, fontWeight: '600' }
@@ -19,7 +21,10 @@ export function RequiredFieldLabel({ text, compact = false }) {
   return (
     <View style={styles.row}>
       <AppText style={[typography, { color: colors.textMuted }]}>{text}</AppText>
-      <AppText accessibilityLabel="required" style={[typography, { color: colors.danger }]}>
+      <AppText
+        accessibilityLabel={t('common.required')}
+        style={[typography, { color: colors.danger }]}
+      >
         {' *'}
       </AppText>
     </View>

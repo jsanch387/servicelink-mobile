@@ -1,5 +1,6 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useLayoutEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText, FilterPills, InlineCardError, SurfaceCard } from '../../../components/ui';
@@ -9,9 +10,9 @@ import { useTheme } from '../../../theme';
 import { SubscriptionMemberCard } from '../components/SubscriptionMemberCard';
 import { SubscriptionPlanSubscribersSkeleton } from '../components/SubscriptionPlanSubscribersSkeleton';
 import {
-  SUBSCRIPTIONS_LIST_EMPTY,
   SUBSCRIPTIONS_TAB_ACTIVE,
   SUBSCRIPTIONS_TAB_CANCELED,
+  getSubscriptionsListEmpty,
 } from '../constants';
 import { filterSubscribersByListTab, useMembershipPlan } from '../hooks/useMembershipCatalog';
 import { useSubscriptionsAccess } from '../hooks/useSubscriptionsAccess';
@@ -21,6 +22,7 @@ import { mapSubscriptionListCard } from '../utils/subscriptionPresentation';
  * People on a single plan — opens from plan detail.
  */
 export function SubscriptionPlanSubscribersScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
@@ -51,10 +53,13 @@ export function SubscriptionPlanSubscribersScreen() {
 
   const tabOptions = useMemo(
     () => [
-      { key: SUBSCRIPTIONS_TAB_ACTIVE, label: `Active (${activeCount})` },
-      { key: SUBSCRIPTIONS_TAB_CANCELED, label: `Canceled (${canceledCount})` },
+      { key: SUBSCRIPTIONS_TAB_ACTIVE, label: `${t('subscriptions.tabActive')} (${activeCount})` },
+      {
+        key: SUBSCRIPTIONS_TAB_CANCELED,
+        label: `${t('subscriptions.tabCanceled')} (${canceledCount})`,
+      },
     ],
-    [activeCount, canceledCount],
+    [activeCount, canceledCount, t],
   );
 
   const cards = useMemo(() => {
@@ -64,14 +69,22 @@ export function SubscriptionPlanSubscribersScreen() {
   const listCountLabel = useMemo(() => {
     if (hasCanceled) return null;
     if (activeCount === 0) return null;
-    return `${activeCount} subscriber${activeCount === 1 ? '' : 's'}`;
-  }, [activeCount, hasCanceled]);
+    return activeCount === 1
+      ? t('subscriptions.subscriberCount_one', {
+          count: activeCount,
+          defaultValue: '{{count}} subscriber',
+        })
+      : t('subscriptions.subscriberCount_other', {
+          count: activeCount,
+          defaultValue: '{{count}} subscribers',
+        });
+  }, [activeCount, hasCanceled, t]);
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: 'Subscribers',
+      title: t('nav.subscribers'),
     });
-  }, [navigation]);
+  }, [navigation, t]);
 
   const handlePressMember = useCallback(
     (subscriptionId) => {
@@ -80,7 +93,7 @@ export function SubscriptionPlanSubscribersScreen() {
     [navigation],
   );
 
-  const empty = SUBSCRIPTIONS_LIST_EMPTY[listTab];
+  const empty = getSubscriptionsListEmpty()[listTab];
 
   const styles = useMemo(
     () =>
@@ -141,7 +154,11 @@ export function SubscriptionPlanSubscribersScreen() {
       <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.root}>
         <View style={[styles.content, { paddingTop: 20 }]}>
           <SurfaceCard padding="md">
-            <InlineCardError message="We could not open this subscription. Go back and try again." />
+            <InlineCardError
+              message={t('subscriptions.couldNotOpen', {
+                defaultValue: 'We could not open this subscription. Go back and try again.',
+              })}
+            />
           </SurfaceCard>
         </View>
       </SafeAreaView>
@@ -187,11 +204,14 @@ export function SubscriptionPlanSubscribersScreen() {
             <AppText style={styles.emptyTitle}>
               {empty?.title ??
                 (listTab === SUBSCRIPTIONS_TAB_CANCELED
-                  ? 'No canceled subscribers'
-                  : 'No active subscribers')}
+                  ? t('subscriptions.noCanceled')
+                  : t('subscriptions.noActive'))}
             </AppText>
             <AppText style={styles.emptyBody}>
-              {empty?.body ?? 'Subscribers on this subscription will show up here.'}
+              {empty?.body ??
+                t('subscriptions.subscribersOnPlanBody', {
+                  defaultValue: 'Subscribers on this subscription will show up here.',
+                })}
             </AppText>
           </View>
         ) : (

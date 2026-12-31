@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /** Space under the nav header — Apple large-title breathing room. */
 export const CREATE_PAYMENT_PAGE_PAD_TOP = 28;
 
@@ -9,49 +11,52 @@ export const CREATE_PAYMENT_STEP = {
   LINK_READY: 'link_ready',
 };
 
-export const CREATE_PAYMENT_TITLE = 'Get paid';
+export const CREATE_PAYMENT_TITLE = i18n.t('payments.getPaid');
 
-export const CREATE_PAYMENT_SUBTITLE = 'Take a payment.';
+export const CREATE_PAYMENT_SUBTITLE = i18n.t('payments.takeAPayment');
 
-export const CREATE_PAYMENT_COLLECT_TITLE = 'Tap to pay';
+export const CREATE_PAYMENT_COLLECT_TITLE = i18n.t('payments.tapToPay');
 
-export const CREATE_PAYMENT_COLLECT_SUBTITLE = 'They tap their card or phone on yours.';
+export const CREATE_PAYMENT_COLLECT_SUBTITLE = i18n.t('payments.theyTapOnYours');
 
-export const CREATE_PAYMENT_PAID_TITLE = 'You’re paid';
+export const CREATE_PAYMENT_PAID_TITLE = i18n.t('payments.yourePaid');
 
-export const CREATE_PAYMENT_PAID_SUBTITLE = 'This payment went through.';
+export const CREATE_PAYMENT_PAID_SUBTITLE = i18n.t('payments.paymentWentThrough');
 
-export const CREATE_PAYMENT_LINK_TITLE = 'Payment link';
+export const CREATE_PAYMENT_LINK_TITLE = i18n.t('payments.paymentLink');
 
-export const CREATE_PAYMENT_LINK_SUBTITLE =
-  'Type the amount. We’ll make a link. Text or share it — they open it and pay.';
+export const CREATE_PAYMENT_LINK_SUBTITLE = i18n.t('payments.paymentLinkSubtitle');
 
-export const CREATE_PAYMENT_LINK_CREATE_LABEL = 'Create payment link';
+export const CREATE_PAYMENT_LINK_CREATE_LABEL = i18n.t('payments.createPaymentLink');
 
-export const CREATE_PAYMENT_LINK_READY_TITLE = 'Payment link ready';
+export const CREATE_PAYMENT_LINK_READY_TITLE = i18n.t('payments.paymentLinkReady');
 
-export const CREATE_PAYMENT_LINK_READY_SUBTITLE = 'Share it. They pay on their phone.';
+export const CREATE_PAYMENT_LINK_READY_SUBTITLE = i18n.t('payments.shareTheyPay');
 
-export const CREATE_PAYMENT_LINK_READY_EXPIRES = 'Expires in 24 hours.';
+export const CREATE_PAYMENT_LINK_READY_EXPIRES = i18n.t('payments.expires24h');
 
 export const CREATE_PAYMENT_MODE = {
   COLLECT_NOW: 'collect_now',
   SEND_LINK: 'send_link',
 };
 
-export const CREATE_PAYMENT_MODE_COPY = {
-  [CREATE_PAYMENT_MODE.COLLECT_NOW]: {
-    title: 'Tap to pay',
-    subtitle: 'They tap their card or phone on your iPhone.',
-    eyebrow: 'Now',
-    icon: 'contactless-payment',
-    iconLibrary: 'material-community',
-  },
-  [CREATE_PAYMENT_MODE.SEND_LINK]: {
-    title: 'Payment link',
-    subtitle: 'Send a link. They pay on their phone.',
-    eyebrow: 'Later',
-    icon: 'link-outline',
-    iconLibrary: 'ionicons',
-  },
-};
+export function getCreatePaymentModeCopy() {
+  return {
+    [CREATE_PAYMENT_MODE.COLLECT_NOW]: {
+      title: i18n.t('payments.tapToPay'),
+      subtitle: i18n.t('payments.theyTapOnIphone'),
+      eyebrow: i18n.t('payments.now'),
+      icon: 'contactless-payment',
+      iconLibrary: 'material-community',
+    },
+    [CREATE_PAYMENT_MODE.SEND_LINK]: {
+      title: i18n.t('payments.paymentLink'),
+      subtitle: i18n.t('payments.sendLinkSubtitle'),
+      eyebrow: i18n.t('payments.later'),
+      icon: 'link-outline',
+      iconLibrary: 'ionicons',
+    },
+  };
+}
+
+export const CREATE_PAYMENT_MODE_COPY = getCreatePaymentModeCopy();

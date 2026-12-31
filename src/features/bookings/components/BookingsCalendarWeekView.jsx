@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -11,32 +12,11 @@ import { useTheme } from '../../../theme';
 import { BOOKINGS_LIST_SCREEN_PADDING } from '../constants';
 import { localYyyyMmDd } from '../../home/utils/bookingStart';
 import { weekDaysFromAnchor } from '../utils/calendarRange';
+import {
+  bookingsWeekdayLetters,
+  formatBookingsWeekRangeLabel,
+} from '../utils/formatBookingsWeekRangeLabel';
 import { BookingsCalendarDayAgenda } from './BookingsCalendarDayAgenda';
-
-const WEEKDAY_LABELS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
-
-/**
- * @param {Date[]} days
- */
-function formatWeekRangeLabel(days) {
-  const first = days[0];
-  const last = days[6];
-  const sameMonth = first.getMonth() === last.getMonth();
-  const sameYear = first.getFullYear() === last.getFullYear();
-  const startPart = first.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-  });
-  const endPart = last.toLocaleDateString(undefined, {
-    month: sameMonth ? undefined : 'short',
-    day: 'numeric',
-    year: sameYear ? undefined : 'numeric',
-  });
-  if (sameMonth && sameYear) {
-    return `${startPart} – ${last.getDate()}, ${last.getFullYear()}`;
-  }
-  return `${startPart} – ${endPart}`;
-}
 
 export function BookingsCalendarWeekView({
   anchorDate,
@@ -48,13 +28,18 @@ export function BookingsCalendarWeekView({
   dayAgendaError = null,
   onBookingPress,
 }) {
+  const { t, i18n } = useTranslation();
   const { colors, isDark } = useTheme();
   const [pillsReady, setPillsReady] = useState(false);
   const busyFillColor = isDark ? 'rgba(250,250,250,' : 'rgba(10,10,10,';
   const todayKey = useMemo(() => localYyyyMmDd(new Date()), []);
   const selectedKey = useMemo(() => localYyyyMmDd(anchorDate), [anchorDate]);
   const weekDays = useMemo(() => weekDaysFromAnchor(anchorDate), [anchorDate]);
-  const rangeLabel = useMemo(() => formatWeekRangeLabel(weekDays), [weekDays]);
+  const weekdayLetters = useMemo(() => bookingsWeekdayLetters(i18n.language), [i18n.language]);
+  const rangeLabel = useMemo(
+    () => formatBookingsWeekRangeLabel(weekDays, i18n.language),
+    [i18n.language, weekDays],
+  );
 
   const styles = useMemo(
     () =>
@@ -141,8 +126,8 @@ export function BookingsCalendarWeekView({
         <PeriodNav
           appearance="plain"
           label={rangeLabel}
-          nextLabel="Next week"
-          previousLabel="Previous week"
+          nextLabel={t('common.nextWeek')}
+          previousLabel={t('common.previousWeek')}
           onNext={() => onShiftWeek(1)}
           onPrevious={() => onShiftWeek(-1)}
         />
@@ -164,13 +149,13 @@ export function BookingsCalendarWeekView({
             return (
               <Pressable
                 key={key}
-                accessibilityLabel={`${WEEKDAY_LABELS[index]} ${day.getDate()}${isToday ? ', today' : ''}${selected ? ', selected' : ''}${hasBookings ? `, ${bookingCount} appointment${bookingCount === 1 ? '' : 's'}` : ''}`}
+                accessibilityLabel={`${weekdayLetters[index]} ${day.getDate()}${isToday ? `, ${t('common.a11yToday')}` : ''}${selected ? `, ${t('common.a11ySelected')}` : ''}${hasBookings ? `, ${t('common.appointmentCount', { count: bookingCount })}` : ''}`}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 style={styles.dayCol}
                 onPress={() => onSelectDay(day)}
               >
-                <AppText style={styles.weekday}>{WEEKDAY_LABELS[index]}</AppText>
+                <AppText style={styles.weekday}>{weekdayLetters[index]}</AppText>
                 <View key={pillsReady ? `${key}-ready` : key} style={styles.dayPill}>
                   {fillOpacity > 0 ? (
                     <View

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { DetailsSectionCard, Divider, LabelValueRow } from '../../../../components/ui';
 
@@ -6,6 +7,7 @@ import { DetailsSectionCard, Divider, LabelValueRow } from '../../../../componen
  * Single-job price breakdown. Multi-job visits use {@link BookingJobsSummarySection} instead.
  */
 export function PriceBreakdownSection({ formattedPrice }) {
+  const { t } = useTranslation();
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -22,8 +24,8 @@ export function PriceBreakdownSection({ formattedPrice }) {
   }
 
   return (
-    <DetailsSectionCard bodyPadding="roomy" title="Price breakdown">
-      <LabelValueRow label="Service" noTopMargin value={formattedPrice.servicePrice} />
+    <DetailsSectionCard bodyPadding="roomy" title={t('bookings.priceBreakdown')}>
+      <LabelValueRow label={t('common.service')} noTopMargin value={formattedPrice.servicePrice} />
       {formattedPrice.hasAddOns
         ? formattedPrice.addOns.map((item) => (
             <LabelValueRow
@@ -58,7 +60,12 @@ export function PriceBreakdownSection({ formattedPrice }) {
       <View style={styles.dividerWrap}>
         <Divider />
       </View>
-      <LabelValueRow emphasize label="Total" noTopMargin value={formattedPrice.total} />
+      <LabelValueRow
+        emphasize
+        label={t('bookings.total')}
+        noTopMargin
+        value={formattedPrice.total}
+      />
     </DetailsSectionCard>
   );
 }

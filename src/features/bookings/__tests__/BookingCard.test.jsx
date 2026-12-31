@@ -1,4 +1,5 @@
 import { fireEvent, screen } from '@testing-library/react-native';
+import { APP_LANGUAGE_EN, APP_LANGUAGE_ES, i18n } from '../../../i18n';
 import { BookingCard } from '../components/BookingCard';
 import { renderWithProviders } from '../../home/__tests__/testUtils';
 
@@ -18,6 +19,28 @@ function makeBooking(overrides = {}) {
 }
 
 describe('BookingCard', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage(APP_LANGUAGE_EN);
+  });
+
+  it('stacks the clock above AM on the appointment card', () => {
+    renderWithProviders(<BookingCard booking={makeBooking()} />);
+
+    expect(screen.getByText('10:00')).toBeTruthy();
+    expect(screen.getByText('AM')).toBeTruthy();
+    expect(screen.queryByText('10:00 AM')).toBeNull();
+  });
+
+  it('stacks the clock above a.m. when the app language is Spanish', async () => {
+    await i18n.changeLanguage(APP_LANGUAGE_ES);
+    renderWithProviders(<BookingCard booking={makeBooking()} />);
+
+    expect(screen.getByText('10:00')).toBeTruthy();
+    expect(screen.getByText('a.m.')).toBeTruthy();
+    expect(screen.queryByText('10:00 a.m.')).toBeNull();
+    expect(screen.queryByText('AM')).toBeNull();
+  });
+
   it('calls onPress when card is pressed', () => {
     const onPress = jest.fn();
     renderWithProviders(<BookingCard booking={makeBooking()} onPress={onPress} />);

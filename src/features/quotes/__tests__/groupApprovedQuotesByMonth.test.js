@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { groupApprovedQuotesByMonth } from '../utils/groupApprovedQuotesByMonth';
 
 describe('groupApprovedQuotesByMonth', () => {
@@ -21,7 +22,7 @@ describe('groupApprovedQuotesByMonth', () => {
     expect(groups).toEqual([
       {
         key: 'older',
-        label: 'older quotes',
+        label: i18n.t('quotes.olderQuotes'),
         cards: [{ id: 'unknown', activityAt: null }],
       },
     ]);

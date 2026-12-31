@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { i18n } from '../../../i18n';
 import { useToast } from '../../../components/ui';
 import { fireErrorHaptic, fireSuccessHaptic } from '../../../utils/feedbackHaptics';
 import { useAuth } from '../../auth';
@@ -18,7 +19,9 @@ import { patchBookingJobStatusInHomeCache } from '../utils/patchBookingJobStatus
 import { isBookingActionConflictError } from '../utils/bookingActionErrors';
 import { showBookingActionToasts } from '../utils/bookingActionFeedback';
 
-const FALLBACK_ERROR = 'Couldn’t update the appointment. Try again.';
+function fallbackError() {
+  return i18n.t('bookings.couldntUpdateTryAgain');
+}
 
 /**
  * @param {import('@tanstack/react-query').QueryClient} queryClient
@@ -173,13 +176,13 @@ export function useBookingAction(businessId) {
       }
       if (!suppressUiFeedback) {
         fireErrorHaptic();
-        toast.error(res.error?.message ?? FALLBACK_ERROR);
+        toast.error(res.error?.message ?? fallbackError());
       }
     },
     onError: (err, { suppressUiFeedback } = {}) => {
       if (!suppressUiFeedback) {
         fireErrorHaptic();
-        toast.error(err?.message ?? FALLBACK_ERROR);
+        toast.error(err?.message ?? fallbackError());
       }
     },
   });
@@ -216,7 +219,7 @@ export function useBookingAction(businessId) {
       } catch (err) {
         return {
           ok: false,
-          error: { message: err?.message ?? FALLBACK_ERROR },
+          error: { message: err?.message ?? fallbackError() },
         };
       }
     },
@@ -248,7 +251,7 @@ export function useBookingAction(businessId) {
       } catch (err) {
         return {
           ok: false,
-          error: { message: err?.message ?? FALLBACK_ERROR },
+          error: { message: err?.message ?? fallbackError() },
         };
       }
     },
@@ -270,7 +273,7 @@ export function useBookingAction(businessId) {
       } catch (err) {
         return {
           ok: false,
-          error: { message: err?.message ?? FALLBACK_ERROR },
+          error: { message: err?.message ?? fallbackError() },
         };
       }
     },

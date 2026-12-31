@@ -1,15 +1,9 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import {
-  TAP_TO_PAY_HOW_IT_WORKS_DISMISS_LABEL,
-  TAP_TO_PAY_HOW_IT_WORKS_INTRO,
-  TAP_TO_PAY_HOW_IT_WORKS_SHEET_TITLE,
-  TAP_TO_PAY_HOW_IT_WORKS_STEPS,
-  TAP_TO_PAY_VIEW_DEMO_HINT,
-  TAP_TO_PAY_VIEW_DEMO_LABEL,
-} from '../constants/tapToPayHowItWorksCopy';
+import { getTapToPayHowItWorksCopy } from '../constants/tapToPayHowItWorksCopy';
 import {
   getTapToPayEducationUnavailableMessage,
   isTapToPayEducationAvailable,
@@ -20,14 +14,17 @@ import {
  * ServiceLink checkout explainer with optional replay of Apple’s merchant education.
  */
 export function TapToPayHowItWorksSheet({ visible, onRequestClose }) {
+  const { t } = useTranslation();
+  const copy = getTapToPayHowItWorksCopy();
   const { colors } = useTheme();
   const dismiss = onRequestClose ?? (() => {});
   const [openingDemo, setOpeningDemo] = useState(false);
   const canViewDemo = isTapToPayEducationAvailable();
+  const demoTitle = t('tapToPay.demoTitle', { defaultValue: 'Tap to Pay demo' });
 
   const openAppleDemo = useCallback(async () => {
     if (!isTapToPayEducationAvailable()) {
-      Alert.alert('Tap to Pay demo', getTapToPayEducationUnavailableMessage());
+      Alert.alert(demoTitle, getTapToPayEducationUnavailableMessage());
       return;
     }
 
@@ -35,12 +32,15 @@ export function TapToPayHowItWorksSheet({ visible, onRequestClose }) {
     try {
       await presentTapToPayEducation({ markSeen: false });
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Could not open Tap to Pay demo.';
-      Alert.alert('Tap to Pay demo', message);
+      const message =
+        err instanceof Error
+          ? err.message
+          : t('tapToPay.couldNotOpenDemo', { defaultValue: 'Could not open Tap to Pay demo.' });
+      Alert.alert(demoTitle, message);
     } finally {
       setOpeningDemo(false);
     }
-  }, []);
+  }, [demoTitle, t]);
 
   const styles = useMemo(
     () =>
@@ -76,9 +76,12 @@ export function TapToPayHowItWorksSheet({ visible, onRequestClose }) {
           fontSize: 13,
           fontWeight: '700',
         },
+        stepTextCol: {
+          flex: 1,
+          minWidth: 0,
+        },
         stepText: {
           color: colors.textSecondary,
-          flex: 1,
           fontSize: 15,
           fontWeight: '500',
           lineHeight: 22,
@@ -110,40 +113,37 @@ export function TapToPayHowItWorksSheet({ visible, onRequestClose }) {
             <Button
               fullWidth
               loading={openingDemo}
-              title={TAP_TO_PAY_VIEW_DEMO_LABEL}
+              title={copy.viewDemoLabel}
               variant="primary"
               onPress={() => {
                 void openAppleDemo();
               }}
             />
           ) : null}
-          <Button
-            fullWidth
-            title={TAP_TO_PAY_HOW_IT_WORKS_DISMISS_LABEL}
-            variant="secondary"
-            onPress={dismiss}
-          />
+          <Button fullWidth title={copy.dismissLabel} variant="secondary" onPress={dismiss} />
         </View>
       }
       sheetHeightPercent={58}
-      title={TAP_TO_PAY_HOW_IT_WORKS_SHEET_TITLE}
+      title={copy.sheetTitle}
       visible={visible}
       onRequestClose={dismiss}
     >
-      <AppText style={styles.intro}>{TAP_TO_PAY_HOW_IT_WORKS_INTRO}</AppText>
+      <AppText style={styles.intro}>{copy.intro}</AppText>
       <View style={styles.steps}>
-        {TAP_TO_PAY_HOW_IT_WORKS_STEPS.map((step, index) => (
+        {copy.steps.map((step, index) => (
           <View key={step} style={styles.stepRow}>
             <View style={styles.stepNumber}>
               <AppText style={styles.stepNumberText}>{index + 1}</AppText>
             </View>
-            <AppText style={styles.stepText}>{step}</AppText>
+            <View style={styles.stepTextCol}>
+              <AppText style={styles.stepText}>{step}</AppText>
+            </View>
           </View>
         ))}
       </View>
       {canViewDemo ? (
         <View style={styles.demoBlock}>
-          <AppText style={styles.demoHint}>{TAP_TO_PAY_VIEW_DEMO_HINT}</AppText>
+          <AppText style={styles.demoHint}>{copy.viewDemoHint}</AppText>
         </View>
       ) : null}
     </BottomSheetModal>

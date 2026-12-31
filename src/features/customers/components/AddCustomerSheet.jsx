@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -27,6 +28,7 @@ const SUCCESS_GREEN = '#22c55e';
  */
 export function AddCustomerSheet({ businessId, visible, onRequestClose }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const {
     mutateAsync: createCustomer,
     reset: resetCreateCustomer,
@@ -133,11 +135,11 @@ export function AddCustomerSheet({ businessId, visible, onRequestClose }) {
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setPhase('done');
     } catch (e) {
-      setSubmitError(e?.message ?? 'Could not add customer.');
+      setSubmitError(e?.message ?? t('customers.couldNotAdd'));
     }
   }
 
-  const sheetTitle = phase === 'form' ? 'Add customer' : null;
+  const sheetTitle = phase === 'form' ? t('customers.addCustomer') : null;
 
   const footer =
     phase === 'form' ? (
@@ -145,14 +147,19 @@ export function AddCustomerSheet({ businessId, visible, onRequestClose }) {
         {submitError ? <InlineCardError message={submitError} /> : null}
         <View style={styles.row}>
           <View style={styles.rowGrow}>
-            <Button fullWidth title="Cancel" variant="secondary" onPress={handleClose} />
+            <Button
+              fullWidth
+              title={t('common.cancel')}
+              variant="secondary"
+              onPress={handleClose}
+            />
           </View>
           <View style={styles.rowGrow}>
             <Button
               disabled={!canSave || isCreatingCustomer}
               fullWidth
               loading={isCreatingCustomer}
-              title="Add"
+              title={t('common.add')}
               variant="surfaceLight"
               onPress={() => {
                 void handleAdd();
@@ -163,7 +170,7 @@ export function AddCustomerSheet({ businessId, visible, onRequestClose }) {
       </View>
     ) : (
       <View style={styles.footer}>
-        <Button fullWidth title="Done" variant="primary" onPress={handleClose} />
+        <Button fullWidth title={t('common.done')} variant="primary" onPress={handleClose} />
       </View>
     );
 
@@ -177,26 +184,30 @@ export function AddCustomerSheet({ businessId, visible, onRequestClose }) {
     >
       {phase === 'form' ? (
         <>
-          <AppText style={styles.helper}>Add a new customer to your list.</AppText>
-          <SurfaceTextField label="Name *" onChangeText={setName} value={name} />
+          <AppText style={styles.helper}>{t('customers.addCustomerBody')}</AppText>
+          <SurfaceTextField
+            label={t('customers.nameRequired')}
+            onChangeText={setName}
+            value={name}
+          />
           <SurfacePhoneField
-            errorText={phoneInvalid ? 'Enter a complete US phone number.' : undefined}
-            label="Phone *"
+            errorText={phoneInvalid ? t('customers.enterCompletePhone') : undefined}
+            label={t('customers.phoneRequired')}
             placeholder="(555) 234-5678"
             prefixText="+1"
             value={phone}
             onChangeText={setPhone}
           />
           <SurfaceEmailField
-            errorText={emailInvalid ? 'Enter a valid email address.' : undefined}
-            label="Email (optional)"
+            errorText={emailInvalid ? t('customers.enterValidEmail') : undefined}
+            label={`${t('common.email')} ${t('common.optional')}`}
             leftIcon="mail-outline"
             placeholder="name@email.com"
             value={email}
             onChangeText={setEmail}
           />
           <SurfaceTextField
-            label="Notes (optional)"
+            label={t('customers.notesOptional')}
             maxLength={NOTES_MAX_LEN}
             multiline
             onChangeText={setNotes}
@@ -208,15 +219,15 @@ export function AddCustomerSheet({ businessId, visible, onRequestClose }) {
       ) : (
         <View style={styles.confirmWrap}>
           <View
-            accessibilityLabel="Success, customer added"
+            accessibilityLabel={t('customers.customerAddedA11y')}
             accessibilityRole="image"
             style={styles.confirmIconWrap}
           >
             <Ionicons color={SUCCESS_GREEN} name="checkmark-circle" size={64} />
           </View>
-          <AppText style={styles.confirmTitle}>Customer added</AppText>
+          <AppText style={styles.confirmTitle}>{t('customers.customerAdded')}</AppText>
           <AppText style={styles.confirmSub}>
-            {`${name.trim()} is on your list. Tap Done to continue.`}
+            {t('customers.onYourList', { name: name.trim() })}
           </AppText>
         </View>
       )}

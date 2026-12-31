@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -96,6 +97,7 @@ export function CreateQuoteStepServicePick({
   onChooseCustomJob,
   onSelectCatalogService,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [selectedCategoryTabId, setSelectedCategoryTabId] = useState(BOOKING_LINK_ALL_CATEGORY_ID);
 
@@ -176,8 +178,8 @@ export function CreateQuoteStepServicePick({
         ) : (
           <AppText style={styles.empty}>
             {services.length === 0
-              ? 'No active services yet. Add some in Services, or go back and choose a custom job.'
-              : 'No services in this category.'}
+              ? t('quotes.noActiveServicesYet')
+              : t('quotes.noServicesInCategory')}
           </AppText>
         )}
       </View>

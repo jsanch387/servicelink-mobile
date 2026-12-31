@@ -1,13 +1,9 @@
+import { useTranslation } from 'react-i18next';
 import { Button } from '../../../../components/ui';
 import {
   CreatePaymentAmountCard,
   useCreatePaymentCardActionVariant,
 } from '../components/CreatePaymentAmountCard';
-import {
-  CREATE_PAYMENT_LINK_CREATE_LABEL,
-  CREATE_PAYMENT_LINK_SUBTITLE,
-  CREATE_PAYMENT_LINK_TITLE,
-} from '../constants';
 import { hasCreatePaymentNote, parseCreatePaymentAmount } from '../utils/createPaymentAmount';
 
 export function CreatePaymentLinkFormStep({
@@ -22,6 +18,7 @@ export function CreatePaymentLinkFormStep({
   totalCaption = null,
   taxPending = false,
 }) {
+  const { t } = useTranslation();
   const parsed = parseCreatePaymentAmount(amount);
   const canCreate = parsed != null && hasCreatePaymentNote(note) && !taxPending;
   const actionVariant = useCreatePaymentCardActionVariant();
@@ -34,15 +31,15 @@ export function CreatePaymentLinkFormStep({
           fullWidth
           loading={creating}
           testID="create-payment-create-link"
-          title={CREATE_PAYMENT_LINK_CREATE_LABEL}
+          title={t('payments.createPaymentLink')}
           variant={actionVariant}
           onPress={onCreateLink}
         />
       }
       amount={amount}
-      eyebrow={CREATE_PAYMENT_LINK_TITLE}
+      eyebrow={t('payments.paymentLink')}
       footerPadding={footerPadding}
-      hint={CREATE_PAYMENT_LINK_SUBTITLE}
+      hint={t('payments.paymentLinkSubtitle')}
       note={note}
       taxCaption={taxCaption}
       testID="create-payment-link-form"

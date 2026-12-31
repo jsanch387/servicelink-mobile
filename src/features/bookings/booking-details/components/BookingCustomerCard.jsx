@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -61,8 +62,9 @@ function ContactAction({ accessibilityLabel, accessibilityHint, icon, onPress })
  * @param {() => void} [props.onOpenCustomer]
  */
 export function BookingCustomerCard({ customer, onOpenCustomer }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
-  const name = String(customer?.name ?? '').trim() || 'Customer';
+  const name = String(customer?.name ?? '').trim() || t('common.customer');
   const phone = String(customer?.phone ?? '').trim();
   const phoneUri = phoneForSmsUri(phone);
   const canOpen = typeof onOpenCustomer === 'function';
@@ -130,23 +132,23 @@ export function BookingCustomerCard({ customer, onOpenCustomer }) {
       if (Platform.OS === 'ios') {
         const supported = await Linking.canOpenURL(telUrl);
         if (!supported) {
-          Alert.alert('Unable to open Phone', 'This device cannot place a call.');
+          Alert.alert(t('bookings.unableToOpenPhone'), t('bookings.deviceCannotCall'));
           return;
         }
       }
       await Linking.openURL(telUrl);
     } catch {
-      Alert.alert('Unable to open Phone', 'This device cannot place a call.');
+      Alert.alert(t('bookings.unableToOpenPhone'), t('bookings.deviceCannotCall'));
     }
-  }, [phoneUri]);
+  }, [phoneUri, t]);
 
   const handleText = useCallback(() => {
     if (!phoneUri) return;
     void openNativeSms({
       address: phoneUri,
-      noAddressMessage: 'This booking has no phone number.',
+      noAddressMessage: t('bookings.noPhoneOnBooking'),
     });
-  }, [phoneUri]);
+  }, [phoneUri, t]);
 
   const nameBlock = (
     <View style={styles.identity}>
@@ -162,14 +164,14 @@ export function BookingCustomerCard({ customer, onOpenCustomer }) {
   );
 
   return (
-    <DetailsSectionCard flush cardStyle={styles.card} title="Customer">
+    <DetailsSectionCard flush cardStyle={styles.card} title={t('common.customer')}>
       <View style={styles.body}>
         <View style={styles.row}>
           <View style={styles.nameCol}>
             {canOpen ? (
               <Pressable
-                accessibilityHint="Opens this customer"
-                accessibilityLabel={`View ${name}`}
+                accessibilityHint={t('bookings.opensThisCustomer')}
+                accessibilityLabel={t('bookings.viewCustomer', { name })}
                 accessibilityRole="button"
                 onPress={onOpenCustomer}
               >
@@ -184,14 +186,14 @@ export function BookingCustomerCard({ customer, onOpenCustomer }) {
           {phoneUri ? (
             <View style={styles.actions}>
               <ContactAction
-                accessibilityHint="Opens Messages to text this customer"
-                accessibilityLabel={`Text ${name}`}
+                accessibilityHint={t('bookings.opensMessagesToText')}
+                accessibilityLabel={t('bookings.textCustomer', { name })}
                 icon="chatbubble-ellipses"
                 onPress={handleText}
               />
               <ContactAction
-                accessibilityHint="Opens Phone to call this customer"
-                accessibilityLabel={`Call ${name}`}
+                accessibilityHint={t('bookings.opensPhoneToCall')}
+                accessibilityLabel={t('bookings.callCustomer', { name })}
                 icon="call"
                 onPress={handleCall}
               />

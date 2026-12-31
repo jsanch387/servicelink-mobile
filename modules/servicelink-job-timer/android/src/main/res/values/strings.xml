@@ -1,0 +1,7 @@
+<resources>
+  <string name="job_timer_channel_name">Job timer</string>
+  <string name="job_timer_channel_description">Shows the timer for the job you are working on</string>
+  <string name="job_timer_on_the_job">On the job</string>
+  <string name="job_timer_customer">Customer</string>
+  <string name="job_timer_service">Service</string>
+</resources>

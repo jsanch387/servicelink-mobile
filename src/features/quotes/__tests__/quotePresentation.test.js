@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import {
   QUOTE_DETAIL_KIND_REQUEST,
   QUOTE_DETAIL_KIND_SENT,
@@ -85,7 +86,7 @@ describe('mapSentQuoteCard', () => {
     expect(card.serviceLabel).toBe('Wash');
     expect(card.vehicleLabel).toBe('2022 Tesla Model Y');
     expect(card.vehicleExtraLabel).toBe('');
-    expect(card.timingLabel).toBe('Tomorrow');
+    expect(card.timingLabel).toBe(i18n.t('common.tomorrow'));
     expect(card.timingLead).toBeUndefined();
     expect(card.dateLabel).toBeUndefined();
     expect(card.timestampLabel).toBe('');
@@ -114,7 +115,7 @@ describe('mapSentQuoteCard', () => {
       status: 'sent',
     });
     expect(card.statusRaw).toBe('sent');
-    expect(card.statusLabel).toBe('Quote sent');
+    expect(card.statusLabel).toBe(i18n.t('quotes.quoteSent'));
   });
 
   it('caps several vehicles with a count so the line stays one row', () => {
@@ -141,7 +142,7 @@ describe('mapSentQuoteCard', () => {
       ],
     });
     expect(card.vehicleLabel).toBe('2022 Tesla Model Y');
-    expect(card.vehicleExtraLabel).toBe('+2 more');
+    expect(card.vehicleExtraLabel).toBe(i18n.t('quotes.moreCount', { count: 2 }));
   });
 
   it('shows the booked date and time on approved quotes', () => {
@@ -167,7 +168,7 @@ describe('mapSentQuoteCard', () => {
 
   it('flags an approved quote that still has no date', () => {
     const card = mapSentQuoteCard({ id: 'q5', status: 'approved' });
-    expect(card.timingLabel).toBe('Not set yet');
+    expect(card.timingLabel).toBe(i18n.t('quotes.notSetYet'));
   });
 
   it('leaves the timing blank on an unscheduled quote still awaiting a reply', () => {
@@ -198,7 +199,7 @@ describe('mapQuoteRequestCard', () => {
     expect(card.timingLabel).toBe('This week');
     expect(card.dateLabel).toBeUndefined();
     expect(card.timestampLabel).toBe('');
-    expect(card.statusLabel).toBe('New request');
+    expect(card.statusLabel).toBe(i18n.t('quotes.newRequest'));
   });
 
   it('uses a short day label when the customer picked a date', () => {

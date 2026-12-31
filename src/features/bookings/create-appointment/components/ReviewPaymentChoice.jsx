@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
@@ -14,6 +15,7 @@ const CHOICE = {
  * Review-only payment sketch. Local selection, no booking or server wiring.
  */
 export function ReviewPaymentChoice({ totalUsd = 0 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [choice, setChoice] = useState(CHOICE.NONE);
   const depositUsd = totalUsd > 0 ? Math.round(totalUsd * 0.2 * 100) / 100 : 50;
@@ -22,18 +24,20 @@ export function ReviewPaymentChoice({ totalUsd = 0 }) {
     () => [
       {
         key: CHOICE.NONE,
-        title: 'No payment now',
-        subtitle: 'Collect later, in person',
+        title: t('bookings.create.noPaymentNow'),
+        subtitle: t('bookings.create.collectLater'),
         icon: 'hand-left-outline',
       },
       {
         key: CHOICE.DEPOSIT,
-        title: 'Collect a deposit',
-        subtitle: `${formatUsdFromNumber(depositUsd)} · we text or email them`,
+        title: t('bookings.create.collectDeposit'),
+        subtitle: t('bookings.create.depositWeText', {
+          amount: formatUsdFromNumber(depositUsd),
+        }),
         icon: 'wallet-outline',
       },
     ],
-    [depositUsd],
+    [depositUsd, t],
   );
 
   const styles = useMemo(
@@ -139,12 +143,11 @@ export function ReviewPaymentChoice({ totalUsd = 0 }) {
     [colors],
   );
 
-  const holdCopy =
-    choice === CHOICE.DEPOSIT ? 'We’ll send the link. Booking confirms when they pay.' : null;
+  const holdCopy = choice === CHOICE.DEPOSIT ? t('bookings.create.depositHoldCopy') : null;
 
   return (
     <View style={styles.section} testID="review-payment-choice">
-      <AppText style={styles.title}>Payment</AppText>
+      <AppText style={styles.title}>{t('bookings.create.payment')}</AppText>
       <View style={styles.card}>
         {options.map((option, index) => {
           const selected = choice === option.key;

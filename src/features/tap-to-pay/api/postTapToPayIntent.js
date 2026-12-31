@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { tapToPayRequest } from './tapToPayRequest';
 import { parseTapToPayIntentConnectParams } from '../utils/parseTapToPayIntentConnectParams';
 
@@ -47,7 +48,7 @@ export async function postTapToPayIntent(accessToken, bookingId, sessionFees = [
   if (!paymentIntentId || !clientSecret || amountCents <= 0) {
     return {
       ok: false,
-      error: new Error('Couldn’t start Tap to Pay. Try again or mark as paid.'),
+      error: new Error(i18n.t('errors.couldNotStartTapToPayOrMarkPaid')),
       httpStatus: 500,
       requestId: result.requestId,
     };

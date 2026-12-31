@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ToastProvider } from '../../../components/ui';
+import { I18nProvider } from '../../../i18n';
 import { ThemeProvider, TypographyProvider } from '../../../theme';
 
 const initialMetrics = {
@@ -30,11 +31,13 @@ export function renderWithProviders(ui, options = {}) {
   const result = render(
     <QueryClientProvider client={client}>
       <ThemeProvider initialScheme="dark">
-        <TypographyProvider>
-          <SafeAreaProvider initialMetrics={initialMetrics}>
-            <ToastProvider>{ui}</ToastProvider>
-          </SafeAreaProvider>
-        </TypographyProvider>
+        <I18nProvider>
+          <TypographyProvider>
+            <SafeAreaProvider initialMetrics={initialMetrics}>
+              <ToastProvider>{ui}</ToastProvider>
+            </SafeAreaProvider>
+          </TypographyProvider>
+        </I18nProvider>
       </ThemeProvider>
     </QueryClientProvider>,
   );

@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 
 const SMS_HISTORY_SELECT =
@@ -33,7 +34,13 @@ export async function fetchBusinessSmsMessages(businessId, options = {}) {
     .range(from, to);
 
   if (error) {
-    return { data: null, error: new Error(error.message ?? 'Could not load sent messages') };
+    return {
+      data: null,
+      error: new Error(
+        error.message ??
+          i18n.t('sms.couldNotLoadSent', { defaultValue: 'Could not load sent messages' }),
+      ),
+    };
   }
 
   return { data: data ?? [], error: null };

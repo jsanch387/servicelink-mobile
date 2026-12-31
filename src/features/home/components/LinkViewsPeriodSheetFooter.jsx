@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -9,6 +10,7 @@ import { linkViewsPeriodAccessCopy } from '../constants/linkViewsAccessCopy';
  */
 export function LinkViewsPeriodSheetFooter({ onWebSignInPress }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   const styles = useMemo(
     () =>
@@ -48,7 +50,7 @@ export function LinkViewsPeriodSheetFooter({ onWebSignInPress }) {
       <AppText style={styles.body}>{linkViewsPeriodAccessCopy.sheetFooter}</AppText>
       <View style={styles.actionRow}>
         <Pressable
-          accessibilityHint="Opens ServiceLink on the web"
+          accessibilityHint={t('home.opensServiceLinkWeb')}
           accessibilityLabel={linkViewsPeriodAccessCopy.inlineAction}
           accessibilityRole="button"
           hitSlop={{ top: 10, bottom: 10, left: 12, right: 12 }}

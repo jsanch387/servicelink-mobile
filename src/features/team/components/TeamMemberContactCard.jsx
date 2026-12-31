@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import { TEAM_MEMBER_STATUS_LABEL } from '../constants/teamMembersCopy';
+import { getTeamMembersCopy } from '../constants/teamMembersCopy';
 import { presentTeamMember } from '../utils/teamMemberDisplay';
 import { TeamMemberAvatar } from './TeamMemberAvatar';
 
@@ -11,12 +12,14 @@ import { TeamMemberAvatar } from './TeamMemberAvatar';
  */
 export function TeamMemberContactCard({ member }) {
   const { colors } = useTheme();
+  useTranslation();
+  const copy = getTeamMembersCopy();
   const presented = presentTeamMember(member);
   const storedName = String(member?.name ?? '').trim();
   const displayName = storedName || presented.title;
   const email = String(member?.email ?? '').trim();
   const status = member?.status === 'invited' ? 'invited' : 'active';
-  const statusLabel = TEAM_MEMBER_STATUS_LABEL[status];
+  const statusLabel = copy.statusLabel[status];
   const active = status === 'active';
 
   const styles = useMemo(

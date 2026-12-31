@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -71,6 +72,7 @@ export function ExpenseDetailSheet({
   onDelete,
   removing = false,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const name = String(expense?.name ?? '').trim();
   const category = expenseCategoryLabel(expense?.category);
@@ -128,7 +130,7 @@ export function ExpenseDetailSheet({
               <DeleteButton
                 disabled={removing}
                 loading={removing}
-                title="Remove"
+                title={t('common.remove')}
                 onPress={onDelete}
               />
             </View>
@@ -136,7 +138,7 @@ export function ExpenseDetailSheet({
               <Button
                 disabled={removing}
                 fullWidth
-                title="Edit"
+                title={t('common.edit')}
                 variant="surfaceLight"
                 onPress={onEdit}
               />
@@ -147,21 +149,24 @@ export function ExpenseDetailSheet({
       liftFooterWithKeyboard={false}
       showCloseButton
       stickyFooter
-      title="Expense"
+      title={t('expenses.expense')}
       visible={Boolean(expense)}
       onRequestClose={onRequestClose}
     >
       <View style={styles.stack}>
         <SurfaceCard outlined={false} padding="none" style={[styles.section, styles.lead]}>
           {name ? <AppText style={styles.name}>{name}</AppText> : null}
-          <ExpenseDetailField emphasize label="Amount" value={amountLabel} />
+          <ExpenseDetailField emphasize label={t('expenses.amount')} value={amountLabel} />
         </SurfaceCard>
         <SurfaceCard outlined={false} padding="none" style={styles.section}>
-          <ExpenseDetailField label="Category" value={category} />
+          <ExpenseDetailField
+            label={t('expenses.category', { defaultValue: 'Category' })}
+            value={category}
+          />
         </SurfaceCard>
         {chargedLabel ? (
           <SurfaceCard outlined={false} padding="none" style={styles.section}>
-            <ExpenseDetailField label="Date" value={chargedLabel} />
+            <ExpenseDetailField label={t('expenses.date')} value={chargedLabel} />
           </SurfaceCard>
         ) : null}
       </View>

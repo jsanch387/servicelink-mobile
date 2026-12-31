@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -24,13 +25,6 @@ const FOOTER_MIN_HEIGHT = 56;
 const FOOTER_BLOCK_HEIGHT = FOOTER_MIN_HEIGHT + 8;
 const PENDING_INTERVAL_MS = 2200;
 const SUCCESS_AUTO_CLOSE_MS = 1700;
-
-const DEFAULT_PENDING_MESSAGES = [
-  'Sending text',
-  'Notifying customer',
-  'Updating job status',
-  'Almost done',
-];
 
 const DESIGN_PHASES = [
   { id: 'idle', label: 'Confirm' },
@@ -64,18 +58,31 @@ const DESIGN_PHASES = [
 export function OnMyWayConfirmModal({
   visible,
   designPreview = false,
-  idleBody = 'Let your customer know you are on the way.',
-  successTitle = 'Text sent',
-  successBody = 'Your customer knows you’re on the way.',
-  pendingMessages = DEFAULT_PENDING_MESSAGES,
-  skipAccessibilityHint = 'Continues without texting the customer',
-  sendAccessibilityHint = 'Texts the customer',
+  idleBody,
+  successTitle,
+  successBody,
+  pendingMessages,
+  skipAccessibilityHint,
+  sendAccessibilityHint,
   showSkip = true,
   onRequestClose,
   onConfirm,
   onSkip,
 }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
+  const resolvedIdleBody = idleBody ?? t('home.letCustomerKnowOnWay');
+  const resolvedSkipAccessibilityHint =
+    skipAccessibilityHint ?? t('common.continuesWithoutTexting');
+  const resolvedSendAccessibilityHint = sendAccessibilityHint ?? t('home.textsTheCustomer');
+  const resolvedSuccessTitle = successTitle ?? t('home.textSent');
+  const resolvedSuccessBody = successBody ?? t('home.customerKnowsOnWay');
+  const resolvedPendingMessages = pendingMessages ?? [
+    t('home.sendingText'),
+    t('home.notifyingCustomer'),
+    t('home.updatingJobStatus'),
+    t('home.almostDone'),
+  ];
   const [phase, setPhase] = useState('idle');
   const [errorMessage, setErrorMessage] = useState('');
   const [successReplayKey, setSuccessReplayKey] = useState(0);
@@ -84,7 +91,7 @@ export function OnMyWayConfirmModal({
 
   const pendingMessage = useCyclingStatusMessage(
     phase === 'pending',
-    pendingMessages,
+    resolvedPendingMessages,
     PENDING_INTERVAL_MS,
     { loop: true },
   );
@@ -125,11 +132,14 @@ export function OnMyWayConfirmModal({
     scheduleSuccessClose();
   }, [scheduleSuccessClose]);
 
-  const enterError = useCallback((message) => {
-    setErrorMessage(message?.trim() || 'Couldn’t send the text. Try again.');
-    setPhase('error');
-    fireErrorHaptic();
-  }, []);
+  const enterError = useCallback(
+    (message) => {
+      setErrorMessage(message?.trim() || t('home.couldNotSendText'));
+      setPhase('error');
+      fireErrorHaptic();
+    },
+    [t],
+  );
 
   const runConfirm = useCallback(async () => {
     if (busyRef.current || phase === 'pending') {
@@ -185,7 +195,7 @@ export function OnMyWayConfirmModal({
       clearAutoClose();
       busyRef.current = false;
       fireSelectionHaptic();
-      setErrorMessage(next === 'error' ? 'Couldn’t send the text. Try again.' : '');
+      setErrorMessage(next === 'error' ? t('home.couldNotSendText') : '');
       if (next === 'success') {
         setSuccessReplayKey((n) => n + 1);
         fireSuccessHaptic();
@@ -194,7 +204,7 @@ export function OnMyWayConfirmModal({
       }
       setPhase(next);
     },
-    [clearAutoClose],
+    [clearAutoClose, t],
   );
 
   const styles = useMemo(
@@ -345,7 +355,7 @@ export function OnMyWayConfirmModal({
         style={styles.stageFill}
       >
         <View style={styles.pendingWrap}>
-          <EchoBarsLoader accessibilityLabel="Sending on my way text" size="large" />
+          <EchoBarsLoader accessibilityLabel={t('home.sendingText')} size="large" />
           <AppText style={styles.pendingMessage}>{pendingMessage}</AppText>
         </View>
       </View>
@@ -354,10 +364,10 @@ export function OnMyWayConfirmModal({
     stageContent = (
       <View style={styles.stageFill}>
         <SuccessConfirmation
-          body={successBody}
-          iconAccessibilityLabel="Text sent"
+          body={resolvedSuccessBody}
+          iconAccessibilityLabel={resolvedSuccessTitle}
           replayKey={successReplayKey}
-          title={successTitle}
+          title={resolvedSuccessTitle}
         />
       </View>
     );
@@ -367,7 +377,7 @@ export function OnMyWayConfirmModal({
         <ErrorStage
           body={errorMessage}
           styles={styles}
-          title="Text not sent"
+          title={t('home.textNotSent')}
           visible={phase === 'error'}
         />
       </View>
@@ -384,7 +394,7 @@ export function OnMyWayConfirmModal({
             size={28}
           />
         </View>
-        <AppText style={styles.body}>{idleBody}</AppText>
+        <AppText style={styles.body}>{resolvedIdleBody}</AppText>
       </View>
     );
   }
@@ -425,10 +435,10 @@ export function OnMyWayConfirmModal({
               {showSkip ? (
                 <View style={styles.rowGrow}>
                   <Button
-                    accessibilityHint={skipAccessibilityHint}
-                    accessibilityLabel="Skip"
+                    accessibilityHint={resolvedSkipAccessibilityHint}
+                    accessibilityLabel={t('common.skip')}
                     fullWidth
-                    title="Skip"
+                    title={t('common.skip')}
                     variant="secondary"
                     onPress={handleSkip}
                   />
@@ -436,11 +446,11 @@ export function OnMyWayConfirmModal({
               ) : null}
               <View style={styles.rowGrow}>
                 <Button
-                  accessibilityHint={sendAccessibilityHint}
-                  accessibilityLabel="Send"
+                  accessibilityHint={resolvedSendAccessibilityHint}
+                  accessibilityLabel={t('home.send')}
                   fullWidth
                   iconName="paper-plane-outline"
-                  title="Send"
+                  title={t('home.send')}
                   variant="primary"
                   onPress={() => {
                     void runConfirm();
@@ -453,18 +463,18 @@ export function OnMyWayConfirmModal({
             <View style={styles.row}>
               <View style={styles.rowGrow}>
                 <Button
-                  accessibilityLabel="Close"
+                  accessibilityLabel={t('common.close')}
                   fullWidth
-                  title="Close"
+                  title={t('common.close')}
                   variant="secondary"
                   onPress={requestClose}
                 />
               </View>
               <View style={styles.rowGrow}>
                 <Button
-                  accessibilityLabel="Try again"
+                  accessibilityLabel={t('common.tryAgain')}
                   fullWidth
-                  title="Try again"
+                  title={t('common.tryAgain')}
                   variant="primary"
                   onPress={handleTryAgain}
                 />
@@ -475,7 +485,7 @@ export function OnMyWayConfirmModal({
       }
       showCloseButton
       showHeaderDivider
-      title="Send text?"
+      title={t('home.sendTextTitle')}
       visible={visible}
       onRequestClose={requestClose}
     >

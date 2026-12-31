@@ -1,20 +1,17 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithProviders } from '../../home/__tests__/testUtils';
 import { QuotesHowItWorks } from '../components/QuotesHowItWorks';
-import {
-  QUOTES_HOW_IT_WORKS_DISMISS_LABEL,
-  QUOTES_HOW_IT_WORKS_LINK_LABEL,
-  QUOTES_HOW_IT_WORKS_TITLE,
-} from '../constants/quotesHowItWorksCopy';
+import { getQuotesHowItWorksCopy } from '../constants/quotesHowItWorksCopy';
 
 describe('QuotesHowItWorks', () => {
   it('opens and closes the quotes explainer', async () => {
     renderWithProviders(<QuotesHowItWorks />);
+    const copy = getQuotesHowItWorksCopy();
 
-    fireEvent.press(screen.getByRole('button', { name: QUOTES_HOW_IT_WORKS_LINK_LABEL }));
-    expect(screen.getByText(QUOTES_HOW_IT_WORKS_TITLE)).toBeTruthy();
+    fireEvent.press(screen.getByRole('button', { name: copy.linkLabel }));
+    expect(screen.getByText(copy.title)).toBeTruthy();
 
-    fireEvent.press(screen.getByRole('button', { name: QUOTES_HOW_IT_WORKS_DISMISS_LABEL }));
-    await waitFor(() => expect(screen.queryByText(QUOTES_HOW_IT_WORKS_TITLE)).toBeNull());
+    fireEvent.press(screen.getByRole('button', { name: copy.dismissLabel }));
+    await waitFor(() => expect(screen.queryByText(copy.title)).toBeNull());
   });
 });

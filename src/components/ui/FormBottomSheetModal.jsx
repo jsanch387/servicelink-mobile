@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { i18n } from '../../i18n';
 import { BottomSheetModal } from './BottomSheetModal';
 import { Button } from './Button';
 
@@ -16,7 +17,7 @@ export function FormBottomSheetModal({
   title,
   allowBackdropClose = false,
   sheetHeightPercent = 92,
-  cancelTitle = 'Cancel',
+  cancelTitle = i18n.t('common.cancel'),
   primaryTitle,
   primaryDisabled = false,
   primaryLoading = false,

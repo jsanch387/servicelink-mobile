@@ -30,6 +30,7 @@ import {
   fireTapToPayRetryHaptic,
   fireTapToPaySuccessHaptic,
 } from '../utils/tapToPayHaptics';
+import { i18n } from '../../../i18n';
 
 /** @typedef {'loading_intent' | 'intent_error' | 'preparing' | 'processing' | 'success' | 'error'} TapToPaySheetPhase */
 
@@ -50,14 +51,14 @@ function getInitialTapToPayState(amountDueDollars, accessToken, bookingId) {
   if (dueCents <= 0) {
     return {
       phase: /** @type {TapToPaySheetPhase} */ ('intent_error'),
-      intentError: 'Nothing to collect.',
+      intentError: i18n.t('errors.nothingToCollect'),
     };
   }
 
   if (TAP_TO_PAY_USE_SERVER_APIS && (!accessToken || !bookingId?.trim())) {
     return {
       phase: /** @type {TapToPaySheetPhase} */ ('intent_error'),
-      intentError: 'Sign in again to collect payment.',
+      intentError: i18n.t('errors.signInAgainCollectPayment'),
     };
   }
 
@@ -172,7 +173,7 @@ export function useTapToPaySheet({
     if (!TAP_TO_PAY_USE_SERVER_APIS) {
       const cents = dollarsToCents(amountDueDollars);
       if (cents <= 0) {
-        setIntentError('Nothing to collect.');
+        setIntentError(i18n.t('errors.nothingToCollect'));
         setPhase('intent_error');
         fireTapToPayErrorHaptic();
         return { ok: false };
@@ -190,7 +191,7 @@ export function useTapToPaySheet({
     }
 
     if (!accessToken || !bookingId?.trim()) {
-      setIntentError('Sign in again to collect payment.');
+      setIntentError(i18n.t('errors.signInAgainCollectPayment'));
       setPhase('intent_error');
       fireTapToPayErrorHaptic();
       return { ok: false };
@@ -272,7 +273,7 @@ export function useTapToPaySheet({
 
   const startCollectionSession = useCallback(async () => {
     if (dollarsToCents(amountDueDollars) <= 0) {
-      setIntentError('Nothing to collect.');
+      setIntentError(i18n.t('errors.nothingToCollect'));
       setPhase('intent_error');
       fireTapToPayErrorHaptic();
       return;
@@ -380,7 +381,7 @@ export function useTapToPaySheet({
           return;
         }
 
-        throw new Error('Tap to Pay requires the Stripe Terminal SDK.');
+        throw new Error(i18n.t('errors.tapToPayNeedsSdk'));
       }
 
       runMockCollection(intentResult.amountCents, intentResult.paymentIntentId);
@@ -388,8 +389,7 @@ export function useTapToPaySheet({
       if (runId !== sessionRunRef.current) {
         return;
       }
-      const message =
-        err instanceof Error ? err.message : 'Payment failed. Try again or mark as paid.';
+      const message = err instanceof Error ? err.message : i18n.t('errors.paymentFailedRetry');
       const code =
         err && typeof err === 'object' && 'code' in err && typeof err.code === 'string'
           ? err.code

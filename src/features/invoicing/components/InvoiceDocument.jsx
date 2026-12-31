@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES } from '../../../theme';
@@ -42,7 +43,8 @@ function TotalLine({ label, value, muted = false, styles }) {
  * @param {string} props.businessName
  */
 export function InvoiceDocument({ invoice, businessName }) {
-  const model = useMemo(() => invoiceDocumentModel(invoice), [invoice]);
+  const { t } = useTranslation();
+  const model = invoiceDocumentModel(invoice);
 
   const styles = useMemo(
     () =>
@@ -76,6 +78,7 @@ export function InvoiceDocument({ invoice, businessName }) {
           fontSize: 8,
           letterSpacing: 0.5,
           lineHeight: 10,
+          textTransform: 'uppercase',
         },
         number: {
           color: PAPER.textSecondary,
@@ -119,6 +122,7 @@ export function InvoiceDocument({ invoice, businessName }) {
           fontSize: 8,
           letterSpacing: 0.45,
           lineHeight: 10,
+          textTransform: 'uppercase',
         },
         partyName: {
           color: PAPER.text,
@@ -175,6 +179,7 @@ export function InvoiceDocument({ invoice, businessName }) {
           fontSize: 8,
           letterSpacing: 0.35,
           lineHeight: 10,
+          textTransform: 'uppercase',
         },
         line: {
           borderBottomColor: PAPER.border,
@@ -254,6 +259,7 @@ export function InvoiceDocument({ invoice, businessName }) {
           letterSpacing: 0.45,
           lineHeight: 10,
           marginTop: 14,
+          textTransform: 'uppercase',
         },
         notes: {
           color: PAPER.text,
@@ -271,7 +277,7 @@ export function InvoiceDocument({ invoice, businessName }) {
     <View style={styles.paper}>
       <View style={styles.metaRow}>
         <View style={styles.metaCol}>
-          <AppText style={styles.eyebrow}>INVOICE</AppText>
+          <AppText style={styles.eyebrow}>{t('invoices.invoice')}</AppText>
           <AppText numberOfLines={1} style={styles.number}>
             {model.numberLabel}
           </AppText>
@@ -284,7 +290,7 @@ export function InvoiceDocument({ invoice, businessName }) {
 
       <View style={styles.parties}>
         <View style={styles.billedCol}>
-          <AppText style={styles.fieldLabel}>BILLED TO</AppText>
+          <AppText style={styles.fieldLabel}>{t('invoices.billedTo')}</AppText>
           <AppText style={styles.partyName}>{invoice.customerName}</AppText>
           {invoice.customerEmail ? (
             <AppText style={styles.contact}>{invoice.customerEmail}</AppText>
@@ -294,7 +300,7 @@ export function InvoiceDocument({ invoice, businessName }) {
           ) : null}
         </View>
         <View style={styles.dueCol}>
-          <AppText style={styles.fieldLabel}>DUE DATE</AppText>
+          <AppText style={styles.fieldLabel}>{t('invoices.dueDate')}</AppText>
           <AppText style={styles.dueValue}>{model.dueDateLabel}</AppText>
         </View>
       </View>
@@ -303,22 +309,22 @@ export function InvoiceDocument({ invoice, businessName }) {
         <View style={styles.tableHead}>
           <View style={styles.itemCol}>
             <AppText numberOfLines={1} style={styles.headLabel}>
-              ITEM
+              {t('invoices.item')}
             </AppText>
           </View>
           <View style={styles.qtyCol}>
             <AppText numberOfLines={1} style={styles.headLabel}>
-              QTY
+              {t('invoices.qty')}
             </AppText>
           </View>
           <View style={styles.moneyCol}>
             <AppText numberOfLines={1} style={styles.headLabel}>
-              UNIT PRICE
+              {t('invoices.unitPrice')}
             </AppText>
           </View>
           <View style={styles.moneyCol}>
             <AppText numberOfLines={1} style={styles.headLabel}>
-              AMOUNT
+              {t('invoices.amount')}
             </AppText>
           </View>
         </View>
@@ -341,14 +347,18 @@ export function InvoiceDocument({ invoice, businessName }) {
       </View>
 
       <View style={styles.totals}>
-        <TotalLine label="Subtotal" styles={styles} value={model.subtotalLabel} />
+        <TotalLine label={t('invoices.subtotal')} styles={styles} value={model.subtotalLabel} />
         {model.taxValueLabel ? (
-          <TotalLine label={model.taxLabel || 'Tax'} styles={styles} value={model.taxValueLabel} />
+          <TotalLine
+            label={model.taxLabel || t('invoices.tax', { defaultValue: 'Tax' })}
+            styles={styles}
+            value={model.taxValueLabel}
+          />
         ) : null}
         {model.showPaid ? (
           <>
             <View style={styles.totalRule} />
-            <TotalLine label="Paid" styles={styles} value={model.paidLabel} />
+            <TotalLine label={t('invoices.paid')} styles={styles} value={model.paidLabel} />
           </>
         ) : null}
         {model.showBalance ? (
@@ -368,7 +378,7 @@ export function InvoiceDocument({ invoice, businessName }) {
       {model.notes ? (
         <>
           <View style={styles.rule} />
-          <AppText style={styles.notesLabel}>NOTES</AppText>
+          <AppText style={styles.notesLabel}>{t('invoices.notes')}</AppText>
           <AppText style={styles.notes}>{model.notes}</AppText>
         </>
       ) : null}

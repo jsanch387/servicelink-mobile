@@ -1,9 +1,28 @@
+import { appMeridiem, clock12hTo24Hour, i18n } from '../../../i18n';
+
 export const PRESET_OPTIONS = [
   { value: 'mon_fri_9_5', label: 'Mon–Fri 9–5' },
   { value: 'mon_sat_8_6', label: 'Mon–Sat 8–6' },
   { value: 'weekends_only', label: 'Weekends' },
   { value: 'custom', label: 'Custom' },
 ];
+
+const MINIMUM_NOTICE_VALUE_LIST = [
+  'none',
+  '30m',
+  '1h',
+  '2h',
+  '3h',
+  '4h',
+  '8h',
+  '12h',
+  '24h',
+  '48h',
+  '72h',
+  '1w',
+];
+
+const BUFFER_TIME_VALUE_LIST = ['none', '15m', '30m', '45m', '1h', '90m', '2h'];
 
 /**
  * Compact duration label for pickers and booking-timing cards.
@@ -12,51 +31,62 @@ export const PRESET_OPTIONS = [
  */
 export function formatDurationLabel(raw) {
   const value = String(raw ?? '').trim();
-  if (!value || value === 'none') return 'None';
-  if (value === '90m') return '1 hr 30 min';
-  if (value === '24h') return '1 day';
-  if (value === '48h') return '2 days';
-  if (value === '72h') return '3 days';
+  if (!value || value === 'none') {
+    return i18n.t('availability.durationNone', { defaultValue: 'None' });
+  }
+  if (value === '90m') {
+    return i18n.t('availability.durationHourMinute', { defaultValue: '1 hr 30 min' });
+  }
+  if (value === '24h') {
+    return i18n.t('availability.durationDay', { count: 1, defaultValue: '1 day' });
+  }
+  if (value === '48h') {
+    return i18n.t('availability.durationDays', { count: 2, defaultValue: '2 days' });
+  }
+  if (value === '72h') {
+    return i18n.t('availability.durationDays', { count: 3, defaultValue: '3 days' });
+  }
 
   const match = value.match(/^(\d+)([mhw])$/);
-  if (!match) return 'None';
+  if (!match) {
+    return i18n.t('availability.durationNone', { defaultValue: 'None' });
+  }
   const amount = Number(match[1]);
   const unit = match[2];
-  if (unit === 'm') return `${amount} min`;
-  if (unit === 'h') return `${amount} hr`;
-  return amount === 1 ? '1 wk' : `${amount} wk`;
+  if (unit === 'm') {
+    return i18n.t('availability.durationMin', { count: amount, defaultValue: `${amount} min` });
+  }
+  if (unit === 'h') {
+    return i18n.t('availability.durationHr', { count: amount, defaultValue: `${amount} hr` });
+  }
+  return amount === 1
+    ? i18n.t('availability.durationWk', { count: 1, defaultValue: '1 wk' })
+    : i18n.t('availability.durationWk', { count: amount, defaultValue: `${amount} wk` });
 }
 
 /** Allowed `business_availability.minimum_notice` values (DB check constraint). */
-export const MINIMUM_NOTICE_OPTIONS = [
-  { value: 'none', label: formatDurationLabel('none') },
-  { value: '30m', label: formatDurationLabel('30m') },
-  { value: '1h', label: formatDurationLabel('1h') },
-  { value: '2h', label: formatDurationLabel('2h') },
-  { value: '3h', label: formatDurationLabel('3h') },
-  { value: '4h', label: formatDurationLabel('4h') },
-  { value: '8h', label: formatDurationLabel('8h') },
-  { value: '12h', label: formatDurationLabel('12h') },
-  { value: '24h', label: formatDurationLabel('24h') },
-  { value: '48h', label: formatDurationLabel('48h') },
-  { value: '72h', label: formatDurationLabel('72h') },
-  { value: '1w', label: formatDurationLabel('1w') },
-];
+export function getMinimumNoticeOptions() {
+  return MINIMUM_NOTICE_VALUE_LIST.map((value) => ({
+    value,
+    label: formatDurationLabel(value),
+  }));
+}
 
-const MINIMUM_NOTICE_VALUES = new Set(MINIMUM_NOTICE_OPTIONS.map((o) => o.value));
+export const MINIMUM_NOTICE_OPTIONS = getMinimumNoticeOptions();
+
+const MINIMUM_NOTICE_VALUES = new Set(MINIMUM_NOTICE_VALUE_LIST);
 
 /** Allowed `business_availability.buffer_time` values (DB check constraint). */
-export const BUFFER_TIME_OPTIONS = [
-  { value: 'none', label: formatDurationLabel('none') },
-  { value: '15m', label: formatDurationLabel('15m') },
-  { value: '30m', label: formatDurationLabel('30m') },
-  { value: '45m', label: formatDurationLabel('45m') },
-  { value: '1h', label: formatDurationLabel('1h') },
-  { value: '90m', label: formatDurationLabel('90m') },
-  { value: '2h', label: formatDurationLabel('2h') },
-];
+export function getBufferTimeOptions() {
+  return BUFFER_TIME_VALUE_LIST.map((value) => ({
+    value,
+    label: formatDurationLabel(value),
+  }));
+}
 
-const BUFFER_TIME_VALUES = new Set(BUFFER_TIME_OPTIONS.map((o) => o.value));
+export const BUFFER_TIME_OPTIONS = getBufferTimeOptions();
+
+const BUFFER_TIME_VALUES = new Set(BUFFER_TIME_VALUE_LIST);
 
 /**
  * @param {unknown} raw
@@ -123,6 +153,11 @@ export const DAY_DEFINITIONS = [
   { key: 'sunday', label: 'Sunday' },
 ];
 
+/** Display label for a weekday row. `entry.label` stays the English map key. */
+export function getDayDisplayLabel(entry) {
+  return i18n.t(`availability.${entry.key}`, { defaultValue: entry.label });
+}
+
 /** True if at least one weekday row is toggled on in the availability UI. */
 export function dayEnabledMapHasAtLeastOneEnabled(dayEnabledMap) {
   return DAY_DEFINITIONS.some((d) => Boolean(dayEnabledMap?.[d.label]));
@@ -141,13 +176,13 @@ const DEFAULT_WEEKLY_SCHEDULE = {
 function to12Hour(hhmm) {
   const raw = String(hhmm ?? '').trim();
   const match = raw.match(/^(\d{1,2}):(\d{2})/);
-  if (!match) return '9:00 AM';
+  if (!match) return `9:00 ${appMeridiem(false)}`;
   let hour = Number(match[1]);
   const minute = match[2];
-  const period = hour >= 12 ? 'PM' : 'AM';
+  const isPm = hour >= 12;
   if (hour === 0) hour = 12;
   if (hour > 12) hour -= 12;
-  return `${hour}:${minute} ${period}`;
+  return `${hour}:${minute} ${appMeridiem(isPm)}`;
 }
 
 export function format24HourTo12Hour(hhmm) {
@@ -155,15 +190,7 @@ export function format24HourTo12Hour(hhmm) {
 }
 
 export function to24Hour(time12h) {
-  const raw = String(time12h ?? '').trim();
-  const match = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!match) return '09:00';
-  let hour = Number(match[1]);
-  const minute = match[2];
-  const period = match[3].toUpperCase();
-  if (period === 'AM' && hour === 12) hour = 0;
-  if (period === 'PM' && hour !== 12) hour += 12;
-  return `${String(hour).padStart(2, '0')}:${minute}`;
+  return clock12hTo24Hour(time12h, '09:00');
 }
 
 function normalizeHourMinute(raw) {
@@ -393,23 +420,43 @@ export function normalizeTimeOffBlocksForSave(blocks) {
 }
 
 export function validateTimeOffBlocks(blocks) {
-  if (!Array.isArray(blocks)) return 'Time off blocks must be an array.';
-  if (blocks.length > 200) return 'Time off supports up to 200 blocks.';
+  if (!Array.isArray(blocks)) {
+    return i18n.t('availability.timeOffMustBeArray', {
+      defaultValue: 'Time off blocks must be an array.',
+    });
+  }
+  if (blocks.length > 200) {
+    return i18n.t('availability.timeOffMaxBlocks', {
+      defaultValue: 'Time off supports up to 200 blocks.',
+    });
+  }
 
   for (let i = 0; i < blocks.length; i += 1) {
     const b = blocks[i];
-    if (!String(b?.id ?? '').trim()) return 'Each time off block requires an id.';
-    if (String(b.id).trim().length > 80) return 'Time off id is too long.';
+    if (!String(b?.id ?? '').trim()) {
+      return i18n.t('availability.timeOffRequiresId', {
+        defaultValue: 'Each time off block requires an id.',
+      });
+    }
+    if (String(b.id).trim().length > 80) {
+      return i18n.t('availability.timeOffIdTooLong', {
+        defaultValue: 'Time off id is too long.',
+      });
+    }
 
     const range = resolveTimeOffDateRange(b);
     if (!range) {
-      return 'Each time off block needs a valid start and end date.';
+      return i18n.t('availability.timeOffNeedsDates', {
+        defaultValue: 'Each time off block needs a valid start and end date.',
+      });
     }
 
     const allDay = Boolean(b?.all_day ?? b?.allDay);
     if (allDay) {
       if (b?.title != null && String(b.title).trim().length > 500) {
-        return 'Time off title is too long.';
+        return i18n.t('availability.timeOffTitleTooLong', {
+          defaultValue: 'Time off title is too long.',
+        });
       }
       continue;
     }
@@ -417,13 +464,19 @@ export function validateTimeOffBlocks(blocks) {
     const startMinutes = timeToMinutes(b?.start_time ?? b?.startTime);
     const endMinutes = timeToMinutes(b?.end_time ?? b?.endTime);
     if (startMinutes == null || endMinutes == null) {
-      return 'Each time off block requires start and end times.';
+      return i18n.t('availability.timeOffRequiresTimes', {
+        defaultValue: 'Each time off block requires start and end times.',
+      });
     }
     if (endMinutes <= startMinutes) {
-      return 'Each time off block must end after it starts.';
+      return i18n.t('availability.timeOffEndAfterStart', {
+        defaultValue: 'Each time off block must end after it starts.',
+      });
     }
     if (b?.title != null && String(b.title).trim().length > 500) {
-      return 'Time off title is too long.';
+      return i18n.t('availability.timeOffTitleTooLong', {
+        defaultValue: 'Time off title is too long.',
+      });
     }
   }
   return '';

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../../components/ui';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
@@ -17,6 +18,7 @@ export const ACTIONS_MOVED_TIP_GREEN = '#22c55e';
  * }} props
  */
 export function BookingActionsMovedTip({ onDismiss, onPressActions }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const accent = ACTIONS_MOVED_TIP_GREEN;
 
@@ -122,8 +124,8 @@ export function BookingActionsMovedTip({ onDismiss, onPressActions }) {
       />
       <View style={styles.bubble}>
         <Pressable
-          accessibilityHint="Opens appointment actions in the top right"
-          accessibilityLabel="Actions have moved. They're in the top right."
+          accessibilityHint={t('bookings.opensActionsTopRight')}
+          accessibilityLabel={t('bookings.actionsMoved')}
           accessibilityRole="button"
           style={styles.actionPressable}
           onPress={onPressActions}
@@ -135,18 +137,18 @@ export function BookingActionsMovedTip({ onDismiss, onPressActions }) {
               </View>
               <View style={styles.labelCol}>
                 <AppText numberOfLines={1} style={styles.title}>
-                  Actions have moved
+                  {t('bookings.actionsMovedTitle')}
                 </AppText>
                 <AppText numberOfLines={1} style={styles.subtitle}>
-                  They’re in the top right.
+                  {t('bookings.actionsMovedBody')}
                 </AppText>
               </View>
             </View>
           )}
         </Pressable>
         <Pressable
-          accessibilityHint="Dismisses this tip"
-          accessibilityLabel="Dismiss"
+          accessibilityHint={t('bookings.dismissesTip')}
+          accessibilityLabel={t('bookings.dismiss')}
           accessibilityRole="button"
           hitSlop={6}
           onPress={onDismiss}

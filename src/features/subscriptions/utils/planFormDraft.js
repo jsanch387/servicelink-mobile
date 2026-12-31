@@ -1,4 +1,5 @@
 import { normalizeServiceDurationHHmm } from '../../../components/ui/durationTime';
+import { i18n } from '../../../i18n';
 import {
   DEFAULT_PLAN_CADENCE_KEY,
   PLAN_CADENCE_PRESETS,
@@ -150,7 +151,11 @@ export function optionDraftToWrite(option) {
 function scheduleBlockReason(rows) {
   for (const row of rows ?? []) {
     if (centsFromText(row?.priceText) == null) continue;
-    if (!isAllowedCadenceKey(row?.cadenceKey)) return 'That schedule is not available.';
+    if (!isAllowedCadenceKey(row?.cadenceKey)) {
+      return i18n.t('subscriptions.scheduleNotAvailable', {
+        defaultValue: 'That schedule is not available.',
+      });
+    }
   }
   return null;
 }
@@ -159,7 +164,11 @@ function scheduleBlockReason(rows) {
 export function singlePriceBlockReason(priceRows) {
   const scheduleReason = scheduleBlockReason(priceRows);
   if (scheduleReason) return scheduleReason;
-  if (offersFromPriceRows(priceRows).length === 0) return 'Add a price to continue.';
+  if (offersFromPriceRows(priceRows).length === 0) {
+    return i18n.t('subscriptions.addPriceToContinue', {
+      defaultValue: 'Add a price to continue.',
+    });
+  }
   return null;
 }
 
@@ -169,10 +178,20 @@ export function singlePriceBlockReason(priceRows) {
  * @returns {string | null}
  */
 export function subscriptionFormBlockReason(draft) {
-  if (!String(draft?.name ?? '').trim()) return 'Add a name to continue.';
-  if (!String(draft?.description ?? '').trim()) return 'Add a description to continue.';
+  if (!String(draft?.name ?? '').trim()) {
+    return i18n.t('subscriptions.addNameToContinue', {
+      defaultValue: 'Add a name to continue.',
+    });
+  }
+  if (!String(draft?.description ?? '').trim()) {
+    return i18n.t('subscriptions.addDescriptionToContinue', {
+      defaultValue: 'Add a description to continue.',
+    });
+  }
   if (draft?.pricingMode !== 'single' && draft?.pricingMode !== 'options') {
-    return 'Choose how customers pay.';
+    return i18n.t('subscriptions.chooseHowCustomersPay', {
+      defaultValue: 'Choose how customers pay.',
+    });
   }
 
   if (draft?.pricingMode === 'options') {
@@ -184,17 +203,35 @@ export function subscriptionFormBlockReason(draft) {
       if (!name && prices.length === 0 && !scheduleBlockReason(option?.prices)) continue;
       const scheduleReason = scheduleBlockReason(option?.prices);
       if (scheduleReason) return scheduleReason;
-      if (!name) return 'Add a name to continue.';
-      if (prices.length === 0) return `Add a price for ${name}.`;
+      if (!name) {
+        return i18n.t('subscriptions.addNameToContinue', {
+          defaultValue: 'Add a name to continue.',
+        });
+      }
+      if (prices.length === 0) {
+        return i18n.t('subscriptions.addPriceForName', {
+          name,
+          defaultValue: `Add a price for ${name}.`,
+        });
+      }
     }
 
     const named = options.map((option) => optionDraftToWrite(option)).filter(Boolean);
-    if (named.length === 0) return 'Add an option to continue.';
+    if (named.length === 0) {
+      return i18n.t('subscriptions.addOptionToContinue', {
+        defaultValue: 'Add an option to continue.',
+      });
+    }
 
     const seen = new Set();
     for (const option of named) {
       const key = option.name.toLowerCase();
-      if (seen.has(key)) return `${option.name} is already used.`;
+      if (seen.has(key)) {
+        return i18n.t('subscriptions.nameAlreadyUsed', {
+          name: option.name,
+          defaultValue: `${option.name} is already used.`,
+        });
+      }
       seen.add(key);
     }
     return null;
@@ -211,8 +248,18 @@ export function formatVisitLengthLabel(hhmm) {
   const normalized = normalizeServiceDurationHHmm(hhmm) || DEFAULT_DURATION_HHMM;
   const [hours, minutes] = normalized.split(':');
   const hour = parseInt(hours, 10) || 0;
-  if (minutes === '30') return hour === 0 ? '30 min' : `${hour}.5 hrs`;
-  return hour === 1 ? '1 hr' : `${hour} hrs`;
+  if (minutes === '30') {
+    if (hour === 0) {
+      return i18n.t('subscriptions.durationMin', { n: 30, defaultValue: '30 min' });
+    }
+    return i18n.t('subscriptions.durationHalfHrs', {
+      n: hour,
+      defaultValue: `${hour}.5 hrs`,
+    });
+  }
+  return hour === 1
+    ? i18n.t('subscriptions.durationHr', { n: 1, defaultValue: '1 hr' })
+    : i18n.t('subscriptions.durationHrs', { n: hour, defaultValue: `${hour} hrs` });
 }
 
 /**
@@ -232,9 +279,12 @@ export function optionPriceSummary(rows) {
     };
   }
   return {
-    prefix: 'From',
+    prefix: i18n.t('subscriptions.from', { defaultValue: 'From' }),
     amount: formatPlanPriceCents(lowest.priceCents),
-    detail: `${priced.length} schedules`,
+    detail: i18n.t('subscriptions.scheduleCount_other', {
+      count: priced.length,
+      defaultValue: '{{count}} schedules',
+    }),
   };
 }
 
@@ -246,7 +296,11 @@ export function optionPriceSummary(rows) {
  */
 export function optionSheetBlockReason(option, others) {
   const name = String(option?.name ?? '').trim();
-  if (!name) return 'Add a name to continue.';
+  if (!name) {
+    return i18n.t('subscriptions.addNameToContinue', {
+      defaultValue: 'Add a name to continue.',
+    });
+  }
   const scheduleReason = scheduleBlockReason(option?.prices);
   if (scheduleReason) return scheduleReason;
   const clash = (Array.isArray(others) ? others : []).some(
@@ -256,7 +310,16 @@ export function optionSheetBlockReason(option, others) {
         .trim()
         .toLowerCase() === name.toLowerCase(),
   );
-  if (clash) return `${name} is already used.`;
-  if (offersFromPriceRows(option?.prices).length === 0) return 'Add a price to continue.';
+  if (clash) {
+    return i18n.t('subscriptions.nameAlreadyUsed', {
+      name,
+      defaultValue: `${name} is already used.`,
+    });
+  }
+  if (offersFromPriceRows(option?.prices).length === 0) {
+    return i18n.t('subscriptions.addPriceToContinue', {
+      defaultValue: 'Add a price to continue.',
+    });
+  }
   return null;
 }

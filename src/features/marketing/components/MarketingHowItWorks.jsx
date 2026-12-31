@@ -1,16 +1,24 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import { MARKETING_HOW_IT_WORKS_LINK_LABEL } from '../constants/marketingHowItWorksCopy';
+import {
+  getPromoCodesHowItWorksCopy,
+  getSalesHowItWorksCopy,
+} from '../constants/marketingHowItWorksCopy';
 import { MarketingHowItWorksSheet } from './MarketingHowItWorksSheet';
 
 /**
  * @param {{ isPromosTab: boolean }} props
  */
 export function MarketingHowItWorks({ isPromosTab }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [sheetVisible, setSheetVisible] = useState(false);
+  const linkLabel = isPromosTab
+    ? getPromoCodesHowItWorksCopy().linkLabel
+    : getSalesHowItWorksCopy().linkLabel;
 
   const styles = useMemo(
     () =>
@@ -35,15 +43,13 @@ export function MarketingHowItWorks({ isPromosTab }) {
     <>
       <Pressable
         accessibilityHint={
-          isPromosTab
-            ? 'Opens an explanation of how promo codes work'
-            : 'Opens an explanation of how sales work'
+          isPromosTab ? t('marketing.howPromoCodesHint') : t('marketing.howSalesHint')
         }
         accessibilityRole="button"
         style={styles.link}
         onPress={() => setSheetVisible(true)}
       >
-        <AppText style={styles.linkText}>{MARKETING_HOW_IT_WORKS_LINK_LABEL}</AppText>
+        <AppText style={styles.linkText}>{linkLabel}</AppText>
       </Pressable>
       <MarketingHowItWorksSheet
         isPromosTab={isPromosTab}

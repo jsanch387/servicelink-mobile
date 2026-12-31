@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 import { buildDepositSavePayload } from '../utils/depositAmountModel';
 import { mapUiCheckoutMethodToCheckoutMode } from '../utils/paymentSettingsMaps';
@@ -67,14 +68,15 @@ export async function updatePaymentSettingsRow({
     .maybeSingle();
 
   if (error) {
-    return { data: null, error: new Error(error.message ?? 'Could not save payment settings') };
+    return {
+      data: null,
+      error: new Error(error.message ?? i18n.t('errors.couldNotSavePaymentSettings')),
+    };
   }
   if (!data) {
     return {
       data: null,
-      error: new Error(
-        'No payment settings row to update. Turn on ServiceLink checkout on the web first.',
-      ),
+      error: new Error(i18n.t('errors.noPaymentSettingsRow')),
     };
   }
 

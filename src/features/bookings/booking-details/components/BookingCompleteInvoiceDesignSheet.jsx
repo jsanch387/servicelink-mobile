@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   Animated,
@@ -49,10 +50,7 @@ import { CompleteVisitAddFeeSheet } from './CompleteVisitAddFeeSheet';
 import { CompleteVisitReceiptEmailDialog } from './CompleteVisitReceiptEmailDialog';
 import { CompleteVisitReceiptEmailNotice } from './CompleteVisitReceiptEmailNotice';
 import { updateBookingCustomerContact } from '../api/updateBookingCustomerEmail';
-import {
-  COMPLETE_VISIT_RECEIPT_CONTACT_INVALID_TOAST,
-  COMPLETE_VISIT_RECEIPT_CONTACT_SAVE_ERROR_TOAST,
-} from '../constants/completeVisitReceiptEmailCopy';
+import { getCompleteVisitReceiptContactCopy } from '../constants/completeVisitReceiptEmailCopy';
 import { bookingsDetailsQueryKey } from '../../queryKeys';
 import { useNavigation } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
@@ -61,18 +59,14 @@ import { formatPhoneForDisplay, normalizePhoneForDatabase } from '../../../../ut
 import {
   TapToPaySheet,
   TapToPayTipSheet,
-  TAP_TO_PAY_RECEIPT_ROW_LABEL,
   buildTapToPaySessionFees,
   isTapToPayDevIntentPreviewEnabled,
   isTapToPayUiEnabled,
   TAP_TO_PAY_USE_TERMINAL_SDK,
   useTapToPayConnectReadiness,
   navigateToPaymentsSetup,
-  TAP_TO_PAY_SETUP_ACCESSIBILITY_HINT,
-  TAP_TO_PAY_MEMBER_NOT_READY_ACCESSIBILITY_HINT,
-  TAP_TO_PAY_COLLECT_ACCESSIBILITY_HINT,
-  TAP_TO_PAY_CHECKOUT_BUTTON_LABEL,
 } from '../../../tap-to-pay';
+import { getTapToPayConnectCopy } from '../../../tap-to-pay/constants/tapToPayConnectCopy';
 import { useCustomerSmsAccess } from '../../../sms/hooks/useCustomerSmsAccess';
 import { useTapToPayReaderPrewarm } from '../../../tap-to-pay/hooks/useTapToPayReaderPrewarm';
 import { TapToPayCheckoutIcon } from '../../../tap-to-pay/components/TapToPayCheckoutIcon';
@@ -170,6 +164,7 @@ function CompleteVisitDesignBody({
   showReceiptContactNotice = false,
   isMembershipVisit = false,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const overlay = useBottomSheetOverlay();
@@ -354,25 +349,40 @@ function CompleteVisitDesignBody({
       if (!isTapToPayNativeRuntimeAvailable()) {
         if (!isTapToPayDevIntentPreviewEnabled()) {
           Alert.alert(
-            'Development build required',
-            'Tap to Pay needs a development build with Stripe Terminal. It is not available in Expo Go.',
+            t('bookings.complete.developmentBuildRequired', {
+              defaultValue: 'Development build required',
+            }),
+            t('bookings.complete.tapToPayNeedsDevBuild', {
+              defaultValue:
+                'Tap to Pay needs a development build with Stripe Terminal. It is not available in Expo Go.',
+            }),
           );
           return;
         }
         if (!accessToken || !bookingId) {
-          Alert.alert('Tap to Pay', 'Sign in again to create the payment.');
+          Alert.alert(
+            t('tapToPay.title'),
+            t('bookings.complete.signInAgainToCreatePayment', {
+              defaultValue: 'Sign in again to create the payment.',
+            }),
+          );
           return;
         }
         const sessionFees = buildTapToPaySessionFees(adjustments);
         const result = await postTapToPayIntent(accessToken, bookingId, sessionFees, tipCents);
         overlay?.hide();
         if (!result.ok) {
-          Alert.alert('Tap to Pay', result.error.message);
+          Alert.alert(t('tapToPay.title'), result.error.message);
           return;
         }
         Alert.alert(
-          'Payment created',
-          `${formatTipUsd(result.amountCents)} is ready in Stripe.\n\n${result.paymentIntentId}\n\nThis simulator can’t read a card, so the visit stays unpaid.`,
+          t('bookings.complete.paymentCreated', { defaultValue: 'Payment created' }),
+          t('bookings.complete.paymentReadyInStripe', {
+            amount: formatTipUsd(result.amountCents),
+            paymentIntentId: result.paymentIntentId,
+            defaultValue:
+              '{{amount}} is ready in Stripe.\n\n{{paymentIntentId}}\n\nThis simulator can’t read a card, so the visit stays unpaid.',
+          }),
         );
         return;
       }
@@ -399,6 +409,7 @@ function CompleteVisitDesignBody({
       merchantDisplayName,
       onTapToPaySuccess,
       overlay,
+      t,
       tapToPayPrewarmConnectParams,
     ],
   );
@@ -466,41 +477,35 @@ function CompleteVisitDesignBody({
   const isPaymentSettled = amountDue <= 0;
   const canEditFees = !isPaymentSettled;
 
-  const appliedPayments = useMemo(() => {
-    /** @type {Array<{ id: string; label: string; amount: number }>} */
-    const rows = [];
-    if (onlinePaidRowLabel && paidOnline > 0) {
-      rows.push({ id: 'paid-online', label: onlinePaidRowLabel, amount: paidOnline });
-    }
-    if (tapToPayAmount > 0) {
-      rows.push({
-        id: 'tap-to-pay',
-        label: TAP_TO_PAY_RECEIPT_ROW_LABEL,
-        amount: tapToPayAmount,
-      });
-    }
-    if (inPersonPayment && inPersonPayment.amount > 0) {
-      rows.push({
-        id: 'in-person',
-        label: getInPersonPaymentRowLabel(inPersonPayment.method),
-        amount: inPersonPayment.amount,
-      });
-    }
-    return rows;
-  }, [inPersonPayment, onlinePaidRowLabel, paidOnline, tapToPayAmount]);
-
-  const paymentSettledBanner = useMemo(() => {
-    if (!isPaymentSettled) {
-      return null;
-    }
-    return getCompleteVisitPaymentSettledBanner({
-      paidOnline,
-      subtotal,
-      tapToPayAmount,
-      inPersonPayment,
-      isMembershipVisit,
+  /** @type {Array<{ id: string; label: string; amount: number }>} */
+  const appliedPayments = [];
+  if (onlinePaidRowLabel && paidOnline > 0) {
+    appliedPayments.push({ id: 'paid-online', label: onlinePaidRowLabel, amount: paidOnline });
+  }
+  if (tapToPayAmount > 0) {
+    appliedPayments.push({
+      id: 'tap-to-pay',
+      label: t('tapToPay.paidWithCard'),
+      amount: tapToPayAmount,
     });
-  }, [inPersonPayment, isMembershipVisit, isPaymentSettled, paidOnline, subtotal, tapToPayAmount]);
+  }
+  if (inPersonPayment && inPersonPayment.amount > 0) {
+    appliedPayments.push({
+      id: 'in-person',
+      label: getInPersonPaymentRowLabel(inPersonPayment.method),
+      amount: inPersonPayment.amount,
+    });
+  }
+
+  const paymentSettledBanner = isPaymentSettled
+    ? getCompleteVisitPaymentSettledBanner({
+        paidOnline,
+        subtotal,
+        tapToPayAmount,
+        inPersonPayment,
+        isMembershipVisit,
+      })
+    : null;
 
   return (
     <>
@@ -520,14 +525,16 @@ function CompleteVisitDesignBody({
 
           {amountDue > 0 ? (
             <View style={styles.hero}>
-              <AppText style={styles.heroLabel}>Amount due</AppText>
+              <AppText style={styles.heroLabel}>{t('bookings.complete.amountDue')}</AppText>
               <AppText style={styles.heroAmount}>{formatUsd(amountDue)}</AppText>
             </View>
           ) : null}
 
           {isMembershipVisit ? (
             <View style={styles.membershipTotalHintRow}>
-              <AppText style={styles.membershipTotalHint}>Subscription appointment</AppText>
+              <AppText style={styles.membershipTotalHint}>
+                {t('bookings.subscriptionAppointment')}
+              </AppText>
               <MembershipMark />
             </View>
           ) : null}
@@ -543,7 +550,9 @@ function CompleteVisitDesignBody({
                   <View style={styles.feeIconCol}>
                     <Ionicons color={colors.text} name="add" size={18} />
                   </View>
-                  <AppText style={styles.feeActionLabel}>Fee, discount, or tip</AppText>
+                  <AppText style={styles.feeActionLabel}>
+                    {t('bookings.complete.feeDiscountOrTip')}
+                  </AppText>
                 </View>
               </Pressable>
             </View>
@@ -584,9 +593,13 @@ function CompleteVisitDesignBody({
                 <Ionicons color="#FF9F0A" name="warning" size={18} />
               </View>
               <View style={styles.testingModeTextCol}>
-                <AppText style={styles.testingModeTitle}>Testing mode</AppText>
+                <AppText style={styles.testingModeTitle}>
+                  {t('bookings.complete.testingMode', { defaultValue: 'Testing mode' })}
+                </AppText>
                 <AppText style={styles.testingModeDetail}>
-                  Charge creates the Stripe payment and leaves this visit unpaid.
+                  {t('bookings.complete.testingModeDetail', {
+                    defaultValue: 'Charge creates the Stripe payment and leaves this visit unpaid.',
+                  })}
                 </AppText>
               </View>
             </View>
@@ -595,23 +608,30 @@ function CompleteVisitDesignBody({
             <Button
               accessibilityHint={
                 tapToPayNeedsReceiptContact
-                  ? 'Add a customer email or phone below to use Tap to Pay'
+                  ? t('bookings.complete.addContactToUseTapToPay', {
+                      defaultValue: 'Add a customer email or phone below to use Tap to Pay',
+                    })
                   : canUseTapToPay
-                    ? TAP_TO_PAY_COLLECT_ACCESSIBILITY_HINT
+                    ? getTapToPayConnectCopy().collectA11y
                     : isTeamMember
-                      ? TAP_TO_PAY_MEMBER_NOT_READY_ACCESSIBILITY_HINT
-                      : TAP_TO_PAY_SETUP_ACCESSIBILITY_HINT
+                      ? getTapToPayConnectCopy().memberNotReadyA11y
+                      : getTapToPayConnectCopy().setupA11y
               }
               disabled={tapToPayConnectLoading || tapToPayNeedsReceiptContact}
               fullWidth
               iconNode={<TapToPayCheckoutIcon size={22} />}
               loading={tapToPayConnectLoading}
-              title={TAP_TO_PAY_CHECKOUT_BUTTON_LABEL}
+              title={getTapToPayConnectCopy().checkoutButton}
               variant="surfaceLight"
               onPress={handleTapToPayPress}
             />
           ) : null}
-          <Button fullWidth title="Mark as paid" variant="secondary" onPress={openMarkPaidSheet} />
+          <Button
+            fullWidth
+            title={t('bookings.complete.markAsPaid')}
+            variant="secondary"
+            onPress={openMarkPaidSheet}
+          />
         </View>
       ) : null}
       <TapToPaySetupRequiredSheet
@@ -648,6 +668,7 @@ export function BookingCompleteVisitSheet({
   onComplete,
   bookingId = null,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { session } = useAuth();
@@ -840,10 +861,10 @@ export function BookingCompleteVisitSheet({
       return null;
     }
     if (isPaidInFullOnline) {
-      return 'Paid online';
+      return t('bookings.paidOnline');
     }
     return getCompleteVisitPaidRowLabel(paidOnline, amountDue);
-  }, [amountDue, isPaidInFullOnline, paidOnline]);
+  }, [amountDue, isPaidInFullOnline, paidOnline, t]);
 
   const showCollectActions = amountDue > 0;
   const hasSavedReceiptEmail = isValidEmailFormat(savedReceiptEmail);
@@ -855,22 +876,20 @@ export function BookingCompleteVisitSheet({
   const showReceiptContactNotice =
     showTapToPay && showCollectActions && !hasSavedReceiptEmail && !hasSavedReceiptPhone;
 
-  const followUpInfo = useMemo(() => {
-    if (!resolvedModel) {
-      return { visible: false, message: '', iconName: 'information-circle-outline' };
-    }
-    const showReviewSms = resolvedModel.showReviewSms ?? false;
-    const showReviewInvite = resolvedModel.showReviewInvite !== false;
-    return getCompleteVisitFollowUpInfo({
-      showInvoiceEmail: hasSavedReceiptEmail,
-      showReviewSms: showReviewSms || canTextSavedReceiptPhone,
-      showReviewEmail: hasSavedReceiptEmail && !showReviewSms && !canTextSavedReceiptPhone,
-      showReviewInvite,
-      smsOptedOut: Boolean(resolvedModel.showSmsOptOut) && !hasSavedReceiptEmail,
-    });
-  }, [canTextSavedReceiptPhone, hasSavedReceiptEmail, resolvedModel]);
+  const followUpShowReviewSms = resolvedModel?.showReviewSms ?? false;
+  const followUpInfo = resolvedModel
+    ? getCompleteVisitFollowUpInfo({
+        showInvoiceEmail: hasSavedReceiptEmail,
+        showReviewSms: followUpShowReviewSms || canTextSavedReceiptPhone,
+        showReviewEmail:
+          hasSavedReceiptEmail && !followUpShowReviewSms && !canTextSavedReceiptPhone,
+        showReviewInvite: resolvedModel.showReviewInvite !== false,
+        smsOptedOut: Boolean(resolvedModel.showSmsOptOut) && !hasSavedReceiptEmail,
+      })
+    : { visible: false, message: '', iconName: 'information-circle-outline' };
 
-  const successCopy = useMemo(() => getCompleteVisitSuccessCopy(), []);
+  const successCopy = getCompleteVisitSuccessCopy();
+  const receiptCopy = getCompleteVisitReceiptContactCopy();
 
   const handleSaveReceiptContact = useCallback(
     async (contactInput) => {
@@ -879,7 +898,7 @@ export function BookingCompleteVisitSheet({
       const emailOk = isValidEmailFormat(email);
       const phoneDigits = normalizePhoneForDatabase(phone) || '';
       if (!emailOk && !phoneDigits) {
-        toast.error(COMPLETE_VISIT_RECEIPT_CONTACT_INVALID_TOAST);
+        toast.error(receiptCopy.invalidToast);
         throw new Error('invalid_contact');
       }
 
@@ -928,7 +947,7 @@ export function BookingCompleteVisitSheet({
         },
       );
       if (error) {
-        toast.error(error.message ?? COMPLETE_VISIT_RECEIPT_CONTACT_SAVE_ERROR_TOAST);
+        toast.error(error.message ?? receiptCopy.saveErrorToast);
         throw error;
       }
 
@@ -952,7 +971,7 @@ export function BookingCompleteVisitSheet({
       setReceiptContactDialogVisible(false);
       Keyboard.dismiss();
     },
-    [bookingId, isDesignPreview, queryClient, toast],
+    [bookingId, isDesignPreview, queryClient, receiptCopy, toast],
   );
 
   const tapToPayBlocksComplete =
@@ -966,13 +985,13 @@ export function BookingCompleteVisitSheet({
 
   const completeHint = useMemo(() => {
     if (amountDue > 0) {
-      return 'Collect payment to complete this booking.';
+      return t('bookings.complete.collectToComplete');
     }
     if (tapToPayBlocksComplete) {
-      return 'Tap to Pay did not finish. Try again or mark as paid.';
+      return t('bookings.complete.tapToPayDidNotFinish');
     }
     return null;
-  }, [amountDue, tapToPayBlocksComplete]);
+  }, [amountDue, t, tapToPayBlocksComplete]);
 
   const isSubmitting = submitPhase === 'pending';
   const isSuccess = submitPhase === 'success';
@@ -1015,10 +1034,16 @@ export function BookingCompleteVisitSheet({
         setSubmitPhase('success');
       } catch (err) {
         const message = safeUserFacingMessage(err, {
-          fallback: 'The visit could not be completed.',
+          fallback: t('bookings.complete.visitCouldNotBeCompleted', {
+            defaultValue: 'The visit could not be completed.',
+          }),
         });
         setSubmitError(
-          `${message}\n\nThe card was charged. Tap Complete to finish the visit. Don't charge the card again.`,
+          t('bookings.complete.cardChargedFinishVisit', {
+            message,
+            defaultValue:
+              "{{message}}\n\nThe card was charged. Tap Complete to finish the visit. Don't charge the card again.",
+          }),
         );
         setSubmitPhase('error');
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
@@ -1069,9 +1094,13 @@ export function BookingCompleteVisitSheet({
           justifyContent: 'center',
           width: 40,
         },
+        headerTitleCol: {
+          flex: 1,
+          justifyContent: 'center',
+          minWidth: 0,
+        },
         headerTitle: {
           color: colors.text,
-          flex: 1,
           fontSize: 17,
           fontWeight: '700',
           letterSpacing: -0.25,
@@ -1161,7 +1190,11 @@ export function BookingCompleteVisitSheet({
       setSubmitPhase('success');
     } catch (err) {
       setSubmitError(
-        safeUserFacingMessage(err, { fallback: 'Could not complete this visit. Try again.' }),
+        safeUserFacingMessage(err, {
+          fallback: t('bookings.complete.couldNotCompleteVisitTryAgain', {
+            defaultValue: 'Could not complete this visit. Try again.',
+          }),
+        }),
       );
       setSubmitPhase('error');
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
@@ -1178,17 +1211,18 @@ export function BookingCompleteVisitSheet({
     submitPhase,
     tapToPayAmount,
     tapToPayTipCents,
+    t,
     visitTipCents,
   ]);
 
   const handleCompletePress = useCallback(() => {
     if (!canCompleteVisit) {
-      toast.error(completeHint ?? 'Collect payment to complete this booking.');
+      toast.error(completeHint ?? t('bookings.complete.collectToComplete'));
       return;
     }
     fireLightImpactHaptic();
     void handleCompleteVisit();
-  }, [canCompleteVisit, completeHint, handleCompleteVisit, toast]);
+  }, [canCompleteVisit, completeHint, handleCompleteVisit, t, toast]);
 
   const handleDoneAfterSuccess = () => {
     handleClose();
@@ -1243,7 +1277,7 @@ export function BookingCompleteVisitSheet({
             {!showSubmitOverlay ? (
               <View style={styles.header}>
                 <Pressable
-                  accessibilityLabel="Close"
+                  accessibilityLabel={t('common.close')}
                   accessibilityRole="button"
                   hitSlop={8}
                   style={styles.headerSide}
@@ -1251,7 +1285,11 @@ export function BookingCompleteVisitSheet({
                 >
                   <Ionicons color={colors.textMuted} name="close" size={24} />
                 </Pressable>
-                <AppText style={styles.headerTitle}>Payment</AppText>
+                <View style={styles.headerTitleCol}>
+                  <AppText numberOfLines={1} style={styles.headerTitle}>
+                    {t('bookings.complete.payment')}
+                  </AppText>
+                </View>
                 <View style={styles.headerSide} />
               </View>
             ) : null}
@@ -1305,7 +1343,10 @@ export function BookingCompleteVisitSheet({
                         accessibilityHint={
                           canCompleteVisit
                             ? undefined
-                            : 'Collect the remaining balance with Tap to Pay or Mark as paid'
+                            : t('bookings.complete.collectRemainingBalanceHint', {
+                                defaultValue:
+                                  'Collect the remaining balance with Tap to Pay or Mark as paid',
+                              })
                         }
                         disabled={isSubmitting}
                         fullWidth
@@ -1315,7 +1356,7 @@ export function BookingCompleteVisitSheet({
                             ? styles.completeButtonBlocked
                             : undefined
                         }
-                        title="Complete"
+                        title={t('bookings.complete.complete')}
                         variant="primary"
                         onPress={handleCompletePress}
                       />
@@ -1328,7 +1369,7 @@ export function BookingCompleteVisitSheet({
                 <CompleteVisitSubmitOverlay
                   bottomInset={isSuccess || isSubmitError ? successFooterInset : 0}
                   errorDetail={submitError}
-                  errorTitle="Could not complete"
+                  errorTitle={t('bookings.complete.couldNotComplete')}
                   includesReviewLink={resolvedModel?.showReviewInvite !== false}
                   phase={isSubmitting ? 'pending' : isSubmitError ? 'error' : 'success'}
                   successDetail={successCopy.detail}
@@ -1346,7 +1387,7 @@ export function BookingCompleteVisitSheet({
                 >
                   <Button
                     fullWidth
-                    title="Done"
+                    title={t('common.done')}
                     variant="primary"
                     onPress={handleDoneAfterSuccess}
                   />
@@ -1362,7 +1403,7 @@ export function BookingCompleteVisitSheet({
                 >
                   <Button
                     fullWidth
-                    title="Try again"
+                    title={t('common.tryAgain')}
                     variant="primary"
                     onPress={handleDismissSubmitError}
                   />

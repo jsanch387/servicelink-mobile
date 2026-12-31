@@ -1,35 +1,37 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, InlineCardError, SkeletonBox, SurfaceCard } from '../../../components/ui';
+import { appDateLocale } from '../../../i18n';
 import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
 
 export function TotalScheduledCard({ count, isLoading, businessError, bookingsError }) {
   const navigation = useNavigation();
   const { colors } = useTheme();
+  const { t, i18n } = useTranslation();
   const scheduleError = businessError || bookingsError || null;
   const blocked = Boolean(scheduleError) || isLoading;
+  const locale = appDateLocale(i18n.language);
+  const countLabel = count.toLocaleString(locale);
 
-  const label = useMemo(
-    () => (count === 1 ? 'Scheduled appointment' : 'Scheduled appointments'),
-    [count],
-  );
+  const label = useMemo(() => t('home.scheduledAppointment', { count }), [count, t]);
 
   const a11yLabel = useMemo(() => {
     if (scheduleError) {
-      return `Error loading appointments. ${scheduleError}`;
+      return t('home.errorLoadingAppointments', { error: scheduleError });
     }
     if (isLoading) {
-      return 'Loading scheduled appointments';
+      return t('home.loadingScheduled');
     }
-    return `${count.toLocaleString()} ${label}. Opens bookings.`;
-  }, [count, isLoading, label, scheduleError]);
+    return `${countLabel} ${label}`;
+  }, [countLabel, isLoading, label, scheduleError, t]);
 
   return (
     <Pressable
-      accessibilityHint={blocked ? undefined : 'Opens your bookings list'}
+      accessibilityHint={blocked ? undefined : t('home.opensBookingsList')}
       accessibilityLabel={a11yLabel}
       accessibilityRole="button"
       accessibilityState={{ disabled: blocked }}
@@ -57,9 +59,7 @@ export function TotalScheduledCard({ count, isLoading, businessError, bookingsEr
         ) : (
           <View style={styles.row}>
             <View style={styles.main}>
-              <AppText style={[styles.value, { color: colors.text }]}>
-                {count.toLocaleString()}
-              </AppText>
+              <AppText style={[styles.value, { color: colors.text }]}>{countLabel}</AppText>
               <AppText style={[styles.label, { color: colors.textMuted }]}>{label}</AppText>
             </View>
             <Ionicons

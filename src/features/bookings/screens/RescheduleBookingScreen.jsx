@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Button, InlineCardError } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
@@ -14,6 +15,7 @@ import { useBookingDetails } from '../booking-details/hooks/useBookingDetails';
  * Full-screen reschedule, same pattern as Edit appointment.
  */
 export function RescheduleBookingScreen({ route }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   useRequireBookingWrite();
@@ -56,7 +58,7 @@ export function RescheduleBookingScreen({ route }) {
           <InlineCardError message={detailsQuery.errorMessage} />
           <Button
             fullWidth
-            title="Go back"
+            title={t('bookings.goBack')}
             variant="secondary"
             onPress={() => navigation.goBack()}
           />

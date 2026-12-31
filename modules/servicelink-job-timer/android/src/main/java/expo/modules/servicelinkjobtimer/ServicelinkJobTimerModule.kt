@@ -22,9 +22,15 @@ class ServicelinkJobTimerModule : Module() {
       true
     }
 
-    AsyncFunction("start") { customerName: String, serviceName: String, startedAtMs: Double ->
+    AsyncFunction("start") { customerName: String, serviceName: String, startedAtMs: Double, statusLabel: String? ->
       val context = appContext.reactContext ?: return@AsyncFunction false
-      JobTimerNotification.start(context, customerName, serviceName, startedAtMs.toLong())
+      JobTimerNotification.start(
+        context,
+        customerName,
+        serviceName,
+        startedAtMs.toLong(),
+        statusLabel,
+      )
     }
 
     AsyncFunction("stop") {
@@ -36,7 +42,13 @@ class ServicelinkJobTimerModule : Module() {
 }
 
 private object JobTimerNotification {
-  fun start(context: Context, customerName: String, serviceName: String, startedAtMs: Long): Boolean {
+  fun start(
+    context: Context,
+    customerName: String,
+    serviceName: String,
+    startedAtMs: Long,
+    statusLabel: String?,
+  ): Boolean {
     if (Build.VERSION.SDK_INT >= 33) {
       val granted =
         context.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) ==
@@ -49,23 +61,30 @@ private object JobTimerNotification {
     val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       val channel =
-        NotificationChannel(CHANNEL_ID, "Job timer", NotificationManager.IMPORTANCE_LOW).apply {
-          description = "Shows the timer for the job you are working on"
-          setShowBadge(false)
-        }
+        NotificationChannel(
+            CHANNEL_ID,
+            context.getString(R.string.job_timer_channel_name),
+            NotificationManager.IMPORTANCE_LOW,
+          )
+          .apply {
+            description = context.getString(R.string.job_timer_channel_description)
+            setShowBadge(false)
+          }
       manager.createNotificationChannel(channel)
     }
 
     val iconId = context.resources.getIdentifier("notification_icon", "drawable", context.packageName)
     val smallIcon = if (iconId != 0) iconId else android.R.drawable.stat_notify_more
-    val title = customerName.ifBlank { "Customer" }
-    val body = serviceName.ifBlank { "Service" }
+    val title = customerName.ifBlank { context.getString(R.string.job_timer_customer) }
+    val body = serviceName.ifBlank { context.getString(R.string.job_timer_service) }
+    val subText =
+      statusLabel?.trim().orEmpty().ifBlank { context.getString(R.string.job_timer_on_the_job) }
     val notification =
       Notification.Builder(context, CHANNEL_ID)
         .setSmallIcon(smallIcon)
         .setContentTitle(title)
         .setContentText(body)
-        .setSubText("On the job")
+        .setSubText(subText)
         .setWhen(startedAtMs)
         .setShowWhen(true)
         .setUsesChronometer(true)

@@ -1,4 +1,9 @@
 import { parseLocalYyyyMmDd, startOfLocalDay } from '../../../components/ui';
+import { appDateLocale, i18n } from '../../../i18n';
+
+function dateLocale() {
+  return appDateLocale(i18n.language);
+}
 
 /**
  * List-row day label — `Today`, `Yesterday`, or `Tue, Sep 8`.
@@ -12,10 +17,10 @@ export function formatExpenseDayLabel(yyyyMmDd, nowMs = Date.now()) {
   const today = startOfLocalDay(new Date(nowMs));
   const day = startOfLocalDay(date);
   const dayDiff = Math.round((day.getTime() - today.getTime()) / 86400000);
-  if (dayDiff === 0) return 'Today';
-  if (dayDiff === 1) return 'Tomorrow';
-  if (dayDiff === -1) return 'Yesterday';
-  return date.toLocaleDateString(undefined, {
+  if (dayDiff === 0) return i18n.t('common.today');
+  if (dayDiff === 1) return i18n.t('common.tomorrow');
+  if (dayDiff === -1) return i18n.t('common.yesterday');
+  return date.toLocaleDateString(dateLocale(), {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
@@ -30,7 +35,7 @@ export function formatExpenseDayLabel(yyyyMmDd, nowMs = Date.now()) {
 export function formatExpenseDateFieldLabel(yyyyMmDd) {
   const date = parseLocalYyyyMmDd(yyyyMmDd);
   if (!date) return '';
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(dateLocale(), {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -53,7 +58,7 @@ export function formatExpenseMonthLabel(yyyyMm, now = new Date()) {
   if (Number.isNaN(date.getTime())) return '';
   const includeYear = year !== now.getFullYear();
   return date.toLocaleDateString(
-    undefined,
+    dateLocale(),
     includeYear ? { month: 'long', year: 'numeric' } : { month: 'long' },
   );
 }

@@ -1,5 +1,6 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useLayoutEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -44,6 +45,7 @@ import { parseMembershipVisitRouteParams } from './utils/membershipVisitPrefill'
  * }} props
  */
 export function CreateAppointmentFlow({ onImmersiveSubmitChange, prefilledCustomer }) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const route = useRoute();
@@ -74,7 +76,7 @@ export function CreateAppointmentFlow({ onImmersiveSubmitChange, prefilledCustom
 
   const wizardHeaderProps = flow.wizardHeader
     ? {
-        progressAccessibilityLabel: 'Appointment wizard progress',
+        progressAccessibilityLabel: t('bookings.create.wizardProgress'),
         stepCount: flow.wizardHeader.stepCount,
         stepIndex: flow.wizardHeader.stepIndex,
         subtitle: flow.wizardHeader.subtitle,

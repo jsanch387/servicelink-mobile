@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, Divider, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -24,10 +25,11 @@ const CONTACT_ICON_PAD_TOP = Math.max(0, Math.round((CONTACT_LINE_HEIGHT - CONTA
  * @param {string} [props.email]
  */
 export function QuoteRequestCustomerCard({ customerName = '', phone = '', email = '' }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const [emailCopied, setEmailCopied] = useState(false);
 
-  const name = String(customerName ?? '').trim() || 'Customer';
+  const name = String(customerName ?? '').trim() || t('common.customer');
   const initials = useMemo(() => customerInitials(name), [name]);
   const phoneUri = phoneForSmsUri(phone);
   const phoneDisplay = String(formatPhoneWithCountryCode(phone) ?? '').trim();
@@ -47,23 +49,23 @@ export function QuoteRequestCustomerCard({ customerName = '', phone = '', email 
       if (Platform.OS === 'ios') {
         const supported = await Linking.canOpenURL(telUrl);
         if (!supported) {
-          Alert.alert('Unable to open Phone', 'This device cannot place a call.');
+          Alert.alert(t('quotes.unableToOpenPhone'), t('quotes.deviceCannotCall'));
           return;
         }
       }
       await Linking.openURL(telUrl);
     } catch {
-      Alert.alert('Unable to open Phone', 'This device cannot place a call.');
+      Alert.alert(t('quotes.unableToOpenPhone'), t('quotes.deviceCannotCall'));
     }
-  }, [phoneUri]);
+  }, [phoneUri, t]);
 
   const handleText = useCallback(() => {
     if (!phoneUri) return;
     void openNativeSms({
       address: phoneUri,
-      noAddressMessage: 'This request has no phone number.',
+      noAddressMessage: t('quotes.requestHasNoPhone'),
     });
-  }, [phoneUri]);
+  }, [phoneUri, t]);
 
   const handleCopyEmail = useCallback(() => {
     if (!emailDisplay) return;
@@ -215,8 +217,8 @@ export function QuoteRequestCustomerCard({ customerName = '', phone = '', email 
                 <View style={styles.row}>
                   <View style={styles.callCol}>
                     <Pressable
-                      accessibilityHint="Opens Phone to call this customer"
-                      accessibilityLabel={`Call ${phoneDisplay}`}
+                      accessibilityHint={t('quotes.callCustomerHint')}
+                      accessibilityLabel={t('quotes.callPhone', { phone: phoneDisplay })}
                       accessibilityRole="button"
                       disabled={!canReachPhone}
                       onPress={handleCall}
@@ -246,8 +248,8 @@ export function QuoteRequestCustomerCard({ customerName = '', phone = '', email 
                   </View>
                   {canReachPhone ? (
                     <Pressable
-                      accessibilityHint="Opens Messages to text this customer"
-                      accessibilityLabel={`Text ${phoneDisplay}`}
+                      accessibilityHint={t('quotes.textCustomerHint')}
+                      accessibilityLabel={t('quotes.textPhone', { phone: phoneDisplay })}
                       accessibilityRole="button"
                       hitSlop={6}
                       onPress={handleText}
@@ -265,8 +267,8 @@ export function QuoteRequestCustomerCard({ customerName = '', phone = '', email 
 
             {emailDisplay ? (
               <Pressable
-                accessibilityHint="Copies this email address"
-                accessibilityLabel={`Copy email ${emailDisplay}`}
+                accessibilityHint={t('quotes.copyEmailHint')}
+                accessibilityLabel={t('quotes.copyEmail', { email: emailDisplay })}
                 accessibilityRole="button"
                 onPress={handleCopyEmail}
               >

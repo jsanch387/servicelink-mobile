@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { fetchPaymentsTransactions } from '../api/fetchPaymentsTransactions';
 import { fetchTransactionBookingLabels } from '../api/fetchTransactionBookingLabels';
@@ -75,8 +76,8 @@ export function usePaymentsTransactions({ enabled = true } = {}) {
     });
   }, [items, labelsQ.data]);
   const balance = pages[0]?.balance ?? {
-    availableCaption: 'Available',
-    pendingCaption: 'On the way',
+    availableCaption: i18n.t('payments.available'),
+    pendingCaption: i18n.t('payments.onTheWay'),
     availableLabel: '$0.00',
     pendingLabel: '$0.00',
   };

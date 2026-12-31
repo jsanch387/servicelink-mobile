@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, SpotlightCard } from '../../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
@@ -7,8 +8,9 @@ import { formatCreatePaymentDollars } from '../utils/createPaymentAmount';
 
 /** White recap card with a quiet edge, wash, and receipt rule. */
 export function CreatePaymentLinkPreview({ amount, note, businessName }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
-  const title = note?.trim() || 'Payment';
+  const title = note?.trim() || t('payments.payment');
   const merchant = String(businessName ?? '').trim() || 'ServiceLink';
   const initial = merchant.slice(0, 1).toUpperCase();
   const lightFace = String(colors.nextUpSurface ?? '').toLowerCase() === '#ffffff';
@@ -108,7 +110,10 @@ export function CreatePaymentLinkPreview({ amount, note, businessName }) {
 
   return (
     <SpotlightCard
-      accessibilityLabel={`Payment preview, ${formatCreatePaymentDollars(amount)}, ${title}`}
+      accessibilityLabel={t('payments.paymentPreview', {
+        amount: formatCreatePaymentDollars(amount),
+        title,
+      })}
       style={styles.card}
     >
       <LinearGradient
@@ -122,7 +127,7 @@ export function CreatePaymentLinkPreview({ amount, note, businessName }) {
         start={{ x: 0.5, y: 0 }}
         style={styles.wash}
       />
-      <AppText style={styles.label}>Payment</AppText>
+      <AppText style={styles.label}>{t('payments.payment')}</AppText>
       <View style={styles.rule} />
       <AppText style={styles.amount}>{formatCreatePaymentDollars(amount)}</AppText>
       <View style={styles.chip}>

@@ -1,13 +1,16 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
+import { expenseCategoryLabel } from '../constants/expenseCategories';
 import { formatExpenseDollars } from '../utils/expenseMoney';
 
 /**
  * Labeled category bars for this month — each row is name, amount, then a share bar.
  */
 export function ExpenseCategoryBars({ categories }) {
+  useTranslation();
   const { colors, isDark } = useTheme();
   const max = Math.max(...categories.map((row) => row.amount), 0);
 
@@ -72,7 +75,7 @@ export function ExpenseCategoryBars({ categories }) {
           <View style={styles.top}>
             <View style={styles.nameCol}>
               <AppText numberOfLines={1} style={styles.name}>
-                {row.label}
+                {expenseCategoryLabel(row.key)}
               </AppText>
             </View>
             <View style={styles.amountCol}>

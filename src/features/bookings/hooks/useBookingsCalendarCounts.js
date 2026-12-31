@@ -10,6 +10,7 @@ import { bookingListScopeKey } from '../utils/bookingListScope';
 import { BOOKINGS_QUERY_ROOT, bookingsCalendarCountsQueryKey } from '../queryKeys';
 import { bookingCountsFromScheduledRows } from '../utils/calendarBookingsIndex';
 import { shouldRetryBookingsQuery } from '../utils/queryRetryPolicy';
+import { i18n } from '../../../i18n';
 
 /**
  * Lightweight per-day counts for month/week calendar markers (not full booking rows).
@@ -64,7 +65,7 @@ export function useBookingsCalendarCounts({
         },
       );
       if (error) {
-        throw new Error(error.message ?? 'Could not load calendar');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadCalendar'));
       }
       return data ?? [];
     },
@@ -82,10 +83,10 @@ export function useBookingsCalendarCounts({
   );
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ?? i18n.t('common.couldNotLoadBusiness'))
     : null;
   const countsError = countsQ.isError
-    ? (countsQ.error?.message ?? 'Could not load calendar')
+    ? (countsQ.error?.message ?? i18n.t('common.couldNotLoadCalendar'))
     : null;
 
   const scopePending = Boolean(userId) && enabled && rangeReady && !scope.scopeReady;

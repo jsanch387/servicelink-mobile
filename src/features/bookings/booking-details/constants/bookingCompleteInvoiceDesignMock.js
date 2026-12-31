@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { getCompleteVisitFollowUpMessage } from './completeVisitNotificationCopy';
 
 /** Static mock data for complete-visit design previews (no API). */
@@ -77,9 +78,9 @@ export function getCompleteVisitPaidRowLabel(paidOnline, amountDue) {
     return null;
   }
   if (amountDue > 0) {
-    return 'Deposit paid';
+    return i18n.t('bookings.depositPaid');
   }
-  return 'Paid in full';
+  return i18n.t('bookings.complete.paidInFull');
 }
 
 /**

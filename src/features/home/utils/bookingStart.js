@@ -1,3 +1,5 @@
+import { appDateLocale, i18n } from '../../../i18n';
+
 /**
  * Combines Postgres `date` + `time` as one instant using the **device local** timezone.
  * Good enough until you add `timestamptz` + business timezone on the server.
@@ -81,17 +83,17 @@ export function formatStartsRelative(startMs, nowMs) {
   }
   const mins = Math.max(0, Math.round(diff / 60000));
   if (mins < 1) {
-    return 'Starting soon';
+    return i18n.t('home.startingSoon');
   }
   if (mins < 60) {
-    return `Starts in ${mins} min${mins === 1 ? '' : 's'}`;
+    return i18n.t('home.startsInMins', { count: mins });
   }
   const hours = Math.round(mins / 60);
   if (hours < 48) {
-    return `Starts in ${hours} hour${hours === 1 ? '' : 's'}`;
+    return i18n.t('home.startsInHours', { count: hours });
   }
   const days = Math.round(hours / 24);
-  return `Starts in ${days} day${days === 1 ? '' : 's'}`;
+  return i18n.t('home.startsInDays', { count: days });
 }
 
 function startOfLocalDayMs(ms) {
@@ -114,42 +116,43 @@ export function formatNextUpWhenLine(startMs, nowMs) {
     return '';
   }
   if (diff < 45_000) {
-    return 'Starting soon';
+    return i18n.t('home.startingSoon');
   }
 
   const start = new Date(startMs);
   const now = new Date(nowMs);
-  const timePart = start.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const locale = appDateLocale(i18n.language);
+  const timePart = start.toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit' });
 
   const dayDiff = Math.round((startOfLocalDayMs(startMs) - startOfLocalDayMs(nowMs)) / 86400000);
 
   if (dayDiff === 0) {
     if (diff < 60 * 60 * 1000) {
       const mins = Math.max(1, Math.round(diff / 60000));
-      return `${timePart} · in ${mins} min`;
+      return i18n.t('home.inMins', { time: timePart, count: mins });
     }
-    return `Today at ${timePart}`;
+    return i18n.t('home.todayAt', { time: timePart });
   }
   if (dayDiff === 1) {
-    return `Tomorrow at ${timePart}`;
+    return i18n.t('home.tomorrowAt', { time: timePart });
   }
   if (dayDiff >= 2 && dayDiff <= 6) {
-    const datePart = start.toLocaleDateString(undefined, {
+    const datePart = start.toLocaleDateString(locale, {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
     });
-    return `${datePart} at ${timePart}`;
+    return i18n.t('home.dateAt', { date: datePart, time: timePart });
   }
 
   const includeYear = start.getFullYear() !== now.getFullYear();
-  const datePart = start.toLocaleDateString(undefined, {
+  const datePart = start.toLocaleDateString(locale, {
     weekday: 'short',
     month: 'short',
     day: 'numeric',
     ...(includeYear ? { year: 'numeric' } : {}),
   });
-  return `${datePart} at ${timePart}`;
+  return i18n.t('home.dateAt', { date: datePart, time: timePart });
 }
 
 /**
@@ -161,9 +164,9 @@ export function formatInProgressSubtitle(startMs) {
   if (!Number.isFinite(startMs)) {
     return '';
   }
-  const timePart = new Date(startMs).toLocaleTimeString(undefined, {
+  const timePart = new Date(startMs).toLocaleTimeString(appDateLocale(i18n.language), {
     hour: 'numeric',
     minute: '2-digit',
   });
-  return `Started at ${timePart}`;
+  return i18n.t('home.startedAt', { time: timePart });
 }

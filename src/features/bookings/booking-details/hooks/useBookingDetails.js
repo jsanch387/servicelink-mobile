@@ -4,6 +4,7 @@ import { fetchBookingDetailsById } from '../api/bookingDetails';
 import { mergeBookingDetailsCheckoutFields } from '../utils/mergeBookingDetailsCheckoutFields';
 import { bookingsDetailsQueryKey } from '../../queryKeys';
 import { shouldRetryBookingsQuery } from '../../utils/queryRetryPolicy';
+import { i18n } from '../../../../i18n';
 
 export function useBookingDetails(bookingId) {
   const queryClient = useQueryClient();
@@ -14,10 +15,10 @@ export function useBookingDetails(bookingId) {
       const previous = queryClient.getQueryData(bookingsDetailsQueryKey(bookingId));
       const { data, error } = await fetchBookingDetailsById(bookingId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load booking details');
+        throw new Error(error.message ?? i18n.t('errors.couldNotLoadBookingDetails'));
       }
       if (!data) {
-        throw new Error('Booking not found');
+        throw new Error(i18n.t('errors.bookingNotFound'));
       }
       return mergeBookingDetailsCheckoutFields(data, previous);
     },
@@ -29,7 +30,8 @@ export function useBookingDetails(bookingId) {
   });
 
   const errorMessage = useMemo(
-    () => (query.isError ? (query.error?.message ?? 'Could not load booking details') : null),
+    () =>
+      query.isError ? (query.error?.message ?? i18n.t('errors.couldNotLoadBookingDetails')) : null,
     [query.error?.message, query.isError],
   );
 

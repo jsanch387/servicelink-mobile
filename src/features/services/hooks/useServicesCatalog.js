@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
@@ -26,7 +27,10 @@ const EMPTY_SUMMARY = { totalServices: 0, totalAddons: 0 };
 const EMPTY_CATEGORY_MAP = {};
 
 function categoriesErrorMessage(error) {
-  return error?.message ?? 'Could not load categories';
+  return (
+    error?.message ??
+    i18n.t('services.couldNotLoadCategories', { defaultValue: 'Could not load categories' })
+  );
 }
 
 export function useServicesCatalog() {
@@ -39,7 +43,10 @@ export function useServicesCatalog() {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(
+          error.message ??
+            i18n.t('services.couldNotLoadBusiness', { defaultValue: 'Could not load business' }),
+        );
       }
       return data;
     },
@@ -68,7 +75,12 @@ export function useServicesCatalog() {
 
       const hardError = servicesError ?? addonsError;
       if (hardError) {
-        throw new Error(hardError.message ?? 'Could not load service catalog');
+        throw new Error(
+          hardError.message ??
+            i18n.t('services.couldNotLoadCatalog', {
+              defaultValue: 'Could not load service catalog',
+            }),
+        );
       }
 
       const categoriesError = categoriesResult.error
@@ -104,10 +116,12 @@ export function useServicesCatalog() {
   });
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ??
+      i18n.t('services.couldNotLoadBusiness', { defaultValue: 'Could not load business' }))
     : null;
   const catalogError = catalogQ.isError
-    ? (catalogQ.error?.message ?? 'Could not load service catalog')
+    ? (catalogQ.error?.message ??
+      i18n.t('services.couldNotLoadCatalog', { defaultValue: 'Could not load service catalog' }))
     : null;
 
   const isPendingBusiness = Boolean(userId) && businessQ.isPending;

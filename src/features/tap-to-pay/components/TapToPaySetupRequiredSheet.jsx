@@ -1,16 +1,9 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import {
-  TAP_TO_PAY_MEMBER_NOT_READY_CTA,
-  TAP_TO_PAY_MEMBER_NOT_READY_HINT,
-  TAP_TO_PAY_MEMBER_NOT_READY_TITLE,
-  TAP_TO_PAY_NOT_SET_UP_HINT,
-  TAP_TO_PAY_NOT_SET_UP_TITLE,
-  TAP_TO_PAY_SETUP_PAYMENTS_CTA_LABEL,
-  TAP_TO_PAY_SETUP_DISMISS_LABEL,
-} from '../constants/tapToPayConnectCopy';
+import { getTapToPayConnectCopy } from '../constants/tapToPayConnectCopy';
 
 /**
  * Shown from Complete when Tap to Pay is tapped but Stripe / Terminal is not ready.
@@ -29,6 +22,8 @@ export function TapToPaySetupRequiredSheet({
   onSetupPress,
   isMember = false,
 }) {
+  useTranslation();
+  const copy = getTapToPayConnectCopy();
   const { colors } = useTheme();
   const dismiss = onRequestClose ?? (() => {});
 
@@ -57,18 +52,18 @@ export function TapToPaySetupRequiredSheet({
           <View style={styles.footer}>
             <Button
               fullWidth
-              title={TAP_TO_PAY_MEMBER_NOT_READY_CTA}
+              title={copy.memberNotReadyCta}
               variant="surfaceLight"
               onPress={dismiss}
             />
           </View>
         }
         sheetHeightPercent={40}
-        title={TAP_TO_PAY_MEMBER_NOT_READY_TITLE}
+        title={copy.memberNotReadyTitle}
         visible={visible}
         onRequestClose={dismiss}
       >
-        <AppText style={styles.body}>{TAP_TO_PAY_MEMBER_NOT_READY_HINT}</AppText>
+        <AppText style={styles.body}>{copy.memberNotReadyHint}</AppText>
       </BottomSheetModal>
     );
   }
@@ -80,26 +75,21 @@ export function TapToPaySetupRequiredSheet({
         <View style={styles.footer}>
           <Button
             fullWidth
-            title={TAP_TO_PAY_SETUP_PAYMENTS_CTA_LABEL}
+            title={copy.setupPaymentsCta}
             variant="primary"
             onPress={() => {
               onSetupPress?.();
             }}
           />
-          <Button
-            fullWidth
-            title={TAP_TO_PAY_SETUP_DISMISS_LABEL}
-            variant="secondary"
-            onPress={dismiss}
-          />
+          <Button fullWidth title={copy.dismissLabel} variant="secondary" onPress={dismiss} />
         </View>
       }
       sheetHeightPercent={40}
-      title={TAP_TO_PAY_NOT_SET_UP_TITLE}
+      title={copy.notSetUpTitle}
       visible={visible}
       onRequestClose={dismiss}
     >
-      <AppText style={styles.body}>{TAP_TO_PAY_NOT_SET_UP_HINT}</AppText>
+      <AppText style={styles.body}>{copy.notSetUpHint}</AppText>
     </BottomSheetModal>
   );
 }

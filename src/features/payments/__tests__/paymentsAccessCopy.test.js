@@ -1,14 +1,10 @@
-import {
-  PAYMENTS_WEB_ACCESS_CTA,
-  PAYMENTS_WEB_ACCESS_SUBTITLE,
-  PAYMENTS_WEB_ACCESS_TITLE,
-} from '../constants/paymentsAccessCopy';
+import { paymentsAccessCopy } from '../constants/paymentsAccessCopy';
 
 describe('paymentsAccessCopy', () => {
   it('avoids upgrade and Pro product language', () => {
-    const blob = `${PAYMENTS_WEB_ACCESS_TITLE} ${PAYMENTS_WEB_ACCESS_SUBTITLE} ${PAYMENTS_WEB_ACCESS_CTA}`;
+    const blob = `${paymentsAccessCopy.title} ${paymentsAccessCopy.subtitle} ${paymentsAccessCopy.cta}`;
     expect(blob).not.toMatch(/upgrade/i);
     expect(blob).not.toMatch(/\bpro\b/i);
-    expect(PAYMENTS_WEB_ACCESS_CTA).toBe('Subscribe on web');
+    expect(paymentsAccessCopy.cta).toBe('Subscribe on web');
   });
 });

@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { sanitizeBusinessSpecialties } from '../../../constants/businessSpecialties';
 import { canonicalizeBusinessType } from '../../../constants/businessTypes';
 import { supabase } from '../../../lib/supabase';
@@ -81,7 +82,7 @@ export async function saveOwnerBookingLink(input) {
   } = input;
 
   if (!userId || !businessId) {
-    throw new Error('Missing account or business profile.');
+    throw new Error(i18n.t('bookingLink.missingAccount', 'Missing account or business profile.'));
   }
 
   let name = String(businessName ?? '').trim();
@@ -95,17 +96,20 @@ export async function saveOwnerBookingLink(input) {
       .eq('id', businessId)
       .maybeSingle();
     if (existingErr) {
-      throw new Error(existingErr.message ?? 'Could not load profile for save');
+      throw new Error(
+        existingErr.message ??
+          i18n.t('bookingLink.couldNotLoadProfileForSave', 'Could not load profile for save'),
+      );
     }
     if (!name) name = String(existing?.business_name ?? '').trim();
     if (!type) type = String(existing?.business_type ?? '').trim();
   }
 
   if (!name) {
-    throw new Error('Business name is required.');
+    throw new Error(i18n.t('bookingLink.businessNameRequiredError', 'Business name is required.'));
   }
   if (!type) {
-    throw new Error('Business type is required.');
+    throw new Error(i18n.t('bookingLink.businessTypeRequiredError', 'Business type is required.'));
   }
 
   const serviceArea = buildServiceArea(city, state);
@@ -191,7 +195,9 @@ export async function saveOwnerBookingLink(input) {
       bannerResult ? safeDeleteStorageObject(bannerResult.storagePath) : Promise.resolve(),
       ...uploadedPortfolioPaths.map((p) => safeDeleteStorageObject(p)),
     ]);
-    throw new Error(updateError.message ?? 'Could not save profile');
+    throw new Error(
+      updateError.message ?? i18n.t('bookingLink.couldNotSaveProfile', 'Could not save profile'),
+    );
   }
 
   await Promise.all([
@@ -235,7 +241,9 @@ async function reconcileGalleryImagesStrict({ businessId, finalOrderedPaths }) {
     .select('storage_path')
     .eq('business_id', businessId);
   if (fetchErr) {
-    throw new Error(fetchErr.message ?? 'Could not load gallery');
+    throw new Error(
+      fetchErr.message ?? i18n.t('bookingLink.couldNotLoadGallery', 'Could not load gallery'),
+    );
   }
 
   const currentPaths = (currentRows ?? [])
@@ -250,7 +258,7 @@ async function reconcileGalleryImagesStrict({ businessId, finalOrderedPaths }) {
       .from(MEDIA_BUCKET)
       .remove(pathsToDelete);
     if (storageDelErr) {
-      throw new Error(storageDelErr.message ?? 'Could not remove old gallery files from storage');
+      throw new Error(storageDelErr.message ?? i18n.t('errors.couldNotRemoveGallery'));
     }
   }
 
@@ -259,7 +267,7 @@ async function reconcileGalleryImagesStrict({ businessId, finalOrderedPaths }) {
     .delete()
     .eq('business_id', businessId);
   if (delDbErr) {
-    throw new Error(delDbErr.message ?? 'Could not update gallery');
+    throw new Error(delDbErr.message ?? i18n.t('errors.couldNotUpdateGallery'));
   }
 
   if (!finalOrderedPaths.length) {
@@ -279,10 +287,16 @@ async function reconcileGalleryImagesStrict({ businessId, finalOrderedPaths }) {
       .remove(finalOrderedPaths);
     if (rollbackErr) {
       throw new Error(
-        `${insErr.message ?? 'Could not save gallery'}. Also failed to clean up new files: ${rollbackErr.message ?? ''}`,
+        i18n.t('bookingLink.couldNotSaveGalleryCleanup', {
+          saveError:
+            insErr.message ?? i18n.t('bookingLink.couldNotSaveGallery', 'Could not save gallery'),
+          cleanupError: rollbackErr.message ?? '',
+        }),
       );
     }
-    throw new Error(insErr.message ?? 'Could not save gallery');
+    throw new Error(
+      insErr.message ?? i18n.t('bookingLink.couldNotSaveGallery', 'Could not save gallery'),
+    );
   }
 }
 
@@ -319,7 +333,10 @@ async function uploadPortfolioBatch(businessId, images) {
           upsert: false,
         });
       if (uploadError) {
-        throw new Error(uploadError.message ?? 'Could not upload gallery image');
+        throw new Error(
+          uploadError.message ??
+            i18n.t('bookingLink.couldNotUploadGallery', 'Could not upload gallery image'),
+        );
       }
       uploaded.push(storagePath);
     }
@@ -328,7 +345,9 @@ async function uploadPortfolioBatch(businessId, images) {
     for (const p of uploaded) {
       await safeDeleteStorageObject(p);
     }
-    throw e instanceof Error ? e : new Error('Could not upload gallery image');
+    throw e instanceof Error
+      ? e
+      : new Error(i18n.t('bookingLink.couldNotUploadGallery', 'Could not upload gallery image'));
   }
 }
 
@@ -363,7 +382,13 @@ async function replaceBusinessImage({ businessId, image, kind, previousPathHint 
       upsert: false,
     });
   if (uploadError) {
-    throw new Error(uploadError.message ?? `Could not upload ${kind} image`);
+    throw new Error(
+      uploadError.message ??
+        i18n.t('bookingLink.couldNotUploadImage', {
+          kind,
+          defaultValue: 'Could not upload {{kind}} image',
+        }),
+    );
   }
 
   return { storagePath, previousPath };
@@ -386,7 +411,7 @@ function pickedImageFields(image) {
 async function loadImageArrayBuffer(uri) {
   const response = await fetch(uri);
   if (!response.ok) {
-    throw new Error('Could not read selected image');
+    throw new Error(i18n.t('bookingLink.couldNotReadImage', 'Could not read selected image'));
   }
   return response.arrayBuffer();
 }

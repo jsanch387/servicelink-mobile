@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, InlineCardError } from '../../../../components/ui';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
 import { useTheme } from '../../../../theme';
-import { BOOKING_LINK_REVIEWS_EMPTY_COPY } from '../../constants/bookingLinkReviewsCopy';
+import { getBookingLinkReviewsCopy } from '../../constants/bookingLinkReviewsCopy';
 import { ReviewsSummarySection } from '../../../reviews/components/ReviewsSummarySection';
 import { PublicReviewRow } from './PublicReviewRow';
 import { ReviewsTabSkeleton } from './ReviewsTabSkeleton';
@@ -14,7 +15,9 @@ import { ReviewsTabSkeleton } from './ReviewsTabSkeleton';
  * @param {{ isActive: boolean; reviewsState: ReturnType<typeof import('../../hooks/useBookingLinkPublicReviews').useBookingLinkPublicReviews> }} props
  */
 export function ReviewsTabContent({ isActive, reviewsState }) {
+  useTranslation();
   const { colors } = useTheme();
+  const emptyCopy = getBookingLinkReviewsCopy();
 
   const styles = useMemo(
     () =>
@@ -105,8 +108,8 @@ export function ReviewsTabContent({ isActive, reviewsState }) {
           </>
         ) : (
           <View style={styles.emptyWrap}>
-            <AppText style={styles.emptyTitle}>{BOOKING_LINK_REVIEWS_EMPTY_COPY.title}</AppText>
-            <AppText style={styles.emptyBody}>{BOOKING_LINK_REVIEWS_EMPTY_COPY.body}</AppText>
+            <AppText style={styles.emptyTitle}>{emptyCopy.emptyTitle}</AppText>
+            <AppText style={styles.emptyBody}>{emptyCopy.emptyBody}</AppText>
           </View>
         )
       ) : null}

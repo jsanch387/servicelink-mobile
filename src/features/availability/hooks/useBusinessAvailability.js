@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
@@ -19,7 +20,14 @@ export function useBusinessAvailability() {
     queryKey: homeBusinessProfileQueryKey(userId),
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
-      if (error) throw new Error(error.message ?? 'Could not load business');
+      if (error) {
+        throw new Error(
+          error.message ??
+            i18n.t('availability.couldNotLoadBusiness', {
+              defaultValue: 'Could not load business',
+            }),
+        );
+      }
       return data;
     },
     enabled: Boolean(userId),
@@ -32,7 +40,14 @@ export function useBusinessAvailability() {
     queryKey: businessAvailabilityQueryKey(businessId),
     queryFn: async () => {
       const { data, error } = await fetchBusinessAvailability(businessId);
-      if (error) throw new Error(error.message ?? 'Could not load availability');
+      if (error) {
+        throw new Error(
+          error.message ??
+            i18n.t('availability.couldNotLoadAvailability', {
+              defaultValue: 'Could not load availability',
+            }),
+        );
+      }
       return data;
     },
     enabled: Boolean(businessId),
@@ -44,10 +59,14 @@ export function useBusinessAvailability() {
     (Boolean(userId) && businessQ.isPending) || (Boolean(businessId) && availabilityQ.isPending);
   const isFetching = businessQ.isFetching || availabilityQ.isFetching;
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ??
+      i18n.t('availability.couldNotLoadBusiness', { defaultValue: 'Could not load business' }))
     : null;
   const availabilityError = availabilityQ.isError
-    ? (availabilityQ.error?.message ?? 'Could not load availability')
+    ? (availabilityQ.error?.message ??
+      i18n.t('availability.couldNotLoadAvailability', {
+        defaultValue: 'Could not load availability',
+      }))
     : null;
 
   const refetch = useCallback(async () => {

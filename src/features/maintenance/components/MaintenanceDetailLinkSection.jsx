@@ -1,12 +1,8 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Button, DetailsSectionCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  MAINTENANCE_DETAIL_COPY_LINK_BUTTON,
-  MAINTENANCE_DETAIL_LINK_READY_COPY,
-  MAINTENANCE_DETAIL_LINK_UNAVAILABLE_COPY,
-} from '../constants';
 
 /**
  * @param {object} props
@@ -15,6 +11,7 @@ import {
  * @param {() => void} props.onCopyLink
  */
 export function MaintenanceDetailLinkSection({ canCopyLink, linkCopied, onCopyLink }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -36,18 +33,16 @@ export function MaintenanceDetailLinkSection({ canCopyLink, linkCopied, onCopyLi
   );
 
   return (
-    <DetailsSectionCard bodyPadding="roomy" title="Link">
+    <DetailsSectionCard bodyPadding="roomy" title={t('maintenance.link')}>
       <View style={styles.inner}>
         <AppText style={styles.helper}>
-          {canCopyLink
-            ? MAINTENANCE_DETAIL_LINK_READY_COPY
-            : MAINTENANCE_DETAIL_LINK_UNAVAILABLE_COPY}
+          {canCopyLink ? t('maintenance.linkReady') : t('maintenance.linkUnavailable')}
         </AppText>
         {canCopyLink ? (
           <Button
             fullWidth
             iconName={linkCopied ? 'checkmark-circle' : 'link-outline'}
-            title={linkCopied ? 'Link copied' : MAINTENANCE_DETAIL_COPY_LINK_BUTTON}
+            title={linkCopied ? t('maintenance.linkCopied') : t('maintenance.copyLink')}
             variant="secondary"
             onPress={onCopyLink}
           />

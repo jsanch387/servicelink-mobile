@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { Button } from '../../../../components/ui';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
@@ -31,6 +32,7 @@ export function CreateQuoteWizardFooter({
   sendSuccessMode = false,
   onSuccessDone,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useMemo(
     () =>
@@ -54,14 +56,14 @@ export function CreateQuoteWizardFooter({
   );
 
   const isLast = stepIndex === lastStepIndex;
-  const leftTitle = stepIndex === 0 ? 'Cancel' : 'Back';
-  const rightTitle = isLast ? sendButtonTitle : 'Continue';
+  const leftTitle = stepIndex === 0 ? t('common.cancel') : t('common.back');
+  const rightTitle = isLast ? sendButtonTitle : t('common.continue');
 
   if (sendSuccessMode) {
     return (
       <View style={[styles.footer, { paddingBottom }]}>
         <View style={styles.footerBtn}>
-          <Button fullWidth title="Done" variant="primary" onPress={onSuccessDone} />
+          <Button fullWidth title={t('common.done')} variant="primary" onPress={onSuccessDone} />
         </View>
       </View>
     );

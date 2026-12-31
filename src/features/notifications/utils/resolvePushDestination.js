@@ -5,6 +5,7 @@ import {
   BOOKING_LINK_ROUTE_PARAMS,
 } from '../../bookingLink/constants/bookingLinkRouteParams';
 import { BOOKING_LINK_EDIT_TAB_DETAILS } from '../../bookingLink/edit/constants/bookingLinkEditTabs';
+import { REVIEWS_ANNOUNCEMENT_SETTINGS_PARAMS } from '../../reviews/constants/reviewsRouteParams';
 
 /**
  * @typedef {{
@@ -38,6 +39,19 @@ const SCREEN_SLUG_DESTINATIONS = {
   quotes: { kind: 'main_app_tab', tab: ROUTES.MORE, stackScreen: ROUTES.QUOTES },
   customers: { kind: 'main_app_tab', tab: ROUTES.CUSTOMERS, stackScreen: ROUTES.CUSTOMERS_LIST },
   reviews: { kind: 'main_app_tab', tab: ROUTES.MORE, stackScreen: ROUTES.REVIEWS },
+  /** Reviews Settings tab (More → Reviews → Settings). Path: `/reviews/settings`. */
+  review_settings: {
+    kind: 'main_app_tab',
+    tab: ROUTES.MORE,
+    stackScreen: ROUTES.REVIEWS,
+    stackParams: REVIEWS_ANNOUNCEMENT_SETTINGS_PARAMS,
+  },
+  reviews_settings: {
+    kind: 'main_app_tab',
+    tab: ROUTES.MORE,
+    stackScreen: ROUTES.REVIEWS,
+    stackParams: REVIEWS_ANNOUNCEMENT_SETTINGS_PARAMS,
+  },
   payments: { kind: 'main_app_tab', tab: ROUTES.MORE, stackScreen: ROUTES.MORE_PAYMENTS },
   payments_connect: { kind: 'main_app_tab', tab: ROUTES.MORE, stackScreen: ROUTES.MORE_PAYMENTS },
   expenses: { kind: 'main_app_tab', tab: ROUTES.MORE, stackScreen: ROUTES.EXPENSES },
@@ -123,6 +137,7 @@ const PATH_DESTINATIONS = Object.fromEntries(
     [PATHS.AVAILABILITY, SCREEN_SLUG_DESTINATIONS.availability],
     [PATHS.QUOTES, SCREEN_SLUG_DESTINATIONS.quotes],
     [PATHS.REVIEWS, SCREEN_SLUG_DESTINATIONS.reviews],
+    [PATHS.REVIEWS_SETTINGS, SCREEN_SLUG_DESTINATIONS.review_settings],
     [PATHS.MAINTENANCE, SCREEN_SLUG_DESTINATIONS.maintenance],
     [PATHS.TEAM, SCREEN_SLUG_DESTINATIONS.team],
     [PATHS.SUBSCRIPTIONS, SCREEN_SLUG_DESTINATIONS.subscriptions],
@@ -250,6 +265,10 @@ export function resolvePushDestination({ referenceType, referenceId }) {
       };
     }
     return { kind: 'main_app_tab', tab: ROUTES.MORE, stackScreen: ROUTES.SUBSCRIPTIONS };
+  }
+
+  if (refType === 'review_settings' || refType === 'reviews_settings') {
+    return SCREEN_SLUG_DESTINATIONS.review_settings;
   }
 
   if (refType === 'review' || refType.includes('review')) {

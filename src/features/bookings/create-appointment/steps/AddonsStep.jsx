@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard, Divider } from '../../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
@@ -17,6 +18,7 @@ export function AddonsStep({
   catalogPriceUsdText = '',
   onCatalogPriceUsdTextChange,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [priceSheetOpen, setPriceSheetOpen] = useState(false);
 
@@ -152,7 +154,7 @@ export function AddonsStep({
   );
 
   if (!service) {
-    return <AppText style={styles.empty}>Select a service first.</AppText>;
+    return <AppText style={styles.empty}>{t('bookings.create.selectServiceFirst')}</AppText>;
   }
 
   const addons = serviceAddons ?? [];
@@ -165,7 +167,7 @@ export function AddonsStep({
   const summaryCard = (
     <DetailsSectionCard
       bodyPadding="roomy"
-      title="Summary"
+      title={t('bookings.create.summary')}
       titleRight={
         canEditPrice ? <EditablePriceTap onPress={() => setPriceSheetOpen(true)} /> : null
       }
@@ -188,7 +190,7 @@ export function AddonsStep({
         <>
           <Divider style={styles.serviceDivider} />
           <View style={styles.addonBlock}>
-            <AppText style={styles.addonBlockLabel}>Add-ons</AppText>
+            <AppText style={styles.addonBlockLabel}>{t('bookings.create.addonsTitle')}</AppText>
             {selectedAddonRows.map((a) => (
               <View key={a.id} style={styles.addonRow}>
                 <AppText numberOfLines={2} style={styles.addonName}>
@@ -205,7 +207,7 @@ export function AddonsStep({
 
       <Divider style={styles.divider} />
       <View style={styles.totalRow}>
-        <AppText style={styles.totalLabel}>Total</AppText>
+        <AppText style={styles.totalLabel}>{t('bookings.total')}</AppText>
         <AppText style={styles.totalValue}>{formatUsdFromNumber(totalUsd)}</AppText>
       </View>
     </DetailsSectionCard>
@@ -224,8 +226,8 @@ export function AddonsStep({
     return (
       <View>
         <View style={styles.emptyWrap}>
-          <AppText style={styles.emptyTitle}>No add-ons for this service</AppText>
-          <AppText style={styles.emptyBody}>Tap Continue to keep going.</AppText>
+          <AppText style={styles.emptyTitle}>{t('bookings.create.noAddons')}</AppText>
+          <AppText style={styles.emptyBody}>{t('bookings.create.tapContinue')}</AppText>
         </View>
         <View style={styles.summarySection}>{summaryCard}</View>
         {priceSheet}

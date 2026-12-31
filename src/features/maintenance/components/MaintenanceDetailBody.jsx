@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, DetailIconFieldRow, DetailsSectionCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -14,6 +15,7 @@ import { getMaintenanceStatusPillTheme } from '../utils/maintenanceStatusPillThe
  * @param {import('../utils/maintenancePresentation').mapMaintenanceDetailModel extends (...args: any) => infer R ? R : never} props.model
  */
 export function MaintenanceDetailBody({ model }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const pillTheme = useMemo(
@@ -100,7 +102,7 @@ export function MaintenanceDetailBody({ model }) {
 
   return (
     <View style={styles.sectionsColumn}>
-      <DetailsSectionCard title="Service">
+      <DetailsSectionCard title={t('common.service')}>
         <View style={styles.proposalInner}>
           <View style={styles.serviceHeaderRow}>
             <AppText numberOfLines={2} style={styles.serviceTitle}>
@@ -128,7 +130,7 @@ export function MaintenanceDetailBody({ model }) {
         </View>
       </DetailsSectionCard>
 
-      <DetailsSectionCard bodyPadding="roomy" title="Date and time">
+      <DetailsSectionCard bodyPadding="roomy" title={t('maintenance.dateAndTime')}>
         {model.showCustomerChoosesSchedule ? (
           <View style={styles.scheduleEmptyRow}>
             <Ionicons color={colors.textMuted} name="calendar-outline" size={20} />
@@ -138,13 +140,13 @@ export function MaintenanceDetailBody({ model }) {
           <View style={styles.fieldsStack}>
             <DetailIconFieldRow
               icon="calendar-outline"
-              label="Date"
+              label={t('maintenance.date')}
               labelUppercase={false}
               value={model.anchorDateDisplay}
             />
             <DetailIconFieldRow
               icon="time-outline"
-              label="Time"
+              label={t('maintenance.time')}
               labelUppercase={false}
               value={model.anchorTimeDisplay}
             />

@@ -1,17 +1,77 @@
-/** Interval units used for cadence labels (Stripe interval later). */
+import { i18n } from '../../../i18n';
+
+/** Interval units used for cadence labels (Stripe interval later). Live getters. */
 export const CADENCE_INTERVALS = [
-  { key: 'week', label: 'week', labelPlural: 'weeks' },
-  { key: 'month', label: 'month', labelPlural: 'months' },
+  {
+    key: 'week',
+    get label() {
+      return i18n.t('subscriptions.week');
+    },
+    get labelPlural() {
+      return i18n.t('subscriptions.weeksUnit');
+    },
+  },
+  {
+    key: 'month',
+    get label() {
+      return i18n.t('subscriptions.month');
+    },
+    get labelPlural() {
+      return i18n.t('subscriptions.monthsUnit');
+    },
+  },
 ];
 
 /** Schedule options owners can offer on a plan (maps to Stripe interval + interval_count later). */
 export const PLAN_CADENCE_OPTIONS = [
-  { key: 'every_1_week', label: 'Weekly', interval: 'week', intervalCount: 1 },
-  { key: 'every_2_weeks', label: 'Biweekly', interval: 'week', intervalCount: 2 },
-  { key: 'monthly', label: 'Monthly', interval: 'month', intervalCount: 1 },
-  { key: 'every_2_months', label: 'Every 2 months', interval: 'month', intervalCount: 2 },
-  { key: 'every_3_months', label: 'Every 3 months', interval: 'month', intervalCount: 3 },
-  { key: 'every_6_months', label: 'Every 6 months', interval: 'month', intervalCount: 6 },
+  {
+    key: 'every_1_week',
+    get label() {
+      return i18n.t('subscriptions.weekly');
+    },
+    interval: 'week',
+    intervalCount: 1,
+  },
+  {
+    key: 'every_2_weeks',
+    get label() {
+      return i18n.t('subscriptions.biweekly');
+    },
+    interval: 'week',
+    intervalCount: 2,
+  },
+  {
+    key: 'monthly',
+    get label() {
+      return i18n.t('subscriptions.monthly');
+    },
+    interval: 'month',
+    intervalCount: 1,
+  },
+  {
+    key: 'every_2_months',
+    get label() {
+      return i18n.t('subscriptions.every2Months');
+    },
+    interval: 'month',
+    intervalCount: 2,
+  },
+  {
+    key: 'every_3_months',
+    get label() {
+      return i18n.t('subscriptions.every3Months');
+    },
+    interval: 'month',
+    intervalCount: 3,
+  },
+  {
+    key: 'every_6_months',
+    get label() {
+      return i18n.t('subscriptions.every6Months');
+    },
+    interval: 'month',
+    intervalCount: 6,
+  },
 ];
 
 export const DEFAULT_PLAN_CADENCE_KEY = 'monthly';
@@ -21,23 +81,43 @@ export const DEFAULT_PLAN_CADENCE_KEY = 'monthly';
  * Weekly, biweekly, and monthly sit on the first row; 3 and 6 months wrap under them.
  */
 export const PLAN_CADENCE_PRESETS = [
-  { key: 'every_1_week', shortLabel: 'Weekly', count: 1, interval: /** @type {'week'} */ ('week') },
+  {
+    key: 'every_1_week',
+    get shortLabel() {
+      return i18n.t('subscriptions.weekly');
+    },
+    count: 1,
+    interval: /** @type {'week'} */ ('week'),
+  },
   {
     key: 'every_2_weeks',
-    shortLabel: 'Biweekly',
+    get shortLabel() {
+      return i18n.t('subscriptions.biweekly');
+    },
     count: 2,
     interval: /** @type {'week'} */ ('week'),
   },
-  { key: 'monthly', shortLabel: 'Monthly', count: 1, interval: /** @type {'month'} */ ('month') },
+  {
+    key: 'monthly',
+    get shortLabel() {
+      return i18n.t('subscriptions.monthly');
+    },
+    count: 1,
+    interval: /** @type {'month'} */ ('month'),
+  },
   {
     key: 'every_3_months',
-    shortLabel: '3 months',
+    get shortLabel() {
+      return i18n.t('subscriptions.threeMonths');
+    },
     count: 3,
     interval: /** @type {'month'} */ ('month'),
   },
   {
     key: 'every_6_months',
-    shortLabel: '6 months',
+    get shortLabel() {
+      return i18n.t('subscriptions.sixMonths');
+    },
     count: 6,
     interval: /** @type {'month'} */ ('month'),
   },
@@ -55,8 +135,18 @@ export const DEFAULT_PLAN_CADENCE_PARTS = { count: 1, interval: 'month' };
 
 /** Units the custom picker offers, with the numbers allowed for each. */
 export const CADENCE_UNITS = [
-  { key: /** @type {'week'} */ ('week'), label: 'Weeks' },
-  { key: /** @type {'month'} */ ('month'), label: 'Months' },
+  {
+    key: /** @type {'week'} */ ('week'),
+    get label() {
+      return i18n.t('subscriptions.weeks');
+    },
+  },
+  {
+    key: /** @type {'month'} */ ('month'),
+    get label() {
+      return i18n.t('subscriptions.months');
+    },
+  },
 ];
 
 /**
@@ -160,19 +250,33 @@ export function formatCadenceCountLabel(count, interval) {
 /** Format a custom cadence from interval + count */
 export function formatCustomCadenceLabel(intervalCount, interval) {
   const count = Number(intervalCount);
-  if (!count || count < 1) return 'Every month';
+  if (!count || count < 1) {
+    return i18n.t('subscriptions.everyMonth', { defaultValue: 'Every month' });
+  }
 
   const intervalData = CADENCE_INTERVALS.find((i) => i.key === interval);
-  if (!intervalData) return 'Every month';
+  if (!intervalData) {
+    return i18n.t('subscriptions.everyMonth', { defaultValue: 'Every month' });
+  }
 
   if (count === 1) {
-    return `Every ${intervalData.label}`;
+    return i18n.t('subscriptions.everyUnit', {
+      unit: intervalData.label,
+      defaultValue: `Every ${intervalData.label}`,
+    });
   }
-  return `Every ${count} ${intervalData.labelPlural}`;
+  return i18n.t('subscriptions.everyCountUnit', {
+    count,
+    unit: intervalData.labelPlural,
+    defaultValue: `Every ${count} ${intervalData.labelPlural}`,
+  });
 }
 
 export function formatCadenceLabel(cadenceKey) {
-  return getPlanCadenceOption(cadenceKey)?.label ?? 'Every month';
+  return (
+    getPlanCadenceOption(cadenceKey)?.label ??
+    i18n.t('subscriptions.everyMonth', { defaultValue: 'Every month' })
+  );
 }
 
 /**
@@ -211,12 +315,33 @@ export function formatPlanPriceWithCadence(cents, cadenceKey) {
  */
 export function formatOfferedCadencesLabel(cadenceKeys) {
   const keys = Array.isArray(cadenceKeys) ? cadenceKeys.filter(Boolean) : [];
-  if (keys.length === 0) return 'Customer picks how often';
+  if (keys.length === 0) {
+    return i18n.t('subscriptions.customerPicksHowOften', {
+      defaultValue: 'Customer picks how often',
+    });
+  }
   const labels = keys.map((key) => formatCadenceLabel(key));
   if (labels.length === 1) return labels[0];
-  if (labels.length === 2) return `${labels[0]} or ${labels[1]}`;
-  if (labels.length === 3) return `${labels[0]}, ${labels[1]}, or ${labels[2]}`;
-  return `${labels.slice(0, 2).join(', ')} +${labels.length - 2} more`;
+  if (labels.length === 2) {
+    return i18n.t('subscriptions.cadenceOr', {
+      a: labels[0],
+      b: labels[1],
+      defaultValue: `${labels[0]} or ${labels[1]}`,
+    });
+  }
+  if (labels.length === 3) {
+    return i18n.t('subscriptions.cadenceOrLast', {
+      a: labels[0],
+      b: labels[1],
+      c: labels[2],
+      defaultValue: `${labels[0]}, ${labels[1]}, or ${labels[2]}`,
+    });
+  }
+  return i18n.t('subscriptions.cadencePlusMore', {
+    list: labels.slice(0, 2).join(', '),
+    count: labels.length - 2,
+    defaultValue: `${labels.slice(0, 2).join(', ')} +${labels.length - 2} more`,
+  });
 }
 
 /**
@@ -250,7 +375,11 @@ export function monthlyEquivalentCents(priceCents, count, interval) {
 export function formatMonthlyEquivalentLabel(priceCents, count, interval) {
   const cents = monthlyEquivalentCents(priceCents, count, interval);
   if (cents == null) return null;
-  return `About ${formatPlanPriceCents(cents)} a month`;
+  const price = formatPlanPriceCents(cents);
+  return i18n.t('subscriptions.aboutAMonth', {
+    price,
+    defaultValue: `About ${price} a month`,
+  });
 }
 
 /**
@@ -260,9 +389,18 @@ export function formatMonthlyEquivalentLabel(priceCents, count, interval) {
 export function formatScheduleSummary(priceCents, count, interval) {
   const cadence = formatCustomCadenceLabel(count, interval).toLowerCase();
   const monthly = monthlyEquivalentCents(priceCents, count, interval);
-  const base = `Charged ${cadence}`;
-  if (monthly == null) return base;
-  return `${base} · about ${formatPlanPriceCents(monthly)} a month`;
+  if (monthly == null) {
+    return i18n.t('subscriptions.chargedCadence', {
+      cadence,
+      defaultValue: `Charged ${cadence}`,
+    });
+  }
+  const price = formatPlanPriceCents(monthly);
+  return i18n.t('subscriptions.chargedCadenceAboutMonth', {
+    cadence,
+    price,
+    defaultValue: `Charged ${cadence} · about ${price} a month`,
+  });
 }
 
 /** List row subtitle, e.g. "$20 weekly" / "$45 biweekly". */
@@ -273,14 +411,29 @@ export function formatSchedulePriceLine(priceCents, count, interval) {
   const n = clampCadenceCount(count, unit);
   const price = formatPlanPriceCents(amount);
   const pill = formatCadencePillLabel(n, unit);
-  if (pill === 'Weekly' || pill === 'Biweekly' || pill === 'Monthly') {
-    return `${price} ${pill.toLowerCase()}`;
+  const isNamedPreset =
+    (n === 1 && unit === 'week') || (n === 2 && unit === 'week') || (n === 1 && unit === 'month');
+  if (isNamedPreset) {
+    return i18n.t('subscriptions.priceCadence', {
+      price,
+      cadence: pill.toLowerCase(),
+      defaultValue: `${price} ${pill.toLowerCase()}`,
+    });
   }
   if (n === 1) {
     const intervalData = CADENCE_INTERVALS.find((row) => row.key === unit);
-    return `${price} a ${intervalData.label}`;
+    return i18n.t('subscriptions.priceAUnit', {
+      price,
+      unit: intervalData.label,
+      defaultValue: `${price} a ${intervalData.label}`,
+    });
   }
-  return `${price} ${formatCustomCadenceLabel(n, unit).toLowerCase()}`;
+  const cadence = formatCustomCadenceLabel(n, unit).toLowerCase();
+  return i18n.t('subscriptions.priceCadence', {
+    price,
+    cadence,
+    defaultValue: `${price} ${cadence}`,
+  });
 }
 
 /**
@@ -325,7 +478,7 @@ export function planPriceSummaryParts(schedules) {
   const lowest = lowestSchedulePriceCents(rows);
   if (lowest == null) return null;
   return {
-    prefix: rows.length > 1 ? 'from' : null,
+    prefix: rows.length > 1 ? i18n.t('subscriptions.fromLower', { defaultValue: 'from' }) : null,
     amount: formatPlanPriceCents(lowest),
   };
 }

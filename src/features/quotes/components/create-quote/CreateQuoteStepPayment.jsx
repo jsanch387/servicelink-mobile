@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, Button, InlineCardError, SurfaceCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -127,6 +128,7 @@ export function CreateQuoteStepPayment({
   onToggleCustomerChooses,
   onRetry,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const visibleMethods = METHOD_IDS.filter((id) => isQuotePaymentMethodAvailable(id, availability));
   const unavailableNote = quotePaymentUnavailableNote(availability);
@@ -155,7 +157,10 @@ export function CreateQuoteStepPayment({
   if (loading) {
     return (
       <View style={styles.loading}>
-        <ActivityIndicator accessibilityLabel="Loading payment options" color={colors.accent} />
+        <ActivityIndicator
+          accessibilityLabel={t('quotes.loadingPaymentOptions')}
+          color={colors.accent}
+        />
       </View>
     );
   }
@@ -175,14 +180,19 @@ export function CreateQuoteStepPayment({
       {showCustomerChooses ? (
         <PaymentOptionRow
           selected={customerChooses}
-          subtitle="They choose how to pay."
-          title="Let the customer choose"
+          subtitle={t('quotes.theyChooseHowToPay')}
+          title={t('quotes.letTheCustomerChoose')}
           onPress={onToggleCustomerChooses}
         />
       ) : null}
       {unavailableNote ? <AppText style={styles.note}>{unavailableNote}</AppText> : null}
       {loadError && onRetry ? (
-        <Button style={styles.retry} title="Try again" variant="secondary" onPress={onRetry} />
+        <Button
+          style={styles.retry}
+          title={t('common.tryAgain')}
+          variant="secondary"
+          onPress={onRetry}
+        />
       ) : null}
     </View>
   );

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -10,6 +11,7 @@ import {
   SurfaceTextField,
   parseLocalYyyyMmDd,
 } from '../../../../components/ui';
+import { appDateLocale } from '../../../../i18n';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
 import { isValidEmailFormat } from '../../../../utils/email';
 import { canonicalNanpDigits } from '../../../../utils/phone';
@@ -31,6 +33,7 @@ const FIELD_SHELL = { marginBottom: 0 };
  * @param {(patch: Partial<import('../../utils/createInvoiceDraft').InvoiceDraft>) => void} props.onChange
  */
 export function CreateInvoiceForm({ step, draft, onChange }) {
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const [phoneBlurred, setPhoneBlurred] = useState(false);
   const [itemName, setItemName] = useState('');
@@ -47,24 +50,29 @@ export function CreateInvoiceForm({ step, draft, onChange }) {
   const dueLabel = useMemo(() => {
     const date = parseLocalYyyyMmDd(draft.dueDateYyyyMmDd);
     if (!date) return '';
-    return date.toLocaleDateString('en-US', {
+    return date.toLocaleDateString(appDateLocale(i18n.language), {
       weekday: 'long',
       month: 'long',
       day: 'numeric',
       year: 'numeric',
     });
-  }, [draft.dueDateYyyyMmDd]);
+  }, [draft.dueDateYyyyMmDd, i18n.language]);
 
   const hasValidEmail = Boolean(email) && isValidEmailFormat(email);
   const hasCompletePhone = phoneDigits.length >= 10;
-  const emailError = email && !hasValidEmail ? 'Enter a valid email address.' : undefined;
+  const emailError =
+    email && !hasValidEmail
+      ? t('invoices.enterValidEmail', { defaultValue: 'Enter a valid email address.' })
+      : undefined;
   const phoneError =
     phoneBlurred && phoneDigits.length > 0 && !hasCompletePhone
-      ? 'Enter a complete 10-digit number, or leave phone blank.'
+      ? t('invoices.enterCompletePhone', {
+          defaultValue: 'Enter a complete 10-digit number, or leave phone blank.',
+        })
       : undefined;
   const contactError =
     !emailError && !phoneError && draft.customerName.trim() && !hasValidEmail && !hasCompletePhone
-      ? 'Add an email or a phone number.'
+      ? t('invoices.addEmailOrPhone')
       : undefined;
   const styles = useMemo(
     () =>
@@ -165,7 +173,9 @@ export function CreateInvoiceForm({ step, draft, onChange }) {
           selectedDateKey={draft.dueDateYyyyMmDd}
           onSelectDateKey={(dueDateYyyyMmDd) => onChange({ dueDateYyyyMmDd })}
         />
-        <AppText style={styles.dueLabel}>{dueLabel || 'Choose a day'}</AppText>
+        <AppText style={styles.dueLabel}>
+          {dueLabel || t('invoices.chooseADay', { defaultValue: 'Choose a day' })}
+        </AppText>
       </View>
     );
   }
@@ -176,7 +186,7 @@ export function CreateInvoiceForm({ step, draft, onChange }) {
         containerStyle={FIELD_SHELL}
         label={null}
         multiline
-        placeholder="Add a note"
+        placeholder={t('invoices.addANote', { defaultValue: 'Add a note' })}
         value={draft.notes}
         onChangeText={(notes) => onChange({ notes })}
       />
@@ -188,8 +198,8 @@ export function CreateInvoiceForm({ step, draft, onChange }) {
       <View style={styles.fields}>
         <SurfaceTextField
           containerStyle={FIELD_SHELL}
-          label="Item"
-          placeholder="Full detail"
+          label={t('invoices.item')}
+          placeholder={t('invoices.itemPlaceholder', { defaultValue: 'Full detail' })}
           value={itemName}
           onChangeText={setItemName}
         />
@@ -198,7 +208,7 @@ export function CreateInvoiceForm({ step, draft, onChange }) {
             <SurfaceTextField
               containerStyle={FIELD_SHELL}
               keyboardType="number-pad"
-              label="Qty"
+              label={t('invoices.qty')}
               value={itemQty}
               onChangeText={(qty) => setItemQty(qty.replace(/[^0-9]/g, ''))}
             />
@@ -207,7 +217,7 @@ export function CreateInvoiceForm({ step, draft, onChange }) {
             <SurfaceTextField
               containerStyle={FIELD_SHELL}
               keyboardType="decimal-pad"
-              label="Price"
+              label={t('invoices.price', { defaultValue: 'Price' })}
               placeholder="0.00"
               prefixText="$"
               value={itemPrice}
@@ -218,7 +228,7 @@ export function CreateInvoiceForm({ step, draft, onChange }) {
         <Button
           disabled={!canAddItem}
           fullWidth
-          title="Add"
+          title={t('common.add')}
           variant="secondary"
           onPress={addItem}
         />
@@ -242,7 +252,10 @@ export function CreateInvoiceForm({ step, draft, onChange }) {
                       </AppText>
                     </View>
                     <Pressable
-                      accessibilityLabel={`Remove ${line.name}`}
+                      accessibilityLabel={t('invoices.removeItem', {
+                        name: line.name,
+                        defaultValue: 'Remove {{name}}',
+                      })}
                       accessibilityRole="button"
                       hitSlop={8}
                       style={styles.trashHit}
@@ -264,15 +277,15 @@ export function CreateInvoiceForm({ step, draft, onChange }) {
     <View style={styles.fields}>
       <SurfaceTextField
         containerStyle={FIELD_SHELL}
-        label="Customer name"
-        placeholder="Customer name"
+        label={t('invoices.customerName', { defaultValue: 'Customer name' })}
+        placeholder={t('invoices.customerName', { defaultValue: 'Customer name' })}
         value={draft.customerName}
         onChangeText={(customerName) => onChange({ customerName })}
       />
       <SurfacePhoneField
         containerStyle={FIELD_SHELL}
         errorText={phoneError}
-        label="Phone"
+        label={t('invoices.phone', { defaultValue: 'Phone' })}
         placeholder="(555) 123-4567"
         prefixText="+1"
         value={draft.customerPhone}
@@ -285,7 +298,7 @@ export function CreateInvoiceForm({ step, draft, onChange }) {
         containerStyle={FIELD_SHELL}
         errorText={emailError || contactError}
         keyboardType="email-address"
-        label="Email"
+        label={t('common.email')}
         placeholder="name@email.com"
         value={draft.customerEmail}
         onChangeText={(customerEmail) => onChange({ customerEmail })}

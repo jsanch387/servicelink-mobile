@@ -1,10 +1,31 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
+import { appDateLocale } from '../../../i18n';
 import { useTheme } from '../../../theme';
 import { parseBookingStartLocalMs } from '../../home/utils/bookingStart';
+import { getBookingStatusVisualKind } from '../utils/bookingStatusVisual';
 import { formatBookingServiceLabel } from '../utils/formatBookingServiceLabel';
+
+/**
+ * Clock on the first line, meridiem underneath. Built from local hours so Spanish
+ * `a.m.` / `p.m.` still stacks the same way as English AM/PM.
+ *
+ * @param {Date} date
+ * @param {(key: string) => string} t
+ * @returns {{ time: string, meridiem: string }}
+ */
+function bookingCardClockParts(date, t) {
+  const hours24 = date.getHours();
+  const hours12 = hours24 % 12 || 12;
+  const minutes = String(date.getMinutes()).padStart(2, '0');
+  return {
+    time: `${hours12}:${minutes}`,
+    meridiem: hours24 >= 12 ? t('common.pm') : t('common.am'),
+  };
+}
 
 /**
  * Summary row for a booking (details screen later).
@@ -17,9 +38,10 @@ import { formatBookingServiceLabel } from '../utils/formatBookingServiceLabel';
  * }} props
  */
 export function BookingCard({ booking, variant = 'standalone', showRelativeLine = true, onPress }) {
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const serviceTitle = formatBookingServiceLabel(booking);
-  const customerName = booking.customer_name?.trim() || 'Customer';
+  const customerName = booking.customer_name?.trim() || t('common.customer');
   const scheduleMs = useMemo(
     () => parseBookingStartLocalMs(booking.scheduled_date, booking.start_time),
     [booking.scheduled_date, booking.start_time],
@@ -29,23 +51,19 @@ export function BookingCard({ booking, variant = 'standalone', showRelativeLine 
       return { time: '—', meridiem: '', date: '' };
     }
     const d = new Date(scheduleMs);
-    const full = d.toLocaleTimeString(undefined, {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true,
-    });
-    const match = full.match(/^(.*?)[\s\u202f\u00a0]*(AM|PM)$/i);
-    const time = match?.[1]?.trim() ?? full;
-    const meridiem = (match?.[2] ?? '').toUpperCase();
+    const { time, meridiem } = bookingCardClockParts(d, t);
     return {
-      time: time ?? '—',
+      time,
       meridiem,
       date:
         variant === 'underDateHeader'
           ? ''
-          : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+          : d.toLocaleDateString(appDateLocale(i18n.language), {
+              month: 'short',
+              day: 'numeric',
+            }),
     };
-  }, [scheduleMs, variant]);
+  }, [i18n.language, scheduleMs, t, variant]);
   const vehicleLine = useMemo(() => {
     const parts = [
       booking.customer_vehicle_year != null && String(booking.customer_vehicle_year).trim(),
@@ -79,21 +97,21 @@ export function BookingCard({ booking, variant = 'standalone', showRelativeLine 
     booking.vehicle_year,
   ]);
   const hasVehicleLine = vehicleLine.length > 0;
+  const statusKind = getBookingStatusVisualKind(booking.status);
   const statusLabel = useMemo(() => {
-    const raw = String(booking.status ?? 'confirmed').toLowerCase();
-    if (raw === 'cancelled' || raw === 'canceled') {
-      return 'Canceled';
+    if (statusKind === 'cancelled') {
+      return t('bookings.statusCanceled');
     }
-    if (raw === 'completed' || raw === 'complete') {
-      return 'Completed';
+    if (statusKind === 'completed') {
+      return t('bookings.statusCompleted');
     }
-    if (raw === 'requested') {
-      return 'Requested';
+    if (statusKind === 'requested') {
+      return t('bookings.statusRequested');
     }
-    return 'Confirmed';
-  }, [booking.status]);
+    return t('bookings.statusConfirmed');
+  }, [statusKind, t]);
   const statusStyle = useMemo(() => {
-    if (statusLabel === 'Canceled') {
+    if (statusKind === 'cancelled') {
       return {
         bg: 'rgba(248,113,113,0.16)',
         text: '#f87171',
@@ -101,7 +119,7 @@ export function BookingCard({ booking, variant = 'standalone', showRelativeLine 
         iconName: 'close-circle',
       };
     }
-    if (statusLabel === 'Completed') {
+    if (statusKind === 'completed') {
       return {
         bg: 'rgba(125,211,252,0.16)',
         text: '#7dd3fc',
@@ -109,7 +127,7 @@ export function BookingCard({ booking, variant = 'standalone', showRelativeLine 
         iconName: 'checkmark-done-circle',
       };
     }
-    if (statusLabel === 'Requested') {
+    if (statusKind === 'requested') {
       return {
         bg: 'rgba(245,184,61,0.16)',
         text: '#F5B83D',
@@ -123,7 +141,7 @@ export function BookingCard({ booking, variant = 'standalone', showRelativeLine 
       icon: '#10b981',
       iconName: 'checkmark-circle',
     };
-  }, [statusLabel]);
+  }, [statusKind]);
 
   const styles = useMemo(
     () =>

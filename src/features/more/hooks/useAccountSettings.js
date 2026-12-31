@@ -7,6 +7,7 @@ import { deleteAccountViaWeb } from '../api/deleteAccount';
 import { fetchAccountSettingsBundle } from '../api/fetchAccountSettings';
 import { updateBusinessSlug } from '../api/updateBusinessSlug';
 import { accountSettingsQueryKey } from '../queryKeys';
+import { i18n } from '../../../i18n';
 
 export function useAccountSettings() {
   const { user, session } = useAuth();
@@ -28,7 +29,7 @@ export function useAccountSettings() {
   const mutation = useMutation({
     mutationFn: async ({ slugRaw }) => {
       if (!userId || !query.data?.business?.id) {
-        throw new Error('Missing business profile.');
+        throw new Error(i18n.t('errors.missingBusinessProfile'));
       }
       await updateBusinessSlug({
         userId,
@@ -59,15 +60,19 @@ export function useAccountSettings() {
     business: query.data?.business ?? null,
     isLoading: Boolean(userId) && query.isPending,
     isFetching: query.isFetching,
-    loadError: query.isError ? (query.error?.message ?? 'Could not load account') : null,
+    loadError: query.isError
+      ? (query.error?.message ?? i18n.t('errors.couldNotLoadAccount'))
+      : null,
     updateSlug: mutation.mutateAsync,
     isSavingSlug: mutation.isPending,
-    saveSlugError: mutation.isError ? (mutation.error?.message ?? 'Could not save') : null,
+    saveSlugError: mutation.isError
+      ? (mutation.error?.message ?? i18n.t('errors.couldNotSave'))
+      : null,
     resetSaveSlugError: mutation.reset,
     deleteAccount: deleteAccountMutation.mutateAsync,
     isDeletingAccount: deleteAccountMutation.isPending,
     deleteAccountError: deleteAccountMutation.isError
-      ? (deleteAccountMutation.error?.message ?? 'Could not delete account')
+      ? (deleteAccountMutation.error?.message ?? i18n.t('errors.couldNotDeleteAccount'))
       : null,
     resetDeleteAccountError: deleteAccountMutation.reset,
     refetch,

@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { DEPOSIT_AMOUNT_MODE } from '../../../payments/constants/depositAmount';
 
 /**
@@ -8,7 +9,7 @@ export function mapSaleToMarqueeBanner(sale) {
   if (!sale) return null;
   const discountValue = Number(String(sale.discountAmount ?? '').replace(/,/g, ''));
   if (!Number.isFinite(discountValue) || discountValue <= 0) return null;
-  const name = String(sale.name ?? '').trim() || 'Sale';
+  const name = String(sale.name ?? '').trim() || i18n.t('bookingLink.saleFallback', 'Sale');
   return {
     name,
     discountType: sale.discountMode === DEPOSIT_AMOUNT_MODE.PERCENTAGE ? 'percentage' : 'fixed',

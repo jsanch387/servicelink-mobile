@@ -1,6 +1,7 @@
+import { i18n } from '../../../../i18n';
 import {
+  getUncategorizedTabLabel,
   shouldShowCategoryTabs,
-  UNCATEGORIZED_TAB_LABEL,
 } from '../../../services/categories/constants/categoryCatalogUi';
 import { UNCATEGORIZED_SERVICES_GROUP_ID } from '../../../services/categories/constants/categoryIds';
 import { BOOKING_LINK_ALL_CATEGORY_ID } from '../../constants/bookingLinkServiceCategories';
@@ -49,11 +50,11 @@ export function buildBookingLinkCategoryFilterTabs(categories, services) {
   if (uncategorizedCount > 0) {
     tabs.push({
       id: UNCATEGORIZED_SERVICES_GROUP_ID,
-      name: UNCATEGORIZED_TAB_LABEL,
+      name: getUncategorizedTabLabel(),
     });
   }
 
-  return [{ id: BOOKING_LINK_ALL_CATEGORY_ID, name: 'All' }, ...tabs];
+  return [{ id: BOOKING_LINK_ALL_CATEGORY_ID, name: i18n.t('common.all') }, ...tabs];
 }
 
 /**

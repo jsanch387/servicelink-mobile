@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { i18n } from '../../../i18n';
 import { ThemeProvider, TypographyProvider } from '../../../theme';
 import { QuoteInboxCard } from '../components/QuoteInboxCard';
 
@@ -76,7 +77,7 @@ describe('QuoteInboxCard', () => {
     const onPress = jest.fn();
     renderCard({ onPress });
 
-    fireEvent.press(screen.getByLabelText('Quote for Sarah Jenkins'));
+    fireEvent.press(screen.getByLabelText(i18n.t('quotes.quoteFor', { name: 'Sarah Jenkins' })));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 });

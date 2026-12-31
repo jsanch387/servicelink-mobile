@@ -1,3 +1,4 @@
+import { i18n, appDateLocale } from '../../../i18n';
 import { localYyyyMmDd } from '../../home/utils/bookingStart';
 
 /**
@@ -18,15 +19,15 @@ export function formatBookingSectionTitle(yyyyMmDd, nowForRelativeLabels = new D
   const tomorrowKey = localYyyyMmDd(tomorrowD);
 
   if (raw === todayKey) {
-    return 'Today';
+    return i18n.t('common.today');
   }
   if (raw === tomorrowKey) {
-    return 'Tomorrow';
+    return i18n.t('common.tomorrow');
   }
 
   const date = new Date(y, m - 1, d);
   const sameYear = date.getFullYear() === ref.getFullYear();
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(appDateLocale(i18n.language), {
     weekday: 'long',
     month: 'long',
     day: 'numeric',

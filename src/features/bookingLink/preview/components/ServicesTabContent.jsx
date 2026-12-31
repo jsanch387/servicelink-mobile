@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, InlineCardError, SkeletonBox, SurfaceCard } from '../../../../components/ui';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
@@ -40,6 +41,7 @@ const filterSkeletonStyles = StyleSheet.create({
 });
 
 export function ServicesTabContent({ services, serviceCategories = [], isLoading, error }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [selectedCategoryTabId, setSelectedCategoryTabId] = useState(BOOKING_LINK_ALL_CATEGORY_ID);
 
@@ -176,13 +178,13 @@ export function ServicesTabContent({ services, serviceCategories = [], isLoading
 
         {!isLoading && services.length === 0 ? (
           <SurfaceCard outlined={false} padding="none" style={styles.serviceCard}>
-            <AppText style={styles.emptyStateText}>No active services yet.</AppText>
+            <AppText style={styles.emptyStateText}>{t('bookingLink.noActiveServices')}</AppText>
           </SurfaceCard>
         ) : null}
 
         {!isLoading && services.length > 0 && visibleServices.length === 0 ? (
           <SurfaceCard outlined={false} padding="none" style={styles.serviceCard}>
-            <AppText style={styles.emptyStateText}>No services in this group yet.</AppText>
+            <AppText style={styles.emptyStateText}>{t('bookingLink.noServicesInGroup')}</AppText>
           </SurfaceCard>
         ) : null}
 

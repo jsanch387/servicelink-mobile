@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard, SurfaceTextField } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -12,13 +13,11 @@ const SOCIAL_PLATFORMS = [
     key: 'instagram',
     label: 'Instagram',
     icon: 'logo-instagram',
-    placeholder: 'username',
   },
   {
     key: 'tiktok',
     label: 'TikTok',
     icon: 'logo-tiktok',
-    placeholder: 'username',
   },
 ];
 
@@ -32,7 +31,9 @@ export function BookingLinkEditSocialSection({
   onInstagramInputChange,
   onTiktokInputChange,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
+  const usernamePlaceholder = t('bookingLink.usernamePlaceholder', 'username');
   const values = { instagram: instagramInput, tiktok: tiktokInput };
   const onChange = {
     instagram: onInstagramInputChange,
@@ -83,7 +84,7 @@ export function BookingLinkEditSocialSection({
 
   return (
     <View>
-      <AppText style={editStyles.sectionTitle}>Socials</AppText>
+      <AppText style={editStyles.sectionTitle}>{t('bookingLink.socials')}</AppText>
 
       <SurfaceCard padding="none" style={[editStyles.editSectionCard, styles.card]}>
         <View style={styles.fields}>
@@ -101,7 +102,7 @@ export function BookingLinkEditSocialSection({
                     compact
                     containerStyle={styles.inputField}
                     label={null}
-                    placeholder={platform.placeholder}
+                    placeholder={usernamePlaceholder}
                     prefixText="@"
                     value={values[platform.key]}
                     onChangeText={onChange[platform.key]}

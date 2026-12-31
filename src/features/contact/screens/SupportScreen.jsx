@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -15,7 +16,8 @@ import { SCREEN_GUTTER } from '../../../constants/layout';
 import { useAuth } from '../../auth';
 import { useTheme } from '../../../theme';
 import { postContactForm } from '../api/postContactForm';
-import { CONTACT_TOPICS, DEFAULT_CONTACT_TOPIC } from '../constants/contactTopics';
+import { DEFAULT_CONTACT_TOPIC, getContactTopics } from '../constants/contactTopics';
+import { getContactTryAgainInMinutes, getSupportCopy } from '../constants/supportCopy';
 import { SUPPORT_SUBMIT_MIN_PENDING_MS } from '../constants/supportSubmitTiming';
 import { resolveContactFormSubmitter } from '../utils/resolveContactFormSubmitter';
 import { CONTACT_MESSAGE_MAX, validateContactForm } from '../utils/validateContactForm';
@@ -23,8 +25,11 @@ import { CONTACT_MESSAGE_MAX, validateContactForm } from '../utils/validateConta
 /** @typedef {'form' | 'pending' | 'success' | 'error'} SupportScreenPhase */
 
 export function SupportScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { user } = useAuth();
+  const copy = getSupportCopy();
+  const contactTopics = getContactTopics();
 
   const [topic, setTopic] = useState(DEFAULT_CONTACT_TOPIC);
   const [message, setMessage] = useState('');
@@ -143,9 +148,7 @@ export function SupportScreen() {
 
     if (result.code === 'RATE_LIMITED' && result.retryAfterSeconds) {
       const minutes = Math.max(1, Math.ceil(result.retryAfterSeconds / 60));
-      setSubmitError(
-        `${result.error} Try again in about ${minutes} minute${minutes === 1 ? '' : 's'}.`,
-      );
+      setSubmitError(`${result.error} ${getContactTryAgainInMinutes(minutes)}`);
     } else {
       setSubmitError(result.error);
     }
@@ -155,24 +158,28 @@ export function SupportScreen() {
 
   const renderStatus = () => {
     if (phase === 'pending') {
-      return <SubmitOutcomePending accessibilityLabel="Sending message" card title="Sending" />;
+      return (
+        <SubmitOutcomePending accessibilityLabel={copy.sendingMessage} card title={copy.sending} />
+      );
     }
     if (phase === 'success') {
       return (
         <SubmitOutcomeSuccess
-          body="Thanks for reaching out. We usually respond within 24 hours."
-          iconAccessibilityLabel="Message sent"
-          primaryAction={{ title: 'Done', onPress: resetForm }}
-          title="Message sent"
+          body={copy.thanksBody}
+          iconAccessibilityLabel={copy.messageSent}
+          primaryAction={{ title: t('common.done'), onPress: resetForm }}
+          title={copy.messageSent}
         />
       );
     }
     if (phase === 'error') {
       return (
         <SubmitOutcomeError
-          iconAccessibilityLabel="Message could not be sent"
+          iconAccessibilityLabel={copy.messageNotSent}
           message={submitError}
           onPrimaryAction={returnToForm}
+          primaryActionTitle={t('common.tryAgain')}
+          title={copy.couldntSend}
         />
       );
     }
@@ -209,18 +216,9 @@ export function SupportScreen() {
         >
           <SurfaceCard style={styles.card}>
             <AppText style={styles.intro}>
-              Send us a feature request, report a bug, or ask a question.
-              {accountEmail ? (
-                <>
-                  {' We will reply to '}
-                  <AppText style={styles.introEmail}>{accountEmail}</AppText>
-                </>
-              ) : (
-                <>
-                  {' We will reply to '}
-                  <AppText style={styles.introEmail}>your account email</AppText>
-                </>
-              )}
+              {copy.intro}
+              {` ${copy.replyTo} `}
+              <AppText style={styles.introEmail}>{accountEmail || copy.yourAccountEmail}</AppText>
             </AppText>
 
             {fieldError ? (
@@ -231,21 +229,21 @@ export function SupportScreen() {
 
             <SelectField
               fieldStyle={{ marginTop: 0 }}
-              label="Topic"
+              label={copy.topic}
               onValueChange={setTopic}
-              options={CONTACT_TOPICS}
-              placeholder="Choose a topic"
+              options={contactTopics}
+              placeholder={copy.chooseTopic}
               presentation="wheel"
-              title="Topic"
+              title={copy.topic}
               value={topic}
             />
             <SurfaceTextField
               compact
-              label="Message"
+              label={copy.message}
               maxLength={CONTACT_MESSAGE_MAX}
               multiline
               onChangeText={setMessage}
-              placeholder="Describe your request (at least 10 characters)"
+              placeholder={copy.messagePlaceholder}
               style={styles.messageInput}
               textAlignVertical="top"
               value={message}
@@ -254,7 +252,7 @@ export function SupportScreen() {
             <View style={styles.actions}>
               <Button
                 fullWidth
-                title="Send message"
+                title={copy.sendMessage}
                 onPress={() => {
                   void handleSubmit();
                 }}

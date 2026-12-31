@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -21,6 +22,7 @@ export function DeleteAccountConfirmSheet({
   onConfirm,
 }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const inputTextStyle = useSurfaceInputTextStyle();
   const [typedEmail, setTypedEmail] = useState('');
 
@@ -110,7 +112,7 @@ export function DeleteAccountConfirmSheet({
           <Button
             disabled={isDeleting}
             fullWidth
-            title="Cancel"
+            title={t('common.cancel')}
             variant="secondary"
             onPress={onRequestClose}
           />
@@ -120,7 +122,7 @@ export function DeleteAccountConfirmSheet({
             disabled={!isMatch || isDeleting}
             loading={isDeleting}
             showIcon={false}
-            title="Delete account"
+            title={t('account.deleteAccount')}
             onPress={() => {
               void onConfirm(typedEmail.trim());
             }}
@@ -134,24 +136,22 @@ export function DeleteAccountConfirmSheet({
     <BottomSheetModal
       footer={footer}
       sheetHeightPercent={92}
-      title="Confirm your email"
+      title={t('account.confirmYourEmail')}
       visible={visible}
       onRequestClose={onRequestClose}
     >
-      <AppText style={styles.warningLine}>This action is permanent and cannot be undone.</AppText>
-      <AppText style={styles.helperLine}>
-        To continue, type your account email exactly as shown below.
-      </AppText>
+      <AppText style={styles.warningLine}>{t('account.permanentAction')}</AppText>
+      <AppText style={styles.helperLine}>{t('account.typeEmailToContinue')}</AppText>
       <View style={styles.emailCard}>
-        <AppText style={styles.expectedLabel}>Account email</AppText>
+        <AppText style={styles.expectedLabel}>{t('account.accountEmail')}</AppText>
         <AppText selectable style={styles.expectedEmail}>
-          {expectedEmail || 'No email found'}
+          {expectedEmail || t('account.noEmailFound')}
         </AppText>
         <AppTextInput
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="email-address"
-          placeholder="Type your email to confirm"
+          placeholder={t('account.typeEmailToConfirm')}
           placeholderTextColor={colors.placeholder}
           returnKeyType="done"
           style={[inputTextStyle, styles.input]}
@@ -159,7 +159,7 @@ export function DeleteAccountConfirmSheet({
           onChangeText={setTypedEmail}
         />
         {!isMatch && typedEmail.trim().length > 0 ? (
-          <AppText style={styles.mismatchHint}>Entered email does not match.</AppText>
+          <AppText style={styles.mismatchHint}>{t('account.emailMismatch')}</AppText>
         ) : null}
       </View>
     </BottomSheetModal>

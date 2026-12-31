@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { forwardRef, useMemo, useState } from 'react';
 import { Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { FONT_FAMILIES, useTheme } from '../../theme';
 import { AppText } from './AppText';
 import { AppTextInput } from './AppTextInput';
@@ -59,6 +60,7 @@ export const SurfaceTextField = forwardRef(function SurfaceTextField(
     multiline: isMultiline,
   });
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [focused, setFocused] = useState(false);
 
@@ -182,7 +184,7 @@ export const SurfaceTextField = forwardRef(function SurfaceTextField(
 
   const rightNode = showPasswordToggle ? (
     <Pressable
-      accessibilityLabel={passwordVisible ? 'Hide password' : 'Show password'}
+      accessibilityLabel={passwordVisible ? t('common.hidePassword') : t('common.showPassword')}
       accessibilityRole="button"
       hitSlop={8}
       style={styles.toggleHit}

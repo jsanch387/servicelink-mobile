@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Easing, Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
 import { SCREEN_GUTTER } from '../../../constants/layout';
 import { useTheme } from '../../../theme';
@@ -14,21 +15,21 @@ const ROW_GAP = 12;
 /** Extra inset from screen right so speed-dial rows sit closer to the main FAB center. */
 const ACTION_MENU_RIGHT_NUDGE = Math.round(FAB_SIZE * 0.05);
 
-const MENU_ITEMS = [
+const MENU_ITEM_META = [
   {
     key: 'appointment',
     icon: 'calendar-outline',
-    label: 'Create appointment',
+    labelKey: 'home.createAppointment',
   },
   {
     key: 'payment',
     icon: 'card-outline',
-    label: 'Create payment',
+    labelKey: 'home.createPayment',
   },
   {
     key: 'quote',
     icon: 'document-outline',
-    label: 'Create quote',
+    labelKey: 'home.createQuote',
   },
 ];
 
@@ -44,6 +45,7 @@ export function FloatingCreateMenu({
   bottom = 30,
 }) {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const progress = useRef(new Animated.Value(0)).current;
   const pressScale = useRef(new Animated.Value(1)).current;
@@ -234,12 +236,15 @@ export function FloatingCreateMenu({
 
   const menuItems = useMemo(
     () =>
-      MENU_ITEMS.filter((item) => {
+      MENU_ITEM_META.filter((item) => {
         if (item.key === 'payment') return showCreatePayment;
         if (item.key === 'quote') return showCreateQuote;
         return true;
-      }),
-    [showCreatePayment, showCreateQuote],
+      }).map((item) => ({
+        ...item,
+        label: t(item.labelKey),
+      })),
+    [showCreatePayment, showCreateQuote, t],
   );
 
   const menuOpacity = progress.interpolate({
@@ -268,7 +273,7 @@ export function FloatingCreateMenu({
       {open ? (
         <View pointerEvents="box-none" style={styles.overlay}>
           <Pressable
-            accessibilityLabel="Close create menu"
+            accessibilityLabel={t('home.closeCreateMenu')}
             accessibilityRole="button"
             style={styles.backdrop}
             onPress={closeMenu}
@@ -333,7 +338,7 @@ export function FloatingCreateMenu({
           >
             <View pointerEvents="none" style={styles.fabRim} />
             <Pressable
-              accessibilityLabel={open ? 'Close create menu' : 'Open create menu'}
+              accessibilityLabel={open ? t('home.closeCreateMenu') : t('home.openCreateMenu')}
               accessibilityRole="button"
               style={styles.fabPress}
               testID="create-menu-fab"

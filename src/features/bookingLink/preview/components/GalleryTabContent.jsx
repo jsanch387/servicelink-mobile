@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { AppText, SurfaceCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -18,6 +19,7 @@ const GALLERY_LOAD_MORE_DISTANCE = 320;
  * }} props
  */
 export function GalleryTabContent({ images, scrollHandlerRef }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
   const [visibleCount, setVisibleCount] = useState(GALLERY_INITIAL_VISIBLE);
@@ -121,7 +123,11 @@ export function GalleryTabContent({ images, scrollHandlerRef }) {
               style={[styles.galleryTile, tileStyle]}
             >
               <Pressable
-                accessibilityLabel={`View photo ${index + 1} of ${images.length}`}
+                accessibilityLabel={t('bookingLink.viewPhoto', {
+                  current: index + 1,
+                  total: images.length,
+                  defaultValue: 'View photo {{current}} of {{total}}',
+                })}
                 accessibilityRole="button"
                 style={StyleSheet.absoluteFill}
                 onPress={() => setOpenIndex(index)}
@@ -141,7 +147,7 @@ export function GalleryTabContent({ images, scrollHandlerRef }) {
         </View>
       ) : (
         <SurfaceCard padding="none" style={styles.card}>
-          <AppText style={styles.emptyStateText}>No gallery images yet.</AppText>
+          <AppText style={styles.emptyStateText}>{t('bookingLink.noGalleryImages')}</AppText>
         </SurfaceCard>
       )}
       <GalleryLightbox images={images} openIndex={openIndex} onClose={() => setOpenIndex(null)} />

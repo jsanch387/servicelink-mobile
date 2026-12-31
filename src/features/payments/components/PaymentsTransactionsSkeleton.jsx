@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { FROSTED_ICON_WELL_SIZE, FrostedCard, SkeletonBox } from '../../../components/ui';
 
@@ -14,9 +15,10 @@ const ROW_WIDTHS = [
  * Balance + list bones that match the loaded Transactions layout.
  */
 export function PaymentsTransactionsSkeleton() {
+  const { t } = useTranslation();
   return (
     <View
-      accessibilityLabel="Loading transactions"
+      accessibilityLabel={t('payments.loadingTransactions')}
       accessibilityRole="progressbar"
       accessible
       style={styles.stack}

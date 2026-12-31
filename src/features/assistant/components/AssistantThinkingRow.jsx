@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import { ASSISTANT_CHAT_THINKING } from '../constants/assistantCopy';
+import { getAssistantCopy } from '../constants/assistantCopy';
 
 const DOT_COUNT = 3;
 const HOP = 4;
@@ -61,6 +62,8 @@ function ThinkingDot({ color, index, reduceMotion }) {
 
 export function AssistantThinkingRow() {
   const { colors } = useTheme();
+  useTranslation();
+  const copy = getAssistantCopy();
   const [reduceMotion, setReduceMotion] = useState(false);
   const wordOpacity = useRef(new Animated.Value(0.4)).current;
   const styles = useMemo(
@@ -119,9 +122,9 @@ export function AssistantThinkingRow() {
   }, [reduceMotion, wordOpacity]);
 
   return (
-    <View accessibilityLabel={ASSISTANT_CHAT_THINKING} accessibilityRole="text" style={styles.row}>
+    <View accessibilityLabel={copy.chatThinking} accessibilityRole="text" style={styles.row}>
       <Animated.View style={{ opacity: wordOpacity }}>
-        <AppText style={styles.text}>Thinking</AppText>
+        <AppText style={styles.text}>{copy.thinkingWord}</AppText>
       </Animated.View>
       <View style={styles.dots}>
         {Array.from({ length: DOT_COUNT }, (_, index) => (

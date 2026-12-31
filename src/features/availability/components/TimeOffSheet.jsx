@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Switch, View } from 'react-native';
 import {
   AppText,
@@ -8,6 +9,7 @@ import {
   SurfaceTextField,
   TimeSelectField,
 } from '../../../components/ui';
+import { appDateLocale, i18n } from '../../../i18n';
 import { useTheme } from '../../../theme';
 import { BookingCalendarCard } from '../booking';
 import {
@@ -27,7 +29,7 @@ function formatDateShort(rawDate) {
   if (!raw) return '';
   const parsed = new Date(`${raw}T00:00:00`);
   if (Number.isNaN(parsed.getTime())) return raw;
-  return parsed.toLocaleDateString(undefined, {
+  return parsed.toLocaleDateString(appDateLocale(i18n.language), {
     month: 'short',
     day: 'numeric',
   });
@@ -45,6 +47,7 @@ function formatSelectionSummary(startKey, endKey) {
 }
 
 export function TimeOffSheet({ visible, onRequestClose, onAddTimeOff }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [rangeStartKey, setRangeStartKey] = useState(/** @type {string | null} */ (null));
   const [rangeEndKey, setRangeEndKey] = useState(/** @type {string | null} */ (null));
@@ -209,19 +212,24 @@ export function TimeOffSheet({ visible, onRequestClose, onAddTimeOff }) {
       liftFooterWithKeyboard={false}
       sheetHeightPercent={92}
       stickyFooter
-      title="Add time off"
+      title={t('availability.addTimeOff')}
       visible={visible}
       onRequestClose={onRequestClose}
       footer={
         <View style={styles.footer}>
           <View style={styles.footerBtn}>
-            <Button fullWidth title="Cancel" variant="secondary" onPress={onRequestClose} />
+            <Button
+              fullWidth
+              title={t('common.cancel')}
+              variant="secondary"
+              onPress={onRequestClose}
+            />
           </View>
           <View style={styles.footerBtn}>
             <Button
               disabled={!canSave}
               fullWidth
-              title="Save"
+              title={t('common.save')}
               variant="surfaceLight"
               onPress={handleAddTimeOff}
             />
@@ -230,24 +238,32 @@ export function TimeOffSheet({ visible, onRequestClose, onAddTimeOff }) {
       }
     >
       <View style={styles.section}>
-        <AppText style={styles.fieldLabel}>Dates</AppText>
+        <AppText style={styles.fieldLabel}>
+          {t('availability.dates', { defaultValue: 'Dates' })}
+        </AppText>
         <View style={styles.datesHeader}>
           <View style={styles.datesCopy}>
             {hasDateSelection ? (
               <AppText style={styles.summary}>{selectionSummary}</AppText>
             ) : (
-              <AppText style={styles.fieldHint}>Tap a day, or two days for a range</AppText>
+              <AppText style={styles.fieldHint}>
+                {t('availability.tapDayRange', {
+                  defaultValue: 'Tap a day, or two days for a range',
+                })}
+              </AppText>
             )}
           </View>
           {hasDateSelection ? (
             <Pressable
-              accessibilityLabel="Clear dates"
+              accessibilityLabel={t('availability.clearDates', { defaultValue: 'Clear dates' })}
               accessibilityRole="button"
               hitSlop={8}
               style={styles.clearHit}
               onPress={handleClearDates}
             >
-              <AppText style={styles.clearLabel}>Clear</AppText>
+              <AppText style={styles.clearLabel}>
+                {t('availability.clear', { defaultValue: 'Clear' })}
+              </AppText>
             </Pressable>
           ) : null}
         </View>
@@ -261,16 +277,22 @@ export function TimeOffSheet({ visible, onRequestClose, onAddTimeOff }) {
       </View>
 
       <View style={styles.sectionTight}>
-        <AppText style={styles.fieldLabel}>Hours</AppText>
+        <AppText style={styles.fieldLabel}>
+          {t('availability.hours', { defaultValue: 'Hours' })}
+        </AppText>
         <SurfaceCard style={styles.optionsCard}>
           <View style={styles.optionRow}>
             <View style={styles.optionCopy}>
-              <AppText style={styles.optionLabel}>All day</AppText>
-              <AppText style={styles.optionHint}>Unavailable the entire day</AppText>
+              <AppText style={styles.optionLabel}>
+                {t('availability.allDay', { defaultValue: 'All day' })}
+              </AppText>
+              <AppText style={styles.optionHint}>
+                {t('availability.allDayHint', { defaultValue: 'Unavailable the entire day' })}
+              </AppText>
             </View>
             <View style={styles.switchWrap}>
               <Switch
-                accessibilityLabel="All day"
+                accessibilityLabel={t('availability.allDay', { defaultValue: 'All day' })}
                 thumbColor={allDay ? '#f8fafc' : '#f4f4f5'}
                 trackColor={{ false: colors.borderStrong, true: SWITCH_ON_TRACK }}
                 value={allDay}
@@ -284,19 +306,23 @@ export function TimeOffSheet({ visible, onRequestClose, onAddTimeOff }) {
               <View style={styles.divider} />
               <View style={styles.timesBlock}>
                 <View style={styles.timeField}>
-                  <AppText style={styles.timeLabel}>Start</AppText>
+                  <AppText style={styles.timeLabel}>
+                    {t('availability.start', { defaultValue: 'Start' })}
+                  </AppText>
                   <TimeSelectField
-                    placeholder="Start"
-                    title="Select start time"
+                    placeholder={t('availability.start', { defaultValue: 'Start' })}
+                    title={t('availability.selectStartTime')}
                     value={startTime}
                     onValueChange={setStartTime}
                   />
                 </View>
                 <View style={styles.timeField}>
-                  <AppText style={styles.timeLabel}>End</AppText>
+                  <AppText style={styles.timeLabel}>
+                    {t('availability.end', { defaultValue: 'End' })}
+                  </AppText>
                   <TimeSelectField
-                    placeholder="End"
-                    title="Select end time"
+                    placeholder={t('availability.end', { defaultValue: 'End' })}
+                    title={t('availability.selectEndTime')}
                     value={endTime}
                     onValueChange={setEndTime}
                   />
@@ -311,9 +337,9 @@ export function TimeOffSheet({ visible, onRequestClose, onAddTimeOff }) {
         <SurfaceTextField
           compact
           containerStyle={{ marginBottom: 0 }}
-          label="Note"
+          label={t('availability.note', { defaultValue: 'Note' })}
           maxLength={NOTE_MAX_LEN}
-          placeholder="e.g. Vacation"
+          placeholder={t('availability.notePlaceholder', { defaultValue: 'e.g. Vacation' })}
           value={note}
           onChangeText={setNote}
         />

@@ -1,7 +1,8 @@
+import { i18n } from '../../../i18n';
 import {
   getSpecialtiesForBusinessType,
   sanitizeBusinessSpecialties,
-  SPECIALTIES_REQUIRED_ERROR,
+  specialtiesRequiredError,
 } from '../../../constants/businessSpecialties';
 import { isAllowedBusinessTypeValue } from '../../../constants/businessTypes';
 import {
@@ -13,7 +14,11 @@ import { uiServiceTypeToDbMode } from './bookingLinkBookingSettings';
 
 const SERVICE_AREA_PATTERN = /^.+,\s*[A-Z]{2}$/;
 
-export const BOOKING_POLICY_REQUIRED_ERROR = 'Add your customer policy or turn it off.';
+export function getBookingPolicyRequiredError() {
+  return i18n.t('bookingLink.policyRequired', 'Add your customer policy or turn it off.');
+}
+
+export const BOOKING_POLICY_REQUIRED_ERROR = getBookingPolicyRequiredError();
 
 /**
  * @param {{
@@ -38,8 +43,11 @@ export function validateBookingLinkEditFields(fields) {
   if (fields.locationRequiresSuggestion) {
     return {
       ok: false,
-      title: 'Location',
-      message: 'Choose a suggested location to confirm it',
+      title: i18n.t('bookingLink.location'),
+      message: i18n.t(
+        'bookingLink.chooseSuggestedLocation',
+        'Choose a suggested location to confirm it',
+      ),
     };
   }
 
@@ -61,52 +69,76 @@ export function validateBookingLinkEditFields(fields) {
   const offersShop = mode === 'shop_only' || mode === 'both';
 
   if (!city || !state) {
-    return { ok: false, title: 'Location', message: 'City and state are required.' };
+    return {
+      ok: false,
+      title: i18n.t('bookingLink.location'),
+      message: i18n.t('bookingLink.cityStateRequired', 'City and state are required.'),
+    };
   }
 
   const serviceArea = buildServiceArea(city, state);
   if (!serviceArea || !SERVICE_AREA_PATTERN.test(serviceArea)) {
-    return { ok: false, title: 'Location', message: 'City and state are required.' };
+    return {
+      ok: false,
+      title: i18n.t('bookingLink.location'),
+      message: i18n.t('bookingLink.cityStateRequired', 'City and state are required.'),
+    };
   }
 
   if (zip && zip.length !== 5) {
-    return { ok: false, title: 'Location', message: 'ZIP must be 5 digits.' };
+    return {
+      ok: false,
+      title: i18n.t('bookingLink.location'),
+      message: i18n.t('bookingLink.zipMustBe5', 'ZIP must be 5 digits.'),
+    };
   }
 
   if (offersShop) {
     if (fields.shopRequiresSuggestion) {
       return {
         ok: false,
-        title: 'Shop address',
-        message: 'Choose a suggested shop address.',
+        title: i18n.t('bookingLink.shopAddress', 'Shop address'),
+        message: i18n.t('bookingLink.chooseSuggestedShop', 'Choose a suggested shop address.'),
       };
     }
     if (!shopStreet) {
-      return { ok: false, title: 'Shop address', message: 'Shop street address is required.' };
+      return {
+        ok: false,
+        title: i18n.t('bookingLink.shopAddress', 'Shop address'),
+        message: i18n.t('bookingLink.shopStreetRequired', 'Shop street address is required.'),
+      };
     }
     if (!shopCity || !shopState) {
       return {
         ok: false,
-        title: 'Shop address',
-        message: 'Shop city and state are required.',
+        title: i18n.t('bookingLink.shopAddress', 'Shop address'),
+        message: i18n.t('bookingLink.shopCityStateRequired', 'Shop city and state are required.'),
       };
     }
     if (shopZip && shopZip.length !== 5) {
-      return { ok: false, title: 'Shop address', message: 'Shop ZIP must be 5 digits.' };
+      return {
+        ok: false,
+        title: i18n.t('bookingLink.shopAddress', 'Shop address'),
+        message: i18n.t('bookingLink.shopZipMustBe5', 'Shop ZIP must be 5 digits.'),
+      };
     }
   }
 
   if (fields.policyEnabled && !String(fields.policyInput ?? '').trim()) {
     return {
       ok: false,
-      title: 'Customer policy',
-      message: BOOKING_POLICY_REQUIRED_ERROR,
+      title: i18n.t('bookingLink.customerPolicy'),
+      message: getBookingPolicyRequiredError(),
     };
   }
 
   const type = String(fields.typeInput ?? '').trim();
   if (type && !isAllowedBusinessTypeValue(type)) {
-    return { ok: false, title: 'Business type', message: 'Choose a business type from the list.' };
+    return {
+      ok: false,
+      title: i18n.t('bookingLink.businessType', 'Business type'),
+      message: i18n.t('bookingLink.chooseBusinessType', 'Choose a business type from the list.'),
+    };
   }
   if (
     type &&
@@ -115,8 +147,8 @@ export function validateBookingLinkEditFields(fields) {
   ) {
     return {
       ok: false,
-      title: 'Business type',
-      message: SPECIALTIES_REQUIRED_ERROR,
+      title: i18n.t('bookingLink.businessType', 'Business type'),
+      message: specialtiesRequiredError(),
     };
   }
 

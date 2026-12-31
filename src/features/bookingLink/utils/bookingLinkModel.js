@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { computeSaleDiscountCents } from '../../bookings/create-appointment/utils/applyOwnerBookingSale';
 import {
   SERVICE_DESCRIPTION_PREVIEW_CHARS,
@@ -17,14 +18,14 @@ export function mapServicesForCards(rows, options = {}) {
 
   return (rows ?? []).map((row) => {
     const raw = String(row?.description ?? '').trim();
-    const description = raw || 'No description yet.';
+    const description = raw || i18n.t('bookingLink.noDescriptionYet', 'No description yet.');
     const priceCents = Math.max(0, Math.round(Number(row?.price_cents) || 0));
     const discountCents = computeSaleDiscountCents(priceCents, activeSale);
     const salePriceCents = discountCents > 0 ? Math.max(0, priceCents - discountCents) : null;
 
     return {
       id: String(row?.id ?? `service-${row?.name ?? 'unknown'}`),
-      title: String(row?.name ?? 'Service'),
+      title: String(row?.name ?? i18n.t('common.service')),
       price: formatPriceLabel(salePriceCents != null ? salePriceCents : priceCents),
       ...(salePriceCents != null ? { compareAtPrice: formatPriceLabel(priceCents) } : null),
       description,
@@ -50,10 +51,10 @@ function formatPriceLabel(cents) {
 
 function formatDurationLabel(minutesValue) {
   const minutes = Number(minutesValue);
-  if (!Number.isFinite(minutes) || minutes <= 0) return '0 min';
+  if (!Number.isFinite(minutes) || minutes <= 0) return i18n.t('common.durationMin', { count: 0 });
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
-  if (hours <= 0) return `${remainder} min`;
-  if (remainder === 0) return `${hours} hr`;
-  return `${hours} hr ${remainder} min`;
+  if (hours <= 0) return i18n.t('common.durationMin', { count: remainder });
+  if (remainder === 0) return i18n.t('common.durationHr', { count: hours });
+  return i18n.t('common.durationHrMin', { count: hours, minutes: remainder });
 }

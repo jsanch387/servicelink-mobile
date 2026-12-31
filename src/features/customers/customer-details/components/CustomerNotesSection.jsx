@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, AppTextInput, Button, SettingsSection } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -9,7 +10,7 @@ export function CustomerNotesSection({
   isEditing = false,
   draftNotes = '',
   first = false,
-  placeholder = 'Add notes about this customer',
+  placeholder,
   onChangeDraftNotes,
   onStartEdit,
   onCancelEdit,
@@ -17,8 +18,10 @@ export function CustomerNotesSection({
   saveLoading = false,
 }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const resolvedNotes =
-    typeof notes === 'string' && notes.trim().length > 0 ? notes : 'No notes yet.';
+    typeof notes === 'string' && notes.trim().length > 0 ? notes : t('customers.noNotesYet');
+  const resolvedPlaceholder = placeholder ?? t('customers.addNotesAbout');
   const isEmpty = !(typeof notes === 'string' && notes.trim().length > 0);
 
   const styles = useMemo(
@@ -74,7 +77,7 @@ export function CustomerNotesSection({
   const editAffordance =
     !isEditing && typeof onStartEdit === 'function' ? (
       <Pressable
-        accessibilityLabel="Edit notes"
+        accessibilityLabel={t('customers.editNotes')}
         accessibilityRole="button"
         hitSlop={8}
         onPress={onStartEdit}
@@ -88,14 +91,14 @@ export function CustomerNotesSection({
     ) : null;
 
   return (
-    <SettingsSection first={first} title="Notes" titleRight={editAffordance}>
+    <SettingsSection first={first} title={t('customers.notes')} titleRight={editAffordance}>
       {isEditing ? (
         <View style={styles.editWrap}>
           <AppTextInput
             autoCapitalize="sentences"
             multiline
             onChangeText={onChangeDraftNotes}
-            placeholder={placeholder}
+            placeholder={resolvedPlaceholder}
             placeholderTextColor={colors.placeholder}
             style={styles.input}
             value={draftNotes}
@@ -105,12 +108,17 @@ export function CustomerNotesSection({
               <Button
                 disabled={saveLoading}
                 onPress={onCancelEdit}
-                title="Cancel"
+                title={t('common.cancel')}
                 variant="secondary"
               />
             </View>
             <View style={styles.actionCell}>
-              <Button loading={saveLoading} onPress={onSaveEdit} title="Save" variant="primary" />
+              <Button
+                loading={saveLoading}
+                onPress={onSaveEdit}
+                title={t('common.save')}
+                variant="primary"
+              />
             </View>
           </View>
         </View>

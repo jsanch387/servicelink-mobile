@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { serviceDurationHHmmToMinutes } from '../../../components/ui/durationTime';
+import { i18n } from '../../../i18n';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
 import {
   detectPriceOptionLabelColumn,
@@ -37,8 +38,15 @@ async function attachServiceExtras({ businessId, serviceId, draft }) {
       durationMinutes,
       description: addon.description,
     });
-    if (error) throw new Error(error.message ?? 'Could not create add-on');
-    if (!data?.id) throw new Error('Could not create add-on');
+    if (error)
+      throw new Error(
+        error.message ??
+          i18n.t('services.couldNotCreateAddon', { defaultValue: 'Could not create add-on' }),
+      );
+    if (!data?.id)
+      throw new Error(
+        i18n.t('services.couldNotCreateAddon', { defaultValue: 'Could not create add-on' }),
+      );
     createdIdsByLocalId.set(addon.localId, String(data.id));
   }
 
@@ -77,7 +85,13 @@ async function attachServiceExtras({ businessId, serviceId, draft }) {
     priceOptionLabelKey,
     categoryId: draft.categoryId?.trim() || null,
   });
-  if (error) throw new Error(error.message ?? 'Could not save service options');
+  if (error)
+    throw new Error(
+      error.message ??
+        i18n.t('services.couldNotSaveServiceOptions', {
+          defaultValue: 'Could not save service options',
+        }),
+    );
 }
 
 export function useCreateCatalogService({ businessId, userId }) {
@@ -93,14 +107,28 @@ export function useCreateCatalogService({ businessId, userId }) {
         durationMinutes: serviceDurationHHmmToMinutes(draft.durationHHmm),
         categoryId: draft.categoryId?.trim() || null,
       });
-      if (error) throw new Error(error.message ?? 'Could not create service');
-      if (!data?.id) throw new Error('Could not create service');
+      if (error)
+        throw new Error(
+          error.message ??
+            i18n.t('services.couldNotCreateServiceShort', {
+              defaultValue: 'Could not create service',
+            }),
+        );
+      if (!data?.id)
+        throw new Error(
+          i18n.t('services.couldNotCreateServiceShort', {
+            defaultValue: 'Could not create service',
+          }),
+        );
 
       try {
         await attachServiceExtras({ businessId, serviceId: data.id, draft });
       } catch (extrasError) {
         const wrapped = new Error(
-          extrasError?.message ?? 'Other prices or add-ons could not be saved.',
+          extrasError?.message ??
+            i18n.t('services.extrasCouldNotSaveShort', {
+              defaultValue: 'Other prices or add-ons could not be saved.',
+            }),
         );
         wrapped.serviceId = data.id;
         throw wrapped;

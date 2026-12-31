@@ -21,6 +21,7 @@ import {
 import { fetchBookingsForTodayTimeline } from '../api/restOfToday';
 import { mapBookingsToRestOfTodayItems } from '../utils/restOfToday';
 import { computeTodaysEarnings } from '../utils/todaysEarnings';
+import { i18n } from '../../../i18n';
 
 export function useHomeDashboard() {
   const { user } = useAuth();
@@ -54,7 +55,7 @@ export function useHomeDashboard() {
         includeUnassigned: scope.includeUnassigned,
       });
       if (error) {
-        throw new Error(error.message ?? 'Could not load bookings');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadBookings'));
       }
       const nowMs = Date.now();
       const pick = pickHomeSpotlight(rows ?? [], nowMs);
@@ -91,7 +92,7 @@ export function useHomeDashboard() {
         includeUnassigned: scope.includeUnassigned,
       });
       if (error) {
-        throw new Error(error.message ?? 'Could not load today bookings');
+        throw new Error(error.message ?? i18n.t('common.couldNotLoadTodayBookings'));
       }
       const filtered = filterBookingsToCalendarDay(rows, calendarDay);
       return {
@@ -105,13 +106,13 @@ export function useHomeDashboard() {
   });
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ?? i18n.t('common.couldNotLoadBusiness'))
     : null;
   const bookingsError = bookingsQ.isError
-    ? (bookingsQ.error?.message ?? 'Could not load bookings')
+    ? (bookingsQ.error?.message ?? i18n.t('common.couldNotLoadBookings'))
     : null;
   const todayBookingsError = todayBookingsQ.isError
-    ? (todayBookingsQ.error?.message ?? 'Could not load today bookings')
+    ? (todayBookingsQ.error?.message ?? i18n.t('common.couldNotLoadTodayBookings'))
     : null;
 
   const nextBooking = bookingsQ.data?.next ?? null;

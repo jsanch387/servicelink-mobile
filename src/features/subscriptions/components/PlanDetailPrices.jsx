@@ -1,11 +1,16 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import { formatPlanPriceCents, sortSchedules } from '../constants/planCadence';
+import {
+  cadenceKeyFromParts,
+  formatCadenceLabel,
+  formatPlanPriceCents,
+  sortSchedules,
+} from '../constants/planCadence';
 import { formatVisitLengthLabel } from '../utils/planFormDraft';
 import { durationHHmmFromMinutes } from '../utils/planPriceOptionsDraft';
-import { formatPlanScheduleLabel } from '../utils/planPriceDisplay';
 
 function visitLabel(minutes) {
   const mins = Math.max(0, Math.round(Number(minutes)) || 0);
@@ -27,6 +32,7 @@ function scheduleInterval(row) {
  * @param {{ plan: object }} props
  */
 export function PlanDetailPrices({ plan }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const named = Array.isArray(plan?.priceOptions)
     ? plan.priceOptions.filter((option) => String(option?.name ?? '').trim())
@@ -117,7 +123,7 @@ export function PlanDetailPrices({ plan }) {
         <View style={styles.row}>
           <View style={styles.labelCol}>
             <AppText numberOfLines={1} style={styles.label}>
-              {formatPlanScheduleLabel(count, interval)}
+              {formatCadenceLabel(cadenceKeyFromParts(count, interval))}
             </AppText>
           </View>
           <View style={styles.valueCol}>
@@ -162,7 +168,11 @@ export function PlanDetailPrices({ plan }) {
   }
 
   if (schedules.length === 0 && !onePriceLength) {
-    return <AppText style={styles.empty}>No prices yet.</AppText>;
+    return (
+      <AppText style={styles.empty}>
+        {t('subscriptions.noPricesYet', { defaultValue: 'No prices yet.' })}
+      </AppText>
+    );
   }
 
   return (
@@ -170,7 +180,9 @@ export function PlanDetailPrices({ plan }) {
       {onePriceLength ? (
         <View style={styles.row}>
           <View style={styles.labelCol}>
-            <AppText style={styles.label}>Visit length</AppText>
+            <AppText style={styles.label}>
+              {t('subscriptions.visitLength', { defaultValue: 'Visit length' })}
+            </AppText>
           </View>
           <View style={styles.valueCol}>
             <AppText numberOfLines={1} style={styles.value}>

@@ -1,3 +1,4 @@
+import { clock12hTo24Hour, i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 
@@ -21,11 +22,11 @@ export async function patchRescheduleAvailabilityBooking(accessToken, bookingId,
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
   const id = String(bookingId ?? '').trim();
   if (!id) {
-    return { ok: false, error: new Error('Missing booking id'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('errors.missingBookingId')), httpStatus: 0 };
   }
 
   const scheduledDate = String(slot?.scheduledDate ?? '').trim();
@@ -33,7 +34,7 @@ export async function patchRescheduleAvailabilityBooking(accessToken, bookingId,
   if (!scheduledDate || !startTime) {
     return {
       ok: false,
-      error: new Error('Choose a date and time.'),
+      error: new Error(i18n.t('errors.chooseDateAndTime')),
       httpStatus: 0,
     };
   }
@@ -137,17 +138,9 @@ function sqlTimeFromRescheduleDisplay(booking) {
  * @returns {string | null}
  */
 function sqlTimeFromDisplayLabel(label) {
-  const match = String(label ?? '')
-    .trim()
-    .match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!match) return null;
-  let hour = Number(match[1]);
-  const minute = match[2];
-  const period = match[3].toUpperCase();
-  if (period === 'AM' && hour === 12) hour = 0;
-  if (period === 'PM' && hour !== 12) hour += 12;
-  if (!Number.isFinite(hour) || hour > 23) return null;
-  return `${String(hour).padStart(2, '0')}:${minute}:00`;
+  const hhmm = clock12hTo24Hour(label, '');
+  if (!hhmm) return null;
+  return `${hhmm}:00`;
 }
 
 /**
@@ -157,20 +150,20 @@ function sqlTimeFromDisplayLabel(label) {
 function mapRescheduleHttpError(httpStatus) {
   switch (httpStatus) {
     case 400:
-      return 'Could not reschedule this appointment.';
+      return i18n.t('errors.couldNotReschedule');
     case 401:
-      return 'Sign in again to reschedule this appointment.';
+      return i18n.t('errors.signInAgainReschedule');
     case 403:
-      return 'Forbidden';
+      return i18n.t('errors.forbidden');
     case 404:
-      return 'Appointment not found.';
+      return i18n.t('errors.appointmentNotFound');
     case 409:
-      return 'That time is not available. Pick another slot.';
+      return i18n.t('errors.timeNotAvailable');
     case 500:
-      return 'Something went wrong on the server. Try again in a moment.';
+      return i18n.t('errors.serverTryAgain');
     case 0:
-      return 'Network error. Check your connection and try again.';
+      return i18n.t('errors.networkError');
     default:
-      return `Couldn’t reschedule the appointment (${httpStatus}).`;
+      return i18n.t('errors.couldNotRescheduleStatus', { status: httpStatus });
   }
 }

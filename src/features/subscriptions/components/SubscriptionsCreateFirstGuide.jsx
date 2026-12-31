@@ -1,15 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Button, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  SUBSCRIPTIONS_CREATE_FIRST_BODY,
-  SUBSCRIPTIONS_CREATE_FIRST_CTA,
-  SUBSCRIPTIONS_CREATE_FIRST_HOW_LABEL,
-  SUBSCRIPTIONS_CREATE_FIRST_POINTS,
-  SUBSCRIPTIONS_CREATE_FIRST_TITLE,
-} from '../constants/setupCopy';
+import { getSubscriptionsCreateFirstCopy } from '../constants/setupCopy';
 
 /**
  * Ready-to-create: hero CTA, then how subscriptions work.
@@ -17,6 +12,8 @@ import {
  * @param {() => void} props.onCreatePress
  */
 export function SubscriptionsCreateFirstGuide({ onCreatePress }) {
+  useTranslation();
+  const copy = getSubscriptionsCreateFirstCopy();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -112,22 +109,22 @@ export function SubscriptionsCreateFirstGuide({ onCreatePress }) {
     <View style={styles.root}>
       <SurfaceCard outlined padding="md" style={styles.hero}>
         <View style={styles.headBlock}>
-          <AppText style={styles.title}>{SUBSCRIPTIONS_CREATE_FIRST_TITLE}</AppText>
-          <AppText style={styles.body}>{SUBSCRIPTIONS_CREATE_FIRST_BODY}</AppText>
+          <AppText style={styles.title}>{copy.title}</AppText>
+          <AppText style={styles.body}>{copy.body}</AppText>
         </View>
         <Button
           fullWidth
           labelColor="#0b0c0f"
-          title={SUBSCRIPTIONS_CREATE_FIRST_CTA}
+          title={copy.cta}
           variant="surfaceLight"
           onPress={onCreatePress}
         />
       </SurfaceCard>
 
       <View>
-        <AppText style={styles.howLabel}>{SUBSCRIPTIONS_CREATE_FIRST_HOW_LABEL}</AppText>
+        <AppText style={styles.howLabel}>{copy.howLabel}</AppText>
         <SurfaceCard outlined padding="none" style={styles.pointsCard}>
-          {SUBSCRIPTIONS_CREATE_FIRST_POINTS.map((point, index) => (
+          {copy.points.map((point, index) => (
             <View key={point.key}>
               {index > 0 ? <View style={styles.rowDivider} /> : null}
               <View style={styles.row}>

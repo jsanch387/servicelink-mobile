@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, TouchableOpacity, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -11,11 +12,22 @@ import { FONT_FAMILIES, useTheme } from '../../../theme';
  * @param {() => void} [props.onPress]
  */
 export function SubscriptionPlanCard({ plan, onPress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const subscriberCount = Number(plan?.subscriberCount);
   const count = Number.isFinite(subscriberCount) && subscriberCount > 0 ? subscriberCount : 0;
   const subscriberLabel =
-    count === 0 ? 'No active subscribers' : `${count} active subscriber${count === 1 ? '' : 's'}`;
+    count === 0
+      ? t('subscriptions.noActive')
+      : count === 1
+        ? t('subscriptions.activeSubscriber_one', {
+            count,
+            defaultValue: '{{count}} active subscriber',
+          })
+        : t('subscriptions.activeSubscriber_other', {
+            count,
+            defaultValue: '{{count}} active subscribers',
+          });
 
   const styles = useMemo(
     () =>
@@ -90,8 +102,14 @@ export function SubscriptionPlanCard({ plan, onPress }) {
 
   return (
     <TouchableOpacity
-      accessibilityHint="Opens subscription details"
-      accessibilityLabel={`Subscription ${plan.name}, ${subscriberLabel}`}
+      accessibilityHint={t('subscriptions.opensPlanDetails', {
+        defaultValue: 'Opens subscription details',
+      })}
+      accessibilityLabel={t('subscriptions.subscriptionPlanA11y', {
+        name: plan.name,
+        subscribers: subscriberLabel,
+        defaultValue: `Subscription ${plan.name}, ${subscriberLabel}`,
+      })}
       accessibilityRole="button"
       activeOpacity={0.92}
       style={styles.press}

@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { formatSaleDiscountHighlight } from '../utils/mapSaleToMarqueeBanner';
@@ -29,7 +30,9 @@ function MarqueeSeparator() {
  *   offLabel?: string;
  * }} props
  */
-export function PublicActiveSaleMarqueeBanner({ sale, offLabel = 'off' }) {
+export function PublicActiveSaleMarqueeBanner({ sale, offLabel }) {
+  const { t } = useTranslation();
+  const resolvedOffLabel = offLabel ?? t('bookingLink.off', 'off');
   const highlight = formatSaleDiscountHighlight(sale.discountType, sale.discountValue);
   const translateX = useRef(new Animated.Value(0)).current;
   const [contentWidth, setContentWidth] = useState(0);
@@ -37,8 +40,8 @@ export function PublicActiveSaleMarqueeBanner({ sale, offLabel = 'off' }) {
 
   const discountEmphasis = useMemo(() => {
     if (!highlight) return '';
-    return `${highlight} ${offLabel}`.toUpperCase();
-  }, [highlight, offLabel]);
+    return `${highlight} ${resolvedOffLabel}`.toUpperCase();
+  }, [highlight, resolvedOffLabel]);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,7 +82,12 @@ export function PublicActiveSaleMarqueeBanner({ sale, offLabel = 'off' }) {
     </>
   );
 
-  const ariaLabel = `Sale: ${sale.name}, ${highlight} ${offLabel}`;
+  const ariaLabel = t('bookingLink.saleA11y', {
+    name: sale.name,
+    highlight,
+    off: resolvedOffLabel,
+    defaultValue: 'Sale: {{name}}, {{highlight}} {{off}}',
+  });
 
   if (reduceMotion) {
     return (

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { i18n } from '../../../i18n';
 import { ownerHasProAccess } from '../../bookingLink/api/bookingLink';
 import { fetchActivePriceOptionsForService } from '../../bookings/create-appointment/api/priceOptions';
 import {
@@ -61,7 +62,7 @@ export function useCreateQuoteServiceCatalog({ userId, selectedServiceId, isCust
         catalog.businessId,
         selectedServiceId,
       );
-      if (error) throw new Error(error.message ?? 'Could not load pricing options');
+      if (error) throw new Error(error.message ?? i18n.t('quotes.couldNotLoadPricingOptions'));
       return data ?? [];
     },
     enabled: Boolean(

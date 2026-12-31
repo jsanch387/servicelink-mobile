@@ -1,4 +1,5 @@
 import { supabase } from '../../../lib/supabase';
+import { i18n } from '../../../i18n';
 
 /**
  * Creates the first `payment_settings` row after Stripe is ready (mobile “Turn on payments” gate).
@@ -11,11 +12,11 @@ import { supabase } from '../../../lib/supabase';
  */
 export async function enableServicelinkPaymentsViaSupabase({ businessId, paymentAccountId }) {
   if (!businessId) {
-    return { error: new Error('Missing business'), httpStatus: 400 };
+    return { error: new Error(i18n.t('errors.missingBusiness')), httpStatus: 400 };
   }
   if (!paymentAccountId) {
     return {
-      error: new Error('Missing payment account. Finish Stripe Connect first.'),
+      error: new Error(i18n.t('errors.missingPaymentAccount')),
       httpStatus: 400,
     };
   }
@@ -47,7 +48,9 @@ export async function enableServicelinkPaymentsViaSupabase({ businessId, payment
     .maybeSingle();
 
   if (!error) {
-    return data ? { ok: true } : { error: new Error('Invalid response'), httpStatus: 500 };
+    return data
+      ? { ok: true }
+      : { error: new Error(i18n.t('errors.invalidResponse')), httpStatus: 500 };
   }
 
   /** Unique violation: row already exists (race or retry). */
@@ -65,17 +68,17 @@ export async function enableServicelinkPaymentsViaSupabase({ businessId, payment
 
     if (updateError) {
       return {
-        error: new Error(updateError.message ?? 'Could not turn on payments'),
+        error: new Error(updateError.message ?? i18n.t('errors.couldNotTurnOnPayments')),
         httpStatus: 500,
       };
     }
     return updated
       ? { ok: true }
-      : { error: new Error('Could not turn on payments'), httpStatus: 500 };
+      : { error: new Error(i18n.t('errors.couldNotTurnOnPayments')), httpStatus: 500 };
   }
 
   return {
-    error: new Error(error.message ?? 'Could not turn on payments'),
+    error: new Error(error.message ?? i18n.t('errors.couldNotTurnOnPayments')),
     httpStatus: 500,
   };
 }

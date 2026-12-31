@@ -20,6 +20,7 @@ describe('isTapToPayCanceledTerminalError', () => {
   it('detects cancel codes and messages', () => {
     expect(isTapToPayCanceledTerminalError('CANCELED', null)).toBe(true);
     expect(isTapToPayCanceledTerminalError(null, 'Payment was canceled.')).toBe(true);
+    expect(isTapToPayCanceledTerminalError(null, 'El pago fue cancelado.')).toBe(true);
     expect(isTapToPayCanceledTerminalError('DECLINED', 'Payment was declined.')).toBe(false);
   });
 });
@@ -29,6 +30,7 @@ describe('isTapToPayTimeoutTerminalError', () => {
     expect(isTapToPayTimeoutTerminalError('TIMEOUT', null)).toBe(true);
     expect(isTapToPayTimeoutTerminalError('READER_BUSY', null)).toBe(true);
     expect(isTapToPayTimeoutTerminalError(null, 'Reader timed out waiting for card.')).toBe(true);
+    expect(isTapToPayTimeoutTerminalError(null, 'Se agotó el tiempo de espera.')).toBe(true);
     expect(isTapToPayCanceledTerminalError('CANCELED', null)).toBe(true);
   });
 });

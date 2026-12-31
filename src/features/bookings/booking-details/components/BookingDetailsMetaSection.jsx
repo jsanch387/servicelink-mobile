@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { DetailsSectionCard, ValueNavRow } from '../../../../components/ui';
 
 /**
@@ -19,35 +20,38 @@ export function BookingDetailsMetaSection({
   onNotesPress,
   onActivityPress,
 }) {
+  const { t } = useTranslation();
   const vehicleLabel = String(vehicle ?? '').trim();
   const hasNotes = Boolean(String(notes ?? '').trim());
   const timeOnJob = String(actualDuration ?? '').trim();
 
   return (
-    <DetailsSectionCard flush title="Details">
+    <DetailsSectionCard flush title={t('bookings.details')}>
       {assignee}
       {timeOnJob ? (
         <ValueNavRow
-          accessibilityLabel={`Time on job, ${timeOnJob}`}
-          label="Time on job"
+          accessibilityLabel={t('bookings.timeOnJobA11y', { time: timeOnJob })}
+          label={t('bookings.timeOnJob')}
           showDividerBelow
           value={timeOnJob}
         />
       ) : null}
-      {vehicleLabel ? <ValueNavRow label="Vehicle" showDividerBelow value={vehicleLabel} /> : null}
+      {vehicleLabel ? (
+        <ValueNavRow label={t('bookings.create.vehicle')} showDividerBelow value={vehicleLabel} />
+      ) : null}
       {hasNotes && typeof onNotesPress === 'function' ? (
         <ValueNavRow
-          accessibilityHint="View notes for this visit"
-          accessibilityLabel="Notes"
-          label="Notes"
+          accessibilityHint={t('bookings.viewNotes')}
+          accessibilityLabel={t('bookings.create.notes')}
+          label={t('bookings.create.notes')}
           showDividerBelow
           onPress={onNotesPress}
         />
       ) : null}
       <ValueNavRow
-        accessibilityHint="See texts and emails we sent your customer"
-        accessibilityLabel="Texts and emails"
-        label="Texts and emails"
+        accessibilityHint={t('bookings.seeTextsAndEmails')}
+        accessibilityLabel={t('bookings.textsAndEmails')}
+        label={t('bookings.textsAndEmails')}
         showDividerBelow={false}
         onPress={onActivityPress}
       />

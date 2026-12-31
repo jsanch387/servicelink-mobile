@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { i18n } from '../../../i18n';
 import {
   isTapToPayEducationNativeAvailable,
   isTapToPayEducationNativeModuleLinked,
@@ -28,15 +29,12 @@ export function isTapToPayEducationAvailable() {
 
 export function getTapToPayEducationUnavailableMessage() {
   if (Platform.OS !== 'ios') {
-    return 'Tap to Pay education is only available on iPhone.';
+    return i18n.t('errors.tapToPayEducationIphone');
   }
   if (!isTapToPayEducationNativeModuleLinked()) {
-    return (
-      'This JS bundle expects the Tap to Pay education native module, but the app on your phone was built without it. ' +
-      'If expo run:ios showed an install error, open ios/ServiceLink.xcworkspace in Xcode and Run on your iPhone.'
-    );
+    return i18n.t('errors.tapToPayEducationNeedsBuild');
   }
-  return 'Requires iOS 18+ and the Tap to Pay entitlement on a physical iPhone.';
+  return i18n.t('errors.tapToPayEducationNeedsIos');
 }
 
 /**

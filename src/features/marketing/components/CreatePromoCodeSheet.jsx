@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { BottomSheetModal, Button, SurfaceTextField } from '../../../components/ui';
 import { DEPOSIT_AMOUNT_MODE } from '../../payments/constants/depositAmount';
@@ -57,6 +58,7 @@ export function CreatePromoCodeSheet({
   editCampaign = null,
   onUpdated,
 }) {
+  const { t } = useTranslation();
   const isEdit = editCampaign != null;
   const [draft, setDraft] = useState(emptyDraft);
   const [errors, setErrors] = useState(/** @type {Record<string, string>} */ ({}));
@@ -142,7 +144,11 @@ export function CreatePromoCodeSheet({
         await onCreated(built);
       }
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Could not save promo code.');
+      setSaveError(
+        err instanceof Error
+          ? err.message
+          : t('marketing.couldNotSavePromo', { defaultValue: 'Could not save promo code.' }),
+      );
     } finally {
       setSaving(false);
     }
@@ -159,7 +165,7 @@ export function CreatePromoCodeSheet({
               <Button
                 disabled={saving}
                 fullWidth
-                title="Cancel"
+                title={t('common.cancel')}
                 variant="secondary"
                 onPress={onRequestClose}
               />
@@ -169,7 +175,7 @@ export function CreatePromoCodeSheet({
                 disabled={!canSave || saving}
                 fullWidth
                 loading={saving}
-                title="Save"
+                title={t('common.save')}
                 variant="primary"
                 onPress={() => {
                   void handleSave();
@@ -181,8 +187,14 @@ export function CreatePromoCodeSheet({
       }
       sheetHeightPercent={92}
       stickyFooter
-      subtitle="Customers enter this code when they book."
-      title={isEdit ? 'Edit code' : 'Create code'}
+      subtitle={t('marketing.promoCodeSubtitle', {
+        defaultValue: 'Customers enter this code when they book.',
+      })}
+      title={
+        isEdit
+          ? t('marketing.editCode', { defaultValue: 'Edit code' })
+          : t('marketing.createCode', { defaultValue: 'Create code' })
+      }
       visible={visible}
       onRequestClose={saving ? () => {} : onRequestClose}
     >
@@ -191,7 +203,7 @@ export function CreatePromoCodeSheet({
           autoCapitalize="characters"
           autoCorrect={false}
           errorText={errors.code || saveError || undefined}
-          label="Promo code"
+          label={t('marketing.promoCode', { defaultValue: 'Promo code' })}
           placeholder="SPRING20"
           value={draft.code}
           onChangeText={(code) => updateDraft({ code: sanitizePromoCodeInput(code) })}

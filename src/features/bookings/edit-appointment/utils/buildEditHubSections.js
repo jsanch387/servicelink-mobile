@@ -1,3 +1,8 @@
+import {
+  appDateLocale,
+  formatCompactClockLabel as localizeCompactClock,
+  i18n,
+} from '../../../../i18n';
 import { formatScheduledDateUserFacing } from '../../../quotes/utils/formatScheduledDateDisplay';
 import { CREATE_APPOINTMENT_STEP } from '../../create-appointment/constants';
 import {
@@ -54,7 +59,7 @@ export function formatEditHubScheduleSummary(selectedDateKey, selectedTime) {
     const [y, mo, d] = s.split('-').map((x) => Number(x));
     const dt = new Date(y, mo - 1, d);
     if (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) {
-      dateLabel = dt.toLocaleDateString(undefined, {
+      dateLabel = dt.toLocaleDateString(appDateLocale(i18n.language), {
         weekday: 'short',
         month: 'short',
         day: 'numeric',
@@ -67,7 +72,7 @@ export function formatEditHubScheduleSummary(selectedDateKey, selectedTime) {
   if (dateLabel && timeLabel) {
     return `${dateLabel} · ${timeLabel}`;
   }
-  return dateLabel || timeLabel || 'Not scheduled';
+  return dateLabel || timeLabel || i18n.t('bookings.edit.notScheduled');
 }
 
 /**
@@ -76,17 +81,7 @@ export function formatEditHubScheduleSummary(selectedDateKey, selectedTime) {
  * @param {string | null | undefined} timeLabel
  */
 export function formatCompactClockLabel(timeLabel) {
-  const raw = String(timeLabel ?? '').trim();
-  if (!raw) return '';
-  const m = /^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i.exec(raw);
-  if (!m) return raw;
-  const hour = String(Number(m[1]));
-  const mins = m[2] ?? '00';
-  const meridiem = m[3].toUpperCase();
-  if (mins === '00') {
-    return `${hour} ${meridiem}`;
-  }
-  return `${hour}:${mins} ${meridiem}`;
+  return localizeCompactClock(timeLabel);
 }
 
 /**
@@ -108,9 +103,9 @@ export function formatEditVisitAddonsHubSummary(jobs) {
       }
     }
   }
-  if (count === 0) return 'None selected';
-  if (count === 1) return firstName || '1 add-on';
-  return `${count} add-ons`;
+  if (count === 0) return i18n.t('bookings.edit.noneSelected');
+  if (count === 1) return firstName || i18n.t('bookings.edit.oneAddon');
+  return i18n.t('bookings.edit.nAddons', { count });
 }
 
 /**
@@ -120,11 +115,11 @@ export function formatEditVisitAddonsHubSummary(jobs) {
  */
 export function formatEditJobAddonsHubSummary(addonRows) {
   const rows = Array.isArray(addonRows) ? addonRows : [];
-  if (rows.length === 0) return 'None selected';
+  if (rows.length === 0) return i18n.t('bookings.edit.noneSelected');
   if (rows.length === 1) {
-    return String(rows[0]?.name ?? '').trim() || '1 add-on';
+    return String(rows[0]?.name ?? '').trim() || i18n.t('bookings.edit.oneAddon');
   }
-  return `${rows.length} add-ons`;
+  return i18n.t('bookings.edit.nAddons', { count: rows.length });
 }
 
 /**
@@ -162,7 +157,7 @@ export function buildEditHubSections({
   const jobsMoreLabel = formatEditJobsHubMoreLabel(jobs);
   sections.push({
     id: 'jobs',
-    title: 'Jobs',
+    title: i18n.t('bookings.edit.jobs'),
     summary: truncateHubSummary(
       formatEditJobsHubSummary(jobs),
       jobsMoreLabel ? HUB_JOB_NAME_WITH_MORE_MAX_CHARS : HUB_JOB_NAME_MAX_CHARS,
@@ -176,7 +171,7 @@ export function buildEditHubSections({
   if (showAddonsSection) {
     sections.push({
       id: 'addons',
-      title: 'Add-ons',
+      title: i18n.t('bookings.create.addonsTitle'),
       summary: truncateHubSummary(formatEditVisitAddonsHubSummary(jobs)),
       icon: 'add-circle-outline',
       step: EDIT_APPOINTMENT_ADDONS_ENTRY,
@@ -186,17 +181,17 @@ export function buildEditHubSections({
 
   sections.push({
     id: 'schedule',
-    title: 'Date & time',
+    title: i18n.t('bookings.edit.dateAndTime'),
     summary: formatEditHubScheduleSummary(selectedDateKey, selectedTime),
     icon: 'calendar-outline',
     step: CREATE_APPOINTMENT_STEP.SCHEDULE,
     summaryMaxLines: 2,
   });
 
-  const customerName = String(customer?.fullName ?? '').trim() || 'Not set';
+  const customerName = String(customer?.fullName ?? '').trim() || i18n.t('bookings.edit.notSet');
   sections.push({
     id: 'customer',
-    title: 'Customer',
+    title: i18n.t('common.customer'),
     summary: truncateHubSummary(customerName),
     icon: 'person-outline',
     step: CREATE_APPOINTMENT_STEP.CUSTOMER,
@@ -205,13 +200,13 @@ export function buildEditHubSections({
   if (!locationSkipped) {
     const locationSummary =
       appointmentLocationType === CREATE_APPOINTMENT_LOCATION_SHOP
-        ? 'At your shop'
+        ? i18n.t('bookings.create.atYourShop')
         : appointmentLocationType === CREATE_APPOINTMENT_LOCATION_MOBILE
-          ? 'Mobile service'
-          : 'Not selected';
+          ? i18n.t('bookings.create.mobileService')
+          : i18n.t('bookings.edit.notSelected');
     sections.push({
       id: 'location',
-      title: 'Service location',
+      title: i18n.t('bookings.edit.serviceLocation'),
       summary: locationSummary,
       icon: 'navigate-outline',
       step: CREATE_APPOINTMENT_STEP.LOCATION,
@@ -222,8 +217,11 @@ export function buildEditHubSections({
     const addressLine = formatAppointmentAddressSingleLine(address);
     sections.push({
       id: 'address',
-      title: 'Service address',
-      summary: truncateHubSummary(addressLine || 'Not set', HUB_ADDRESS_MAX_CHARS),
+      title: i18n.t('bookings.create.serviceAddress'),
+      summary: truncateHubSummary(
+        addressLine || i18n.t('bookings.edit.notSet'),
+        HUB_ADDRESS_MAX_CHARS,
+      ),
       icon: 'location-outline',
       step: CREATE_APPOINTMENT_STEP.ADDRESS,
       summaryMaxLines: 2,
@@ -233,8 +231,8 @@ export function buildEditHubSections({
   const notesTrim = String(notes ?? '').trim();
   sections.push({
     id: 'notes',
-    title: 'Notes',
-    summary: truncateHubSummary(notesTrim || 'No notes'),
+    title: i18n.t('bookings.create.notes'),
+    summary: truncateHubSummary(notesTrim || i18n.t('bookings.edit.noNotes')),
     icon: 'document-text-outline',
     step: EDIT_APPOINTMENT_NOTES,
     summaryMaxLines: 2,

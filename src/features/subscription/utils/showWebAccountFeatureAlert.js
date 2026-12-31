@@ -1,7 +1,8 @@
 import { Alert, Linking } from 'react-native';
+import { i18n } from '../../../i18n';
 import { getWebAccountAdminUrl } from '../../../lib/webAppOrigin';
 
-export const WEB_ACCOUNT_FEATURE_ALERT_CONFIRM = 'Sign in on the web';
+export const WEB_ACCOUNT_FEATURE_ALERT_CONFIRM = i18n.t('home.signInOnTheWeb');
 
 /**
  * Native alert when a feature needs account changes on web (App Store–safe; no in-app upgrade).
@@ -10,9 +11,9 @@ export const WEB_ACCOUNT_FEATURE_ALERT_CONFIRM = 'Sign in on the web';
  */
 export function showWebAccountFeatureAlert({ title, message, confirmText }) {
   Alert.alert(title, message, [
-    { text: 'Not now', style: 'cancel' },
+    { text: i18n.t('common.notNow'), style: 'cancel' },
     {
-      text: confirmText || WEB_ACCOUNT_FEATURE_ALERT_CONFIRM,
+      text: confirmText || i18n.t('home.signInOnTheWeb'),
       onPress: () => {
         void Linking.openURL(getWebAccountAdminUrl());
       },

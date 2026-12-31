@@ -7,7 +7,6 @@ import {
   TAP_TO_PAY_PAYMENT_TIMED_OUT,
   TAP_TO_PAY_READER_NOT_CONNECTED,
   TAP_TO_PAY_SETUP_NOT_FINISHED,
-  TAP_TO_PAY_TERMINAL_NOT_CONFIGURED,
 } from '../constants/tapToPayCopy';
 import { mapTapToPayOsVersionTerminalError } from '../utils/tapToPayOsVersionError';
 import { isTapToPayAlreadyConnectedReaderError } from '../utils/isTapToPayAlreadyConnectedReaderError';
@@ -23,6 +22,7 @@ import {
   resetTapToPayTerminalSession,
   tapToPayTerminalSession,
 } from './tapToPayTerminalSession';
+import { i18n } from '../../../i18n';
 
 /** @typedef {import('../utils/parseTapToPayIntentConnectParams').TapToPayConnectParams} TapToPayConnectParams */
 
@@ -60,10 +60,10 @@ export function mapTapToPayTerminalErrorMessage(code, fallback) {
   }
 
   if (code === 'TAP_TO_PAY_UNSUPPORTED_DEVICE') {
-    return 'This device does not support Tap to Pay.';
+    return i18n.t('errors.deviceNoTapToPay');
   }
   if (code === 'UNSUPPORTED_OPERATION') {
-    return 'This app build is missing Tap to Pay on iPhone. Install a new development build with the Tap to Pay entitlement enabled.';
+    return i18n.t('errors.tapToPayMissingEntitlement');
   }
   if (isTapToPayCanceledTerminalError(code, fallback)) {
     return TAP_TO_PAY_PAYMENT_CANCELED;
@@ -88,7 +88,7 @@ export function mapTapToPayTerminalErrorMessage(code, fallback) {
     typeof fallback === 'string' &&
     fallback.includes('on_behalf_of')
   ) {
-    return 'Tap to Pay could not connect to this merchant’s Stripe account. Try again or mark as paid.';
+    return i18n.t('errors.tapToPayMerchantConnectFailed');
   }
   return fallback;
 }
@@ -138,7 +138,10 @@ export async function ensureTapToPayTerminalInitialized({
       code: error.code,
     });
     throw new Error(
-      mapTapToPayTerminalErrorMessage(error.code, error.message || 'Could not start Tap to Pay.'),
+      mapTapToPayTerminalErrorMessage(
+        error.code,
+        error.message || i18n.t('errors.couldNotStartTapToPay'),
+      ),
     );
   }
   markTapToPayInitialized(accountKey);
@@ -206,7 +209,7 @@ export async function resolveTapToPayLocationId({ getLocations, connectParams })
     throw new Error(
       mapTapToPayTerminalErrorMessage(
         error.code,
-        error.message || 'Set up Stripe payments to use Tap to Pay.',
+        error.message || i18n.t('errors.setupStripeTapToPay'),
       ),
     );
   }
@@ -214,10 +217,10 @@ export async function resolveTapToPayLocationId({ getLocations, connectParams })
   const firstLocationId = locations?.[0]?.id?.trim();
   if (!firstLocationId) {
     logTapToPayFailure('terminal.locations', {
-      message: TAP_TO_PAY_TERMINAL_NOT_CONFIGURED,
+      message: i18n.t('tapToPay.terminalNotConfigured'),
       count: locations?.length ?? 0,
     });
-    throw new Error(TAP_TO_PAY_TERMINAL_NOT_CONFIGURED);
+    throw new Error(i18n.t('tapToPay.terminalNotConfigured'));
   }
   logTapToPayDebug('terminal.location', {
     source: 'stripe',
@@ -325,7 +328,7 @@ export async function ensureTapToPayReaderConnected({
     throw new Error(
       mapTapToPayTerminalErrorMessage(
         error.code,
-        error.message || 'Could not connect to Tap to Pay.',
+        error.message || i18n.t('errors.couldNotConnectTapToPay'),
       ),
     );
   }
@@ -371,7 +374,7 @@ export async function prepareTapToPayTerminal(terminal) {
 
   const androidReady = await requestTapToPayAndroidPermissions();
   if (!androidReady) {
-    throw new Error('Location access is required for Tap to Pay on Android.');
+    throw new Error(i18n.t('errors.locationRequiredAndroid'));
   }
 
   const stripeAccountId = terminal.connectParams?.stripeAccountId?.trim() ?? null;
@@ -397,13 +400,13 @@ export async function prepareTapToPayTerminal(terminal) {
     throw new Error(
       mapTapToPayTerminalErrorMessage(
         supportError.code,
-        supportError.message || 'This device does not support Tap to Pay.',
+        supportError.message || i18n.t('errors.deviceNoTapToPay'),
       ),
     );
   }
   if (!readerSupportResult) {
     logTapToPayFailure('terminal.support', { message: 'Device does not support Tap to Pay' });
-    throw new Error('This device does not support Tap to Pay.');
+    throw new Error(i18n.t('errors.deviceNoTapToPay'));
   }
 
   logTapToPayDebug('terminal.prepare.ok', {

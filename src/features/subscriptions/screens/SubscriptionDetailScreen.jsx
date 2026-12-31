@@ -1,6 +1,7 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { InlineCardError, SurfaceCard, useToast } from '../../../components/ui';
@@ -16,15 +17,6 @@ import { SubscriptionDetailBody } from '../components/SubscriptionDetailBody';
 import { SubscriptionDetailSkeleton } from '../components/SubscriptionDetailSkeleton';
 import { CANCEL_MEMBERSHIP_NOW, CANCEL_MEMBERSHIP_PERIOD_END } from '../api/postCancelMembership';
 import { updateMembershipSubscriberNotes } from '../api/updateMembershipSubscriberNotes';
-import {
-  SUBSCRIPTION_CANCEL_ALERT_MESSAGE,
-  SUBSCRIPTION_CANCEL_ALERT_TITLE,
-  SUBSCRIPTION_CANCEL_KEEP,
-  SUBSCRIPTION_CANCEL_NOW,
-  SUBSCRIPTION_CANCEL_PERIOD_END,
-  SUBSCRIPTION_DETAIL_NOT_FOUND,
-  SUBSCRIPTION_REBOOK_NO_CONTACT,
-} from '../constants';
 import { useCancelMembership } from '../hooks/useCancelMembership';
 import { useMembershipSubscriber } from '../hooks/useMembershipCatalog';
 import { useSendMembershipScheduleLink } from '../hooks/useSendMembershipScheduleLink';
@@ -35,6 +27,7 @@ import { getScheduleLinkSentToastMessage } from '../utils/scheduleLinkSentCopy';
 import { mapSubscriptionDetailModel } from '../utils/subscriptionPresentation';
 
 export function SubscriptionDetailScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const toast = useToast();
   const navigation = useNavigation();
@@ -67,10 +60,10 @@ export function SubscriptionDetailScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: 'Subscriber',
+      title: t('nav.subscriber'),
       headerRight: undefined,
     });
-  }, [navigation]);
+  }, [navigation, t]);
 
   const handleOpenVisit = useCallback(() => {
     const bookingId = String(model?.periodVisitBookingId ?? '').trim();
@@ -100,7 +93,10 @@ export function SubscriptionDetailScreen() {
   const handleSendRebookLink = useCallback(async () => {
     if (!model?.needsVisit) return;
     if (!model.canSendRebookLink) {
-      Alert.alert('Missing contact info', SUBSCRIPTION_REBOOK_NO_CONTACT);
+      Alert.alert(
+        t('subscriptions.missingContact', { defaultValue: 'Missing contact info' }),
+        t('subscriptions.noContact'),
+      );
       return;
     }
     try {
@@ -118,9 +114,14 @@ export function SubscriptionDetailScreen() {
       if (status === 409) {
         void refetch();
       }
-      toast.error(error?.message?.trim() || 'Could not send schedule link.');
+      toast.error(
+        error?.message?.trim() ||
+          t('subscriptions.couldNotSendScheduleLink', {
+            defaultValue: 'Could not send schedule link.',
+          }),
+      );
     }
-  }, [model?.canSendRebookLink, model?.id, model?.needsVisit, refetch, sendScheduleLink, toast]);
+  }, [model?.canSendRebookLink, model?.id, model?.needsVisit, refetch, sendScheduleLink, t, toast]);
 
   const handleCancelMembership = useCallback(
     async (action) => {
@@ -135,32 +136,35 @@ export function SubscriptionDetailScreen() {
         );
       } catch (error) {
         toast.error(
-          error?.message?.trim() || 'Could not cancel this subscription. Try again in a moment.',
+          error?.message?.trim() ||
+            t('subscriptions.couldNotCancel', {
+              defaultValue: 'Could not cancel this subscription. Try again in a moment.',
+            }),
         );
       }
     },
-    [cancelMembership, isCanceling, model?.canCancel, model?.id, toast],
+    [cancelMembership, isCanceling, model?.canCancel, model?.id, t, toast],
   );
 
   const handleCancel = useCallback(() => {
     if (!model?.canCancel || isCanceling) return;
-    Alert.alert(SUBSCRIPTION_CANCEL_ALERT_TITLE, SUBSCRIPTION_CANCEL_ALERT_MESSAGE, [
-      { text: SUBSCRIPTION_CANCEL_KEEP, style: 'cancel' },
+    Alert.alert(t('subscriptions.cancelTitle'), t('subscriptions.cancelMessage'), [
+      { text: t('subscriptions.keepSubscription'), style: 'cancel' },
       {
-        text: SUBSCRIPTION_CANCEL_PERIOD_END,
+        text: t('subscriptions.cancelPeriodEnd'),
         onPress: () => {
           void handleCancelMembership(CANCEL_MEMBERSHIP_PERIOD_END);
         },
       },
       {
-        text: SUBSCRIPTION_CANCEL_NOW,
+        text: t('subscriptions.cancelNow'),
         style: 'destructive',
         onPress: () => {
           void handleCancelMembership(CANCEL_MEMBERSHIP_NOW);
         },
       },
     ]);
-  }, [handleCancelMembership, isCanceling, model?.canCancel]);
+  }, [handleCancelMembership, isCanceling, model?.canCancel, t]);
 
   const handleStartEditNotes = useCallback(() => {
     if (notesSaving || !model) return;
@@ -177,7 +181,12 @@ export function SubscriptionDetailScreen() {
   const handleSaveNotes = useCallback(async () => {
     if (notesSaving || !model) return;
     if (!businessId) {
-      Alert.alert('Unable to save notes', 'Missing business context. Please go back and retry.');
+      Alert.alert(
+        t('subscriptions.unableToSaveNotes', { defaultValue: 'Unable to save notes' }),
+        t('subscriptions.missingBusinessContext', {
+          defaultValue: 'Missing business context. Please go back and retry.',
+        }),
+      );
       return;
     }
     setNotesSaving(true);
@@ -185,8 +194,12 @@ export function SubscriptionDetailScreen() {
       const { error } = await updateMembershipSubscriberNotes(businessId, model.id, notesDraft);
       if (error) {
         Alert.alert(
-          'Unable to save notes',
-          safeUserFacingMessage(error, { fallback: 'Please try again in a moment.' }),
+          t('subscriptions.unableToSaveNotes', { defaultValue: 'Unable to save notes' }),
+          safeUserFacingMessage(error, {
+            fallback: t('subscriptions.tryAgainInAMoment', {
+              defaultValue: 'Please try again in a moment.',
+            }),
+          }),
         );
         return;
       }
@@ -196,7 +209,7 @@ export function SubscriptionDetailScreen() {
     } finally {
       setNotesSaving(false);
     }
-  }, [businessId, model, notesDraft, notesSaving, queryClient]);
+  }, [businessId, model, notesDraft, notesSaving, queryClient, t]);
 
   const styles = useMemo(
     () =>
@@ -227,7 +240,7 @@ export function SubscriptionDetailScreen() {
       <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.root}>
         <View style={[styles.content, { paddingTop: 20 }]}>
           <SurfaceCard padding="md">
-            <InlineCardError message={SUBSCRIPTION_DETAIL_NOT_FOUND} />
+            <InlineCardError message={t('subscriptions.notFound')} />
           </SurfaceCard>
         </View>
       </SafeAreaView>
@@ -253,7 +266,7 @@ export function SubscriptionDetailScreen() {
       <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.root}>
         <View style={[styles.content, { paddingTop: 20 }]}>
           <SurfaceCard padding="md">
-            <InlineCardError message={errorMessage || SUBSCRIPTION_DETAIL_NOT_FOUND} />
+            <InlineCardError message={errorMessage || t('subscriptions.notFound')} />
           </SurfaceCard>
         </View>
       </SafeAreaView>
@@ -281,7 +294,9 @@ export function SubscriptionDetailScreen() {
           first
           isEditing={notesEditing}
           notes={notes}
-          placeholder="Prefers weekdays in the morning, gate code…"
+          placeholder={t('subscriptions.notesPlaceholder', {
+            defaultValue: 'Prefers weekdays in the morning, gate code…',
+          })}
           saveLoading={notesSaving}
           onCancelEdit={handleCancelEditNotes}
           onChangeDraftNotes={setNotesDraft}

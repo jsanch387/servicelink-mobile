@@ -11,8 +11,9 @@ import { SurfaceCard } from './Card';
  * @param {import('react').ReactNode} [props.titleRight]
  * @param {import('react').ReactNode} props.children
  * @param {boolean} [props.first]
+ * @param {import('react-native').StyleProp<import('react-native').ViewStyle>} [props.cardStyle]
  */
-export function SettingsSection({ title, titleRight = null, children, first = false }) {
+export function SettingsSection({ title, titleRight = null, children, first = false, cardStyle }) {
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -60,7 +61,7 @@ export function SettingsSection({ title, titleRight = null, children, first = fa
           {titleRight ? <View style={styles.titleRight}>{titleRight}</View> : null}
         </View>
       ) : null}
-      <SurfaceCard padding="none" style={styles.card}>
+      <SurfaceCard padding="none" style={[styles.card, cardStyle]}>
         {children}
       </SurfaceCard>
     </View>

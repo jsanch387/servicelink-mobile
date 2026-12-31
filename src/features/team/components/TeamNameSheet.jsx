@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   BottomSheetModal,
@@ -6,11 +7,7 @@ import {
   InlineCardError,
   SurfaceTextField,
 } from '../../../components/ui';
-import {
-  TEAM_INVITE_INVALID_NAME,
-  TEAM_INVITE_NAME_PLACEHOLDER,
-  TEAM_ROLE_SAVE_BUTTON,
-} from '../constants/teamMembersCopy';
+import { TEAM_INVITE_NAME_PLACEHOLDER, getTeamMembersCopy } from '../constants/teamMembersCopy';
 
 /**
  * Edit a teammate's display name. Closing discards the draft.
@@ -23,6 +20,8 @@ export function TeamNameSheet({
   onRequestClose,
   onSave,
 }) {
+  useTranslation();
+  const copy = getTeamMembersCopy();
   const stored = String(value ?? '').trim();
   const [draft, setDraft] = useState(stored);
   const [localError, setLocalError] = useState(null);
@@ -51,7 +50,7 @@ export function TeamNameSheet({
 
   const save = () => {
     if (!trimmed) {
-      setLocalError(TEAM_INVITE_INVALID_NAME);
+      setLocalError(copy.invalidName);
       return;
     }
     if (unchanged) {
@@ -70,13 +69,13 @@ export function TeamNameSheet({
             disabled={saving || unchanged}
             fullWidth
             loading={saving}
-            title={TEAM_ROLE_SAVE_BUTTON}
+            title={copy.roleSaveButton}
             onPress={save}
           />
         </View>
       }
       showCloseButton={!saving}
-      title="Name"
+      title={copy.nameLabel}
       visible={visible}
       onRequestClose={saving ? () => {} : onRequestClose}
     >

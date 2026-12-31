@@ -1,5 +1,6 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppText, Button, InlineCardError, SurfaceCard, useToast } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
@@ -11,13 +12,9 @@ import { AssistantFixedMessage } from '../components/AssistantFixedMessage';
 import { AssistantPrepareSkeleton } from '../components/AssistantPrepareSkeleton';
 import { AssistantRecipientRow } from '../components/AssistantRecipientRow';
 import { AssistantTextUsage } from '../components/AssistantTextUsage';
-import { ASSISTANT_SEND_PRO_MESSAGE, ASSISTANT_SEND_PRO_TITLE } from '../constants/assistantCopy';
+import { getAssistantCopy, getAssistantPrepareCopy } from '../constants/assistantCopy';
 import { useAssistantToday } from '../hooks/useAssistantToday';
-import {
-  ASSISTANT_PREPARE_COPY,
-  assistantSendLabel,
-  peopleForAssistantSubject,
-} from '../utils/assistantPrepare';
+import { assistantSendLabel, peopleForAssistantSubject } from '../utils/assistantPrepare';
 import {
   assistantSelectionCapMessage,
   assistantSendCap,
@@ -28,11 +25,13 @@ import {
 
 export function AssistantActionScreen() {
   const { colors } = useTheme();
+  useTranslation();
+  const strings = getAssistantCopy();
   const navigation = useNavigation();
   const route = useRoute();
   const toast = useToast();
   const subject = route.params?.subject;
-  const copy = ASSISTANT_PREPARE_COPY[subject] ?? null;
+  const copy = getAssistantPrepareCopy()[subject] ?? null;
   const { hasProAccess, isOwnerProfileLoaded } = useSubscription();
   const {
     reviews,
@@ -69,8 +68,8 @@ export function AssistantActionScreen() {
   const selectedCount = selected.length;
 
   useLayoutEffect(() => {
-    navigation.setOptions({ title: copy?.title ?? 'Assistant' });
-  }, [copy?.title, navigation]);
+    navigation.setOptions({ title: copy?.title ?? strings.navTitle });
+  }, [copy?.title, navigation, strings.navTitle]);
 
   const styles = useMemo(
     () =>
@@ -161,14 +160,14 @@ export function AssistantActionScreen() {
     if (sending || selectedCount === 0 || cap === 0) return;
     if (isOwnerProfileLoaded && !hasProAccess) {
       showWebAccountFeatureAlert({
-        title: ASSISTANT_SEND_PRO_TITLE,
-        message: ASSISTANT_SEND_PRO_MESSAGE,
+        title: strings.sendProTitle,
+        message: strings.sendProMessage,
       });
       return;
     }
     const items = toAssistantSendItems({ people: selected, subject });
     if (items.length === 0) {
-      toast.error('The message is missing.');
+      toast.error(strings.messageMissing);
       return;
     }
     setSending(true);
@@ -182,8 +181,8 @@ export function AssistantActionScreen() {
         if (result.usage) setUsageNow(result.usage);
         if (result.proRequired) {
           showWebAccountFeatureAlert({
-            title: ASSISTANT_SEND_PRO_TITLE,
-            message: ASSISTANT_SEND_PRO_MESSAGE,
+            title: strings.sendProTitle,
+            message: strings.sendProMessage,
           });
           return;
         }
@@ -217,7 +216,7 @@ export function AssistantActionScreen() {
   if (!copy) {
     return (
       <View style={styles.root}>
-        <AppText style={styles.missing}>This action is no longer available.</AppText>
+        <AppText style={styles.missing}>{strings.actionUnavailable}</AppText>
       </View>
     );
   }
@@ -242,15 +241,15 @@ export function AssistantActionScreen() {
             ) : null}
             {previewBody ? (
               <>
-                <AppText style={styles.sectionLabel}>Message</AppText>
+                <AppText style={styles.sectionLabel}>{strings.message}</AppText>
                 <SurfaceCard style={styles.messageCard}>
                   <AssistantFixedMessage message={previewBody} />
                 </SurfaceCard>
               </>
             ) : null}
-            <AppText style={[styles.sectionLabel, styles.peopleLabel]}>Sending to</AppText>
+            <AppText style={[styles.sectionLabel, styles.peopleLabel]}>{strings.sendingTo}</AppText>
             {people.length === 0 ? (
-              <AppText style={styles.empty}>No customers to message.</AppText>
+              <AppText style={styles.empty}>{strings.noCustomersToMessage}</AppText>
             ) : (
               <SurfaceCard padding="none" style={styles.peopleCard}>
                 {people.map((person, index) => (

@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /**
  * Where the create-invoice wizard was opened from.
  * Invoices is the only caller today. A booking or Home can pass the same route
@@ -29,9 +31,13 @@ export const CREATE_INVOICE_SOURCE = Object.freeze({
  */
 
 /** One subject per screen. Order is the create flow. */
-export const CREATE_INVOICE_STEPS = [
-  { id: 'customer', title: 'Billed to' },
-  { id: 'due', title: 'Due date' },
-  { id: 'services', title: 'Services' },
-  { id: 'notes', title: 'Notes' },
-];
+export function getCreateInvoiceSteps() {
+  return [
+    { id: 'customer', title: i18n.t('invoices.billedTo') },
+    { id: 'due', title: i18n.t('invoices.dueDate') },
+    { id: 'services', title: i18n.t('invoices.services', { defaultValue: 'Services' }) },
+    { id: 'notes', title: i18n.t('invoices.notes') },
+  ];
+}
+
+export const CREATE_INVOICE_STEPS = getCreateInvoiceSteps();

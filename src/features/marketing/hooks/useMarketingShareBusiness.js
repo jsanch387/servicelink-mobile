@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
@@ -18,7 +19,10 @@ export function useMarketingShareBusiness() {
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load business');
+        throw new Error(
+          error.message ??
+            i18n.t('marketing.couldNotLoadBusiness', { defaultValue: 'Could not load business' }),
+        );
       }
       return data;
     },
@@ -31,7 +35,7 @@ export function useMarketingShareBusiness() {
     const name = String(businessQ.data?.business_name ?? '').trim();
     const slug = businessQ.data?.business_slug;
     return {
-      businessName: name || 'Your business',
+      businessName: name || i18n.t('home.yourBusiness'),
       bookingLinkDisplay: getBookingLinkDisplay(slug),
       isLoading: businessQ.isPending,
     };

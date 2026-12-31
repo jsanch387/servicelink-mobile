@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -9,10 +10,9 @@ import {
   InfoSection,
   SurfaceCard,
 } from '../../../../components/ui';
-import {
-  formatServiceDurationSelectLabel,
-  isValidServiceDurationHHmm,
-} from '../../../../components/ui/durationTime';
+import { isValidServiceDurationHHmm } from '../../../../components/ui/durationTime';
+import { appDateLocale } from '../../../../i18n/appDateLocale';
+import { localizeClockLabel } from '../../../../i18n';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
 import { parsePriceLabelToUsd } from '../../../bookings/create-appointment/utils/priceLabelMath';
 import { canonicalNanpDigits, formatPhoneWithCountryCode } from '../../../../utils/phone';
@@ -79,6 +79,7 @@ export function CreateQuoteStepReview({
   taxEnabled = false,
   taxRateBps = null,
 }) {
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
 
   const priceDisplay = useMemo(() => {
@@ -87,8 +88,11 @@ export function CreateQuoteStepReview({
       .trim();
     const n = parseFloat(raw);
     if (!Number.isFinite(n)) return null;
-    return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD' }).format(n);
-  }, [priceUsdText]);
+    return new Intl.NumberFormat(appDateLocale(i18n.language), {
+      style: 'currency',
+      currency: 'USD',
+    }).format(n);
+  }, [i18n.language, priceUsdText]);
 
   const taxPreview = useMemo(
     () =>
@@ -107,9 +111,14 @@ export function CreateQuoteStepReview({
 
   const durationLabel = useMemo(() => {
     if (!isValidServiceDurationHHmm(durationHhMm)) return null;
-    const label = formatServiceDurationSelectLabel(durationHhMm);
-    return String(label ?? '').trim() || null;
-  }, [durationHhMm]);
+    const [hs, ms] = String(durationHhMm).split(':');
+    const hours = parseInt(hs, 10) || 0;
+    const minutes = ms === '30' ? 30 : 0;
+    if (hours && minutes) return t('quotes.durationHoursMinutes', { hours, minutes });
+    if (hours) return t('quotes.durationHours', { count: hours });
+    if (minutes) return t('quotes.durationMinutes', { count: minutes });
+    return null;
+  }, [durationHhMm, t]);
 
   const phoneDigits10 = useMemo(() => {
     const d = canonicalNanpDigits(customerPhoneDisplay);
@@ -145,7 +154,7 @@ export function CreateQuoteStepReview({
 
   const scheduleTimeDisplay = useMemo(() => {
     const t = String(scheduledStartTime12h ?? '').trim();
-    return t.length > 0 ? t : null;
+    return t.length > 0 ? localizeClockLabel(t) : null;
   }, [scheduledStartTime12h]);
 
   const showScheduleSection =
@@ -168,7 +177,7 @@ export function CreateQuoteStepReview({
         key: 'phone',
         icon: 'call-outline',
         value: phoneLine,
-        accessibilityLabel: `Call ${phoneLine}`,
+        accessibilityLabel: t('quotes.callPhone', { phone: phoneLine }),
         onPress: () => {
           void Linking.openURL(`tel:+1${phoneDigits10}`);
         },
@@ -179,7 +188,7 @@ export function CreateQuoteStepReview({
       rows.push({ key: 'email', icon: 'mail-outline', value: email });
     }
     return rows;
-  }, [customerEmail, customerName, phoneDigits10, phoneLine]);
+  }, [customerEmail, customerName, phoneDigits10, phoneLine, t]);
 
   const showCustomerSection = customerRows.length > 0;
   const customerRequestNotesTrimmed = useMemo(() => {
@@ -192,7 +201,7 @@ export function CreateQuoteStepReview({
   const businessNoteTrimmed = String(businessNote ?? '').trim();
   const hasNotes = Boolean(customerRequestNotesTrimmed || businessNoteTrimmed);
   const optionLine = String(pricingOptionLabel ?? '').trim();
-  const serviceNameTrimmed = serviceName.trim() || 'Quoted service';
+  const serviceNameTrimmed = serviceName.trim() || t('quotes.quotedService');
   const serviceHeadline = optionLine
     ? splitBookingServiceName(serviceNameTrimmed).primary
     : serviceNameTrimmed;
@@ -503,13 +512,13 @@ export function CreateQuoteStepReview({
     <View style={styles.reviewRoot}>
       <View style={styles.reviewHeader}>
         <AppText accessibilityRole="header" style={styles.reviewTitle}>
-          Review
+          {t('quotes.review')}
         </AppText>
         <Divider />
       </View>
 
       <View style={styles.proposalSection}>
-        <AppText style={styles.proposalTitle}>Proposal</AppText>
+        <AppText style={styles.proposalTitle}>{t('quotes.proposal')}</AppText>
         <View style={styles.proposalStack}>
           <View style={styles.jobCard}>
             <View style={styles.jobTopRow}>
@@ -558,7 +567,7 @@ export function CreateQuoteStepReview({
                 <View style={styles.breakdownRow}>
                   <View style={styles.breakdownLabelCol}>
                     <AppText numberOfLines={1} style={styles.breakdownLabel}>
-                      Job price
+                      {t('quotes.jobPrice')}
                     </AppText>
                   </View>
                   <View style={styles.breakdownValueCol}>
@@ -581,7 +590,7 @@ export function CreateQuoteStepReview({
             ) : null}
             <View style={styles.totalRow}>
               <View style={styles.totalLabelCol}>
-                <AppText style={styles.totalLabel}>Total</AppText>
+                <AppText style={styles.totalLabel}>{t('quotes.total')}</AppText>
               </View>
               <View style={styles.totalValueCol}>
                 <AppText style={styles.totalValue}>{customerTotalDisplay || '—'}</AppText>
@@ -593,7 +602,7 @@ export function CreateQuoteStepReview({
 
       {showPayment ? (
         <View style={styles.paymentSection}>
-          <AppText style={styles.paymentSectionTitle}>Payment options</AppText>
+          <AppText style={styles.paymentSectionTitle}>{t('quotes.paymentOptions')}</AppText>
           <View style={styles.paymentRow}>
             {paymentTiles.map((tile) => {
               const single = paymentTiles.length === 1;
@@ -601,7 +610,7 @@ export function CreateQuoteStepReview({
               const compact = paymentTiles.length > 2;
               let title = tile.title;
               let detail = tile.detail;
-              if (compact && tile.id === 'pay_in_full') title = 'In full';
+              if (compact && tile.id === 'pay_in_full') title = t('quotes.inFull');
               return (
                 <View key={tile.id} style={styles.paymentTileCol}>
                   <SurfaceCard
@@ -647,21 +656,21 @@ export function CreateQuoteStepReview({
       ) : null}
 
       {showScheduleSection ? (
-        <DetailsSectionCard bodyPadding="roomy" title="Schedule">
+        <DetailsSectionCard bodyPadding="roomy" title={t('quotes.schedule')}>
           <View style={styles.scheduleFieldsStack}>
             {scheduleMode === 'customer' ? (
               <DetailIconFieldRow
                 icon="calendar-outline"
-                label="Date & time"
+                label={t('quotes.dateAndTime')}
                 labelUppercase={false}
-                value="Customer will choose"
+                value={t('quotes.customerWillChoose')}
               />
             ) : (
               <>
                 {scheduleDateDisplay ? (
                   <DetailIconFieldRow
                     icon="calendar-outline"
-                    label="Date"
+                    label={t('quotes.date')}
                     labelUppercase={false}
                     value={scheduleDateDisplay}
                   />
@@ -669,7 +678,7 @@ export function CreateQuoteStepReview({
                 {scheduleTimeDisplay ? (
                   <DetailIconFieldRow
                     icon="time-outline"
-                    label="Time"
+                    label={t('quotes.time')}
                     labelUppercase={false}
                     value={scheduleTimeDisplay}
                   />
@@ -679,7 +688,7 @@ export function CreateQuoteStepReview({
             {durationLabel ? (
               <DetailIconFieldRow
                 icon="hourglass-outline"
-                label="Duration"
+                label={t('quotes.duration')}
                 labelUppercase={false}
                 value={durationLabel}
               />
@@ -689,11 +698,13 @@ export function CreateQuoteStepReview({
       ) : null}
 
       {showCustomerSection ? (
-        <InfoSection rowGap={14} rows={customerRows} title="Customer" />
+        <InfoSection rowGap={14} rows={customerRows} title={t('common.customer')} />
       ) : null}
 
       {hasVehicle ? (
-        <DetailsSectionCard title={vehicleLines.length > 1 ? 'Vehicles' : 'Vehicle'}>
+        <DetailsSectionCard
+          title={vehicleLines.length > 1 ? t('quotes.vehicles') : t('quotes.vehicle')}
+        >
           <View style={{ gap: 14 }}>
             {vehicleLines.map((line) => (
               <View key={line} style={styles.vehicleRow}>
@@ -710,11 +721,11 @@ export function CreateQuoteStepReview({
       ) : null}
 
       {hasNotes ? (
-        <DetailsSectionCard title="Notes">
+        <DetailsSectionCard title={t('quotes.notes')}>
           <View style={styles.notesStack}>
             {customerRequestNotesTrimmed ? (
               <View style={styles.noteBlock}>
-                <AppText style={styles.noteLabel}>Request</AppText>
+                <AppText style={styles.noteLabel}>{t('quotes.request')}</AppText>
                 <AppText style={styles.noteBody}>{customerRequestNotesTrimmed}</AppText>
               </View>
             ) : null}

@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { API_ROUTES } from '../constants/reviewsApiRoutes';
@@ -9,12 +10,46 @@ import { mapDashboardReviewToModel } from '../utils/reviewModel';
  */
 export function mapReviewReplyError(httpStatus, serverMessage) {
   const message = serverMessage?.trim() || '';
-  if (httpStatus === 400) return message || 'Could not post this reply.';
-  if (httpStatus === 401) return message || 'Sign in again to reply to a review.';
-  if (httpStatus === 403) return message || 'You don’t have permission to reply to reviews.';
-  if (httpStatus === 404) return message || 'That review could not be found.';
-  if (httpStatus === 0) return message || 'Network error. Check your connection and try again.';
-  return message || 'Could not post this reply.';
+  if (httpStatus === 400) {
+    return (
+      message ||
+      i18n.t('reviews.couldNotPostThisReply', { defaultValue: 'Could not post this reply.' })
+    );
+  }
+  if (httpStatus === 401) {
+    return (
+      message ||
+      i18n.t('reviews.signInAgainToReply', {
+        defaultValue: 'Sign in again to reply to a review.',
+      })
+    );
+  }
+  if (httpStatus === 403) {
+    return (
+      message ||
+      i18n.t('reviews.noPermissionToReply', {
+        defaultValue: 'You don’t have permission to reply to reviews.',
+      })
+    );
+  }
+  if (httpStatus === 404) {
+    return (
+      message ||
+      i18n.t('reviews.reviewNotFound', { defaultValue: 'That review could not be found.' })
+    );
+  }
+  if (httpStatus === 0) {
+    return (
+      message ||
+      i18n.t('reviews.networkError', {
+        defaultValue: 'Network error. Check your connection and try again.',
+      })
+    );
+  }
+  return (
+    message ||
+    i18n.t('reviews.couldNotPostThisReply', { defaultValue: 'Could not post this reply.' })
+  );
 }
 
 /**
@@ -33,7 +68,9 @@ export async function patchReviewReply(accessToken, reviewId, ownerReplyBody) {
   const id = String(reviewId ?? '').trim();
   const reply = String(ownerReplyBody ?? '').trim();
   if (!id || !reply) {
-    const error = new Error('Could not post this reply.');
+    const error = new Error(
+      i18n.t('reviews.couldNotPostThisReply', { defaultValue: 'Could not post this reply.' }),
+    );
     return {
       ok: false,
       error,
@@ -55,7 +92,7 @@ export async function patchReviewReply(accessToken, reviewId, ownerReplyBody) {
 
   const token = String(accessToken ?? '').trim();
   if (!token) {
-    const error = new Error('Not signed in');
+    const error = new Error(i18n.t('common.notSignedIn'));
     return {
       ok: false,
       error,
@@ -108,7 +145,10 @@ export async function patchReviewReply(accessToken, reviewId, ownerReplyBody) {
   if (!res.ok || !payload || payload.success !== true || !review?.id) {
     return {
       ok: false,
-      error: new Error(serverMessage || 'Could not post this reply.'),
+      error: new Error(
+        serverMessage ||
+          i18n.t('reviews.couldNotPostThisReply', { defaultValue: 'Could not post this reply.' }),
+      ),
       httpStatus: res.status,
       userMessage: mapReviewReplyError(res.status, serverMessage),
     };

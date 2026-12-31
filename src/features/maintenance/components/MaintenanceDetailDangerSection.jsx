@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { DeleteButton } from '../../../components/ui';
-import { MAINTENANCE_DETAIL_DELETE_BUTTON } from '../constants';
 
 /**
  * @param {object} props
@@ -9,6 +9,7 @@ import { MAINTENANCE_DETAIL_DELETE_BUTTON } from '../constants';
  * @param {boolean} [props.removeLoading]
  */
 export function MaintenanceDetailDangerSection({ onRemove, removeLoading = false }) {
+  const { t } = useTranslation();
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -24,7 +25,7 @@ export function MaintenanceDetailDangerSection({ onRemove, removeLoading = false
       <DeleteButton
         disabled={removeLoading}
         loading={removeLoading}
-        title={MAINTENANCE_DETAIL_DELETE_BUTTON}
+        title={t('maintenance.removeButton')}
         onPress={onRemove}
       />
     </View>

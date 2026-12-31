@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { shopProfileQueryOptions } from '../../shop/shopProfileQueryOptions';
 
@@ -13,7 +14,8 @@ export function useExpenseBusiness() {
     businessId,
     isPendingBusiness: Boolean(userId) && businessQ.isPending,
     businessError: businessQ.isError
-      ? (businessQ.error?.message ?? 'Could not load business')
+      ? (businessQ.error?.message ??
+        i18n.t('expenses.couldNotLoadBusiness', { defaultValue: 'Could not load business' }))
       : null,
   };
 }

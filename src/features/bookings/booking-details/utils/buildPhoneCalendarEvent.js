@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { parseBookingStartLocalMs } from '../../../home/utils/bookingStart';
 
 const DEFAULT_DURATION_MINUTES = 60;
@@ -31,11 +32,11 @@ export function buildPhoneCalendarEvent({
 
   const minutes = Number(durationMinutes);
   const duration = Number.isFinite(minutes) && minutes > 0 ? minutes : DEFAULT_DURATION_MINUTES;
-  const name = usableLabel(customerName, 'Walk-in customer');
-  const service = usableLabel(serviceName, 'Detail package');
+  const name = usableLabel(customerName, i18n.t('common.walkInCustomer'));
+  const service = usableLabel(serviceName, i18n.t('common.detailPackage'));
   const location = String(address ?? '').trim();
   const visitNotes = String(notes ?? '').trim();
-  const title = service || name || 'Appointment';
+  const title = service || name || i18n.t('common.appointment');
   const note = [service && name ? name : '', visitNotes].filter(Boolean).join('\n\n');
 
   return {

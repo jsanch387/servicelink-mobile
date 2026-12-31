@@ -139,6 +139,8 @@ export const PATHS = {
   QUOTES: '/quotes',
   QUOTE_DETAIL: '/quotes/detail',
   REVIEWS: '/reviews',
+  /** Reviews screen Settings tab. */
+  REVIEWS_SETTINGS: '/reviews/settings',
   ASSISTANT: '/assistant',
   ASSISTANT_ACTION: '/assistant/action',
   ASSISTANT_CHAT: '/assistant/chat',
@@ -185,11 +187,21 @@ export const PATHS = {
   WEB_SIGN_UP: '/signup',
 };
 
-/** Bottom tabs: order, labels, and Ionicons glyph names. */
+/** Bottom tabs: order, English analytics labels, i18n keys, and Ionicons glyphs. */
 export const MAIN_TAB_CONFIG = [
-  { route: ROUTES.HOME, label: 'Home', icon: 'grid-outline' },
-  { route: ROUTES.BOOKINGS, label: 'Bookings', icon: 'calendar-outline' },
-  { route: ROUTES.CUSTOMERS, label: 'Customers', icon: 'people-outline' },
-  // { route: ROUTES.PAYMENTS, label: 'Payments', icon: 'card-outline' },
-  { route: ROUTES.MORE, label: 'More', icon: 'ellipsis-horizontal' },
+  { route: ROUTES.HOME, label: 'Home', labelKey: 'tabs.home', icon: 'grid-outline' },
+  {
+    route: ROUTES.BOOKINGS,
+    label: 'Bookings',
+    labelKey: 'tabs.bookings',
+    icon: 'calendar-outline',
+  },
+  {
+    route: ROUTES.CUSTOMERS,
+    label: 'Customers',
+    labelKey: 'tabs.customers',
+    icon: 'people-outline',
+  },
+  // { route: ROUTES.PAYMENTS, label: 'Payments', labelKey: 'tabs.payments', icon: 'card-outline' },
+  { route: ROUTES.MORE, label: 'More', labelKey: 'tabs.more', icon: 'ellipsis-horizontal' },
 ];

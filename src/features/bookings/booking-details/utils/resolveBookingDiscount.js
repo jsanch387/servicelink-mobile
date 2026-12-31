@@ -1,3 +1,5 @@
+import { i18n } from '../../../../i18n';
+
 /**
  * Reads marketing discount snapshot columns from a booking row.
  *
@@ -22,7 +24,12 @@ export function resolveBookingDiscount(booking) {
     .trim()
     .toLowerCase();
   const label =
-    labelRaw || (source === 'promo' ? 'Promo code' : source === 'sale' ? 'Sale' : 'Discount');
+    labelRaw ||
+    (source === 'promo'
+      ? i18n.t('marketing.promoCode')
+      : source === 'sale'
+        ? i18n.t('marketing.sale')
+        : i18n.t('bookings.complete.discount'));
 
   const saleIdRaw = booking.discount_sale_id;
   const promoIdRaw = booking.discount_promo_code_id;

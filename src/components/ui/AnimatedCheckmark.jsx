@@ -11,6 +11,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { i18n } from '../../i18n';
 import { useTheme } from '../../theme';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -35,7 +36,7 @@ export function AnimatedCheckmark({
   size = 72,
   color,
   replayKey = 0,
-  accessibilityLabel = 'Success',
+  accessibilityLabel = i18n.t('common.success'),
 }) {
   const { isDark } = useTheme();
   const green = color ?? (isDark ? SUCCESS_GREEN_DARK : SUCCESS_GREEN_LIGHT);

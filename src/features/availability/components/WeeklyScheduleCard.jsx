@@ -1,8 +1,9 @@
 import { StyleSheet, Switch, View } from 'react-native';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AppText, SurfaceCard, TimeSelectField } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import { DAY_DEFINITIONS } from '../utils/availabilityModel';
+import { DAY_DEFINITIONS, getDayDisplayLabel } from '../utils/availabilityModel';
 
 /**
  * Weekly day toggles + start/end time pickers, one card per day.
@@ -14,6 +15,7 @@ export function WeeklyScheduleCard({
   onDayTimeChange,
   style,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -75,46 +77,59 @@ export function WeeklyScheduleCard({
 
   return (
     <View style={[styles.root, style]}>
-      {DAY_DEFINITIONS.map((entry) => (
-        <SurfaceCard key={entry.key} outlined={false} padding="none" style={styles.dayCard}>
-          <View style={styles.dayHeaderRow}>
-            <AppText style={styles.dayShort}>{entry.label}</AppText>
-            <Switch
-              thumbColor="#f8fafc"
-              trackColor={{ false: colors.borderStrong, true: '#10b981' }}
-              value={Boolean(dayEnabledMap[entry.label])}
-              onValueChange={(next) => onDayToggle(entry.label, next)}
-            />
-          </View>
-          <View style={styles.dayDetailRow}>
-            {Boolean(dayEnabledMap[entry.label]) ? (
-              <View style={styles.timeRangeWrap}>
-                <View style={styles.timeSelectCell}>
-                  <TimeSelectField
-                    placeholder="Start"
-                    title={`${entry.label} start time`}
-                    triggerStyle={styles.timeSelectTrigger}
-                    value={dayTimeRanges[entry.label]?.start ?? ''}
-                    onValueChange={(next) => onDayTimeChange(entry.label, 'start', next)}
-                  />
+      {DAY_DEFINITIONS.map((entry) => {
+        const dayLabel = getDayDisplayLabel(entry);
+        return (
+          <SurfaceCard key={entry.key} outlined={false} padding="none" style={styles.dayCard}>
+            <View style={styles.dayHeaderRow}>
+              <AppText style={styles.dayShort}>{dayLabel}</AppText>
+              <Switch
+                thumbColor="#f8fafc"
+                trackColor={{ false: colors.borderStrong, true: '#10b981' }}
+                value={Boolean(dayEnabledMap[entry.label])}
+                onValueChange={(next) => onDayToggle(entry.label, next)}
+              />
+            </View>
+            <View style={styles.dayDetailRow}>
+              {Boolean(dayEnabledMap[entry.label]) ? (
+                <View style={styles.timeRangeWrap}>
+                  <View style={styles.timeSelectCell}>
+                    <TimeSelectField
+                      placeholder={t('availability.start', { defaultValue: 'Start' })}
+                      title={t('availability.dayStartTime', {
+                        day: dayLabel,
+                        defaultValue: `${entry.label} start time`,
+                      })}
+                      triggerStyle={styles.timeSelectTrigger}
+                      value={dayTimeRanges[entry.label]?.start ?? ''}
+                      onValueChange={(next) => onDayTimeChange(entry.label, 'start', next)}
+                    />
+                  </View>
+                  <AppText style={styles.toText}>
+                    {t('availability.to', { defaultValue: 'to' })}
+                  </AppText>
+                  <View style={styles.timeSelectCell}>
+                    <TimeSelectField
+                      placeholder={t('availability.end', { defaultValue: 'End' })}
+                      title={t('availability.dayEndTime', {
+                        day: dayLabel,
+                        defaultValue: `${entry.label} end time`,
+                      })}
+                      triggerStyle={styles.timeSelectTrigger}
+                      value={dayTimeRanges[entry.label]?.end ?? ''}
+                      onValueChange={(next) => onDayTimeChange(entry.label, 'end', next)}
+                    />
+                  </View>
                 </View>
-                <AppText style={styles.toText}>to</AppText>
-                <View style={styles.timeSelectCell}>
-                  <TimeSelectField
-                    placeholder="End"
-                    title={`${entry.label} end time`}
-                    triggerStyle={styles.timeSelectTrigger}
-                    value={dayTimeRanges[entry.label]?.end ?? ''}
-                    onValueChange={(next) => onDayTimeChange(entry.label, 'end', next)}
-                  />
-                </View>
-              </View>
-            ) : (
-              <AppText style={styles.unavailableText}>Unavailable</AppText>
-            )}
-          </View>
-        </SurfaceCard>
-      ))}
+              ) : (
+                <AppText style={styles.unavailableText}>
+                  {t('availability.unavailable', { defaultValue: 'Unavailable' })}
+                </AppText>
+              )}
+            </View>
+          </SurfaceCard>
+        );
+      })}
     </View>
   );
 }

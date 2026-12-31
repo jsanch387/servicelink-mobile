@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 
@@ -21,39 +22,70 @@ export function mapInvoiceWriteError(httpStatus, serverMessage, action) {
   const updatesInvoice = action === 'paid' || action === 'void';
   const generic =
     action === 'save'
-      ? 'Could not save this draft.'
+      ? i18n.t('invoices.couldNotSaveThisDraft', { defaultValue: 'Could not save this draft.' })
       : action === 'delete'
-        ? 'Could not delete this invoice.'
+        ? i18n.t('invoices.couldNotDelete', { defaultValue: 'Could not delete this invoice.' })
         : updatesInvoice
-          ? 'Could not update this invoice.'
-          : 'Could not send this invoice.';
+          ? i18n.t('invoices.couldNotUpdate', { defaultValue: 'Could not update this invoice.' })
+          : i18n.t('invoices.couldNotSend', { defaultValue: 'Could not send this invoice.' });
   if (httpStatus === 401) {
-    if (action === 'save') return 'Sign in again to save this draft.';
-    if (action === 'paid') return 'Sign in again to mark this invoice paid.';
-    if (action === 'void') return 'Sign in again to void this invoice.';
-    if (action === 'delete') return 'Sign in again to delete this invoice.';
-    return 'Sign in again to send this invoice.';
+    if (action === 'save') {
+      return i18n.t('invoices.signInToSaveDraft', {
+        defaultValue: 'Sign in again to save this draft.',
+      });
+    }
+    if (action === 'paid') {
+      return i18n.t('invoices.signInToMarkPaid', {
+        defaultValue: 'Sign in again to mark this invoice paid.',
+      });
+    }
+    if (action === 'void') {
+      return i18n.t('invoices.signInToVoid', {
+        defaultValue: 'Sign in again to void this invoice.',
+      });
+    }
+    if (action === 'delete') {
+      return i18n.t('invoices.signInToDelete', {
+        defaultValue: 'Sign in again to delete this invoice.',
+      });
+    }
+    return i18n.t('invoices.signInToSend', { defaultValue: 'Sign in again to send this invoice.' });
   }
   if (httpStatus === 400 && action === 'paid') {
-    return fallback || 'Choose how this was paid.';
+    return (
+      fallback || i18n.t('invoices.chooseHowPaid', { defaultValue: 'Choose how this was paid.' })
+    );
   }
   if (httpStatus === 409 && action === 'paid') {
-    return fallback || 'Only a sent invoice can be marked paid.';
+    return (
+      fallback ||
+      i18n.t('invoices.onlySentCanMarkPaid', {
+        defaultValue: 'Only a sent invoice can be marked paid.',
+      })
+    );
   }
   if (httpStatus === 409 && action === 'void') {
-    return fallback || 'Only a sent invoice can be voided.';
+    return (
+      fallback ||
+      i18n.t('invoices.onlySentCanVoid', { defaultValue: 'Only a sent invoice can be voided.' })
+    );
   }
   if (httpStatus === 403 || httpStatus === 400 || httpStatus === 409) {
     return fallback || generic;
   }
   if (httpStatus === 404) {
-    return fallback || 'Invoice not found.';
+    return fallback || i18n.t('invoices.invoiceNotFound', { defaultValue: 'Invoice not found.' });
   }
   if (httpStatus >= 500) {
     return fallback || generic;
   }
   if (httpStatus === 0) {
-    return fallback || 'Network error. Check your connection and try again.';
+    return (
+      fallback ||
+      i18n.t('invoices.networkError', {
+        defaultValue: 'Network error. Check your connection and try again.',
+      })
+    );
   }
   return fallback || generic;
 }
@@ -105,7 +137,12 @@ async function writeInvoice(accessToken, path, method, body, action) {
   } catch (err) {
     return {
       ok: false,
-      error: err instanceof Error ? err : new Error('Network request failed'),
+      error:
+        err instanceof Error
+          ? err
+          : new Error(
+              i18n.t('invoices.networkRequestFailed', { defaultValue: 'Network request failed' }),
+            ),
       httpStatus: 0,
     };
   }
@@ -139,7 +176,9 @@ export async function postInvoiceDraft(accessToken, body) {
   if (!invoiceId) {
     return {
       ok: false,
-      error: new Error('Could not save this draft.'),
+      error: new Error(
+        i18n.t('invoices.couldNotSaveThisDraft', { defaultValue: 'Could not save this draft.' }),
+      ),
       httpStatus: result.httpStatus,
     };
   }
@@ -202,7 +241,9 @@ export async function postSendInvoice(accessToken, body) {
   if (!payload) {
     return {
       ok: false,
-      error: new Error('Could not send this invoice.'),
+      error: new Error(
+        i18n.t('invoices.couldNotSend', { defaultValue: 'Could not send this invoice.' }),
+      ),
       httpStatus: result.httpStatus,
     };
   }
@@ -223,7 +264,9 @@ export async function postMarkInvoicePaid(accessToken, invoiceId, method) {
   if (!PAID_METHODS.has(method)) {
     return {
       ok: false,
-      error: new Error('Choose how this was paid.'),
+      error: new Error(
+        i18n.t('invoices.chooseHowPaid', { defaultValue: 'Choose how this was paid.' }),
+      ),
       httpStatus: 400,
     };
   }

@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { sanitizeBusinessSpecialties } from '../../../../constants/businessSpecialties';
 
 /**
@@ -32,44 +33,44 @@ export function buildProfileCompletionChecklist(input) {
   const items = [
     {
       id: 'cover',
-      label: 'Cover photo',
+      label: i18n.t('bookingLink.coverPhoto'),
       complete: Boolean(input.hasCover),
     },
     {
       id: 'logo',
-      label: 'Logo',
+      label: i18n.t('bookingLink.logo', 'Logo'),
       complete: Boolean(input.hasLogo),
     },
     {
       id: 'businessName',
-      label: 'Business name',
+      label: i18n.t('bookingLink.businessName', 'Business name'),
       complete: Boolean(String(input.nameInput ?? '').trim()),
     },
     {
       id: 'businessType',
-      label: 'Business type',
+      label: i18n.t('bookingLink.businessType', 'Business type'),
       complete:
         Boolean(String(input.typeInput ?? '').trim()) &&
         sanitizeBusinessSpecialties(input.specialtiesInput).length > 0,
     },
     {
       id: 'location',
-      label: 'Location',
+      label: i18n.t('bookingLink.location'),
       complete: hasLocation,
     },
     {
       id: 'phone',
-      label: 'Phone number',
+      label: i18n.t('bookingLink.phoneNumber'),
       complete: Boolean(String(input.phoneInput ?? '').replace(/\D/g, '').length >= 10),
     },
     {
       id: 'bio',
-      label: 'Bio',
+      label: i18n.t('bookingLink.tabBio', 'Bio'),
       complete: Boolean(String(input.bioInput ?? '').trim()),
     },
     {
       id: 'gallery',
-      label: 'Gallery photo',
+      label: i18n.t('bookingLink.galleryPhoto', 'Gallery photo'),
       complete: Number(input.galleryImageCount ?? 0) > 0,
     },
   ];

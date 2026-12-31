@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, SelectField } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -28,12 +29,22 @@ export function ServiceAreaFields({
   locationError = '',
   radius,
   footer = 'reach',
-  locationLabel = 'Base location',
+  locationLabel,
   onLocationInputChange,
   onLocationSelect,
   onRadiusChange,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
+  const resolvedLocationLabel = locationLabel ?? t('location.baseLocation');
+  const radiusOptions = useMemo(
+    () =>
+      SERVICE_AREA_RADIUS_OPTIONS.map((option) => ({
+        ...option,
+        label: t('location.miles', { count: Number(option.value) }),
+      })),
+    [t],
+  );
 
   const styles = useMemo(
     () =>
@@ -126,8 +137,8 @@ export function ServiceAreaFields({
       <View style={styles.locationSection}>
         <LocationAutocompleteField
           errorText={locationError}
-          label={locationLabel}
-          placeholder="Search city, state, or ZIP"
+          label={resolvedLocationLabel}
+          placeholder={t('location.searchPlaceholder')}
           selectedLocation={selectedLocation}
           value={locationInput}
           onChangeText={onLocationInputChange}
@@ -140,8 +151,8 @@ export function ServiceAreaFields({
       <View style={styles.radiusSection}>
         <SelectField
           fieldStyle={{ marginTop: 0 }}
-          label="Travel distance"
-          options={SERVICE_AREA_RADIUS_OPTIONS}
+          label={t('location.travelDistance')}
+          options={radiusOptions}
           presentation="wheel"
           value={radius}
           onValueChange={onRadiusChange}
@@ -157,23 +168,26 @@ export function ServiceAreaFields({
             <AppText numberOfLines={1} style={styles.summaryLocation}>
               {summaryLocation}
             </AppText>
-            <AppText style={styles.summaryRadius}>{radius} miles</AppText>
+            <AppText style={styles.summaryRadius}>
+              {t('location.miles', { count: Number(radius) })}
+            </AppText>
           </View>
         </View>
       ) : null}
 
       {footer === 'reach' ? (
-        <AppText style={styles.helperText}>
-          This helps nearby customers find you and book with you.
-        </AppText>
+        <AppText style={styles.helperText}>{t('location.helper')}</AppText>
       ) : null}
 
       {footer === 'reach' && selectedLocation ? (
         <View style={styles.reachCard}>
-          <AppText style={styles.reachLabel}>Your customer reach</AppText>
+          <AppText style={styles.reachLabel}>{t('location.reach')}</AppText>
           <AppText style={styles.reachText}>
-            Customers within {radius} miles of {selectedLocation.city}, {selectedLocation.state} can
-            find your business.
+            {t('location.reachBody', {
+              count: Number(radius),
+              city: selectedLocation.city,
+              state: selectedLocation.state,
+            })}
           </AppText>
         </View>
       ) : null}

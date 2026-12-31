@@ -1,5 +1,6 @@
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
+import { i18n } from '../../../i18n';
 
 /** Server 409 when the request's Chicago calendar day has passed. */
 export const APPOINTMENT_REQUEST_EXPIRED_ERROR = 'This request expired.';
@@ -9,7 +10,8 @@ export const APPOINTMENT_REQUEST_EXPIRED_ERROR = 'This request expired.';
  */
 export function isAppointmentRequestExpiredError(error) {
   const message = error && typeof error === 'object' && 'message' in error ? error.message : error;
-  return String(message ?? '').trim() === APPOINTMENT_REQUEST_EXPIRED_ERROR;
+  const text = String(message ?? '').trim();
+  return text === APPOINTMENT_REQUEST_EXPIRED_ERROR || text === i18n.t('errors.requestExpired');
 }
 
 /**
@@ -31,11 +33,11 @@ export async function patchApproveAvailabilityBooking(accessToken, bookingId) {
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
   const id = String(bookingId ?? '').trim();
   if (!id) {
-    return { ok: false, error: new Error('Missing booking id'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('errors.missingBookingId')), httpStatus: 0 };
   }
 
   const encodedId = encodeURIComponent(id);
@@ -101,20 +103,20 @@ export async function patchApproveAvailabilityBooking(accessToken, bookingId) {
 function mapApproveHttpError(httpStatus) {
   switch (httpStatus) {
     case 400:
-      return 'Could not approve this request.';
+      return i18n.t('errors.couldNotApprove');
     case 401:
-      return 'Sign in again to approve this request.';
+      return i18n.t('errors.signInAgainApprove');
     case 403:
-      return 'You don’t have permission to approve this request.';
+      return i18n.t('errors.noPermissionApprove');
     case 404:
-      return 'Booking not found';
+      return i18n.t('errors.bookingNotFound');
     case 409:
-      return 'Could not approve this request.';
+      return i18n.t('errors.couldNotApprove');
     case 500:
-      return 'Failed to update booking';
+      return i18n.t('errors.failedToUpdateBooking');
     case 0:
-      return 'Network error. Check your connection and try again.';
+      return i18n.t('errors.networkError');
     default:
-      return `Couldn’t approve this request (${httpStatus}).`;
+      return i18n.t('errors.couldNotApproveStatus', { status: httpStatus });
   }
 }

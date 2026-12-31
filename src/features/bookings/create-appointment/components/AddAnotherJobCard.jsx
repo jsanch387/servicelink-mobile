@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -13,8 +14,10 @@ import { useTheme } from '../../../../theme';
  *   label?: string;
  * }} props
  */
-export function AddAnotherJobCard({ onPress, disabled = false, label = 'Add another job' }) {
+export function AddAnotherJobCard({ onPress, disabled = false, label }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
+  const title = label ?? t('bookings.create.addAnotherJob');
 
   const styles = useMemo(
     () =>
@@ -46,7 +49,7 @@ export function AddAnotherJobCard({ onPress, disabled = false, label = 'Add anot
 
   return (
     <Pressable
-      accessibilityLabel="Add another job to this visit"
+      accessibilityLabel={t('bookings.create.addAnotherJobHint')}
       accessibilityRole="button"
       disabled={disabled}
       style={styles.press}
@@ -55,7 +58,7 @@ export function AddAnotherJobCard({ onPress, disabled = false, label = 'Add anot
     >
       <View style={styles.face}>
         <Ionicons color={colors.accent} name="add" size={22} />
-        <AppText style={styles.label}>{label}</AppText>
+        <AppText style={styles.label}>{title}</AppText>
       </View>
     </Pressable>
   );

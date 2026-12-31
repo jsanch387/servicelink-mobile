@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { i18n } from '../../../i18n';
 import { formatBookingAddressForMaps } from '../../home/utils/bookingAddress';
 import { fetchConfirmedBookingsFromToday, partitionUpcomingBookings } from '../api/bookings';
 import { isCalendarModuleMissing } from '../booking-details/utils/addBookingToPhoneCalendar';
@@ -82,25 +83,25 @@ export async function syncJobsToPhoneCalendar({
   includeUnassigned = false,
 }) {
   if (!businessId) {
-    throw syncError('no-business', 'Add a business profile before syncing jobs.');
+    throw syncError('no-business', i18n.t('notifications.addBusinessBeforeSync'));
   }
 
   const Calendar = loadCalendar();
   const permission = await requestPermission(Calendar);
   if (!permission?.granted) {
-    throw syncError('denied', 'Allow calendar access to add your jobs on this phone.', {
+    throw syncError('denied', i18n.t('notifications.allowCalendarAccess'), {
       canAskAgain: permission?.canAskAgain !== false,
     });
   }
 
   const upcoming = await loadUpcomingBookings({ businessId, assignedUserId, includeUnassigned });
   if (upcoming.length === 0) {
-    throw syncError('empty', 'There are no upcoming jobs to add yet.');
+    throw syncError('empty', i18n.t('notifications.noUpcomingJobsToAdd'));
   }
 
   const desired = eventsForUpcomingBookings(upcoming);
   if (desired.length === 0) {
-    throw syncError('needs-time', 'Add a date and time before syncing these visits.');
+    throw syncError('needs-time', i18n.t('notifications.addTimeBeforeSync'));
   }
 
   await enqueueSync(async () => {

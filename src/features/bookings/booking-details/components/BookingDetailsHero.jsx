@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
+import { getBookingStatusVisualKind } from '../../utils/bookingStatusVisual';
 
 const PILL = {
   success: {
@@ -27,20 +29,21 @@ const PILL = {
  * @param {string | null | undefined} status
  * @returns {{ label: string, tone: 'success' | 'danger' | 'neutral' | 'requested', icon?: 'time-outline' }}
  */
-function statusPill(status) {
+function statusPill(status, t) {
   const raw = String(status ?? '').trim();
+  const kind = getBookingStatusVisualKind(status);
+  if (kind === 'cancelled') {
+    return { label: t('bookings.statusCanceled'), tone: 'danger' };
+  }
+  if (kind === 'completed') {
+    return { label: t('bookings.statusCompleted'), tone: 'success' };
+  }
+  if (kind === 'requested') {
+    return { label: t('bookings.statusRequested'), tone: 'requested', icon: 'time-outline' };
+  }
   const lower = raw.toLowerCase();
-  if (lower === 'cancelled' || lower === 'canceled') {
-    return { label: 'Canceled', tone: 'danger' };
-  }
-  if (lower === 'completed' || lower === 'complete') {
-    return { label: 'Completed', tone: 'success' };
-  }
-  if (lower === 'requested') {
-    return { label: 'Requested', tone: 'requested', icon: 'time-outline' };
-  }
   if (lower === 'confirmed' || !raw) {
-    return { label: 'Confirmed', tone: 'success' };
+    return { label: t('bookings.statusConfirmed'), tone: 'success' };
   }
   return {
     label: raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase(),
@@ -58,8 +61,9 @@ function statusPill(status) {
  * @param {boolean} [props.showStatus] Hide the status pill on drafts, such as create-appointment review.
  */
 export function BookingDetailsHero({ date, subtitle = '', status, showStatus = true }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
-  const pill = statusPill(status);
+  const pill = statusPill(status, t);
   const tone = PILL[pill.tone][isDark ? 'dark' : 'light'];
   const subtitleText = String(subtitle ?? '').trim();
 

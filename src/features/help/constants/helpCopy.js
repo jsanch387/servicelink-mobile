@@ -1,14 +1,14 @@
-/** More → Help hub screen title (stack header). */
-export const HELP_SCREEN_TITLE = 'Help';
+import { i18n } from '../../../i18n';
 
-/** Help hub — opens Tap to Pay merchant education. */
-export const HELP_TAP_TO_PAY_ROW_LABEL = 'Tap to Pay';
+export function getHelpEmptyState() {
+  return i18n.t('help.empty');
+}
 
-/** More → contact form row label. */
-export const CONTACT_US_ROW_LABEL = 'Contact us';
+export function getHelpTapToPayRowLabel() {
+  return i18n.t('tapToPay.checkoutButton');
+}
 
-/** Contact form stack header title. */
-export const CONTACT_US_SCREEN_TITLE = 'Contact us';
-
-/** Shown when no help topics apply on this device yet. */
-export const HELP_EMPTY_STATE = 'More guides coming soon.';
+export const HELP_SCREEN_TITLE = i18n.t('nav.help');
+export const CONTACT_US_ROW_LABEL = i18n.t('nav.contactUs');
+export const HELP_EMPTY_STATE = i18n.t('help.empty');
+export const HELP_TAP_TO_PAY_ROW_LABEL = i18n.t('tapToPay.checkoutButton');

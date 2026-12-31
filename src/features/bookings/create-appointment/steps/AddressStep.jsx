@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SegmentedToggle, SurfaceCard, SurfaceTextField } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -16,53 +17,39 @@ const ADDRESS_MODE = {
   MANUAL: 'manual',
 };
 
-const ADDRESS_MODE_OPTIONS = [
-  {
-    key: ADDRESS_MODE.SEARCH,
-    label: 'Search',
-    iconName: 'search-outline',
-    testID: 'create-appt-address-mode-search',
-  },
-  {
-    key: ADDRESS_MODE.MANUAL,
-    label: 'Enter manually',
-    iconName: 'create-outline',
-    testID: 'create-appt-address-mode-manual',
-  },
-];
-
 function AddressManualFields({ address, onChangeAddress, styles }) {
+  const { t } = useTranslation();
   return (
     <>
       <SurfaceTextField
         compact
         containerStyle={FIELD_SHELL}
-        label="Street address"
+        label={t('bookings.create.streetAddress')}
         maxLength={200}
         placeholder="123 Main Street"
         testID="create-appt-address-street"
         value={address.street}
-        onChangeText={(t) => onChangeAddress({ ...address, street: t })}
+        onChangeText={(value) => onChangeAddress({ ...address, street: value })}
       />
       <SurfaceTextField
         compact
         containerStyle={FIELD_SHELL}
-        label="Unit or apartment (optional)"
+        label={t('bookings.create.unitOptional')}
         maxLength={50}
         placeholder="Apt 4B"
         testID="create-appt-address-unit"
         value={address.unit}
-        onChangeText={(t) => onChangeAddress({ ...address, unit: t })}
+        onChangeText={(value) => onChangeAddress({ ...address, unit: value })}
       />
       <SurfaceTextField
         compact
         containerStyle={FIELD_SHELL}
-        label="City"
+        label={t('bookings.create.city')}
         maxLength={100}
         placeholder="Austin"
         testID="create-appt-address-city"
         value={address.city}
-        onChangeText={(t) => onChangeAddress({ ...address, city: t })}
+        onChangeText={(value) => onChangeAddress({ ...address, city: value })}
       />
       <View style={styles.row}>
         <View style={styles.rowItem}>
@@ -70,15 +57,15 @@ function AddressManualFields({ address, onChangeAddress, styles }) {
             autoCapitalize="characters"
             compact
             containerStyle={FIELD_SHELL}
-            label="State"
+            label={t('bookings.create.state')}
             maxLength={2}
             placeholder="TX"
             testID="create-appt-address-state"
             value={address.state}
-            onChangeText={(t) =>
+            onChangeText={(value) =>
               onChangeAddress({
                 ...address,
-                state: t
+                state: value
                   .replace(/[^a-zA-Z]/g, '')
                   .toUpperCase()
                   .slice(0, 2),
@@ -91,15 +78,15 @@ function AddressManualFields({ address, onChangeAddress, styles }) {
             compact
             containerStyle={FIELD_SHELL}
             keyboardType="number-pad"
-            label="ZIP code"
+            label={t('bookings.create.zipCode')}
             maxLength={5}
             placeholder="78701"
             testID="create-appt-address-zip"
             value={address.zip}
-            onChangeText={(t) =>
+            onChangeText={(value) =>
               onChangeAddress({
                 ...address,
-                zip: String(t ?? '')
+                zip: String(value ?? '')
                   .replace(/\D/g, '')
                   .slice(0, 5),
               })
@@ -119,8 +106,26 @@ function AddressManualFields({ address, onChangeAddress, styles }) {
  * }} props
  */
 export function AddressStep({ address, isReturningCustomerAddress = false, onChangeAddress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const showAutocomplete = isAddressAutocompleteAvailable();
+  const addressModeOptions = useMemo(
+    () => [
+      {
+        key: ADDRESS_MODE.SEARCH,
+        label: t('common.search'),
+        iconName: 'search-outline',
+        testID: 'create-appt-address-mode-search',
+      },
+      {
+        key: ADDRESS_MODE.MANUAL,
+        label: t('bookings.create.enterManually'),
+        iconName: 'create-outline',
+        testID: 'create-appt-address-mode-manual',
+      },
+    ],
+    [t],
+  );
   const [mode, setMode] = useState(showAutocomplete ? ADDRESS_MODE.SEARCH : ADDRESS_MODE.MANUAL);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLocation, setSelectedLocation] = useState(null);
@@ -234,14 +239,14 @@ export function AddressStep({ address, isReturningCustomerAddress = false, onCha
           <View style={styles.returningBanner}>
             <Ionicons color={colors.accent} name="repeat-outline" size={15} />
             <AppText style={styles.returningBannerText}>
-              Pre-filled from their last appointment
+              {t('bookings.create.prefilledLastAppointment')}
             </AppText>
           </View>
         ) : null}
         {showAutocomplete ? (
           <SegmentedToggle
             appearance="lifted"
-            options={ADDRESS_MODE_OPTIONS}
+            options={addressModeOptions}
             selected={mode}
             onSelect={setMode}
           />
@@ -253,7 +258,7 @@ export function AddressStep({ address, isReturningCustomerAddress = false, onCha
             </View>
             <View style={styles.searchDownTextCol}>
               <AppText style={styles.searchDownText}>
-                Address search is down. Enter it manually.
+                {t('bookings.create.addressSearchDown')}
               </AppText>
             </View>
           </View>
@@ -262,9 +267,9 @@ export function AddressStep({ address, isReturningCustomerAddress = false, onCha
           <>
             <LocationAutocompleteField
               containerStyle={FIELD_SHELL}
-              label="Search address"
+              label={t('bookings.create.searchAddress')}
               mode="customer-address"
-              placeholder="Start typing a street address"
+              placeholder={t('bookings.create.startTypingAddress')}
               selectedLocation={selectedLocation}
               showProviderFooter={false}
               value={searchQuery}
@@ -287,12 +292,12 @@ export function AddressStep({ address, isReturningCustomerAddress = false, onCha
             <SurfaceTextField
               compact
               containerStyle={FIELD_SHELL}
-              label="Unit or apartment (optional)"
+              label={t('bookings.create.unitOptional')}
               maxLength={50}
               placeholder="Apt 4B"
               testID="create-appt-address-unit-search"
               value={address.unit}
-              onChangeText={(t) => onChangeAddress({ ...address, unit: t })}
+              onChangeText={(value) => onChangeAddress({ ...address, unit: value })}
             />
             {streetLine ? (
               <View style={styles.pickedCard}>
@@ -310,7 +315,7 @@ export function AddressStep({ address, isReturningCustomerAddress = false, onCha
                   ) : null}
                 </View>
                 <Pressable
-                  accessibilityLabel="Clear selected address"
+                  accessibilityLabel={t('bookings.create.clearSelectedAddress')}
                   accessibilityRole="button"
                   testID="create-appt-address-clear"
                   onPress={() => {
@@ -345,6 +350,7 @@ export function LocationStep({
   onSelectLocationType,
   shopAddressMissing,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -364,10 +370,7 @@ export function LocationStep({
   return (
     <View>
       {shopAddressMissing ? (
-        <AppText style={styles.shopMissing}>
-          Add your shop address in Booking Link → Edit profile → Booking before scheduling shop
-          appointments.
-        </AppText>
+        <AppText style={styles.shopMissing}>{t('bookings.create.addShopAddress')}</AppText>
       ) : null}
       {CREATE_APPOINTMENT_LOCATION_OPTIONS.map((option) => (
         <ChoiceRow

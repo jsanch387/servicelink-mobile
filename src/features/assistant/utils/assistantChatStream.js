@@ -1,6 +1,7 @@
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { ASSISTANT_API_ROUTES } from '../constants/assistantApiRoutes';
+import { getAssistantCopy } from '../constants/assistantCopy';
 import { mapAssistantChatError } from './mapAssistantChatError';
 
 const MAX_UI_MESSAGES = 40;
@@ -11,9 +12,10 @@ export class AssistantChatError extends Error {
    * @param {{ code?: string; httpStatus?: number; proRequired?: boolean; disableSend?: boolean }} [extra]
    */
   constructor(userMessage, extra = {}) {
-    super(userMessage || 'Something went wrong. Try again.');
+    const fallback = getAssistantCopy().genericError;
+    super(userMessage || fallback);
     this.name = 'AssistantChatError';
-    this.userMessage = userMessage || 'Something went wrong. Try again.';
+    this.userMessage = userMessage || fallback;
     this.code = extra.code || '';
     this.httpStatus = extra.httpStatus ?? 0;
     this.proRequired = Boolean(extra.proRequired);
@@ -57,7 +59,7 @@ export function readAssistantStreamLine(line) {
     if (!json || typeof json !== 'object') return { delta: '', errorText: '' };
     if (json.type === 'error') {
       const errorText =
-        typeof json.errorText === 'string' ? json.errorText : 'Something went wrong. Try again.';
+        typeof json.errorText === 'string' ? json.errorText : getAssistantCopy().genericError;
       return { delta: '', errorText };
     }
     if (json.type === 'text-delta') {
@@ -91,7 +93,7 @@ export async function streamAssistantChat({ accessToken, messages, signal, onTex
   const origin = resolveStripeMobileCheckoutOrigin();
   const httpsErr = productionWebApiHttpsGuard(origin);
   if (httpsErr) {
-    throw new AssistantChatError('Check your connection and try again.', {
+    throw new AssistantChatError(getAssistantCopy().checkConnection, {
       httpStatus: 0,
       code: 'network',
     });
@@ -99,7 +101,7 @@ export async function streamAssistantChat({ accessToken, messages, signal, onTex
 
   const token = String(accessToken ?? '').trim();
   if (!token) {
-    throw new AssistantChatError('Sign in again to use the assistant.', {
+    throw new AssistantChatError(getAssistantCopy().signInAgain, {
       httpStatus: 401,
       code: 'UNAUTHORIZED',
     });
@@ -119,7 +121,7 @@ export async function streamAssistantChat({ accessToken, messages, signal, onTex
     });
   } catch (err) {
     if (err instanceof Error && err.name === 'AbortError') throw err;
-    throw new AssistantChatError('Check your connection and try again.', {
+    throw new AssistantChatError(getAssistantCopy().checkConnection, {
       httpStatus: 0,
       code: 'network',
     });

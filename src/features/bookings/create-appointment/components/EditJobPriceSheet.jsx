@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -23,6 +24,7 @@ import { parseRequiredCustomJobPriceCents } from '../utils/createAppointmentVali
  * }} props
  */
 export function EditJobPriceSheet({ visible, initialUsdText, onClose, onSave }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [draft, setDraft] = useState(initialUsdText);
   const [touched, setTouched] = useState(false);
@@ -36,7 +38,7 @@ export function EditJobPriceSheet({ visible, initialUsdText, onClose, onSave }) 
   const parsed = parseRequiredCustomJobPriceCents(draft);
   const errorText =
     touched && draft.trim().length > 0 && parsed == null
-      ? 'Enter a price greater than $0.'
+      ? t('bookings.create.enterPriceGreaterThanZero')
       : undefined;
   const canSave = parsed != null;
   const showPlaceholder = draft.trim().length === 0;
@@ -111,14 +113,14 @@ export function EditJobPriceSheet({ visible, initialUsdText, onClose, onSave }) 
       liftFooterWithKeyboard={false}
       sheetHeightPercent={92}
       stickyFooter
-      title="Edit price"
+      title={t('bookings.create.editPrice')}
       visible={visible}
       onRequestClose={onClose}
       footer={
         <Button
           disabled={!canSave}
           fullWidth
-          title="Done"
+          title={t('common.done')}
           variant="primary"
           onPress={() => {
             if (!canSave) {
@@ -133,7 +135,7 @@ export function EditJobPriceSheet({ visible, initialUsdText, onClose, onSave }) 
     >
       <View style={styles.wrap}>
         <SurfaceCard padding="none" style={styles.amountCard}>
-          <AppText style={styles.eyebrow}>New amount</AppText>
+          <AppText style={styles.eyebrow}>{t('bookings.create.newAmount')}</AppText>
           <View style={styles.amountRow}>
             <AppText style={styles.dollar}>$</AppText>
             <AppTextInput

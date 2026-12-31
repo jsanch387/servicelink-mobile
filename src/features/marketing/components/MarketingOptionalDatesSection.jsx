@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, Switch, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -27,6 +28,7 @@ export function MarketingOptionalDatesSection({
   startErrorText,
   endErrorText,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [activePicker, setActivePicker] = useState(/** @type {'start' | 'end' | null} */ (null));
 
@@ -85,13 +87,17 @@ export function MarketingOptionalDatesSection({
     <View style={styles.section}>
       <View style={styles.toggleRow}>
         <View style={styles.toggleCopy}>
-          <AppText style={styles.toggleLabel}>Set dates</AppText>
+          <AppText style={styles.toggleLabel}>
+            {t('marketing.setDates', { defaultValue: 'Set dates' })}
+          </AppText>
           <AppText style={styles.toggleHint}>
-            Optional — leave off and turn the offer on or off anytime.
+            {t('marketing.setDatesHint', {
+              defaultValue: 'Optional — leave off and turn the offer on or off anytime.',
+            })}
           </AppText>
         </View>
         <Switch
-          accessibilityLabel="Set dates"
+          accessibilityLabel={t('marketing.setDates', { defaultValue: 'Set dates' })}
           onValueChange={handleUseDatesChange}
           thumbColor={useDates ? '#f8fafc' : '#f4f4f5'}
           trackColor={{ false: colors.borderStrong, true: '#10b981' }}
@@ -103,7 +109,7 @@ export function MarketingOptionalDatesSection({
         <View style={styles.dateFields}>
           <MarketingDateField
             errorText={startErrorText}
-            label="Starts"
+            label={t('marketing.starts', { defaultValue: 'Starts' })}
             pickerOpen={activePicker === 'start'}
             valueYyyyMmDd={startDateYyyyMmDd}
             onChange={handleStartChange}
@@ -111,7 +117,7 @@ export function MarketingOptionalDatesSection({
           />
           <MarketingDateField
             errorText={endErrorText}
-            label="Ends"
+            label={t('marketing.ends', { defaultValue: 'Ends' })}
             minimumDateYyyyMmDd={startDateYyyyMmDd}
             pickerOpen={activePicker === 'end'}
             valueYyyyMmDd={endDateYyyyMmDd}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { formatServiceCount } from '../../utils/serviceCountCopy';
 import { buildServiceCategoryTabs } from '../utils/groupServicesByCategory';
 
 /**
@@ -48,7 +49,7 @@ export function useServiceCategoryTabs({ enabled, services, categories, serviceC
   const activeTabTitleLabel = useMemo(() => {
     if (!activeTab) return null;
     const count = activeTab.count ?? 0;
-    return `${count} ${count === 1 ? 'service' : 'services'}`;
+    return formatServiceCount(count);
   }, [activeTab]);
 
   return {

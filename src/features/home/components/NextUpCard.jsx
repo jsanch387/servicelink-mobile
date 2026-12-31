@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Animated, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -85,11 +86,12 @@ function LivePulseIndicator({ color, opacityAnim, ringScaleAnim, ringOpacityAnim
 
 function NextUpSkeleton() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const bone = colors.nextUpText;
 
   return (
     <SpotlightCard
-      accessibilityLabel="Loading next up"
+      accessibilityLabel={t('home.loadingNextUp')}
       accessibilityRole="progressbar"
       collapsable={false}
       style={styles.card}
@@ -160,6 +162,7 @@ export function NextUpCard({
   showOnMyWayTryItBadge = NEXT_UP_ON_MY_WAY_TRY_IT_BADGE,
 }) {
   const { colors } = useTheme();
+  const { t, i18n } = useTranslation();
   const bookingAction = useBookingAction(businessId);
   const scheduleError = businessError || bookingsError || null;
   const empty = !isLoading && !scheduleError && !nextBooking;
@@ -173,10 +176,10 @@ export function NextUpCard({
 
   const showLivePulse = useMemo(() => shouldShowNextUpLivePulse(actionMode), [actionMode]);
 
-  const headlines = useMemo(
-    () => (nextBooking ? buildNextUpHeadlines(nextBooking) : null),
-    [nextBooking],
-  );
+  const headlines = useMemo(() => {
+    void i18n.language;
+    return nextBooking ? buildNextUpHeadlines(nextBooking) : null;
+  }, [i18n.language, nextBooking]);
 
   const vehicleLine = useMemo(() => {
     if (!nextBooking) {
@@ -191,22 +194,21 @@ export function NextUpCard({
   }, [nextBooking]);
 
   const servicePrimaryName = useMemo(
-    () => String(headlines?.servicePrimary ?? '').trim() || 'Service',
-    [headlines],
+    () => String(headlines?.servicePrimary ?? '').trim() || t('common.service'),
+    [headlines, t],
   );
   const serviceExtraCount = useMemo(
     () => Math.max(0, Math.round(Number(headlines?.serviceExtraCount) || 0)),
     [headlines],
   );
-  const serviceDisplayLine = useMemo(
-    () =>
-      formatNextUpServiceLine(
-        headlines?.servicePrimary,
-        headlines?.serviceDetail,
-        headlines?.serviceExtraCount,
-      ),
-    [headlines],
-  );
+  const serviceDisplayLine = useMemo(() => {
+    void i18n.language;
+    return formatNextUpServiceLine(
+      headlines?.servicePrimary,
+      headlines?.serviceDetail,
+      headlines?.serviceExtraCount,
+    );
+  }, [headlines, i18n.language]);
 
   const vehicleOnlyLine = useMemo(() => formatNextUpVehicleLine(vehicleLine), [vehicleLine]);
 
@@ -296,12 +298,13 @@ export function NextUpCard({
   }, [showLivePulse, livePulseOpacity, livePulseRingOpacity, livePulseRingScale]);
 
   const a11ySummary = useMemo(() => {
+    void i18n.language;
     if (!headlines) return undefined;
     const parts = [];
     if (elapsedDone) {
-      parts.push('Done');
+      parts.push(t('home.sectionDone'));
     } else if (actionMode === 'working' || spotlightMode === 'in_progress') {
-      parts.push('In progress');
+      parts.push(t('home.inProgress'));
     }
     parts.push(headlines.customerName);
     if (subtitle) parts.push(subtitle);
@@ -312,9 +315,11 @@ export function NextUpCard({
     actionMode,
     elapsedDone,
     headlines,
+    i18n.language,
     serviceDisplayLine,
     spotlightMode,
     subtitle,
+    t,
     vehicleOnlyLine,
   ]);
 
@@ -372,8 +377,8 @@ export function NextUpCard({
     if (nextBooking?.id) {
       return bookingAction.notifyOnTheWay(nextBooking.id, true, { suppressUiFeedback: true });
     }
-    return { ok: false, error: { message: 'No appointment to update.' } };
-  }, [actionHandlers, bookingAction, nextBooking?.id]);
+    return { ok: false, error: { message: t('home.noAppointmentToUpdate') } };
+  }, [actionHandlers, bookingAction, nextBooking?.id, t]);
 
   const skipOnMyWay = useCallback(() => {
     setOnMyWayConfirmVisible(false);
@@ -387,11 +392,11 @@ export function NextUpCard({
   }, [actionHandlers, bookingAction, nextBooking?.id]);
 
   const requestSkipOnMyWay = useCallback(() => {
-    Alert.alert('Skip texting?', "The customer won't be notified that you're on the way.", [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Confirm', onPress: () => skipOnMyWay() },
+    Alert.alert(t('home.skipTextingTitle'), t('home.skipTextingOnTheWay'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.confirm'), onPress: () => skipOnMyWay() },
     ]);
-  }, [skipOnMyWay]);
+  }, [skipOnMyWay, t]);
 
   const startJob = useCallback(() => {
     if (actionHandlers?.onStartJob) {
@@ -417,8 +422,8 @@ export function NextUpCard({
     if (nextBooking?.id) {
       return bookingAction.workFinished(nextBooking.id, true, { suppressUiFeedback: true });
     }
-    return { ok: false, error: { message: 'No appointment to update.' } };
-  }, [bookingAction, nextBooking?.id, onNotifyWorkFinished]);
+    return { ok: false, error: { message: t('home.noAppointmentToUpdate') } };
+  }, [bookingAction, nextBooking?.id, onNotifyWorkFinished, t]);
 
   const skipWorkNotify = useCallback(() => {
     setWorkFinishedConfirmVisible(false);
@@ -540,10 +545,10 @@ export function NextUpCard({
             </View>
             <View style={styles.emptyTextColumn}>
               <AppText style={[styles.emptyTitle, { color: colors.nextUpText }]}>
-                Nothing scheduled yet
+                {t('home.nothingScheduledYet')}
               </AppText>
               <AppText style={[styles.emptyBody, { color: colors.nextUpTextMuted }]}>
-                Your next booking will show up here.
+                {t('home.nextBookingWillShow')}
               </AppText>
             </View>
           </View>
@@ -593,7 +598,9 @@ export function NextUpCard({
                   />
                 </View>
                 <AppText
-                  accessibilityLabel={elapsedAccessibilityLabel ?? `Job timer ${elapsedLabel}`}
+                  accessibilityLabel={
+                    elapsedAccessibilityLabel ?? t('home.jobTimer', { elapsed: elapsedLabel })
+                  }
                   accessibilityRole="timer"
                   numberOfLines={1}
                   style={[
@@ -629,7 +636,7 @@ export function NextUpCard({
                   numberOfLines={1}
                   style={[styles.serviceMore, { color: colors.nextUpTextMuted }]}
                 >
-                  {`+${serviceExtraCount} more`}
+                  {t('home.plusMore', { count: serviceExtraCount })}
                 </AppText>
               ) : null}
             </View>
@@ -665,12 +672,12 @@ export function NextUpCard({
                 <>
                   <View collapsable={false} style={styles.actionCell}>
                     <Button
-                      accessibilityHint="Asks to confirm before skipping the done text"
-                      accessibilityLabel="Skip"
+                      accessibilityHint={t('common.skipDoneTextHint')}
+                      accessibilityLabel={t('common.skip')}
                       disabled={actionDisabled}
                       fullWidth
                       outlineColor={colors.nextUpText}
-                      title="Skip"
+                      title={t('common.skip')}
                       variant="outline"
                       onPress={openSkipWorkNotifyConfirm}
                     />
@@ -683,15 +690,15 @@ export function NextUpCard({
                       <Button
                         accessibilityHint={
                           hasCustomerSmsNumber
-                            ? 'Asks to confirm before texting the customer that you are done'
-                            : 'Add a phone on this booking to notify the customer'
+                            ? t('common.confirmDoneTextHint')
+                            : t('common.addPhoneToNotify')
                         }
-                        accessibilityLabel="Done"
+                        accessibilityLabel={t('home.sectionDone')}
                         disabled={actionDisabled || !hasCustomerSmsNumber}
                         fullWidth
                         iconLibrary="material-community"
                         iconName="flag-checkered"
-                        title="Done"
+                        title={t('home.sectionDone')}
                         variant="surfaceDark"
                         onPress={handleOpenWorkFinishedConfirm}
                       />
@@ -705,14 +712,14 @@ export function NextUpCard({
                 >
                   <Button
                     accessibilityHint={
-                      onMarkComplete ? undefined : 'Mark complete is not available right now'
+                      onMarkComplete ? undefined : t('home.markCompleteUnavailable')
                     }
-                    accessibilityLabel="Mark complete"
+                    accessibilityLabel={t('home.markComplete')}
                     disabled={!onMarkComplete || markCompleteLoading}
                     fullWidth
                     iconName="checkmark-done-outline"
                     loading={markCompleteLoading}
-                    title="Mark complete"
+                    title={t('home.markComplete')}
                     variant={inProgressPrimaryVariant}
                     onPress={handleMarkCompletePress}
                   />
@@ -740,17 +747,17 @@ export function NextUpCard({
                         accessibilityHint={
                           hasCustomerSmsNumber
                             ? useLifecycleActions
-                              ? 'Asks to confirm before texting the customer that you are on the way'
-                              : 'Opens Messages with a prefilled on-my-way text'
-                            : 'Add a phone on this booking to notify the customer'
+                              ? t('common.confirmOnMyWayHint')
+                              : t('common.opensOnMyWayMessages')
+                            : t('common.addPhoneToNotify')
                         }
-                        accessibilityLabel="On my way"
+                        accessibilityLabel={t('home.onMyWay')}
                         disabled={actionDisabled || !hasCustomerSmsNumber}
                         fullWidth
                         iconNode={
                           <Ionicons name="chatbox-ellipses" size={18} style={styles.onMyWayIcon} />
                         }
-                        title="On my way"
+                        title={t('home.onMyWay')}
                         variant="surfaceDark"
                         onPress={
                           useLifecycleActions ? handleOpenOnMyWayConfirm : openDeviceOnMyWaySms
@@ -767,16 +774,14 @@ export function NextUpCard({
                   <View collapsable={false} style={styles.actionCell}>
                     <Button
                       accessibilityHint={
-                        canMaps
-                          ? 'Opens directions in maps'
-                          : 'Shows a message when this booking has no address'
+                        canMaps ? t('home.opensMaps') : t('common.noAddressMessage')
                       }
-                      accessibilityLabel="Navigate"
+                      accessibilityLabel={t('home.navigate')}
                       fullWidth
                       iconColor={navigateIconColor}
                       iconName="navigate"
                       outlineColor={colors.nextUpText}
-                      title="Navigate"
+                      title={t('home.navigate')}
                       variant="outline"
                       onPress={navigate}
                     />
@@ -789,8 +794,8 @@ export function NextUpCard({
       </SpotlightCard>
       <OnMyWayConfirmModal
         designPreview={ON_MY_WAY_CONFIRM_DESIGN_PREVIEW}
-        sendAccessibilityHint="Texts the customer that you are on the way"
-        skipAccessibilityHint="Marks on the way without texting the customer"
+        sendAccessibilityHint={t('common.textsOnTheWay')}
+        skipAccessibilityHint={t('common.marksOnTheWayWithoutText')}
         visible={onMyWayConfirmVisible}
         onConfirm={confirmOnMyWay}
         onRequestClose={closeOnMyWayConfirm}
@@ -798,11 +803,11 @@ export function NextUpCard({
       />
       <OnMyWayConfirmModal
         designPreview={ON_MY_WAY_CONFIRM_DESIGN_PREVIEW}
-        idleBody="Let your customer know you are done."
-        sendAccessibilityHint="Texts the customer that your service is finished"
-        skipAccessibilityHint="Skips texting and moves to mark complete"
-        successBody="Your customer knows you’re done."
-        successTitle="Text sent"
+        idleBody={t('home.letCustomerKnowDone')}
+        sendAccessibilityHint={t('common.textsServiceFinished')}
+        skipAccessibilityHint={t('common.skipsTextMarkComplete')}
+        successBody={t('home.customerKnowsDone')}
+        successTitle={t('home.textSent')}
         visible={workFinishedConfirmVisible}
         onConfirm={confirmWorkFinished}
         onRequestClose={closeWorkFinishedConfirm}

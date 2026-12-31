@@ -1,3 +1,4 @@
+import { appDateLocale, i18n } from '../../../i18n';
 import { DEPOSIT_AMOUNT_MODE } from '../../payments/constants/depositAmount';
 import {
   isPositiveDepositAmount,
@@ -71,17 +72,19 @@ export function deriveMarketingCampaignStatus(startDateYyyyMmDd, endDateYyyyMmDd
  * @param {import('../constants').MarketingCampaignKind} kind
  */
 export function marketingKindLabel(kind) {
-  return kind === MARKETING_CAMPAIGN_KIND.SALE ? 'Sale' : 'Promo code';
+  return kind === MARKETING_CAMPAIGN_KIND.SALE
+    ? i18n.t('marketing.sale', { defaultValue: 'Sale' })
+    : i18n.t('marketing.promoCode', { defaultValue: 'Promo code' });
 }
 
 /**
  * @param {import('../constants').MarketingCampaignStatus} status
  */
 export function marketingStatusLabel(status) {
-  if (status === 'disabled') return 'Off';
-  if (status === 'active') return 'Active';
-  if (status === 'ended') return 'Ended';
-  return 'Scheduled';
+  if (status === 'disabled') return i18n.t('marketing.statusOff', { defaultValue: 'Off' });
+  if (status === 'active') return i18n.t('marketing.statusActive', { defaultValue: 'Active' });
+  if (status === 'ended') return i18n.t('marketing.statusEnded', { defaultValue: 'Ended' });
+  return i18n.t('marketing.statusScheduled', { defaultValue: 'Scheduled' });
 }
 
 /**
@@ -105,11 +108,11 @@ export function getMarketingCampaignDisplayStatus(campaign) {
  */
 export function formatMarketingDiscountLabel(campaign) {
   const amount = String(campaign.discountAmount ?? '').trim();
-  if (!amount) return 'Discount';
+  if (!amount) return i18n.t('marketing.discount', { defaultValue: 'Discount' });
   if (campaign.discountMode === DEPOSIT_AMOUNT_MODE.PERCENTAGE) {
-    return `${amount}% OFF`;
+    return i18n.t('marketing.percentOff', { amount, defaultValue: '{{amount}}% OFF' });
   }
-  return `$${amount} OFF`;
+  return i18n.t('marketing.amountOff', { amount, defaultValue: '${{amount}} OFF' });
 }
 
 /**
@@ -119,10 +122,18 @@ export function formatMarketingDiscountLabel(campaign) {
 export function formatMarketingDateRangeShort(startDateYyyyMmDd, endDateYyyyMmDd) {
   const start = parseLocalYyyyMmDd(startDateYyyyMmDd);
   const end = parseLocalYyyyMmDd(endDateYyyyMmDd);
-  if (!start && !end) return 'No date limit';
-  if (!start || !end) return 'No date limit';
+  if (!start && !end) {
+    return i18n.t('marketing.noDateLimit', { defaultValue: 'No date limit' });
+  }
+  if (!start || !end) {
+    return i18n.t('marketing.noDateLimit', { defaultValue: 'No date limit' });
+  }
   const fmt = (dt) =>
-    dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+    dt.toLocaleDateString(appDateLocale(i18n.language), {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
   return `${fmt(start)} – ${fmt(end)}`;
 }
 
@@ -155,22 +166,37 @@ export function validateMarketingCampaignDraft(draft) {
 
   if (kind === MARKETING_CAMPAIGN_KIND.PROMO_CODE) {
     if (code.length < 3) {
-      errors.code = 'Use at least 3 letters or numbers.';
+      errors.code = i18n.t('marketing.codeMinLength', {
+        defaultValue: 'Use at least 3 letters or numbers.',
+      });
     } else if (!/^[A-Z0-9]+$/.test(code)) {
-      errors.code = 'Letters and numbers only.';
+      errors.code = i18n.t('marketing.codeLettersNumbers', {
+        defaultValue: 'Letters and numbers only.',
+      });
     }
   } else {
     const name = String(draft.name ?? '').trim();
-    if (!name) errors.name = 'Give this offer a name.';
-    else if (name.length > 64) errors.name = 'Keep the name under 64 characters.';
+    if (!name) {
+      errors.name = i18n.t('marketing.saleNameRequired', {
+        defaultValue: 'Give this offer a name.',
+      });
+    } else if (name.length > 64) {
+      errors.name = i18n.t('marketing.saleNameTooLong', {
+        defaultValue: 'Keep the name under 64 characters.',
+      });
+    }
   }
 
   if (!isPositiveDepositAmount(draft.discountMode, draft.discountAmount)) {
-    errors.discountAmount = 'Enter a discount greater than zero.';
+    errors.discountAmount = i18n.t('marketing.discountGreaterThanZero', {
+      defaultValue: 'Enter a discount greater than zero.',
+    });
   } else if (draft.discountMode === DEPOSIT_AMOUNT_MODE.PERCENTAGE) {
     const pct = Number(String(draft.discountAmount ?? '').replace(/,/g, ''));
     if (Number.isFinite(pct) && pct > 100) {
-      errors.discountAmount = 'Percentage must be 100 or less.';
+      errors.discountAmount = i18n.t('marketing.percentMax100', {
+        defaultValue: 'Percentage must be 100 or less.',
+      });
     }
   }
 
@@ -178,16 +204,22 @@ export function validateMarketingCampaignDraft(draft) {
     const start = String(draft.startDateYyyyMmDd ?? '').trim();
     const end = String(draft.endDateYyyyMmDd ?? '').trim();
     if (!isValidCalendarYyyyMmDd(start)) {
-      errors.startDateYyyyMmDd = 'Choose a start date.';
+      errors.startDateYyyyMmDd = i18n.t('marketing.chooseStartDate', {
+        defaultValue: 'Choose a start date.',
+      });
     }
     if (!isValidCalendarYyyyMmDd(end)) {
-      errors.endDateYyyyMmDd = 'Choose an end date.';
+      errors.endDateYyyyMmDd = i18n.t('marketing.chooseEndDate', {
+        defaultValue: 'Choose an end date.',
+      });
     }
     if (isValidCalendarYyyyMmDd(start) && isValidCalendarYyyyMmDd(end)) {
       const startDt = parseLocalYyyyMmDd(start);
       const endDt = parseLocalYyyyMmDd(end);
       if (startDt && endDt && endDt < startDt) {
-        errors.endDateYyyyMmDd = 'End date must be on or after the start date.';
+        errors.endDateYyyyMmDd = i18n.t('marketing.endAfterStart', {
+          defaultValue: 'End date must be on or after the start date.',
+        });
       }
     }
   }

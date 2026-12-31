@@ -1,18 +1,11 @@
 import { Picker } from '@react-native-picker/picker';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button } from '../../../components/ui';
 import { useTheme } from '../../../theme';
 import { CatalogFeatureHowItWorksSheet } from '../../services/components/CatalogFeatureHowItWorksSheet';
-import {
-  BOOKING_WINDOWS_TITLE,
-  BUFFER_TIME_HOW_IT_WORKS,
-  BUFFER_TIME_OPTIONS,
-  BUFFER_TIME_ROW,
-  LEAD_TIME_HOW_IT_WORKS,
-  LEAD_TIME_ROW,
-} from '../constants/bookingWindowsCopy';
-import { MINIMUM_NOTICE_OPTIONS } from '../utils/availabilityModel';
+import { getBookingWindowsCopy } from '../constants/bookingWindowsCopy';
 import { BookingWindowRow } from './BookingWindowRow';
 
 function labelFor(options, value, noneLabel) {
@@ -38,14 +31,16 @@ export function BookingWindowsSection({
   onBufferTimeChange,
   style,
 }) {
+  const { t } = useTranslation();
+  const copy = getBookingWindowsCopy();
   const { colors, isDark } = useTheme();
   const [pickerKind, setPickerKind] = useState(null);
   const [helpKind, setHelpKind] = useState(null);
 
-  const pickerOptions = pickerKind === 'buffer' ? BUFFER_TIME_OPTIONS : MINIMUM_NOTICE_OPTIONS;
+  const pickerOptions = pickerKind === 'buffer' ? copy.bufferTimeOptions : copy.leadTimeOptions;
   const pickerValue = pickerKind === 'buffer' ? bufferTime : leadTime;
-  const pickerTitle = pickerKind === 'buffer' ? BUFFER_TIME_ROW.title : LEAD_TIME_ROW.title;
-  const helpCopy = helpKind === 'buffer' ? BUFFER_TIME_HOW_IT_WORKS : LEAD_TIME_HOW_IT_WORKS;
+  const pickerTitle = pickerKind === 'buffer' ? copy.bufferTimeRow.title : copy.leadTimeRow.title;
+  const helpCopy = helpKind === 'buffer' ? copy.bufferTimeHowItWorks : copy.leadTimeHowItWorks;
 
   const styles = useMemo(
     () =>
@@ -85,22 +80,22 @@ export function BookingWindowsSection({
   return (
     <View style={[styles.root, style]}>
       <View style={styles.titleRow}>
-        <AppText style={styles.sectionTitle}>{BOOKING_WINDOWS_TITLE}</AppText>
+        <AppText style={styles.sectionTitle}>{copy.sectionTitle}</AppText>
       </View>
       <View style={styles.stack}>
         <BookingWindowRow
-          hint={LEAD_TIME_ROW.hint}
-          infoLabel={LEAD_TIME_ROW.infoLabel}
-          title={LEAD_TIME_ROW.title}
-          valueLabel={labelFor(MINIMUM_NOTICE_OPTIONS, leadTime, LEAD_TIME_ROW.noneLabel)}
+          hint={copy.leadTimeRow.hint}
+          infoLabel={copy.leadTimeRow.infoLabel}
+          title={copy.leadTimeRow.title}
+          valueLabel={labelFor(copy.leadTimeOptions, leadTime, copy.leadTimeRow.noneLabel)}
           onInfoPress={() => setHelpKind('lead')}
           onPress={() => setPickerKind('lead')}
         />
         <BookingWindowRow
-          hint={BUFFER_TIME_ROW.hint}
-          infoLabel={BUFFER_TIME_ROW.infoLabel}
-          title={BUFFER_TIME_ROW.title}
-          valueLabel={labelFor(BUFFER_TIME_OPTIONS, bufferTime, BUFFER_TIME_ROW.noneLabel)}
+          hint={copy.bufferTimeRow.hint}
+          infoLabel={copy.bufferTimeRow.infoLabel}
+          title={copy.bufferTimeRow.title}
+          valueLabel={labelFor(copy.bufferTimeOptions, bufferTime, copy.bufferTimeRow.noneLabel)}
           onInfoPress={() => setHelpKind('buffer')}
           onPress={() => setPickerKind('buffer')}
         />
@@ -111,7 +106,12 @@ export function BookingWindowsSection({
         fitContent
         footer={
           <View style={styles.wheelFooter}>
-            <Button fullWidth title="Done" variant="primary" onPress={() => setPickerKind(null)} />
+            <Button
+              fullWidth
+              title={t('common.done')}
+              variant="primary"
+              onPress={() => setPickerKind(null)}
+            />
           </View>
         }
         showCloseButton={false}
@@ -157,8 +157,8 @@ export function BookingWindowsSection({
                 label={
                   option.value === 'none'
                     ? pickerKind === 'buffer'
-                      ? BUFFER_TIME_ROW.noneLabel
-                      : LEAD_TIME_ROW.noneLabel
+                      ? copy.bufferTimeRow.noneLabel
+                      : copy.leadTimeRow.noneLabel
                     : option.label
                 }
                 value={option.value}
@@ -169,6 +169,7 @@ export function BookingWindowsSection({
       </BottomSheetModal>
 
       <CatalogFeatureHowItWorksSheet
+        dismissLabel={copy.dismissLabel}
         intro={helpCopy.intro}
         items={helpCopy.items}
         optionalNote={helpCopy.optionalNote}

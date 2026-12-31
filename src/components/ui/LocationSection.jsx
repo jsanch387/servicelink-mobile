@@ -1,3 +1,4 @@
+import { i18n } from '../../i18n';
 import { DetailsLeadRow } from './DetailsLeadRow';
 import { DetailsSectionCard } from './DetailsSectionCard';
 
@@ -10,7 +11,12 @@ import { DetailsSectionCard } from './DetailsSectionCard';
  * @param {() => void} [props.onPress] Omit for a read-only address
  * @param {string} [props.title]
  */
-export function LocationSection({ address, secondary = '', onPress, title = 'Location' }) {
+export function LocationSection({
+  address,
+  secondary = '',
+  onPress,
+  title = i18n.t('common.location'),
+}) {
   const primary = String(address ?? '').trim();
   const locality = String(secondary ?? '').trim();
   const interactive = typeof onPress === 'function';
@@ -18,7 +24,7 @@ export function LocationSection({ address, secondary = '', onPress, title = 'Loc
   return (
     <DetailsSectionCard bodyPadding="roomy" title={title}>
       <DetailsLeadRow
-        accessibilityHint={interactive ? 'Opens this address in Maps' : undefined}
+        accessibilityHint={interactive ? i18n.t('common.opensAddressInMaps') : undefined}
         accessibilityLabel={locality ? `${primary}, ${locality}` : primary}
         icon="location"
         primary={primary}

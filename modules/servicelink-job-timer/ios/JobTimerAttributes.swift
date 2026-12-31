@@ -14,9 +14,11 @@ public struct JobTimerAttributes: ActivityAttributes {
 
   var customerName: String
   var startedAt: Date
+  var statusLabel: String
 
-  public init(customerName: String, startedAt: Date) {
+  public init(customerName: String, startedAt: Date, statusLabel: String) {
     self.customerName = customerName
     self.startedAt = startedAt
+    self.statusLabel = statusLabel
   }
 }

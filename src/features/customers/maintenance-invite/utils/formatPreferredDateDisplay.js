@@ -1,19 +1,5 @@
+import { appDateLocale, capitalizeLocaleLabel, i18n } from '../../../../i18n';
 import { isValidCalendarYyyyMmDd } from '../../../quotes/utils/formatScheduledDateDisplay';
-
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
 
 /**
  * Postgres / API dates may arrive as `2026-06-15` or `2026-06-15T00:00:00.000Z`.
@@ -45,11 +31,15 @@ export function formatHumanReadableCalendarDate(yyyyMmDd) {
   const year = Number(yearStr);
   const month = Number(monthStr);
   const day = Number(dayStr);
-  const monthName = MONTH_NAMES[month - 1] ?? '';
-  if (!monthName) {
+  const date = new Date(year, month - 1, day);
+  if (Number.isNaN(date.getTime())) {
     return '';
   }
-  return `${monthName} ${day}, ${year}`;
+  const locale = appDateLocale(i18n.language);
+  return capitalizeLocaleLabel(
+    date.toLocaleDateString(locale, { month: 'long', day: 'numeric', year: 'numeric' }),
+    locale,
+  );
 }
 
 /**

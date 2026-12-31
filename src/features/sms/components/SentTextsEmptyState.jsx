@@ -1,8 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
+import { getSmsCopy } from '../constants/smsCopy';
 
 /**
  * @param {{
@@ -10,10 +12,11 @@ import { useTheme } from '../../../theme';
  *   detail?: string;
  * }} props
  */
-export function SentTextsEmptyState({
-  title = 'No messages sent yet',
-  detail = 'Customer message notifications will show up here.',
-}) {
+export function SentTextsEmptyState({ title, detail }) {
+  useTranslation();
+  const copy = getSmsCopy();
+  const resolvedTitle = title ?? copy.emptyTitle;
+  const resolvedDetail = detail ?? copy.emptyDetail;
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -63,8 +66,8 @@ export function SentTextsEmptyState({
       <View style={styles.iconRing}>
         <Ionicons color={colors.textMuted} name="chatbubble-ellipses-outline" size={30} />
       </View>
-      <AppText style={styles.title}>{title}</AppText>
-      <AppText style={styles.detail}>{detail}</AppText>
+      <AppText style={styles.title}>{resolvedTitle}</AppText>
+      <AppText style={styles.detail}>{resolvedDetail}</AppText>
     </View>
   );
 }

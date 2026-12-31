@@ -1,4 +1,5 @@
 import { serviceDurationHHmmToMinutes } from '../../../components/ui/durationTime';
+import { i18n } from '../../../i18n';
 import { cadenceKeyFromParts } from '../constants/planCadence';
 import { createLocalOptionKey } from './planPriceOptionsDraft';
 import { offersFromPriceRows, optionDraftToWrite } from './planFormDraft';
@@ -79,7 +80,9 @@ export function previewPlanFromForm(draft) {
 
   return {
     id,
-    name: String(draft?.name ?? '').trim() || 'Subscription',
+    name:
+      String(draft?.name ?? '').trim() ||
+      i18n.t('subscriptions.fallbackName', { defaultValue: 'Subscription' }),
     description: String(draft?.description ?? '').trim(),
     visitDurationMinutes,
     isPublished: true,

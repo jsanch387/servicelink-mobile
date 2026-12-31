@@ -1,4 +1,5 @@
 import { Alert, PermissionsAndroid, Platform } from 'react-native';
+import { i18n } from '../../../i18n';
 
 /**
  * Tap to Pay on Android requires fine location permission for Terminal reader discovery.
@@ -14,24 +15,18 @@ export async function requestTapToPayAndroidPermissions() {
     const granted = await PermissionsAndroid.request(
       PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
       {
-        title: 'Location permission',
-        message: 'ServiceLink needs location access to accept Tap to Pay payments.',
-        buttonPositive: 'Allow',
+        title: i18n.t('errors.locationPermission'),
+        message: i18n.t('errors.locationNeededTapToPay'),
+        buttonPositive: i18n.t('errors.allow'),
       },
     );
     if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
-      Alert.alert(
-        'Location required',
-        'Location access is required to accept Tap to Pay payments on this device.',
-      );
+      Alert.alert(i18n.t('errors.locationRequired'), i18n.t('errors.locationRequiredTapToPay'));
       return false;
     }
     return true;
   } catch {
-    Alert.alert(
-      'Location required',
-      'Location access is required to accept Tap to Pay payments on this device.',
-    );
+    Alert.alert(i18n.t('errors.locationRequired'), i18n.t('errors.locationRequiredTapToPay'));
     return false;
   }
 }

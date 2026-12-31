@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { getSession } from '../../auth';
 import { fetchReviewSettings } from '../api/fetchReviewSettings';
 import { patchReviewSettings } from '../api/patchReviewSettings';
@@ -51,10 +52,18 @@ export function useReviewSettings(userId) {
   return {
     destination: query.data?.reviewRequestDestination ?? null,
     isLoading: Boolean(userId) && query.isPending,
-    error: query.isError ? (query.error?.message ?? 'Could not load review settings.') : null,
+    error: query.isError
+      ? (query.error?.message ??
+        i18n.t('reviews.couldNotLoadSettings', {
+          defaultValue: 'Could not load review settings.',
+        }))
+      : null,
     isSaving: saveMutation.isPending,
     saveError: saveMutation.isError
-      ? (saveMutation.error?.message ?? 'Could not save review settings.')
+      ? (saveMutation.error?.message ??
+        i18n.t('reviews.couldNotSaveSettings', {
+          defaultValue: 'Could not save review settings.',
+        }))
       : null,
     saveDestination: saveMutation.mutateAsync,
   };

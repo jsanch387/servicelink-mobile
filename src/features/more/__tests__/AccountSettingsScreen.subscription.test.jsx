@@ -109,6 +109,9 @@ describe('AccountSettingsScreen App Store compliance', () => {
     renderWithProviders(<AccountSettingsScreen />);
 
     expect(screen.getByText('owner@example.com')).toBeTruthy();
+    expect(screen.queryByText('Email')).toBeNull();
+    expect(screen.queryByText('Language')).toBeNull();
+    expect(screen.queryByText('English')).toBeNull();
     expect(screen.getByText('Booking link')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Log out' })).toBeTruthy();
     expect(screen.queryByText('Delete your account')).toBeNull();
@@ -152,6 +155,7 @@ describe('AccountSettingsScreen App Store compliance', () => {
     renderWithProviders(<AccountSettingsScreen />);
 
     expect(screen.getByText('owner@example.com')).toBeTruthy();
+    expect(screen.queryByText('Email')).toBeNull();
     expect(screen.getByRole('button', { name: 'Log out' })).toBeTruthy();
     expect(screen.queryByText('Booking link')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Delete account' })).toBeNull();

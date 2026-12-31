@@ -1,18 +1,20 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../../components/ui';
 import { BookingImage } from '../../components/BookingImage';
 
 export function BookingLinkEditLogoSection({ styles, colors, logoDisplayUri, onLogoPhotoPress }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.logoSection}>
-      <AppText style={styles.sectionTitle}>Business Logo</AppText>
-      <AppText style={styles.sectionBody}>Shown next to your name.</AppText>
+      <AppText style={styles.sectionTitle}>{t('bookingLink.businessLogo')}</AppText>
+      <AppText style={styles.sectionBody}>{t('bookingLink.shownNextToName')}</AppText>
 
       <SurfaceCard outlined padding="sm" style={styles.logoSurfaceCard}>
         <Pressable
-          accessibilityHint="Choose or replace your logo"
-          accessibilityLabel="Your logo"
+          accessibilityHint={t('bookingLink.chooseOrReplaceLogo', 'Choose or replace your logo')}
+          accessibilityLabel={t('bookingLink.yourLogo')}
           accessibilityRole="button"
           onPress={onLogoPhotoPress}
           style={({ pressed }) => [
@@ -35,9 +37,11 @@ export function BookingLinkEditLogoSection({ styles, colors, logoDisplayUri, onL
             </View>
 
             <View style={styles.logoInfo}>
-              <AppText style={styles.logoTitle}>Your logo</AppText>
+              <AppText style={styles.logoTitle}>{t('bookingLink.yourLogo')}</AppText>
               <AppText style={styles.logoSubtitle}>
-                {logoDisplayUri ? 'Tap to change' : 'Tap to add'}
+                {logoDisplayUri
+                  ? t('bookingLink.tapToChange', 'Tap to change')
+                  : t('bookingLink.tapToAdd', 'Tap to add')}
               </AppText>
             </View>
 

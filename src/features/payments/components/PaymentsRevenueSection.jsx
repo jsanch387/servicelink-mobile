@@ -1,9 +1,10 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { AppText, InlineCardError, SurfaceCard, TrendAreaChart } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import { REVENUE_RANGE, REVENUE_EMPTY_CAPTION } from '../constants/paymentsRevenueRanges';
+import { REVENUE_RANGE } from '../constants/paymentsRevenueRanges';
 import { usePaymentsRevenue } from '../hooks/usePaymentsRevenue';
 import { formatRevenueWindowCaption } from '../utils/revenueDateWindows';
 import { PaymentsRevenueRangePicker } from './PaymentsRevenueRangePicker';
@@ -36,16 +37,16 @@ function formatUsd(cents, { compact = false } = {}) {
   }).format(dollars);
 }
 
-function bestPeriodTitle(range, bucketKind) {
+function bestPeriodTitle(range, bucketKind, t) {
   if (range === REVENUE_RANGE.CUSTOM) {
-    if (bucketKind === 'weekly') return 'Best week';
-    if (bucketKind === 'monthly') return 'Best month';
-    return 'Best day';
+    if (bucketKind === 'weekly') return t('payments.bestWeek');
+    if (bucketKind === 'monthly') return t('payments.bestMonth');
+    return t('payments.bestDay');
   }
-  if (range === REVENUE_RANGE.WEEK) return 'Best day';
-  if (range === REVENUE_RANGE.MONTH) return 'Best week';
-  if (range === REVENUE_RANGE.YEAR) return 'Best month';
-  return 'Best year';
+  if (range === REVENUE_RANGE.WEEK) return t('payments.bestDay');
+  if (range === REVENUE_RANGE.MONTH) return t('payments.bestWeek');
+  if (range === REVENUE_RANGE.YEAR) return t('payments.bestMonth');
+  return t('payments.bestYear');
 }
 
 function pickBest(bars) {
@@ -60,6 +61,7 @@ function pickBest(bars) {
  * @param {{ businessId: string | null | undefined }} props
  */
 export function PaymentsRevenueSection({ businessId }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const {
     range,
@@ -308,7 +310,7 @@ export function PaymentsRevenueSection({ businessId }) {
   if (!businessId) {
     return (
       <SurfaceCard>
-        <AppText style={styles.twinSub}>Sign in to see revenue from completed jobs.</AppText>
+        <AppText style={styles.twinSub}>{t('payments.signInToSeeRevenue')}</AppText>
       </SurfaceCard>
     );
   }
@@ -348,7 +350,7 @@ export function PaymentsRevenueSection({ businessId }) {
           <View style={styles.metaRow}>
             <View style={styles.metaLeft}>
               {isEmpty ? (
-                <AppText style={styles.emptyCaption}>{REVENUE_EMPTY_CAPTION}</AppText>
+                <AppText style={styles.emptyCaption}>{t('payments.finishAJob')}</AppText>
               ) : showChange ? (
                 <View style={[styles.changePill, !changeUp && styles.changePillDown]}>
                   <AppText style={[styles.changePillText, !changeUp && styles.changePillTextDown]}>
@@ -358,7 +360,7 @@ export function PaymentsRevenueSection({ businessId }) {
               ) : range === REVENUE_RANGE.ALL ? (
                 <View style={[styles.changePill, styles.changePillMuted]}>
                   <AppText style={[styles.changePillText, styles.changePillTextMuted]}>
-                    All completed jobs
+                    {t('payments.allCompletedJobs')}
                   </AppText>
                 </View>
               ) : null}
@@ -374,7 +376,7 @@ export function PaymentsRevenueSection({ businessId }) {
         <View style={styles.chartWrap}>
           <TrendAreaChart
             color={colors.moneyPositive}
-            fallbackAccessibilityLabel="Revenue chart"
+            fallbackAccessibilityLabel={t('payments.revenueChart')}
             formatValue={formatUsd}
             gradientId="revenueFill"
             holdSelection={false}
@@ -389,7 +391,7 @@ export function PaymentsRevenueSection({ businessId }) {
             <View style={styles.footnote}>
               {summary.taxCollectedCents > 0 ? (
                 <View style={styles.taxRow}>
-                  <AppText style={styles.taxLabel}>Tax collected:</AppText>
+                  <AppText style={styles.taxLabel}>{t('payments.taxCollected')}</AppText>
                   <AppText style={styles.taxValue}>
                     {formatTaxCollected(summary.taxCollectedCents)}
                   </AppText>
@@ -397,7 +399,7 @@ export function PaymentsRevenueSection({ businessId }) {
               ) : null}
               {summary.tipsCollectedCents > 0 ? (
                 <View style={styles.taxRow}>
-                  <AppText style={styles.taxLabel}>Tips:</AppText>
+                  <AppText style={styles.taxLabel}>{t('payments.tips')}</AppText>
                   <AppText style={styles.taxValue}>
                     {formatTaxCollected(summary.tipsCollectedCents)}
                   </AppText>
@@ -414,10 +416,10 @@ export function PaymentsRevenueSection({ businessId }) {
             <View style={styles.twinIcon}>
               <Ionicons color={colors.textMuted} name="briefcase-outline" size={16} />
             </View>
-            <AppText style={styles.twinLabel}>Jobs paid</AppText>
+            <AppText style={styles.twinLabel}>{t('payments.jobsPaid')}</AppText>
           </View>
           <AppText style={styles.twinValue}>{summary.jobsPaid}</AppText>
-          <AppText style={styles.twinSub}>Completed jobs</AppText>
+          <AppText style={styles.twinSub}>{t('payments.completedJobs')}</AppText>
           <View style={styles.miniBars}>
             {miniBars.map((bar) => (
               <View
@@ -437,7 +439,9 @@ export function PaymentsRevenueSection({ businessId }) {
             <View style={styles.twinIcon}>
               <Ionicons color={colors.textMuted} name="sunny-outline" size={16} />
             </View>
-            <AppText style={styles.twinLabel}>{bestPeriodTitle(range, summary.bucketKind)}</AppText>
+            <AppText style={styles.twinLabel}>
+              {bestPeriodTitle(range, summary.bucketKind, t)}
+            </AppText>
           </View>
           <AppText numberOfLines={1} style={styles.twinValue}>
             {best ? formatUsd(best.cents, { compact: true }) : '—'}

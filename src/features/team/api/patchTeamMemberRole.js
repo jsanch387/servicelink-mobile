@@ -1,6 +1,7 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
-import { TEAM_MEMBER_NOT_FOUND } from '../constants/teamMembersCopy';
+import { getTeamMembersCopy } from '../constants/teamMembersCopy';
 import { storedTeamRole } from '../constants/teamRoles';
 import { normalizeTeamRemoveSource } from './postTeamRemove';
 
@@ -24,24 +25,55 @@ function readServerErrorMessage(body) {
 export function mapTeamRoleHttpError(httpStatus, serverMessage) {
   const fallback = serverMessage?.trim() || null;
   if (httpStatus === 400) {
-    return fallback || 'Could not update this role.';
+    return (
+      fallback ||
+      i18n.t('team.couldNotUpdateRole', {
+        defaultValue: 'Could not update this role.',
+      })
+    );
   }
   if (httpStatus === 401) {
-    return fallback || 'Sign in again to update a team role.';
+    return (
+      fallback ||
+      i18n.t('team.signInAgainToUpdateRole', {
+        defaultValue: 'Sign in again to update a team role.',
+      })
+    );
   }
   if (httpStatus === 403) {
-    return fallback || 'Only the shop owner can change team roles.';
+    return (
+      fallback ||
+      i18n.t('team.onlyOwnerCanChangeRoles', {
+        defaultValue: 'Only the shop owner can change team roles.',
+      })
+    );
   }
   if (httpStatus === 404) {
-    return fallback || TEAM_MEMBER_NOT_FOUND;
+    return fallback || getTeamMembersCopy().notFound;
   }
   if (httpStatus >= 500) {
-    return fallback || 'Couldn’t update this role. Try again in a moment.';
+    return (
+      fallback ||
+      i18n.t('team.couldntUpdateRoleRetry', {
+        defaultValue: 'Couldn’t update this role. Try again in a moment.',
+      })
+    );
   }
   if (httpStatus === 0) {
-    return fallback || 'Network error. Check your connection and try again.';
+    return (
+      fallback ||
+      i18n.t('team.networkError', {
+        defaultValue: 'Network error. Check your connection and try again.',
+      })
+    );
   }
-  return fallback || `Couldn’t update this role (${httpStatus}).`;
+  return (
+    fallback ||
+    i18n.t('team.couldntUpdateRoleStatus', {
+      status: httpStatus,
+      defaultValue: `Couldn’t update this role (${httpStatus}).`,
+    })
+  );
 }
 
 /**
@@ -71,7 +103,7 @@ export async function patchTeamMemberRole(accessToken, row) {
   if (!accessToken) {
     return {
       ok: false,
-      error: new Error('Not signed in'),
+      error: new Error(i18n.t('common.notSignedIn')),
       httpStatus: 0,
       userMessage: mapTeamRoleHttpError(401, null),
     };
@@ -83,7 +115,7 @@ export async function patchTeamMemberRole(accessToken, row) {
   if (!id || !source) {
     return {
       ok: false,
-      error: new Error('Missing id or source'),
+      error: new Error(i18n.t('errors.missingIdOrSource')),
       httpStatus: 0,
       userMessage: mapTeamRoleHttpError(400, null),
     };

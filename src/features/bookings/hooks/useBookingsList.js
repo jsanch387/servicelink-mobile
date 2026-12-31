@@ -29,6 +29,7 @@ import {
   PAST_AUTO_BACKFILL_MAX_MONTHS,
 } from '../utils/listMonthWindows';
 import { shouldRetryBookingsQuery } from '../utils/queryRetryPolicy';
+import { i18n } from '../../../i18n';
 
 /**
  * @param {{ bookings: import('../api/bookings').BookingRow[] }[]} pages
@@ -96,7 +97,7 @@ export function useBookingsList(options = {}) {
           ...assigneeScope,
         });
         if (error) {
-          throw new Error(error.message ?? 'Could not load bookings');
+          throw new Error(error.message ?? i18n.t('common.couldNotLoadBookings'));
         }
         return stampBookingsWithAssigneeQuery(queryClient, {
           accessToken,
@@ -108,7 +109,7 @@ export function useBookingsList(options = {}) {
       if (listFilter === BOOKINGS_FILTER_CANCELLED) {
         const { data, error } = await fetchCancelledBookingsForBusiness(businessId, assigneeScope);
         if (error) {
-          throw new Error(error.message ?? 'Could not load bookings');
+          throw new Error(error.message ?? i18n.t('common.couldNotLoadBookings'));
         }
         return stampBookingsWithAssigneeQuery(queryClient, {
           accessToken,
@@ -145,7 +146,7 @@ export function useBookingsList(options = {}) {
           },
         );
         if (error) {
-          throw new Error(error.message ?? 'Could not load bookings');
+          throw new Error(error.message ?? i18n.t('common.couldNotLoadBookings'));
         }
         allRows.push(...(data ?? []));
       }
@@ -235,15 +236,15 @@ export function useBookingsList(options = {}) {
   );
 
   const businessError = businessQ.isError
-    ? (businessQ.error?.message ?? 'Could not load business')
+    ? (businessQ.error?.message ?? i18n.t('common.couldNotLoadBusiness'))
     : null;
 
   const listError = isPastFilter
     ? pastListQ.isError
-      ? (pastListQ.error?.message ?? 'Could not load bookings')
+      ? (pastListQ.error?.message ?? i18n.t('common.couldNotLoadBookings'))
       : null
     : fullListQ.isError
-      ? (fullListQ.error?.message ?? 'Could not load bookings')
+      ? (fullListQ.error?.message ?? i18n.t('common.couldNotLoadBookings'))
       : null;
 
   const isPendingBusiness =

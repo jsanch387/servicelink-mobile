@@ -1,5 +1,6 @@
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useLayoutEffect, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   HeaderTextButton,
@@ -16,6 +17,7 @@ import { CreateAppointmentFlow } from '../create-appointment/CreateAppointmentFl
  */
 export function CreateAppointmentScreen() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation();
   useRequireBookingWrite();
   const route = useRoute();
@@ -43,8 +45,8 @@ export function CreateAppointmentScreen() {
     navigation.setOptions({
       headerLeft: androidBalancedHeaderLeft(() => (
         <HeaderTextButton
-          accessibilityLabel="Cancel new appointment"
-          label="Cancel"
+          accessibilityLabel={t('common.cancel')}
+          label={t('common.cancel')}
           onPress={() => navigation.goBack()}
         />
       )),
@@ -54,7 +56,7 @@ export function CreateAppointmentScreen() {
     return () => {
       navigation.setOptions({ headerShown: true, headerLeft: undefined, headerRight: undefined });
     };
-  }, [navigation]);
+  }, [navigation, t]);
 
   return (
     <View style={styles.root} testID="create-appt-screen">

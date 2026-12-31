@@ -1,16 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, Button, SurfaceEmailField, SurfacePhoneField } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
 import { isValidEmailFormat } from '../../../../utils/email';
 import { normalizePhoneForDatabase } from '../../../../utils/phone';
-import {
-  COMPLETE_VISIT_RECEIPT_CONTACT_DIALOG_SUBTITLE,
-  COMPLETE_VISIT_RECEIPT_CONTACT_DIALOG_TITLE,
-  COMPLETE_VISIT_RECEIPT_CONTACT_SAVE_LABEL,
-  COMPLETE_VISIT_RECEIPT_EMAIL_PLACEHOLDER,
-  COMPLETE_VISIT_RECEIPT_PHONE_PLACEHOLDER,
-} from '../constants/completeVisitReceiptEmailCopy';
+import { getCompleteVisitReceiptContactCopy } from '../constants/completeVisitReceiptEmailCopy';
 
 /**
  * In-sheet contact overlay for Tap to Pay receipt capture (email and/or phone).
@@ -30,6 +25,8 @@ export function CompleteVisitReceiptEmailDialog({
   initialPhone = '',
   onSave,
 }) {
+  const { t } = useTranslation();
+  const copy = getCompleteVisitReceiptContactCopy();
   const { colors } = useTheme();
   const [email, setEmail] = useState(String(initialEmail ?? '').trim());
   const [phone, setPhone] = useState(String(initialPhone ?? '').trim());
@@ -134,10 +131,8 @@ export function CompleteVisitReceiptEmailDialog({
       />
       <View style={styles.card}>
         <View style={styles.header}>
-          <AppText style={styles.title}>{COMPLETE_VISIT_RECEIPT_CONTACT_DIALOG_TITLE}</AppText>
-          <AppText style={styles.subtitle}>
-            {COMPLETE_VISIT_RECEIPT_CONTACT_DIALOG_SUBTITLE}
-          </AppText>
+          <AppText style={styles.title}>{copy.dialogTitle}</AppText>
+          <AppText style={styles.subtitle}>{copy.dialogSubtitle}</AppText>
         </View>
         <View style={styles.fields}>
           <SurfaceEmailField
@@ -146,16 +141,16 @@ export function CompleteVisitReceiptEmailDialog({
             containerStyle={styles.fieldFlush}
             editable={!isSaving}
             keyboardType="email-address"
-            label="Email"
-            placeholder={COMPLETE_VISIT_RECEIPT_EMAIL_PLACEHOLDER}
+            label={t('common.email')}
+            placeholder={copy.emailPlaceholder}
             value={email}
             onChangeText={setEmail}
           />
           <SurfacePhoneField
             containerStyle={styles.fieldFlush}
             editable={!isSaving}
-            label="Phone"
-            placeholder={COMPLETE_VISIT_RECEIPT_PHONE_PLACEHOLDER}
+            label={t('bookings.complete.phone', { defaultValue: 'Phone' })}
+            placeholder={copy.phonePlaceholder}
             value={phone}
             onChangeText={setPhone}
           />
@@ -165,7 +160,7 @@ export function CompleteVisitReceiptEmailDialog({
             <Button
               disabled={isSaving}
               fullWidth
-              title="Cancel"
+              title={t('common.cancel')}
               variant="secondary"
               onPress={() => {
                 if (isSaving) {
@@ -181,7 +176,7 @@ export function CompleteVisitReceiptEmailDialog({
               disabled={!canSave}
               fullWidth
               loading={isSaving}
-              title={COMPLETE_VISIT_RECEIPT_CONTACT_SAVE_LABEL}
+              title={copy.saveLabel}
               variant="primary"
               onPress={() => {
                 void handleSave();

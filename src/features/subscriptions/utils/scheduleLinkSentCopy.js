@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /**
  * Owner toast after sending a membership schedule link.
  *
@@ -5,8 +7,8 @@
  * @returns {string}
  */
 export function getScheduleLinkSentToastMessage({ emailed = false, smsed = false }) {
-  if (emailed && smsed) return 'Schedule link sent via email + text';
-  if (smsed) return 'Schedule link sent via text';
-  if (emailed) return 'Schedule link sent via email';
-  return 'Schedule link sent';
+  if (emailed && smsed) return i18n.t('subscriptions.scheduleLinkEmailAndText');
+  if (smsed) return i18n.t('subscriptions.scheduleLinkText');
+  if (emailed) return i18n.t('subscriptions.scheduleLinkEmail');
+  return i18n.t('subscriptions.scheduleLinkSent');
 }

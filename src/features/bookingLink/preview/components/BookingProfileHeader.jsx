@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SkeletonBox } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -10,6 +11,7 @@ import { bookingLinkProfileBusinessNameStyle } from '../../../../utils/serviceCa
 import { BookingImage } from '../../components/BookingImage';
 import { socialMediaFromDb, socialMediaPublicUrl } from '../../utils/socialMedia';
 import { resolveBookingProfileCtaVisibility } from '../utils/profileCtaVisibility';
+import { getBookingLinkQuotePreviewCopy } from '../../constants/bookingLinkQuotePreviewCopy';
 import { BookingLinkRequestQuoteOwnerHintSheet } from './BookingLinkRequestQuoteOwnerHintSheet';
 
 const COVER_DOT_SIZE = 1.5;
@@ -93,7 +95,9 @@ export function BookingProfileHeader({
   socialMedia = null,
   isLoading,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const quoteCopy = getBookingLinkQuotePreviewCopy();
   const [quoteOwnerHintVisible, setQuoteOwnerHintVisible] = useState(false);
   const [coverUnavailable, setCoverUnavailable] = useState(false);
   const [logoUnavailable, setLogoUnavailable] = useState(false);
@@ -439,7 +443,7 @@ export function BookingProfileHeader({
             {showRequestQuote ? (
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel="Request quote"
+                accessibilityLabel={t('bookingLink.requestQuoteA11y', 'Request quote')}
                 style={[
                   styles.requestQuoteButton,
                   showContact ? styles.requestQuoteButtonPaired : styles.requestQuoteButtonSolo,
@@ -447,7 +451,7 @@ export function BookingProfileHeader({
                 onPress={handleRequestQuote}
               >
                 <AppText numberOfLines={1} style={styles.requestQuoteButtonText}>
-                  Request Quote
+                  {quoteCopy.buttonLabel}
                 </AppText>
               </Pressable>
             ) : null}
@@ -455,7 +459,7 @@ export function BookingProfileHeader({
               showRequestQuote ? (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Call business"
+                  accessibilityLabel={t('bookingLink.callBusiness', 'Call business')}
                   style={styles.contactIconButton}
                   onPress={() => void handleCall()}
                 >
@@ -464,12 +468,15 @@ export function BookingProfileHeader({
               ) : (
                 <Pressable
                   accessibilityRole="button"
-                  accessibilityLabel="Call business"
-                  style={styles.contactSoloButton}
+                  accessibilityLabel={t('bookingLink.callBusiness', 'Call business')}
                   onPress={() => void handleCall()}
                 >
-                  <Ionicons color={colors.textSecondary} name="call-outline" size={16} />
-                  <AppText style={styles.contactSoloButtonText}>Contact</AppText>
+                  <View style={styles.contactSoloButton}>
+                    <Ionicons color={colors.textSecondary} name="call-outline" size={16} />
+                    <AppText style={styles.contactSoloButtonText}>
+                      {t('bookingLink.contact')}
+                    </AppText>
+                  </View>
                 </Pressable>
               )
             ) : null}
@@ -481,7 +488,10 @@ export function BookingProfileHeader({
             {socialLinks.map((item) => (
               <Pressable
                 key={item.key}
-                accessibilityLabel={`Open ${item.label}`}
+                accessibilityLabel={t('bookingLink.openSocial', {
+                  label: item.label,
+                  defaultValue: 'Open {{label}}',
+                })}
                 accessibilityRole="link"
                 hitSlop={8}
                 style={styles.socialButton}

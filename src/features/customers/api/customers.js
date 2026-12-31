@@ -1,3 +1,4 @@
+import { appDateLocale, i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 import { normalizeEmailForDedupe } from '../../../utils/email';
 import { normalizePhoneForDatabase } from '../../../utils/phone';
@@ -19,7 +20,7 @@ const PG_UNIQUE_VIOLATION = '23505';
  */
 export function mapCustomerInsertError(error) {
   if (!error) {
-    return new Error('Could not add customer');
+    return new Error(i18n.t('customers.couldNotAdd'));
   }
   const code = /** @type {{ code?: string }} */ (error).code;
   const msg = String(error.message ?? '');
@@ -28,9 +29,9 @@ export function mapCustomerInsertError(error) {
     msg.includes('duplicate key') ||
     msg.includes('unique constraint')
   ) {
-    return new Error('A customer with that phone or email already exists.');
+    return new Error(i18n.t('customers.duplicateCustomer'));
   }
-  return new Error(msg || 'Could not add customer');
+  return new Error(msg || i18n.t('customers.couldNotAdd'));
 }
 
 const BOOKING_CUSTOMER_METRICS_SELECT =
@@ -81,7 +82,7 @@ export async function insertCustomerForBusiness(businessId, input) {
   const full_name = String(input.fullName ?? '').trim();
   const phone_normalized = normalizePhoneForDatabase(input.phone ?? '') ?? null;
   if (!phone_normalized) {
-    return { data: null, error: new Error('Phone number is required.') };
+    return { data: null, error: new Error(i18n.t('errors.phoneRequired')) };
   }
   const emailTrim = String(input.email ?? '').trim();
   const email = emailTrim || null;
@@ -343,7 +344,7 @@ function formatLongDate(ms) {
   if (!Number.isFinite(ms)) {
     return '';
   }
-  return new Date(ms).toLocaleDateString(undefined, {
+  return new Date(ms).toLocaleDateString(appDateLocale(i18n.language), {
     month: 'long',
     day: 'numeric',
     year: 'numeric',
@@ -460,31 +461,31 @@ export function buildCustomerCards(customers, bookings, nowMs = Date.now()) {
     const nextDays =
       metrics.nextAppointmentMs == null ? null : diffCalendarDays(metrics.nextAppointmentMs, nowMs);
 
-    let scheduleLabel = 'No schedule yet';
+    let scheduleLabel = i18n.t('customers.noScheduleYet');
     let dateLabel = '';
     let relativeLabel = '';
 
     if (metrics.nextAppointmentMs != null) {
-      scheduleLabel = 'Next appointment';
+      scheduleLabel = i18n.t('customers.nextAppointment');
       dateLabel = formatLongDate(metrics.nextAppointmentMs);
       if (nextDays === 0) {
-        relativeLabel = 'today';
+        relativeLabel = i18n.t('common.today');
       } else if ((nextDays ?? 0) > 0) {
-        relativeLabel = `in ${nextDays} day${nextDays === 1 ? '' : 's'}`;
+        relativeLabel = i18n.t('customers.inDays', { count: nextDays });
       }
     } else if (metrics.lastVisitMs != null) {
-      scheduleLabel = 'Last visit';
+      scheduleLabel = i18n.t('customers.lastVisit');
       dateLabel = formatLongDate(metrics.lastVisitMs);
-      relativeLabel = `${Math.max(0, lastDays ?? 0)}d ago`;
+      relativeLabel = i18n.t('customers.compactAgo', { count: Math.max(0, lastDays ?? 0) });
     }
 
     const totalVisits = metrics.totalVisits;
     const pastVisitsSummary =
       totalVisits === 0
-        ? 'No past visits yet'
-        : `${totalVisits} past visit${totalVisits === 1 ? '' : 's'}`;
+        ? i18n.t('customers.noPastVisits')
+        : i18n.t('customers.pastVisits', { count: totalVisits });
 
-    const displayName = row.full_name?.trim() || 'Customer';
+    const displayName = row.full_name?.trim() || i18n.t('common.customer');
 
     return {
       id: row.id,

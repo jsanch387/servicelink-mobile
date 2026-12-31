@@ -1,7 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
+import { appDateLocale, i18n } from '../../../i18n';
 import { useTheme } from '../../../theme';
 import { format24HourTo12Hour, resolveTimeOffDateRange } from '../utils/availabilityModel';
 
@@ -25,7 +27,9 @@ function formatDateTile(rawDate) {
     return { month: '—', day: '—' };
   }
   return {
-    month: parsed.toLocaleDateString(undefined, { month: 'short' }).toUpperCase(),
+    month: parsed
+      .toLocaleDateString(appDateLocale(i18n.language), { month: 'short' })
+      .toUpperCase(),
     day: String(parsed.getDate()),
   };
 }
@@ -37,9 +41,10 @@ function formatDateTile(rawDate) {
 function formatRangeLabel(startDate, endDate) {
   const start = parseDateKey(startDate);
   const end = parseDateKey(endDate);
-  if (!start) return 'Date';
+  const locale = appDateLocale(i18n.language);
+  if (!start) return i18n.t('availability.date', { defaultValue: 'Date' });
   if (!end || startDate === endDate) {
-    return start.toLocaleDateString(undefined, {
+    return start.toLocaleDateString(locale, {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
@@ -50,12 +55,12 @@ function formatRangeLabel(startDate, endDate) {
   const sameMonth = sameYear && start.getMonth() === end.getMonth();
 
   if (sameMonth) {
-    const month = start.toLocaleDateString(undefined, { month: 'short' });
+    const month = start.toLocaleDateString(locale, { month: 'short' });
     return `${month} ${start.getDate()} – ${end.getDate()}`;
   }
 
-  const startLabel = start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-  const endLabel = end.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const startLabel = start.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
+  const endLabel = end.toLocaleDateString(locale, { month: 'short', day: 'numeric' });
   return `${startLabel} – ${endLabel}`;
 }
 
@@ -73,7 +78,7 @@ function formatCompactTime(hhmm) {
   }
   let hour = Number(match[1]);
   const minute = match[2];
-  const period = hour >= 12 ? 'PM' : 'AM';
+  const period = hour >= 12 ? i18n.t('common.pm') : i18n.t('common.am');
   if (hour === 0) hour = 12;
   else if (hour > 12) hour -= 12;
   if (minute === '00') return `${hour}${period}`;
@@ -84,7 +89,9 @@ function formatCompactTime(hhmm) {
  * @param {{ all_day?: boolean; allDay?: boolean; start_time?: string; end_time?: string }} block
  */
 function formatHoursLabel(block) {
-  if (Boolean(block?.all_day ?? block?.allDay)) return 'All day';
+  if (Boolean(block?.all_day ?? block?.allDay)) {
+    return i18n.t('availability.allDay', { defaultValue: 'All day' });
+  }
   const start = formatCompactTime(block?.start_time);
   const end = formatCompactTime(block?.end_time);
   return `${start} – ${end}`;
@@ -116,6 +123,7 @@ function sortTimeOffBlocks(blocks) {
  * }} props
  */
 export function TimeOffSection({ blocks, onAddPress, onDeletePress, style }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const sorted = useMemo(() => sortTimeOffBlocks(blocks), [blocks]);
   const isEmpty = sorted.length === 0;
@@ -254,33 +262,44 @@ export function TimeOffSection({ blocks, onAddPress, onDeletePress, style }) {
   function confirmRemove(block, index) {
     const title = String(block?.title ?? '').trim();
     const range = resolveTimeOffDateRange(block);
-    const rangeLabel = range ? formatRangeLabel(range.startDate, range.endDate) : 'this time off';
+    const rangeLabel = range
+      ? formatRangeLabel(range.startDate, range.endDate)
+      : t('availability.thisTimeOff', { defaultValue: 'this time off' });
     const label = title || rangeLabel;
 
-    Alert.alert('Remove time off?', `Remove ${label}?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: () => onDeletePress(index),
-      },
-    ]);
+    Alert.alert(
+      t('availability.removeTimeOffTitle', { defaultValue: 'Remove time off?' }),
+      t('availability.removeTimeOffBody', {
+        label,
+        defaultValue: `Remove ${label}?`,
+      }),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.remove'),
+          style: 'destructive',
+          onPress: () => onDeletePress(index),
+        },
+      ],
+    );
   }
 
   return (
     <View style={[styles.root, style]}>
       <View style={styles.titleRow}>
-        <AppText style={styles.sectionTitle}>Time off</AppText>
+        <AppText style={styles.sectionTitle}>
+          {t('availability.timeOff', { defaultValue: 'Time off' })}
+        </AppText>
         {!isEmpty ? (
           <Pressable
-            accessibilityLabel="Add time off"
+            accessibilityLabel={t('availability.addTimeOff')}
             accessibilityRole="button"
             hitSlop={8}
             style={styles.addLink}
             onPress={onAddPress}
           >
             <Ionicons color={colors.accent} name="add" size={18} />
-            <AppText style={styles.addLinkLabel}>Add</AppText>
+            <AppText style={styles.addLinkLabel}>{t('common.add')}</AppText>
           </Pressable>
         ) : null}
       </View>
@@ -288,7 +307,7 @@ export function TimeOffSection({ blocks, onAddPress, onDeletePress, style }) {
       <SurfaceCard style={styles.card}>
         {isEmpty ? (
           <Pressable
-            accessibilityLabel="Add time off"
+            accessibilityLabel={t('availability.addTimeOff')}
             accessibilityRole="button"
             onPress={onAddPress}
           >
@@ -298,8 +317,12 @@ export function TimeOffSection({ blocks, onAddPress, onDeletePress, style }) {
                   <Ionicons color={colors.textMuted} name="calendar-outline" size={18} />
                 </View>
                 <View style={styles.emptyCopy}>
-                  <AppText style={styles.emptyTitle}>Add time off</AppText>
-                  <AppText style={styles.emptyMeta}>Vacations or closed hours</AppText>
+                  <AppText style={styles.emptyTitle}>{t('availability.addTimeOff')}</AppText>
+                  <AppText style={styles.emptyMeta}>
+                    {t('availability.timeOffEmptyMeta', {
+                      defaultValue: 'Vacations or closed hours',
+                    })}
+                  </AppText>
                 </View>
                 <Ionicons color={colors.accent} name="add" size={22} />
               </View>
@@ -338,7 +361,9 @@ export function TimeOffSection({ blocks, onAddPress, onDeletePress, style }) {
                   </AppText>
                 </View>
                 <Pressable
-                  accessibilityLabel="Remove time off"
+                  accessibilityLabel={t('availability.removeTimeOffA11y', {
+                    defaultValue: 'Remove time off',
+                  })}
                   accessibilityRole="button"
                   hitSlop={6}
                   style={styles.deleteHit}

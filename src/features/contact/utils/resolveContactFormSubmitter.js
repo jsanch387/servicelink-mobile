@@ -1,4 +1,5 @@
 import { pickFullNameFromUserMetadata } from '../../auth/api/ensureUserProfile';
+import { i18n } from '../../../i18n';
 import { isValidEmailFormat } from '../../../utils/email';
 import { CONTACT_NAME_MAX } from './validateContactForm';
 
@@ -13,7 +14,9 @@ export function resolveContactFormSubmitter(user) {
   if (!email || !isValidEmailFormat(email)) {
     return {
       ok: false,
-      error: 'Your account email is missing. Try signing out and back in.',
+      error: i18n.t('contact.accountEmailMissing', {
+        defaultValue: 'Your account email is missing. Try signing out and back in.',
+      }),
     };
   }
 

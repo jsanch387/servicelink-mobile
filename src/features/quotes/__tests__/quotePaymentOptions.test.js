@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { CUSTOMER_PAYMENT_METHOD } from '../../payments/constants/customerPaymentMethods';
 import { DEPOSIT_AMOUNT_MODE } from '../../payments/constants/depositAmount';
 import {
@@ -95,7 +96,7 @@ describe('quote payment selection', () => {
     ];
     expect(quotePaymentCustomerChooses(all, availability)).toBe(true);
     expect(quotePaymentCustomerChooses([QUOTE_PAYMENT_METHOD.DEPOSIT], availability)).toBe(false);
-    expect(quotePaymentSelectionSummary(all)).toBe('Customer chooses');
+    expect(quotePaymentSelectionSummary(all)).toBe(i18n.t('quotes.customerChooses'));
   });
 
   it('toggles methods and describes a customer choice', () => {
@@ -104,9 +105,16 @@ describe('quote payment selection', () => {
       QUOTE_PAYMENT_METHOD.PAY_IN_FULL,
     );
     expect(next).toEqual([QUOTE_PAYMENT_METHOD.DEPOSIT, QUOTE_PAYMENT_METHOD.PAY_IN_FULL]);
-    expect(quotePaymentSelectionSummary(next)).toBe('Customer chooses: a deposit or full payment');
+    expect(quotePaymentSelectionSummary(next)).toBe(
+      i18n.t('quotes.customerChoosesList', {
+        list: i18n.t('quotes.orJoin', {
+          a: i18n.t('quotes.aDeposit'),
+          b: i18n.t('quotes.fullPaymentLower'),
+        }),
+      }),
+    );
     expect(quotePaymentSelectionSummary([QUOTE_PAYMENT_METHOD.PAY_IN_PERSON])).toBe(
-      'Pay in person',
+      i18n.t('quotes.payInPerson'),
     );
   });
 

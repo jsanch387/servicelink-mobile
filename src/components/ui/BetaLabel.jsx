@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
 
 /** Small pill badge for features still in beta. */
 export function BetaLabel() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -33,7 +35,7 @@ export function BetaLabel() {
 
   return (
     <View style={styles.root}>
-      <AppText style={styles.text}>Beta</AppText>
+      <AppText style={styles.text}>{t('common.beta')}</AppText>
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, Easing, Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, SurfaceCard } from '../../../components/ui';
@@ -12,6 +13,7 @@ const enableMotion = typeof process !== 'undefined' && process.env.NODE_ENV !== 
  * Modal keeps the experience above tabs and blocks duplicate actions.
  */
 export function StripeConnectLaunchOverlay({ visible }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [trackWidth, setTrackWidth] = useState(0);
@@ -53,7 +55,7 @@ export function StripeConnectLaunchOverlay({ visible }) {
   return (
     <Modal accessibilityViewIsModal animationType="fade" statusBarTranslucent transparent visible>
       <View
-        accessibilityLabel="Connecting to Stripe"
+        accessibilityLabel={t('payments.connectingToStripe')}
         accessibilityRole="progressbar"
         style={[styles.root, { paddingTop: insets.top + 8 }]}
       >
@@ -74,9 +76,11 @@ export function StripeConnectLaunchOverlay({ visible }) {
             >
               <Ionicons color={colors.accent} name="shield-checkmark" size={26} />
             </View>
-            <AppText style={[styles.title, { color: colors.text }]}>Connecting securely</AppText>
+            <AppText style={[styles.title, { color: colors.text }]}>
+              {t('payments.connectingSecurely')}
+            </AppText>
             <AppText style={[styles.body, { color: colors.textMuted }]}>
-              Preparing your Stripe session. You will continue in your browser in a moment.
+              {t('payments.preparingStripeSession')}
             </AppText>
             <View
               style={[styles.track, { backgroundColor: colors.border }]}

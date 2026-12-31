@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { i18n } from '../../../../i18n';
 import { homeBusinessProfileQueryKey } from '../../../home/queryKeys';
 import {
   deleteServiceCategory,
@@ -13,7 +14,7 @@ import { SERVICES_QUERY_ROOT, servicesCatalogQueryKey } from '../../queryKeys';
 
 function categoryMutationError(error, fallback) {
   if (error?.code === '23505') {
-    return new Error('A category with this name already exists.');
+    return new Error(i18n.t('services.categoryExists'));
   }
   return new Error(error?.message ?? fallback);
 }
@@ -58,7 +59,9 @@ export function useMutateServiceCategory({ businessId, userId }) {
   const mutation = useMutation({
     mutationFn: async ({ mode, categoryId, name, sortOrder }) => {
       if (!businessId) {
-        throw new Error('Missing business context.');
+        throw new Error(
+          i18n.t('services.missingBusinessContext', { defaultValue: 'Missing business context.' }),
+        );
       }
 
       if (mode === 'create') {
@@ -67,12 +70,15 @@ export function useMutateServiceCategory({ businessId, userId }) {
           name,
           sortOrder,
         });
-        if (error) throw categoryMutationError(error, 'Could not create category');
-        if (!data) throw new Error('Could not create category');
+        if (error) throw categoryMutationError(error, i18n.t('services.couldNotCreateCategory'));
+        if (!data) throw new Error(i18n.t('services.couldNotCreateCategory'));
         return { mode, category: data };
       }
 
-      if (!categoryId) throw new Error('Missing category id');
+      if (!categoryId)
+        throw new Error(
+          i18n.t('services.missingCategoryId', { defaultValue: 'Missing category id' }),
+        );
 
       if (mode === 'update') {
         const { data, error } = await updateServiceCategory({
@@ -80,18 +86,20 @@ export function useMutateServiceCategory({ businessId, userId }) {
           categoryId,
           name,
         });
-        if (error) throw categoryMutationError(error, 'Could not update category');
-        if (!data) throw new Error('Could not update category');
+        if (error) throw categoryMutationError(error, i18n.t('services.couldNotUpdateCategory'));
+        if (!data) throw new Error(i18n.t('services.couldNotUpdateCategory'));
         return { mode, category: data };
       }
 
       if (mode === 'delete') {
         const { error } = await deleteServiceCategory({ businessId, categoryId });
-        if (error) throw categoryMutationError(error, 'Could not delete category');
+        if (error) throw categoryMutationError(error, i18n.t('services.couldNotDeleteCategory'));
         return { mode, categoryId };
       }
 
-      throw new Error('Unknown category mutation mode');
+      throw new Error(
+        i18n.t('services.unknownCategoryMode', { defaultValue: 'Unknown category mutation mode' }),
+      );
     },
     onSuccess: async (result) => {
       if (!businessId) return;

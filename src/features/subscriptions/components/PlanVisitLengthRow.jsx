@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -14,8 +15,10 @@ import { formatVisitLengthLabel } from '../utils/planFormDraft';
  * @param {boolean} [props.embedded] Row only. The parent card draws the outline.
  */
 export function PlanVisitLengthRow({ value, onPress, embedded = false }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const label = formatVisitLengthLabel(value);
+  const visitLength = t('subscriptions.visitLength', { defaultValue: 'Visit length' });
 
   const styles = useMemo(
     () =>
@@ -75,7 +78,7 @@ export function PlanVisitLengthRow({ value, onPress, embedded = false }) {
   return (
     <View style={styles.shell}>
       <Pressable
-        accessibilityLabel={`Visit length, ${label}`}
+        accessibilityLabel={`${visitLength}, ${label}`}
         accessibilityRole="button"
         onPress={onPress}
       >
@@ -83,7 +86,7 @@ export function PlanVisitLengthRow({ value, onPress, embedded = false }) {
           <View style={[styles.row, pressed && styles.pressed]}>
             <View style={styles.labelCol}>
               <AppText numberOfLines={1} style={styles.label}>
-                Visit length
+                {visitLength}
               </AppText>
             </View>
             <View style={styles.valueCol}>

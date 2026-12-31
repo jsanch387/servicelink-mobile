@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -24,6 +25,7 @@ export function MaintenanceEnrollmentCard({
   statusRaw = '',
   onPress,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const pillTheme = useMemo(
@@ -114,8 +116,8 @@ export function MaintenanceEnrollmentCard({
   if (onPress) {
     return (
       <Pressable
-        accessibilityHint="Opens maintenance detail"
-        accessibilityLabel={`Maintenance for ${customerName}`}
+        accessibilityHint={t('maintenance.opensDetail')}
+        accessibilityLabel={t('maintenance.forCustomer', { name: customerName })}
         accessibilityRole="button"
         style={({ pressed }) => [styles.press, pressed && { opacity: 0.92 }]}
         onPress={onPress}

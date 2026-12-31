@@ -1,5 +1,6 @@
 import { productionWebApiHttpsGuard } from '../../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../../lib/stripeMobileCheckoutOrigin';
+import { i18n } from '../../../../i18n';
 
 /**
  * @typedef {'no_customer_email' | 'no_customer_id' | 'invite_already_exists' | 'customer_already_reviewed' | 'pending_invite_exists'} ReviewInviteSkipReason
@@ -48,21 +49,21 @@ function readRequestIdHeader(headers) {
 export function mapReviewInviteHttpError(httpStatus, serverMessage) {
   const fallback = serverMessage?.trim() || null;
   if (httpStatus === 401) {
-    return 'Sign in again to send the review invite.';
+    return i18n.t('errors.signInAgainReviewInvite');
   }
   if (httpStatus === 404) {
-    return fallback || 'Booking not found.';
+    return fallback || i18n.t('errors.bookingNotFound');
   }
   if (httpStatus === 400) {
-    return fallback || 'Review invite could not be sent for this booking.';
+    return fallback || i18n.t('errors.reviewInviteCouldNotSend');
   }
   if (httpStatus === 500) {
-    return fallback || 'Something went wrong on the server. Try again in a moment.';
+    return fallback || i18n.t('errors.serverTryAgain');
   }
   if (httpStatus === 0) {
-    return fallback || 'Network error. Check your connection and try again.';
+    return fallback || i18n.t('errors.networkError');
   }
-  return fallback || `Review invite request failed (${httpStatus}).`;
+  return fallback || i18n.t('errors.reviewInviteFailedStatus', { status: httpStatus });
 }
 
 /**
@@ -115,10 +116,10 @@ export async function postReviewInviteForBooking(accessToken, bookingId) {
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
   if (!bookingId?.trim()) {
-    return { ok: false, error: new Error('Missing booking id'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('errors.missingBookingId')), httpStatus: 0 };
   }
 
   const requestId = createRequestId();

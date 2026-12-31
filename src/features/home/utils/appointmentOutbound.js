@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { openMapsToAddress as openMapsForAddress } from '../../../utils/openMapsToAddress';
 import { openNativeSms } from '../../../utils/openNativeSms';
 import { phoneForSmsUri } from '../../../utils/phone';
@@ -36,8 +37,8 @@ async function openSmsToCustomer(booking, body) {
     address: addr,
     body,
     unsupportedMessage: addr
-      ? 'Open your SMS app manually to contact the customer.'
-      : 'Open your SMS app manually. Add a customer phone on this booking to prefill their number next time.',
+      ? i18n.t('customers.openSmsManually')
+      : i18n.t('errors.openSmsManuallyAddPhone'),
   });
 }
 
@@ -63,7 +64,7 @@ export async function openSmsServiceStarting(booking) {
  */
 export async function openMapsToAddress(address) {
   await openMapsForAddress(address, {
-    noAddressMessage: 'Add an address on this booking to get directions.',
+    noAddressMessage: i18n.t('home.addAddressForDirections'),
   });
 }
 

@@ -1,17 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import {
-  REVIEWS_EMPTY_KNOWLEDGE_LEAD,
-  REVIEWS_EMPTY_KNOWLEDGE_TITLE,
-  REVIEWS_HOW_IT_WORKS_ITEMS,
-} from '../constants/reviewsHowItWorksCopy';
+import { getReviewsHowItWorksCopy } from '../constants/reviewsHowItWorksCopy';
 
 /** Empty reviews inbox: a short explanation of how reviews are collected. */
 export function ReviewsEmptyKnowledge() {
+  useTranslation();
   const { colors } = useTheme();
+  const copy = getReviewsHowItWorksCopy();
 
   const styles = useMemo(
     () =>
@@ -102,14 +101,14 @@ export function ReviewsEmptyKnowledge() {
           <Ionicons color={colors.textSecondary} name="star-outline" size={26} />
         </View>
         <AppText accessibilityRole="header" style={styles.title}>
-          {REVIEWS_EMPTY_KNOWLEDGE_TITLE}
+          {copy.emptyTitle}
         </AppText>
-        <AppText style={styles.lead}>{REVIEWS_EMPTY_KNOWLEDGE_LEAD}</AppText>
+        <AppText style={styles.lead}>{copy.emptyLead}</AppText>
       </View>
 
       <SurfaceCard padding="none" style={styles.steps}>
-        {REVIEWS_HOW_IT_WORKS_ITEMS.map((item, index) => (
-          <View key={item.title}>
+        {copy.items.map((item, index) => (
+          <View key={item.icon}>
             {index > 0 ? <View style={styles.rowDivider} /> : null}
             <View style={styles.row}>
               <View style={styles.iconWrap}>

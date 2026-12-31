@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -21,9 +22,10 @@ export function QuoteNotesThread({
   businessNote = '',
   businessNoteSlot = null,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
-  const customerLabel = String(customerName ?? '').trim() || 'Customer';
-  const businessLabel = String(businessName ?? '').trim() || 'Your business';
+  const customerLabel = String(customerName ?? '').trim() || t('common.customer');
+  const businessLabel = String(businessName ?? '').trim() || t('quotes.yourBusiness');
   const customerBody = String(customerNote ?? '').trim();
   const businessBody = String(businessNote ?? '').trim();
   const hasBusinessSlot = businessNoteSlot != null;
@@ -98,7 +100,7 @@ export function QuoteNotesThread({
 
   if (!isThread) {
     return (
-      <DetailsSectionCard bodyPadding="roomy" title="Notes">
+      <DetailsSectionCard bodyPadding="roomy" title={t('quotes.notes')}>
         {customerBody ? <AppText style={styles.plainBody}>{customerBody}</AppText> : null}
         {hasBusinessTurn ? (
           hasBusinessSlot ? (
@@ -112,8 +114,8 @@ export function QuoteNotesThread({
   }
 
   return (
-    <DetailsSectionCard bodyPadding="roomy" title="Notes">
-      <View accessibilityLabel="Quote notes thread" style={styles.thread}>
+    <DetailsSectionCard bodyPadding="roomy" title={t('quotes.notes')}>
+      <View accessibilityLabel={t('quotes.quoteNotesThreadA11y')} style={styles.thread}>
         {customerBody ? (
           <View style={styles.turn}>
             <AppText style={styles.speaker}>{customerLabel}</AppText>

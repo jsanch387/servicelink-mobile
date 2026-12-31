@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { i18n } from '../../../i18n';
 import { getWebAppOrigin } from '../../../lib/webAppOrigin';
 
 const PROD_WEB_ORIGIN = 'https://myservicelink.app';
@@ -92,7 +93,9 @@ export async function postContactForm(body) {
   } catch {
     return {
       ok: false,
-      error: "Can't connect right now. Check your internet and try again.",
+      error: i18n.t('contact.cannotConnect', {
+        defaultValue: "Can't connect right now. Check your internet and try again.",
+      }),
       httpStatus: 0,
     };
   }
@@ -119,10 +122,17 @@ export async function postContactForm(body) {
   const retryAfterSeconds = parseRetryAfterSeconds(res.headers.get('Retry-After'));
   const fallback =
     res.status === 429
-      ? 'Too many messages sent. Please try again later.'
+      ? i18n.t('contact.tooManyMessages', {
+          defaultValue: 'Too many messages sent. Please try again later.',
+        })
       : res.status === 503
-        ? 'We could not send your message right now. Please try again shortly.'
-        : `Something went wrong (${res.status}). Please try again.`;
+        ? i18n.t('contact.couldNotSendNow', {
+            defaultValue: 'We could not send your message right now. Please try again shortly.',
+          })
+        : i18n.t('contact.somethingWentWrongStatus', {
+            status: res.status,
+            defaultValue: 'Something went wrong ({{status}}). Please try again.',
+          });
 
   return {
     ok: false,

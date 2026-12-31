@@ -1,3 +1,4 @@
+import { clock12hTo24Hour, i18n, parseClock12h } from '../../../i18n';
 import { serviceDurationHHmmToMinutes } from '../../../components/ui/durationTime';
 import {
   QUOTE_CUSTOMER_EMAIL_MAX,
@@ -19,17 +20,10 @@ import { isQuoteVehicleFilled } from './quoteVehicles';
  * @returns {string | null} `HH:mm` 24h or null if invalid
  */
 export function twelveHourDisplayToHhMm(display) {
-  const raw = String(display ?? '').trim();
-  const match = raw.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if (!match) return null;
-  let h = Number(match[1]);
-  const m = match[2];
-  if (m !== '00' && m !== '30') return null;
-  const ap = match[3].toUpperCase();
-  if (!Number.isFinite(h) || h < 1 || h > 12) return null;
-  if (ap === 'PM' && h !== 12) h += 12;
-  if (ap === 'AM' && h === 12) h = 0;
-  return `${String(h).padStart(2, '0')}:${m}`;
+  const parsed = parseClock12h(display);
+  if (!parsed) return null;
+  if (parsed.minute !== '00' && parsed.minute !== '30') return null;
+  return clock12hTo24Hour(display, '');
 }
 
 /**
@@ -111,24 +105,24 @@ export function validateSendQuotePayload(input) {
   if (!businessSlug) {
     return {
       ok: false,
-      message: 'Your business link is missing a slug. Finish setup on the web app first.',
+      message: i18n.t('quotes.businessSlugMissing'),
     };
   }
 
   const customerName = String(input.customerName ?? '').trim();
   if (!customerName) {
-    return { ok: false, message: 'Customer name is required.' };
+    return { ok: false, message: i18n.t('quotes.customerNameRequired') };
   }
   if (customerName.length > QUOTE_CUSTOMER_NAME_MAX) {
-    return { ok: false, message: 'Customer name is too long.' };
+    return { ok: false, message: i18n.t('quotes.customerNameTooLong') };
   }
 
   const customerEmail = String(input.customerEmail ?? '').trim();
   if (!isValidEmailFormat(customerEmail)) {
-    return { ok: false, message: 'Enter a valid customer email.' };
+    return { ok: false, message: i18n.t('quotes.enterValidCustomerEmail') };
   }
   if (customerEmail.length > QUOTE_CUSTOMER_EMAIL_MAX) {
-    return { ok: false, message: 'Email is too long.' };
+    return { ok: false, message: i18n.t('quotes.emailTooLong') };
   }
 
   const phoneDigits = canonicalNanpDigits(input.customerPhoneDisplay);
@@ -136,17 +130,17 @@ export function validateSendQuotePayload(input) {
   let customerPhone;
   if (phoneDigits.length > 0) {
     if (phoneDigits.length !== 10) {
-      return { ok: false, message: 'Phone must be 10 digits (US), or leave it blank.' };
+      return { ok: false, message: i18n.t('quotes.phoneMustBeTenDigits') };
     }
     customerPhone = phoneDigits;
   }
 
   const serviceName = String(input.serviceName ?? '').trim();
   if (!serviceName) {
-    return { ok: false, message: 'Service name is required.' };
+    return { ok: false, message: i18n.t('quotes.serviceNameRequired') };
   }
   if (serviceName.length > QUOTE_SERVICE_NAME_MAX) {
-    return { ok: false, message: 'Service name is too long.' };
+    return { ok: false, message: i18n.t('quotes.serviceNameTooLong') };
   }
 
   const priceRaw = String(input.priceUsdText ?? '')
@@ -154,11 +148,11 @@ export function validateSendQuotePayload(input) {
     .trim();
   const priceNum = parseFloat(priceRaw);
   if (!Number.isFinite(priceNum) || priceNum < 0) {
-    return { ok: false, message: 'Enter a valid price (0 or more).' };
+    return { ok: false, message: i18n.t('quotes.enterValidPrice') };
   }
   const priceCents = Math.round(priceNum * 100);
   if (!Number.isFinite(priceCents) || priceCents < 0 || !Number.isInteger(priceCents)) {
-    return { ok: false, message: 'Enter a valid price (0 or more).' };
+    return { ok: false, message: i18n.t('quotes.enterValidPrice') };
   }
 
   const catalogServiceId = trimOrNull(input.serviceId);
@@ -172,7 +166,7 @@ export function validateSendQuotePayload(input) {
     durationMinutes <= 0 ||
     !Number.isInteger(durationMinutes)
   ) {
-    return { ok: false, message: 'Choose how long the service takes.' };
+    return { ok: false, message: i18n.t('quotes.chooseServiceDuration') };
   }
 
   const scheduledDate = String(input.scheduledDateYyyyMmDd ?? '').trim();
@@ -190,30 +184,30 @@ export function validateSendQuotePayload(input) {
   let scheduledStartTime = null;
   if (!customerChoosesSchedule) {
     if (!isValidYyyyMmDd(scheduledDate)) {
-      return { ok: false, message: 'Scheduled date must be YYYY-MM-DD.' };
+      return { ok: false, message: i18n.t('quotes.scheduledDateInvalid') };
     }
     scheduledStartTime = twelveHourDisplayToHhMm(input.scheduledStartTime12h);
     if (!scheduledStartTime) {
-      return { ok: false, message: 'Choose a start time.' };
+      return { ok: false, message: i18n.t('quotes.chooseAStartTime') };
     }
   }
 
   const noteRaw = String(input.note ?? '');
   if (noteRaw.length > QUOTE_NOTE_MAX) {
-    return { ok: false, message: `Note must be ${QUOTE_NOTE_MAX} characters or less.` };
+    return { ok: false, message: i18n.t('quotes.noteTooLong', { count: QUOTE_NOTE_MAX }) };
   }
   const note = trimOrNull(input.note);
   const vehicleYear = trimOrNull(input.vehicleYear);
   if (vehicleYear && vehicleYear.length > QUOTE_VEHICLE_YEAR_MAX) {
-    return { ok: false, message: 'Vehicle year is invalid.' };
+    return { ok: false, message: i18n.t('quotes.vehicleYearInvalid') };
   }
   const vehicleMake = trimOrNull(input.vehicleMake);
   if (vehicleMake && vehicleMake.length > QUOTE_VEHICLE_MAKE_MAX) {
-    return { ok: false, message: 'Vehicle make is too long.' };
+    return { ok: false, message: i18n.t('quotes.vehicleMakeTooLong') };
   }
   const vehicleModel = trimOrNull(input.vehicleModel);
   if (vehicleModel && vehicleModel.length > QUOTE_VEHICLE_MODEL_MAX) {
-    return { ok: false, message: 'Vehicle model is too long.' };
+    return { ok: false, message: i18n.t('quotes.vehicleModelTooLong') };
   }
   const firstVehicle = {
     year: vehicleYear,
@@ -223,7 +217,7 @@ export function validateSendQuotePayload(input) {
   if (!isOptionalVehicleComplete(firstVehicle)) {
     return {
       ok: false,
-      message: 'Enter a valid vehicle year, make, and model, or leave all three blank.',
+      message: i18n.t('quotes.enterValidVehicleOrBlank'),
     };
   }
 
@@ -235,22 +229,22 @@ export function validateSendQuotePayload(input) {
   if (isQuoteVehicleFilled(secondVehicle) && !isQuoteVehicleFilled(firstVehicle)) {
     return {
       ok: false,
-      message: 'Add the first vehicle before the second one.',
+      message: i18n.t('quotes.addFirstVehicleFirst'),
     };
   }
   if (secondVehicle.year && secondVehicle.year.length > QUOTE_VEHICLE_YEAR_MAX) {
-    return { ok: false, message: 'Second vehicle year is invalid.' };
+    return { ok: false, message: i18n.t('quotes.secondVehicleYearInvalid') };
   }
   if (secondVehicle.make && secondVehicle.make.length > QUOTE_VEHICLE_MAKE_MAX) {
-    return { ok: false, message: 'Second vehicle make is too long.' };
+    return { ok: false, message: i18n.t('quotes.secondVehicleMakeTooLong') };
   }
   if (secondVehicle.model && secondVehicle.model.length > QUOTE_VEHICLE_MODEL_MAX) {
-    return { ok: false, message: 'Second vehicle model is too long.' };
+    return { ok: false, message: i18n.t('quotes.secondVehicleModelTooLong') };
   }
   if (!isOptionalVehicleComplete(secondVehicle)) {
     return {
       ok: false,
-      message: 'Enter a valid second vehicle year, make, and model, or remove it.',
+      message: i18n.t('quotes.enterValidSecondVehicleOrRemove'),
     };
   }
 
@@ -280,7 +274,7 @@ export function validateSendQuotePayload(input) {
       !Number.isInteger(servicePriceCents) ||
       servicePriceCents < 0
     ) {
-      return { ok: false, message: 'Catalog service price is invalid.' };
+      return { ok: false, message: i18n.t('quotes.catalogServicePriceInvalid') };
     }
 
     const addonDetails = Array.isArray(input.addonDetails) ? input.addonDetails : [];
@@ -300,7 +294,7 @@ export function validateSendQuotePayload(input) {
         addonPriceCents < 0 ||
         (hasDuration && (!Number.isInteger(addonDurationMinutes) || addonDurationMinutes <= 0))
       ) {
-        return { ok: false, message: 'One or more selected add-ons are invalid.' };
+        return { ok: false, message: i18n.t('quotes.addonsInvalid') };
       }
 
       normalizedAddonDetails.push({

@@ -1,5 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../components/ui';
 import { isValidEmailFormat, normalizeEmailForDedupe } from '../../../utils/email';
 import { useAuth } from '../../auth';
@@ -13,15 +14,7 @@ import { postTeamInvite } from '../api/postTeamInvite';
 import { postTeamRemove } from '../api/postTeamRemove';
 import { storedTeamRole } from '../constants/teamRoles';
 import { applyInviteNameToRoster } from '../utils/mapTeamRoster';
-import {
-  TEAM_INVITE_INVALID_EMAIL,
-  TEAM_INVITE_INVALID_NAME,
-  TEAM_PLAN_REQUIRED,
-  TEAM_MEMBER_NAME_SAVED_TOAST,
-  TEAM_MEMBER_ROLE_SAVED_TOAST,
-  TEAM_MEMBERS_LOAD_ERROR,
-  TEAM_REMOVE_TOAST,
-} from '../constants/teamMembersCopy';
+import { getTeamMembersCopy } from '../constants/teamMembersCopy';
 import { bookingAssigneesQueryKey } from '../../bookings/queryKeys';
 import { useSubscription } from '../../subscription';
 import { teamRosterQueryKey } from '../queryKeys';
@@ -32,6 +25,7 @@ import { useTeamAccess } from './useTeamAccess';
  * Owner team list from Supabase. Invite and remove go through the web API.
  */
 export function useTeamMembersUi() {
+  useTranslation();
   const toast = useToast();
   const { user } = useAuth();
   const userId = user?.id;
@@ -84,7 +78,9 @@ export function useTeamMembersUi() {
   const members = rosterQ.data?.members ?? [];
   const isLoading = canManageTeam && rosterQ.isPending && rosterQ.data == null;
   const isFetching = rosterQ.isFetching;
-  const listError = rosterQ.isError ? (rosterQ.error?.message ?? TEAM_MEMBERS_LOAD_ERROR) : null;
+  const listError = rosterQ.isError
+    ? (rosterQ.error?.message ?? getTeamMembersCopy().loadError)
+    : null;
 
   const openInvite = useCallback(() => setInviteOpen(true), []);
   const closeInvite = useCallback(() => setInviteOpen(false), []);
@@ -97,15 +93,15 @@ export function useTeamMembersUi() {
   const handleInvite = useCallback(
     async (emailRaw, nameRaw, roleRaw) => {
       if (!canManageTeam) {
-        return { ok: false, error: TEAM_PLAN_REQUIRED };
+        return { ok: false, error: getTeamMembersCopy().planRequired };
       }
       const name = String(nameRaw ?? '').trim();
       const email = normalizeEmailForDedupe(emailRaw);
       if (!name) {
-        return { ok: false, error: TEAM_INVITE_INVALID_NAME };
+        return { ok: false, error: getTeamMembersCopy().invalidName };
       }
       if (!email || !isValidEmailFormat(email)) {
-        return { ok: false, error: TEAM_INVITE_INVALID_EMAIL };
+        return { ok: false, error: getTeamMembersCopy().invalidEmail };
       }
 
       const { data } = await getSession();
@@ -164,7 +160,7 @@ export function useTeamMembersUi() {
         });
         await queryClient.invalidateQueries({ queryKey: teamRosterQueryKey(userId) });
         setMemberError(null);
-        toast.success(TEAM_REMOVE_TOAST);
+        toast.success(getTeamMembersCopy().removeToast);
         return { ok: true };
       } finally {
         setIsRemoving(false);
@@ -208,7 +204,7 @@ export function useTeamMembersUi() {
         });
         await queryClient.invalidateQueries({ queryKey: teamRosterQueryKey(userId) });
         setMemberError(null);
-        toast.success(TEAM_MEMBER_ROLE_SAVED_TOAST);
+        toast.success(getTeamMembersCopy().roleSavedToast);
         return { ok: true, role: result.role };
       } finally {
         setIsSavingRole(false);
@@ -221,7 +217,7 @@ export function useTeamMembersUi() {
     async (member, nameRaw) => {
       const name = String(nameRaw ?? '').trim();
       if (!name) {
-        return { ok: false, error: TEAM_INVITE_INVALID_NAME };
+        return { ok: false, error: getTeamMembersCopy().invalidName };
       }
       if (isSavingName) {
         return { ok: false };
@@ -235,10 +231,10 @@ export function useTeamMembersUi() {
         );
         await queryClient.invalidateQueries({ queryKey: teamRosterQueryKey(userId) });
         await queryClient.invalidateQueries({ queryKey: bookingAssigneesQueryKey(userId) });
-        toast.success(TEAM_MEMBER_NAME_SAVED_TOAST);
+        toast.success(getTeamMembersCopy().nameSavedToast);
         return { ok: true };
       } catch (error) {
-        const message = error?.message?.trim() || TEAM_INVITE_INVALID_NAME;
+        const message = error?.message?.trim() || getTeamMembersCopy().invalidName;
         setMemberError(message);
         return { ok: false, error: message };
       } finally {

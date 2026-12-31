@@ -12,6 +12,7 @@ import {
   prewarmTapToPayReaderSession,
 } from '../terminal/tapToPayTerminalConnect';
 import { runTapToPayTerminalPayment } from '../terminal/runTapToPayTerminalPayment';
+import { i18n } from '../../../i18n';
 
 /** @typedef {import('../utils/parseTapToPayIntentConnectParams').TapToPayConnectParams} TapToPayConnectParams */
 
@@ -49,18 +50,12 @@ export function useTapToPayTerminalCollection() {
       });
 
       if (!clientSecret?.trim()) {
-        throw createTapToPayStagedError(
-          'intent',
-          'Couldn’t start Tap to Pay. Try again or mark as paid.',
-        );
+        throw createTapToPayStagedError('intent', i18n.t('errors.couldNotStartTapToPayOrMarkPaid'));
       }
 
       const androidReady = await requestTapToPayAndroidPermissions();
       if (!androidReady) {
-        throw createTapToPayStagedError(
-          'connect',
-          'Location access is required for Tap to Pay on Android.',
-        );
+        throw createTapToPayStagedError('connect', i18n.t('errors.locationRequiredAndroid'));
       }
 
       const stripeAccountId = connectParams?.stripeAccountId?.trim() ?? null;
@@ -74,7 +69,7 @@ export function useTapToPayTerminalCollection() {
           reason: 'collect',
         });
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Could not start Tap to Pay.';
+        const message = err instanceof Error ? err.message : i18n.t('errors.couldNotStartTapToPay');
         const code =
           err && typeof err === 'object' && 'code' in err && typeof err.code === 'string'
             ? err.code
@@ -96,14 +91,14 @@ export function useTapToPayTerminalCollection() {
           'connect',
           mapTapToPayTerminalErrorMessage(
             supportError.code,
-            supportError.message || 'This device does not support Tap to Pay.',
+            supportError.message || i18n.t('errors.deviceNoTapToPay'),
           ),
           supportError.code,
         );
       }
       if (!readerSupportResult) {
         logTapToPayFailure('terminal.support', { message: 'Device does not support Tap to Pay' });
-        throw createTapToPayStagedError('connect', 'This device does not support Tap to Pay.');
+        throw createTapToPayStagedError('connect', i18n.t('errors.deviceNoTapToPay'));
       }
       logTapToPayDebug('terminal.support.ok');
 
@@ -117,7 +112,8 @@ export function useTapToPayTerminalCollection() {
           reason: 'collect',
         });
       } catch (err) {
-        const message = err instanceof Error ? err.message : 'Could not connect to Tap to Pay.';
+        const message =
+          err instanceof Error ? err.message : i18n.t('errors.couldNotConnectTapToPay');
         const code =
           err && typeof err === 'object' && 'code' in err && typeof err.code === 'string'
             ? err.code
@@ -143,7 +139,7 @@ export function useTapToPayTerminalCollection() {
           'retrieve',
           mapTapToPayTerminalErrorMessage(
             retrieveError?.code,
-            retrieveError?.message || 'Couldn’t start Tap to Pay. Try again or mark as paid.',
+            retrieveError?.message || i18n.t('errors.couldNotStartTapToPayOrMarkPaid'),
           ),
           retrieveError?.code,
         );
@@ -163,21 +159,21 @@ export function useTapToPayTerminalCollection() {
       });
 
       if (processedIntent.status !== 'succeeded') {
-        throw createTapToPayStagedError('confirm', 'Payment has not completed yet.');
+        throw createTapToPayStagedError('confirm', i18n.t('errors.paymentHasNotCompleted'));
       }
 
       const resolvedId = processedIntent.id?.trim() || paymentIntentId?.trim();
       if (!resolvedId) {
-        throw createTapToPayStagedError('confirm', 'Payment could not be verified.');
+        throw createTapToPayStagedError('confirm', i18n.t('errors.paymentCouldNotBeVerified'));
       }
 
       if (paymentIntentId?.trim() && resolvedId !== paymentIntentId.trim()) {
-        throw createTapToPayStagedError('confirm', 'Payment could not be verified.');
+        throw createTapToPayStagedError('confirm', i18n.t('errors.paymentCouldNotBeVerified'));
       }
 
       const processedAmount = Math.max(0, Math.round(Number(processedIntent.amount) || 0));
       if (processedAmount > 0 && processedAmount !== amountCents) {
-        throw createTapToPayStagedError('confirm', 'Payment amount does not match.');
+        throw createTapToPayStagedError('confirm', i18n.t('errors.paymentAmountDoesNotMatch'));
       }
 
       logTapToPayDebug('terminal.collect.ok', {

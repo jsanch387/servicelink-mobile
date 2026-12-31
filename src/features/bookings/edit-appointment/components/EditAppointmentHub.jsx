@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
@@ -184,14 +185,11 @@ function EditHubRow({
  * @param {string} [props.subtext]
  * @param {import('react').ReactNode} [props.footer]
  */
-export function EditAppointmentHub({
-  sections,
-  onOpenSection,
-  heading = 'What do you want to change?',
-  subtext = 'Tap a section to make a change.',
-  footer = null,
-}) {
+export function EditAppointmentHub({ sections, onOpenSection, heading, subtext, footer = null }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const headingText = heading ?? t('bookings.edit.whatToChange');
+  const subtextText = subtext ?? t('bookings.edit.tapSection');
 
   const styles = useMemo(
     () =>
@@ -232,8 +230,8 @@ export function EditAppointmentHub({
   return (
     <View style={styles.section}>
       <View style={styles.header}>
-        <AppText style={styles.heading}>{heading}</AppText>
-        {subtext ? <AppText style={styles.subtext}>{subtext}</AppText> : null}
+        <AppText style={styles.heading}>{headingText}</AppText>
+        {subtextText ? <AppText style={styles.subtext}>{subtextText}</AppText> : null}
       </View>
       <SurfaceCard outlined padding="none" style={styles.card}>
         {sections.map((section, index) => (

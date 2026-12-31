@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -24,6 +25,7 @@ import { getAuthFormSharedStyles } from '../authFormStyles';
 
 export function SignUpScreen() {
   const navigation = useNavigation();
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { signUp, signInWithGoogle, signInWithApple } = useAuth();
   const [email, setEmail] = useState('');
@@ -54,15 +56,15 @@ export function SignUpScreen() {
     setFormError('');
     const trimmedEmail = email.trim();
     if (!trimmedEmail || !password) {
-      setFormError('Enter your email and a password.');
+      setFormError(t('auth.enterEmailAndPassword'));
       return;
     }
     if (password !== confirmPassword) {
-      setFormError('Passwords do not match.');
+      setFormError(t('auth.passwordsDoNotMatch'));
       return;
     }
     if (password.length < 6) {
-      setFormError('Password must be at least 6 characters.');
+      setFormError(t('auth.passwordMinLength'));
       return;
     }
     setSubmitting(true);
@@ -129,9 +131,11 @@ export function SignUpScreen() {
               <View style={styles.centerBlock}>
                 <View style={styles.header}>
                   <AuthBrandLogo markSize={80} spaced />
-                  <AppText style={[styles.title, styles.authHeadingTitle]}>Create account</AppText>
+                  <AppText style={[styles.title, styles.authHeadingTitle]}>
+                    {t('auth.createAccount')}
+                  </AppText>
                   <AppText style={[styles.subtitle, styles.authHeadingSubtitle]}>
-                    Sign up to manage your business.
+                    {t('auth.signUpSubtitle')}
                   </AppText>
                 </View>
 
@@ -143,7 +147,7 @@ export function SignUpScreen() {
                       autoCorrect={false}
                       blurOnSubmit={false}
                       keyboardType="email-address"
-                      label="Email"
+                      label={t('common.email')}
                       onChangeText={(v) => {
                         setEmail(v);
                         if (formError) {
@@ -160,7 +164,7 @@ export function SignUpScreen() {
                       ref={passwordFieldRef}
                       autoComplete="password-new"
                       blurOnSubmit={false}
-                      label="Password"
+                      label={t('common.password')}
                       onChangeText={(v) => {
                         setPassword(v);
                         if (formError) {
@@ -168,7 +172,7 @@ export function SignUpScreen() {
                         }
                       }}
                       onSubmitEditing={() => confirmPasswordFieldRef.current?.focus()}
-                      placeholder="Create a password"
+                      placeholder={t('auth.createPasswordPlaceholder')}
                       returnKeyType="next"
                       showPasswordToggle
                       textContentType="newPassword"
@@ -178,7 +182,7 @@ export function SignUpScreen() {
                       ref={confirmPasswordFieldRef}
                       autoComplete="password-new"
                       blurOnSubmit
-                      label="Confirm password"
+                      label={t('auth.confirmPassword')}
                       onChangeText={(v) => {
                         setConfirmPassword(v);
                         if (formError) {
@@ -186,7 +190,7 @@ export function SignUpScreen() {
                         }
                       }}
                       onSubmitEditing={() => Keyboard.dismiss()}
-                      placeholder="Confirm your password"
+                      placeholder={t('auth.confirmPasswordPlaceholder')}
                       returnKeyType="done"
                       showPasswordToggle
                       textContentType="newPassword"
@@ -194,16 +198,16 @@ export function SignUpScreen() {
                     />
                     {formError ? <AppText style={styles.formError}>{formError}</AppText> : null}
                     <Button
-                      accessibilityLabel="Sign up"
+                      accessibilityLabel={t('auth.signUp')}
                       fullWidth
                       loading={submitting}
                       onPress={handleSignUp}
-                      title="Sign up"
+                      title={t('auth.signUp')}
                     />
 
                     <View style={styles.divider}>
                       <View style={[styles.dividerLine, styles.dividerLineFill]} />
-                      <AppText style={styles.dividerText}>or</AppText>
+                      <AppText style={styles.dividerText}>{t('common.or')}</AppText>
                       <View style={[styles.dividerLine, styles.dividerLineFill]} />
                     </View>
 
@@ -228,9 +232,9 @@ export function SignUpScreen() {
               </View>
 
               <View style={styles.footer}>
-                <AppText style={styles.footerPrompt}>Already have an account? </AppText>
+                <AppText style={styles.footerPrompt}>{t('auth.alreadyHaveAccount')} </AppText>
                 <Pressable accessibilityRole="button" hitSlop={8} onPress={goToLogin}>
-                  <AppText style={styles.footerLinkStrong}>Sign in</AppText>
+                  <AppText style={styles.footerLinkStrong}>{t('auth.signIn')}</AppText>
                 </Pressable>
               </View>
             </Pressable>

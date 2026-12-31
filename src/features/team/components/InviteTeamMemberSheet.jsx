@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -20,19 +21,9 @@ import {
 } from '../../../utils/feedbackHaptics';
 import { isValidEmailFormat } from '../../../utils/email';
 import {
-  TEAM_INVITE_DONE_BUTTON,
   TEAM_INVITE_EMAIL_PLACEHOLDER,
-  TEAM_INVITE_INVALID_NAME,
   TEAM_INVITE_NAME_PLACEHOLDER,
-  TEAM_INVITE_ERROR_TITLE,
-  TEAM_INVITE_INVALID_EMAIL,
-  TEAM_INVITE_PENDING_MESSAGES,
-  TEAM_INVITE_PENDING_TITLE,
-  TEAM_INVITE_SEND_BUTTON,
-  TEAM_INVITE_SHEET_BODY,
-  TEAM_INVITE_SHEET_TITLE,
-  TEAM_INVITE_SUCCESS_BODY,
-  TEAM_INVITE_SUCCESS_TITLE,
+  getTeamMembersCopy,
 } from '../constants/teamMembersCopy';
 import { TeamInviteRoleDropdown } from './TeamInviteRoleDropdown';
 
@@ -54,6 +45,12 @@ export function InviteTeamMemberSheet({
   onRequestClose,
   onInvite,
 }) {
+  const { t } = useTranslation();
+  const copy = getTeamMembersCopy();
+  const pendingMessages = useMemo(
+    () => [t('team.sendingInvite'), t('team.emailingTheLink'), t('team.almostDone')],
+    [t],
+  );
   const { colors } = useTheme();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -67,7 +64,7 @@ export function InviteTeamMemberSheet({
 
   const pendingMessage = useCyclingStatusMessage(
     phase === 'pending',
-    TEAM_INVITE_PENDING_MESSAGES,
+    pendingMessages,
     PENDING_INTERVAL_MS,
     { loop: true },
   );
@@ -97,20 +94,23 @@ export function InviteTeamMemberSheet({
     fireSuccessHaptic();
   }, []);
 
-  const enterError = useCallback((message) => {
-    setErrorMessage(String(message ?? '').trim() || TEAM_INVITE_INVALID_EMAIL);
-    setPhase('error');
-    fireErrorHaptic();
-  }, []);
+  const enterError = useCallback(
+    (message) => {
+      setErrorMessage(String(message ?? '').trim() || copy.invalidEmail);
+      setPhase('error');
+      fireErrorHaptic();
+    },
+    [copy.invalidEmail],
+  );
 
   const handleSend = useCallback(async () => {
     if (busyRef.current || phase === 'pending') return;
     if (!name.trim()) {
-      setNameError(TEAM_INVITE_INVALID_NAME);
+      setNameError(copy.invalidName);
       return;
     }
     if (!isValidEmailFormat(email)) {
-      setEmailError(TEAM_INVITE_INVALID_EMAIL);
+      setEmailError(copy.invalidEmail);
       return;
     }
     busyRef.current = true;
@@ -129,7 +129,17 @@ export function InviteTeamMemberSheet({
       busyRef.current = false;
       enterError(err?.message);
     }
-  }, [email, enterError, enterSuccess, name, onInvite, phase, role]);
+  }, [
+    copy.invalidEmail,
+    copy.invalidName,
+    email,
+    enterError,
+    enterSuccess,
+    name,
+    onInvite,
+    phase,
+    role,
+  ]);
 
   const handleTryAgain = useCallback(() => {
     setErrorMessage('');
@@ -141,20 +151,23 @@ export function InviteTeamMemberSheet({
     onRequestClose?.();
   }, [onRequestClose, phase]);
 
-  const setDesignPhase = useCallback((next) => {
-    busyRef.current = false;
-    fireSelectionHaptic();
-    setNameError(null);
-    setEmailError(null);
-    setErrorMessage(next === 'error' ? TEAM_INVITE_INVALID_EMAIL : '');
-    if (next === 'success') {
-      setSuccessReplayKey((n) => n + 1);
-      fireSuccessHaptic();
-    } else if (next === 'error') {
-      fireErrorHaptic();
-    }
-    setPhase(next);
-  }, []);
+  const setDesignPhase = useCallback(
+    (next) => {
+      busyRef.current = false;
+      fireSelectionHaptic();
+      setNameError(null);
+      setEmailError(null);
+      setErrorMessage(next === 'error' ? copy.invalidEmail : '');
+      if (next === 'success') {
+        setSuccessReplayKey((n) => n + 1);
+        fireSuccessHaptic();
+      } else if (next === 'error') {
+        fireErrorHaptic();
+      }
+      setPhase(next);
+    },
+    [copy.invalidEmail],
+  );
 
   const styles = useMemo(
     () =>
@@ -228,14 +241,12 @@ export function InviteTeamMemberSheet({
     stageContent = (
       <View style={styles.centered}>
         <View
-          accessibilityLabel={pendingMessage || TEAM_INVITE_PENDING_TITLE}
+          accessibilityLabel={pendingMessage || copy.pendingTitle}
           accessibilityLiveRegion="polite"
           style={styles.pendingWrap}
         >
-          <EchoBarsLoader accessibilityLabel={TEAM_INVITE_PENDING_TITLE} size="large" />
-          <AppText style={styles.pendingMessage}>
-            {pendingMessage || TEAM_INVITE_PENDING_TITLE}
-          </AppText>
+          <EchoBarsLoader accessibilityLabel={copy.pendingTitle} size="large" />
+          <AppText style={styles.pendingMessage}>{pendingMessage || copy.pendingTitle}</AppText>
         </View>
       </View>
     );
@@ -244,10 +255,10 @@ export function InviteTeamMemberSheet({
       <View style={styles.centered}>
         <View style={styles.outcome}>
           <SuccessConfirmation
-            body={TEAM_INVITE_SUCCESS_BODY}
-            iconAccessibilityLabel={TEAM_INVITE_SUCCESS_TITLE}
+            body={copy.successBody}
+            iconAccessibilityLabel={copy.successTitle}
             replayKey={successReplayKey}
-            title={TEAM_INVITE_SUCCESS_TITLE}
+            title={copy.successTitle}
           />
         </View>
       </View>
@@ -257,10 +268,10 @@ export function InviteTeamMemberSheet({
       <View style={styles.centered}>
         <View style={styles.outcome}>
           <SubmitOutcomeError
-            iconAccessibilityLabel="Invite could not be sent"
+            iconAccessibilityLabel={copy.inviteCouldNotBeSent}
             message={errorMessage}
             showPrimaryAction={false}
-            title={TEAM_INVITE_ERROR_TITLE}
+            title={copy.errorTitle}
             variant="inline"
             onPrimaryAction={handleTryAgain}
           />
@@ -271,14 +282,14 @@ export function InviteTeamMemberSheet({
     stageContent = (
       <View style={styles.form}>
         <SurfaceTextField
-          accessibilityLabel="Name"
+          accessibilityLabel={copy.nameLabel}
           autoCapitalize="words"
           autoCorrect={false}
           autoFocus
           compact
           containerStyle={styles.nameField}
           errorText={nameError ?? undefined}
-          label={<RequiredFieldLabel compact text="Name" />}
+          label={<RequiredFieldLabel compact text={copy.nameLabel} />}
           maxLength={80}
           placeholder={TEAM_INVITE_NAME_PLACEHOLDER}
           returnKeyType="next"
@@ -289,11 +300,11 @@ export function InviteTeamMemberSheet({
           }}
         />
         <SurfaceEmailField
-          accessibilityLabel="Email"
+          accessibilityLabel={copy.emailLabel}
           compact
           containerStyle={styles.emailField}
           errorText={emailError ?? undefined}
-          label={<RequiredFieldLabel compact text="Email" />}
+          label={<RequiredFieldLabel compact text={copy.emailLabel} />}
           placeholder={TEAM_INVITE_EMAIL_PLACEHOLDER}
           returnKeyType="done"
           value={email}
@@ -323,7 +334,7 @@ export function InviteTeamMemberSheet({
       showCloseButton
       showHeaderDivider
       stickyFooter
-      subtitle={TEAM_INVITE_SHEET_BODY}
+      subtitle={copy.inviteSheetBody}
       footer={
         <View>
           {designPreview ? (
@@ -350,10 +361,10 @@ export function InviteTeamMemberSheet({
           <View style={styles.footer}>
             {showSend ? (
               <Button
-                accessibilityLabel={TEAM_INVITE_SEND_BUTTON}
+                accessibilityLabel={copy.sendButton}
                 disabled={!canSend}
                 fullWidth
-                title={TEAM_INVITE_SEND_BUTTON}
+                title={copy.sendButton}
                 variant="surfaceLight"
                 onPress={() => {
                   void handleSend();
@@ -362,18 +373,18 @@ export function InviteTeamMemberSheet({
             ) : null}
             {showDone ? (
               <Button
-                accessibilityLabel={TEAM_INVITE_DONE_BUTTON}
+                accessibilityLabel={copy.doneButton}
                 fullWidth
-                title={TEAM_INVITE_DONE_BUTTON}
+                title={copy.doneButton}
                 variant="surfaceLight"
                 onPress={requestClose}
               />
             ) : null}
             {showTryAgain ? (
               <Button
-                accessibilityLabel="Try again"
+                accessibilityLabel={copy.tryAgainButton}
                 fullWidth
-                title="Try again"
+                title={copy.tryAgainButton}
                 variant="surfaceLight"
                 onPress={handleTryAgain}
               />
@@ -381,7 +392,7 @@ export function InviteTeamMemberSheet({
           </View>
         </View>
       }
-      title={TEAM_INVITE_SHEET_TITLE}
+      title={copy.inviteSheetTitle}
       visible={visible}
       onRequestClose={requestClose}
     >

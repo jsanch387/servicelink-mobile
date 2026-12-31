@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, EchoBarsLoader, SubmitOutcomeError } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
@@ -21,11 +22,16 @@ export function InvoiceHoldStage({
   pendingAccessibilityLabel,
   errorTitle = '',
   errorMessage = '',
-  errorAccessibilityLabel = 'Invoice could not be updated',
-  backTitle = 'Back to invoice',
+  errorAccessibilityLabel,
+  backTitle,
   onBack,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const resolvedA11y =
+    errorAccessibilityLabel ??
+    t('invoices.couldNotUpdateA11y', { defaultValue: 'Invoice could not be updated' });
+  const resolvedBackTitle = backTitle ?? t('invoices.backToInvoice');
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -65,9 +71,9 @@ export function InvoiceHoldStage({
         {errorMessage ? (
           <View style={styles.error}>
             <SubmitOutcomeError
-              iconAccessibilityLabel={errorAccessibilityLabel}
+              iconAccessibilityLabel={resolvedA11y}
               message={errorMessage}
-              primaryActionTitle={backTitle}
+              primaryActionTitle={resolvedBackTitle}
               title={errorTitle}
               onPrimaryAction={onBack}
             />

@@ -3,6 +3,7 @@ import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileChec
 import { BOOKING_ACTION } from '../constants/jobStatus';
 import { parseBookingEmailOutcome } from '../utils/parseBookingEmailOutcome';
 import { parseBookingSmsOutcome } from '../utils/parseBookingSmsOutcome';
+import { i18n } from '../../../i18n';
 
 function createRequestId() {
   if (globalThis.crypto?.randomUUID) {
@@ -49,21 +50,21 @@ export function mapBookingActionHttpError(httpStatus, serverMessage) {
   const fallback = serverMessage?.trim() || null;
   switch (httpStatus) {
     case 400:
-      return fallback || 'Something went wrong. Please try again.';
+      return fallback || i18n.t('common.somethingWentWrong');
     case 401:
-      return 'Sign in again to update this appointment.';
+      return i18n.t('errors.signInAgainAppointment');
     case 404:
-      return fallback || 'Appointment not found.';
+      return fallback || i18n.t('errors.appointmentNotFound');
     case 409:
-      return fallback || 'This action is not available for this appointment.';
+      return fallback || i18n.t('errors.actionUnavailable');
     case 429:
-      return fallback || 'You’re sending updates too quickly. Try again shortly.';
+      return fallback || i18n.t('errors.sendingTooQuickly');
     case 500:
-      return fallback || 'Something went wrong on the server. Try again in a moment.';
+      return fallback || i18n.t('errors.serverTryAgain');
     case 0:
-      return fallback || 'Network error. Check your connection and try again.';
+      return fallback || i18n.t('errors.networkError');
     default:
-      return fallback || `Couldn’t complete the action (${httpStatus}).`;
+      return fallback || i18n.t('errors.couldNotCompleteActionStatus', { status: httpStatus });
   }
 }
 
@@ -129,13 +130,13 @@ export async function postBookingAction(accessToken, bookingId, action, options 
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
   if (!bookingId?.trim()) {
-    return { ok: false, error: new Error('Missing booking id'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('errors.missingBookingId')), httpStatus: 0 };
   }
   if (!action?.trim() || !Object.values(BOOKING_ACTION).includes(action)) {
-    return { ok: false, error: new Error('Invalid booking action'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('errors.invalidBookingAction')), httpStatus: 0 };
   }
 
   const requestId = createRequestId();

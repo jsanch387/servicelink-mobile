@@ -1,20 +1,17 @@
 import { useCallback, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Linking, StyleSheet, View } from 'react-native';
 import { AppText, Button, Divider, SurfaceCard } from '../../../components/ui';
 import { getWebAccountAdminUrl } from '../../../lib/webAppOrigin';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  INVOICES_WEB_ACCESS_BENEFITS,
-  INVOICES_WEB_ACCESS_CTA,
-  INVOICES_WEB_ACCESS_SECTION_LABEL,
-  INVOICES_WEB_ACCESS_SUBTITLE,
-  INVOICES_WEB_ACCESS_TITLE,
-} from '../constants/invoiceAccessCopy';
+import { getInvoicesWebAccessCopy } from '../constants/invoiceAccessCopy';
 
 /**
  * Invoices require Pro — subscribe on web (App Store–safe; same card as payments).
  */
 export function InvoicesNonProUpsell() {
+  useTranslation();
+  const copy = getInvoicesWebAccessCopy();
   const { colors } = useTheme();
 
   const handleSignInOnWeb = useCallback(() => {
@@ -110,15 +107,15 @@ export function InvoicesNonProUpsell() {
       <SurfaceCard outlined padding="md" style={styles.card}>
         <View style={styles.headerBlock}>
           <AppText accessibilityRole="header" style={styles.title}>
-            {INVOICES_WEB_ACCESS_TITLE}
+            {copy.title}
           </AppText>
-          <AppText style={styles.subtitle}>{INVOICES_WEB_ACCESS_SUBTITLE}</AppText>
+          <AppText style={styles.subtitle}>{copy.subtitle}</AppText>
         </View>
 
-        <AppText style={styles.sectionLabel}>{INVOICES_WEB_ACCESS_SECTION_LABEL}</AppText>
+        <AppText style={styles.sectionLabel}>{copy.sectionLabel}</AppText>
 
         <View style={styles.list}>
-          {INVOICES_WEB_ACCESS_BENEFITS.map(({ lead, rest }, index) => (
+          {copy.benefits.map(({ lead, rest }, index) => (
             <View key={`benefit-${lead}`}>
               {index > 0 ? <Divider /> : null}
               <View style={styles.benefitRow}>
@@ -142,7 +139,7 @@ export function InvoicesNonProUpsell() {
             fullWidth
             iconName="open-outline"
             iconPosition="right"
-            title={INVOICES_WEB_ACCESS_CTA}
+            title={copy.cta}
             variant="secondary"
             onPress={handleSignInOnWeb}
           />

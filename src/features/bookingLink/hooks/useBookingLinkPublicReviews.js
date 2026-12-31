@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
+import { i18n } from '../../../i18n';
 import { fetchPublicReviewsForBusiness } from '../../reviews/api/reviews';
 import { EMPTY_REVIEWS_LIST } from '../../reviews/constants';
 import { mapReviewRowToModel } from '../../reviews/utils/reviewModel';
@@ -18,7 +19,9 @@ export function useBookingLinkPublicReviews(businessId, enabled) {
     queryFn: async () => {
       const { data, error } = await fetchPublicReviewsForBusiness(businessId);
       if (error) {
-        throw new Error(error.message ?? 'Could not load reviews');
+        throw new Error(
+          error.message ?? i18n.t('bookingLink.couldNotLoadReviews', 'Could not load reviews'),
+        );
       }
       return (data ?? []).map(mapReviewRowToModel);
     },
@@ -35,7 +38,10 @@ export function useBookingLinkPublicReviews(businessId, enabled) {
     summary,
     isLoading: listQ.isPending,
     isFetching: listQ.isFetching,
-    error: listQ.isError ? (listQ.error?.message ?? 'Could not load reviews') : null,
+    error: listQ.isError
+      ? (listQ.error?.message ??
+        i18n.t('bookingLink.couldNotLoadReviews', 'Could not load reviews'))
+      : null,
     refetch: listQ.refetch,
   };
 }

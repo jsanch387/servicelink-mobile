@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import { minutesToServiceDurationHHmm } from '../../../components/ui/durationTime';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { fetchBusinessProfileForUser } from '../../home/api/homeDashboard';
 import { homeBusinessProfileQueryKey } from '../../home/queryKeys';
@@ -55,7 +56,9 @@ function mapServiceEditModel({
 }) {
   const serviceId = String(pick(serviceRow, ['id']) ?? routeService?.id ?? '');
   const serviceName = String(
-    pick(serviceRow, ['name', 'service_name', 'title']) ?? routeService?.name ?? 'Service',
+    pick(serviceRow, ['name', 'service_name', 'title']) ??
+      routeService?.name ??
+      i18n.t('common.service'),
   ).trim();
   const description = String(
     pick(serviceRow, ['description', 'details']) ?? routeService?.description ?? '',
@@ -76,7 +79,10 @@ function mapServiceEditModel({
     })
     .map((row) => ({
       id: String(pick(row, ['id']) ?? `option-${Math.random().toString(36).slice(2)}`),
-      label: String(pick(row, ['name', 'label', 'title']) ?? 'Option').trim(),
+      label: String(
+        pick(row, ['name', 'label', 'title']) ??
+          i18n.t('services.optionFallback', { defaultValue: 'Option' }),
+      ).trim(),
       price: centsToInput(pick(row, ['price_cents', 'priceCents'])),
       durationHHmm:
         minutesToServiceDurationHHmm(pick(row, ['duration_minutes', 'durationMinutes'])) || '',
@@ -131,7 +137,9 @@ function mapServiceEditCategories(categoriesResult) {
     return {
       categories: [],
       categorySelectOptionsWithNone: buildCategorySelectOptionsWithNone([]),
-      categoriesError: categoriesResult.error?.message ?? 'Could not load categories',
+      categoriesError:
+        categoriesResult.error?.message ??
+        i18n.t('services.couldNotLoadCategories', { defaultValue: 'Could not load categories' }),
     };
   }
   const categories = buildServiceCategoriesFromRows(categoriesResult?.data);
@@ -150,7 +158,11 @@ export function useServiceEditData(serviceId, routeService) {
     queryKey: homeBusinessProfileQueryKey(userId),
     queryFn: async () => {
       const { data, error } = await fetchBusinessProfileForUser(userId);
-      if (error) throw new Error(error.message ?? 'Could not load business');
+      if (error)
+        throw new Error(
+          error.message ??
+            i18n.t('services.couldNotLoadBusiness', { defaultValue: 'Could not load business' }),
+        );
       return data;
     },
     enabled: Boolean(userId),
@@ -178,7 +190,13 @@ export function useServiceEditData(serviceId, routeService) {
       ]);
 
       const hardError = servicesError ?? optionError ?? addonError;
-      if (hardError) throw new Error(hardError.message ?? 'Could not load service edit data');
+      if (hardError)
+        throw new Error(
+          hardError.message ??
+            i18n.t('services.couldNotLoadServiceEditData', {
+              defaultValue: 'Could not load service edit data',
+            }),
+        );
 
       const matchedService =
         (servicesRows ?? []).find((row) => String(pick(row, ['id']) ?? '') === String(serviceId)) ??
@@ -215,9 +233,13 @@ export function useServiceEditData(serviceId, routeService) {
     /** Bumps when the editor query successfully refetches — use to sync local add-on UI. */
     editorDataUpdatedAt: editorQ.dataUpdatedAt,
     errorMessage: editorQ.isError
-      ? (editorQ.error?.message ?? 'Could not load service details')
+      ? (editorQ.error?.message ??
+        i18n.t('services.couldNotLoadServiceDetails', {
+          defaultValue: 'Could not load service details',
+        }))
       : businessQ.isError
-        ? (businessQ.error?.message ?? 'Could not load business')
+        ? (businessQ.error?.message ??
+          i18n.t('services.couldNotLoadBusiness', { defaultValue: 'Could not load business' }))
         : null,
     data: editorQ.data ?? null,
     refetch,

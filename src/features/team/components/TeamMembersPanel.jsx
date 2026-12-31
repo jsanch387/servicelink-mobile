@@ -1,5 +1,6 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { Button, InlineCardError, SurfaceCard } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
@@ -21,6 +22,7 @@ export function TeamMembersPanel({
   onRefresh,
   onRetry,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const tabBarHeight = useBottomTabBarHeight();
   const scrollBottomPad = 28 + Math.max(tabBarHeight, 72);
@@ -58,7 +60,12 @@ export function TeamMembersPanel({
           <InlineCardError message={error} />
           {onRetry ? (
             <View style={styles.retry}>
-              <Button fullWidth title="Try again" variant="secondary" onPress={onRetry} />
+              <Button
+                fullWidth
+                title={t('common.tryAgain')}
+                variant="secondary"
+                onPress={onRetry}
+              />
             </View>
           ) : null}
         </View>

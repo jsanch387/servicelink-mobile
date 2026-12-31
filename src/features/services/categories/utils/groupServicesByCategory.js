@@ -1,11 +1,8 @@
-import { UNCATEGORIZED_TAB_LABEL } from '../constants/categoryCatalogUi';
+import { getUncategorizedTabLabel } from '../constants/categoryCatalogUi';
 import { UNCATEGORIZED_SERVICES_GROUP_ID } from '../constants/categoryIds';
+import { formatServiceCount } from '../../utils/serviceCountCopy';
 
 export { UNCATEGORIZED_SERVICES_GROUP_ID };
-
-function formatServiceCount(count) {
-  return `${count} ${count === 1 ? 'service' : 'services'}`;
-}
 
 /**
  * @param {unknown[]} services
@@ -45,7 +42,7 @@ export function groupServicesByCategory({ services, categories, serviceCategoryB
   if (uncategorized.length > 0) {
     groups.push({
       id: UNCATEGORIZED_SERVICES_GROUP_ID,
-      name: UNCATEGORIZED_TAB_LABEL,
+      name: getUncategorizedTabLabel(),
       services: uncategorized,
       servicesCountLabel: formatServiceCount(uncategorized.length),
     });
@@ -91,7 +88,7 @@ export function buildServiceCategoryTabs({ services, categories, serviceCategory
   if (uncategorized.length > 0) {
     tabs.push({
       id: UNCATEGORIZED_SERVICES_GROUP_ID,
-      name: UNCATEGORIZED_TAB_LABEL,
+      name: getUncategorizedTabLabel(),
       count: uncategorized.length,
       services: uncategorized,
     });

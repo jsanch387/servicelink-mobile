@@ -1,4 +1,5 @@
 import { supabase } from '../../../lib/supabase';
+import { i18n } from '../../../i18n';
 
 /**
  * @param {string} userId - auth user id (`profiles.user_id`)
@@ -6,7 +7,7 @@ import { supabase } from '../../../lib/supabase';
  */
 export async function fetchAccountSettingsBundle(userId) {
   if (!userId) {
-    return { ownerProfile: null, business: null, error: new Error('Not signed in') };
+    return { ownerProfile: null, business: null, error: new Error(i18n.t('common.notSignedIn')) };
   }
 
   const [ownerRes, businessRes] = await Promise.all([
@@ -36,14 +37,14 @@ export async function fetchAccountSettingsBundle(userId) {
     return {
       ownerProfile: null,
       business: null,
-      error: new Error(ownerRes.error.message ?? 'Could not load profile'),
+      error: new Error(ownerRes.error.message ?? i18n.t('errors.couldNotLoadProfile')),
     };
   }
   if (businessRes.error) {
     return {
       ownerProfile: null,
       business: null,
-      error: new Error(businessRes.error.message ?? 'Could not load business'),
+      error: new Error(businessRes.error.message ?? i18n.t('common.couldNotLoadBusiness')),
     };
   }
 

@@ -1,4 +1,5 @@
 import { parseLocalYyyyMmDd, toLocalYyyyMmDd } from '../../../../components/ui/calendarDateKey';
+import { appDateLocale, i18n } from '../../../../i18n';
 import { generateTimeSlots } from './slotGeneration';
 
 /**
@@ -19,7 +20,7 @@ import { generateTimeSlots } from './slotGeneration';
 export function formatSelectedDateLabel(dateKey) {
   const d = parseLocalYyyyMmDd(dateKey ?? '');
   if (!d) return '';
-  return d.toLocaleDateString(undefined, {
+  return d.toLocaleDateString(appDateLocale(i18n.language), {
     weekday: 'long',
     month: 'long',
     day: 'numeric',

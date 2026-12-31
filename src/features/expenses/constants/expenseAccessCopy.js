@@ -1,12 +1,22 @@
-/** App Store–safe copy when expenses require Pro. Subscribe continues on the web. */
-export const EXPENSES_WEB_ACCESS_TITLE = 'Track expenses';
-export const EXPENSES_WEB_ACCESS_SUBTITLE =
-  'Expenses are included with Pro. Subscribe on the ServiceLink website with the same email you use in this app.';
-export const EXPENSES_WEB_ACCESS_CTA = 'Subscribe on web';
-export const EXPENSES_WEB_ACCESS_SECTION_LABEL = 'What you get';
+import { i18n } from '../../../i18n';
 
-export const EXPENSES_WEB_ACCESS_BENEFITS = [
-  { lead: 'Record costs', rest: 'Parts, supplies, and other shop spending.' },
-  { lead: 'See the month', rest: 'Totals and categories in one place.' },
-  { lead: 'Keep a record', rest: 'What went out stays with the shop.' },
-];
+/** App Store–safe copy when expenses require Pro. Subscribe continues on the web. */
+export function getExpensesWebAccessCopy() {
+  return {
+    title: i18n.t('expenses.trackExpenses'),
+    subtitle: i18n.t('expenses.webAccessSubtitle'),
+    cta: i18n.t('common.subscribeOnWeb'),
+    sectionLabel: i18n.t('expenses.whatYouGet'),
+    benefits: [
+      { lead: i18n.t('expenses.recordCosts'), rest: i18n.t('expenses.recordCostsRest') },
+      { lead: i18n.t('expenses.seeTheMonth'), rest: i18n.t('expenses.seeTheMonthRest') },
+      { lead: i18n.t('expenses.keepARecord'), rest: i18n.t('expenses.keepARecordRest') },
+    ],
+  };
+}
+
+export const EXPENSES_WEB_ACCESS_TITLE = i18n.t('expenses.trackExpenses');
+export const EXPENSES_WEB_ACCESS_SUBTITLE = i18n.t('expenses.webAccessSubtitle');
+export const EXPENSES_WEB_ACCESS_CTA = i18n.t('common.subscribeOnWeb');
+export const EXPENSES_WEB_ACCESS_SECTION_LABEL = i18n.t('expenses.whatYouGet');
+export const EXPENSES_WEB_ACCESS_BENEFITS = getExpensesWebAccessCopy().benefits;

@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Alert,
   Keyboard,
@@ -38,7 +39,7 @@ import {
   summarizePrices,
 } from '../components/ServicePriceListSheet';
 import { FREE_TIER_MAX_SERVICES, freeTierServicesLimitCopy } from '../constants/freeTierLimits';
-import { serviceMultiplePricingAccessCopy } from '../constants/servicePricingAccessCopy';
+import { getServicePricingAccessCopy } from '../constants/servicePricingAccessCopy';
 import { useCreateCatalogService } from '../hooks/useCreateCatalogService';
 import { useServicesCatalog } from '../hooks/useServicesCatalog';
 import { validateNewServiceDraft } from '../utils/validateNewServiceDraft';
@@ -67,6 +68,7 @@ function normalizePriceInput(rawText) {
  * The price customers see is always on the page. Other prices and add-ons stay optional.
  */
 export function AddServiceScreen({ route }) {
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const { user } = useAuth();
   const { colors } = useTheme();
@@ -101,7 +103,8 @@ export function AddServiceScreen({ route }) {
   const hasCategories = (catalog.categories?.length ?? 0) > 0;
   const pricingAccessPending = Boolean(user?.id) && !subscriptionReady;
   const pricingLocked = Boolean(user?.id) && subscriptionReady && !canUseShopTools;
-  const servicesLimitCopy = useMemo(() => freeTierServicesLimitCopy(FREE_TIER_MAX_SERVICES), []);
+  const servicesLimitCopy = freeTierServicesLimitCopy(FREE_TIER_MAX_SERVICES);
+  const pricingAccessCopy = getServicePricingAccessCopy();
   const atFreeTierServicesLimit =
     isOwnerProfileLoaded &&
     !canUseShopTools &&
@@ -231,7 +234,9 @@ export function AddServiceScreen({ route }) {
       return;
     }
     if (!catalog.businessId) {
-      setSubmitError('Missing business context.');
+      setSubmitError(
+        t('services.missingBusinessContext', { defaultValue: 'Missing business context.' }),
+      );
       return;
     }
     if (atFreeTierServicesLimit) {
@@ -257,13 +262,22 @@ export function AddServiceScreen({ route }) {
     } catch (err) {
       if (err?.serviceId) {
         Alert.alert(
-          'Service saved',
-          'Other prices or add-ons could not be saved. Open the service from your list to finish them.',
-          [{ text: 'OK', onPress: () => navigation.goBack() }],
+          t('services.serviceSaved', { defaultValue: 'Service saved' }),
+          t('services.extrasCouldNotSave', {
+            defaultValue:
+              'Other prices or add-ons could not be saved. Open the service from your list to finish them.',
+          }),
+          [{ text: t('common.ok'), onPress: () => navigation.goBack() }],
         );
         return;
       }
-      setSubmitError(safeUserFacingMessage(err, { fallback: 'Could not create service.' }));
+      setSubmitError(
+        safeUserFacingMessage(err, {
+          fallback: t('services.couldNotCreateService', {
+            defaultValue: 'Could not create service.',
+          }),
+        }),
+      );
       scrollRef.current?.scrollTo({ y: 0, animated: true });
     }
   }
@@ -304,9 +318,9 @@ export function AddServiceScreen({ route }) {
             <SurfaceTextField
               compact
               containerStyle={styles.field}
-              label="Service name"
+              label={t('services.serviceName')}
               onChangeText={setName}
-              placeholder="Full detail"
+              placeholder={t('services.fullDetail')}
               value={name}
             />
 
@@ -314,20 +328,20 @@ export function AddServiceScreen({ route }) {
               <SurfaceTextField
                 compact
                 containerStyle={styles.descriptionField}
-                label="Description"
+                label={t('services.description')}
                 maxLength={DESCRIPTION_MAX_LENGTH}
                 multiline
                 onChangeText={(text) =>
                   setDescription(String(text ?? '').slice(0, DESCRIPTION_MAX_LENGTH))
                 }
-                placeholder="What customers get with this service"
+                placeholder={t('services.descriptionPlaceholder')}
                 style={styles.descriptionInput}
                 textAlignVertical="top"
                 value={description}
               />
               <View style={styles.descriptionToolbar}>
                 <Pressable
-                  accessibilityLabel="Insert bullet point"
+                  accessibilityLabel={t('services.insertBullet')}
                   accessibilityRole="button"
                   hitSlop={8}
                   onPress={insertBulletPoint}
@@ -351,14 +365,14 @@ export function AddServiceScreen({ route }) {
                 compact
                 containerStyle={styles.priceField}
                 keyboardType="decimal-pad"
-                label="Price"
+                label={t('services.price')}
                 onChangeText={(text) => setPrice(normalizePriceInput(text))}
                 value={`$${price}`}
               />
               <DurationSelectField
                 compact
                 containerStyle={styles.priceField}
-                label="Duration"
+                label={t('services.duration')}
                 onValueChange={setDurationHHmm}
                 value={durationHHmm}
               />
@@ -378,19 +392,19 @@ export function AddServiceScreen({ route }) {
 
           {pricingAccessPending ? null : pricingLocked ? (
             <View style={styles.group}>
-              <SettingsSection first title="Pricing options">
+              <SettingsSection first title={t('services.pricingOptions')}>
                 <View style={styles.lockedBlock}>
                   <AppText style={[styles.lockedHint, { color: colors.textMuted }]}>
-                    {serviceMultiplePricingAccessCopy.hint}
+                    {pricingAccessCopy.hint}
                   </AppText>
                   <Button
                     fullWidth
-                    title={serviceMultiplePricingAccessCopy.buttonTitle}
+                    title={pricingAccessCopy.buttonTitle}
                     variant="secondary"
                     onPress={() =>
                       showWebAccountFeatureAlert({
-                        title: serviceMultiplePricingAccessCopy.alertTitle,
-                        message: serviceMultiplePricingAccessCopy.alertMessage,
+                        title: pricingAccessCopy.alertTitle,
+                        message: pricingAccessCopy.alertMessage,
                       })
                     }
                   />
@@ -434,7 +448,7 @@ export function AddServiceScreen({ route }) {
               disabled={isCreating}
               fullWidth
               loading={isCreating}
-              title="Create service"
+              title={t('services.createService')}
               variant="surfaceLight"
               onPress={() => {
                 void handleCreate();
@@ -472,8 +486,12 @@ export function AddServiceScreen({ route }) {
         initialDurationHHmm={editingPendingAddon?.durationHHmm ?? ''}
         initialName={editingPendingAddon?.name ?? ''}
         initialPrice={editingPendingAddon?.price ?? ''}
-        primaryButtonTitle={editingPendingAddon ? 'Save' : 'Add add-on'}
-        title={editingPendingAddon ? 'Edit add-on' : 'New add-on'}
+        primaryButtonTitle={editingPendingAddon ? t('common.save') : t('services.addAddon')}
+        title={
+          editingPendingAddon
+            ? t('services.editAddon', { defaultValue: 'Edit add-on' })
+            : t('services.newAddon', { defaultValue: 'New add-on' })
+        }
         visible={Boolean(addonSheetMode)}
         onRequestClose={() => setAddonSheetMode(null)}
         onSave={handleAddonSheetSave}

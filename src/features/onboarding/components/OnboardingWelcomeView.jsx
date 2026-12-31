@@ -1,13 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText, Button } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  ONBOARDING_WELCOME_BODY,
-  ONBOARDING_WELCOME_CTA,
-  ONBOARDING_WELCOME_TITLE,
-} from '../constants/onboardingWelcomeCopy';
 import { WelcomeIllustration } from './WelcomeIllustration';
 
 /**
@@ -17,6 +13,7 @@ import { WelcomeIllustration } from './WelcomeIllustration';
  * @param {() => void} props.onGetStarted
  */
 export function OnboardingWelcomeView({ onGetStarted }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const entrance = useWelcomeEntrance();
 
@@ -84,13 +81,13 @@ export function OnboardingWelcomeView({ onGetStarted }) {
               <WelcomeIllustration />
             </View>
             <AppText accessibilityRole="header" style={[styles.title, styles.copy]}>
-              {ONBOARDING_WELCOME_TITLE}
+              {t('onboarding.welcomeTitle')}
             </AppText>
-            <AppText style={[styles.subtitle, styles.copy]}>{ONBOARDING_WELCOME_BODY}</AppText>
+            <AppText style={[styles.subtitle, styles.copy]}>{t('onboarding.welcomeBody')}</AppText>
           </Animated.View>
         </View>
         <View style={styles.actions}>
-          <Button fullWidth title={ONBOARDING_WELCOME_CTA} onPress={onGetStarted} />
+          <Button fullWidth title={t('onboarding.getStarted')} onPress={onGetStarted} />
         </View>
       </SafeAreaView>
     </View>

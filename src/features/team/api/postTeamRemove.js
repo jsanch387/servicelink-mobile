@@ -1,6 +1,7 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
-import { TEAM_MEMBER_NOT_FOUND } from '../constants/teamMembersCopy';
+import { getTeamMembersCopy } from '../constants/teamMembersCopy';
 
 /**
  * @param {unknown} body
@@ -22,24 +23,55 @@ function readServerErrorMessage(body) {
 export function mapTeamRemoveHttpError(httpStatus, serverMessage) {
   const fallback = serverMessage?.trim() || null;
   if (httpStatus === 400) {
-    return fallback || 'Could not remove this team member.';
+    return (
+      fallback ||
+      i18n.t('team.couldNotRemove', {
+        defaultValue: 'Could not remove this team member.',
+      })
+    );
   }
   if (httpStatus === 401) {
-    return fallback || 'Sign in again to remove a team member.';
+    return (
+      fallback ||
+      i18n.t('team.signInAgainToRemove', {
+        defaultValue: 'Sign in again to remove a team member.',
+      })
+    );
   }
   if (httpStatus === 403) {
-    return fallback || 'Only the shop owner can remove team members.';
+    return (
+      fallback ||
+      i18n.t('team.onlyOwnerCanRemove', {
+        defaultValue: 'Only the shop owner can remove team members.',
+      })
+    );
   }
   if (httpStatus === 404) {
-    return fallback || TEAM_MEMBER_NOT_FOUND;
+    return fallback || getTeamMembersCopy().notFound;
   }
   if (httpStatus >= 500) {
-    return fallback || 'Couldn’t remove this team member. Try again in a moment.';
+    return (
+      fallback ||
+      i18n.t('team.couldntRemoveRetry', {
+        defaultValue: 'Couldn’t remove this team member. Try again in a moment.',
+      })
+    );
   }
   if (httpStatus === 0) {
-    return fallback || 'Network error. Check your connection and try again.';
+    return (
+      fallback ||
+      i18n.t('team.networkError', {
+        defaultValue: 'Network error. Check your connection and try again.',
+      })
+    );
   }
-  return fallback || `Couldn’t remove this team member (${httpStatus}).`;
+  return (
+    fallback ||
+    i18n.t('team.couldntRemoveStatus', {
+      status: httpStatus,
+      defaultValue: `Couldn’t remove this team member (${httpStatus}).`,
+    })
+  );
 }
 
 /**
@@ -76,7 +108,7 @@ export async function postTeamRemove(accessToken, row) {
   if (!accessToken) {
     return {
       ok: false,
-      error: new Error('Not signed in'),
+      error: new Error(i18n.t('common.notSignedIn')),
       httpStatus: 0,
       userMessage: mapTeamRemoveHttpError(401, null),
     };
@@ -87,7 +119,7 @@ export async function postTeamRemove(accessToken, row) {
   if (!id || !source) {
     return {
       ok: false,
-      error: new Error('Missing id or source'),
+      error: new Error(i18n.t('errors.missingIdOrSource')),
       httpStatus: 0,
       userMessage: mapTeamRemoveHttpError(400, null),
     };

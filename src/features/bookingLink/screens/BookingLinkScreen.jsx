@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { i18n } from '../../../i18n';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useAuth } from '../../auth';
 import { useTheme } from '../../../theme';
@@ -40,6 +42,7 @@ import { localYyyyMmDd } from '../../home/utils/bookingStart';
 const VALID_EDIT_TABS = new Set(BOOKING_LINK_EDIT_TABS.map((tab) => tab.key));
 
 export function BookingLinkScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const navigation = useNavigation();
@@ -62,7 +65,7 @@ export function BookingLinkScreen() {
 
   const welcomeSeenMutation = useMutation({
     mutationFn: async () => {
-      if (!userId) throw new Error('Not signed in');
+      if (!userId) throw new Error(i18n.t('common.notSignedIn'));
       const { error } = await markProfileWelcomeModalSeen(userId);
       if (error) throw error;
     },
@@ -106,7 +109,10 @@ export function BookingLinkScreen() {
     queryKey: createAppointmentSalesQueryKey(businessId),
     queryFn: async () => {
       const { data, error } = await fetchSalesForBusiness(businessId);
-      if (error) throw new Error(error.message ?? 'Could not load sales');
+      if (error)
+        throw new Error(
+          error.message ?? t('bookingLink.couldNotLoadSales', 'Could not load sales'),
+        );
       return data ?? [];
     },
     enabled: Boolean(businessId),
@@ -128,7 +134,8 @@ export function BookingLinkScreen() {
     () => (profile?.images ?? []).filter((image) => Boolean(image?.preview_url)),
     [profile?.images],
   );
-  const businessNameDisplay = profile?.business_name?.trim() || 'Business Name';
+  const businessNameDisplay =
+    profile?.business_name?.trim() || t('bookingLink.businessNameFallback', 'Business Name');
   const businessTypeDisplay = profile?.business_type?.trim() || '';
   const businessNameEdit = profile?.business_name?.trim() ?? '';
   const businessTypeEdit = profile?.business_type?.trim() ?? '';

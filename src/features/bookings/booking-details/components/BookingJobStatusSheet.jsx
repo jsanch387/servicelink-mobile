@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Vibration, View } from 'react-native';
 import {
   AppText,
@@ -34,68 +35,77 @@ const SUCCESS_HOLD_MS = 1400;
 /** Fixed stage so list / confirm / pending / success do not resize the sheet. */
 const STAGE_HEIGHT = 236;
 const FOOTER_ROW_MIN_HEIGHT = 48;
-const FALLBACK_ERROR = "Couldn't send the text. Try again.";
+function getFallbackError(t) {
+  return t('bookings.couldntSendTextTryAgain');
+}
 
-const ACTION_COPY = {
-  on_the_way: {
-    idleBody: 'Let your customer know you are on the way.',
-    successTitle: 'Text sent',
-    successBody: 'Your customer knows you’re on the way.',
-    pendingMessages: ['Sending text', 'Notifying customer', 'Updating job status', 'Almost done'],
-    showSkip: true,
-    activeHint: 'Send on the way text',
-    doneHint: 'Already sent',
-    upcomingHint: 'Available after you mark on the way',
-  },
-  start_job: {
-    idleBody: 'Let your customer know work has started.',
-    successTitle: 'Job started',
-    successBody: 'Your customer knows you’ve started.',
-    pendingMessages: ['Sending text', 'Notifying customer', 'Updating job status', 'Almost done'],
-    showSkip: false,
-    activeHint: 'Send job started text',
-    doneHint: 'Already started',
-    upcomingHint: 'Available after you mark on the way',
-  },
-  work_finished: {
-    idleBody: 'Let your customer know you are done.',
-    successTitle: 'Text sent',
-    successBody: 'Your customer knows you’re finished.',
-    pendingMessages: ['Sending text', 'Notifying customer', 'Updating job status', 'Almost done'],
-    showSkip: true,
-    activeHint: 'Send work finished text',
-    doneHint: 'Already finished',
-    upcomingHint: 'Available after the job is started',
-  },
-};
+function getActionCopy(t) {
+  const pendingMessages = [
+    t('bookings.sendingText'),
+    t('bookings.create.notifyingCustomer'),
+    t('bookings.updatingJobStatus'),
+    t('bookings.almostDone'),
+  ];
+  return {
+    on_the_way: {
+      idleBody: t('bookings.letCustomerKnowOnTheWay'),
+      successTitle: t('bookings.textSent'),
+      successBody: t('bookings.customerKnowsOnTheWay'),
+      pendingMessages,
+      showSkip: true,
+      activeHint: t('bookings.sendOnTheWayText'),
+      doneHint: t('bookings.alreadySent'),
+      upcomingHint: t('bookings.availableAfterOnTheWay'),
+    },
+    start_job: {
+      idleBody: t('bookings.letCustomerKnowStarted'),
+      successTitle: t('bookings.jobStarted'),
+      successBody: t('bookings.customerKnowsStarted'),
+      pendingMessages,
+      showSkip: false,
+      activeHint: t('bookings.sendJobStartedText'),
+      doneHint: t('bookings.alreadyStarted'),
+      upcomingHint: t('bookings.availableAfterOnTheWay'),
+    },
+    work_finished: {
+      idleBody: t('bookings.letCustomerKnowDone'),
+      successTitle: t('bookings.textSent'),
+      successBody: t('bookings.customerKnowsFinished'),
+      pendingMessages,
+      showSkip: true,
+      activeHint: t('bookings.sendWorkFinishedText'),
+      doneHint: t('bookings.alreadyFinished'),
+      upcomingHint: t('bookings.availableAfterStarted'),
+    },
+  };
+}
 
 /**
  * @param {boolean} isDark
  */
-function buildActions(isDark) {
+function buildActions(isDark, t) {
   return [
     {
       id: /** @type {JobStatusActionId} */ ('on_the_way'),
       icon: /** @type {const} */ ('car-outline'),
-      title: 'On my way',
-      accessibilityHint: 'Texts the customer that you are headed over',
+      title: t('bookings.onMyWay'),
+      accessibilityHint: t('bookings.textsCustomerOnTheWay'),
       iconColor: isDark ? '#93c5fd' : '#2563eb',
       iconBg: isDark ? 'rgba(147, 197, 253, 0.18)' : 'rgba(37, 99, 235, 0.12)',
     },
     {
       id: /** @type {JobStatusActionId} */ ('start_job'),
       icon: /** @type {const} */ ('play-outline'),
-      title: 'Start job',
-      accessibilityHint: 'Texts the customer that work has started',
+      title: t('bookings.startJob'),
+      accessibilityHint: t('bookings.textsCustomerStarted'),
       iconColor: isDark ? '#c4b5fd' : '#7c3aed',
       iconBg: isDark ? 'rgba(167, 139, 250, 0.18)' : 'rgba(124, 58, 237, 0.12)',
     },
     {
       id: /** @type {JobStatusActionId} */ ('work_finished'),
       icon: /** @type {const} */ ('checkmark-outline'),
-      title: 'Work finished',
-      accessibilityHint:
-        'Texts the customer that work is finished. Still use Complete for payment and closeout.',
+      title: t('bookings.workFinished'),
+      accessibilityHint: t('bookings.textsCustomerFinished'),
       iconColor: isDark ? '#86efac' : '#16a34a',
       iconBg: isDark ? 'rgba(74, 222, 128, 0.18)' : 'rgba(22, 163, 74, 0.12)',
     },
@@ -124,12 +134,13 @@ function skippedFromHandoff(workHandoffStatus) {
  * }} props
  */
 function JobStatusActionRow({ action, rowState, wasSkipped = false, onPress }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const isActive = rowState === 'active';
   const isDone = rowState === 'done';
   const isUpcoming = rowState === 'upcoming';
-  const copy = ACTION_COPY[action.id];
-  const doneHint = wasSkipped ? 'Skipped' : copy.doneHint;
+  const copy = getActionCopy(t)[action.id];
+  const doneHint = wasSkipped ? t('bookings.skipped') : copy.doneHint;
   const doneIcon = wasSkipped ? /** @type {const} */ ('remove-circle-outline') : 'checkmark-circle';
 
   const styles = useMemo(
@@ -299,9 +310,12 @@ export function BookingJobStatusSheet({
   workHandoffStatus = null,
   onRequestClose,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const bookingAction = useBookingAction(businessId);
-  const actions = useMemo(() => buildActions(isDark), [isDark]);
+  const actionCopy = useMemo(() => getActionCopy(t), [t]);
+  const fallbackError = getFallbackError(t);
+  const actions = useMemo(() => buildActions(isDark, t), [isDark, t]);
 
   const [skippedActions, setSkippedActions] = useState(() => skippedFromHandoff(workHandoffStatus));
   const [optimistic, setOptimistic] = useState(
@@ -316,8 +330,8 @@ export function BookingJobStatusSheet({
   const busyRef = useRef(false);
   const successTimerRef = useRef(/** @type {ReturnType<typeof setTimeout> | null} */ (null));
 
-  const confirmCopy = confirmActionId ? ACTION_COPY[confirmActionId] : null;
-  const pendingMessages = confirmCopy?.pendingMessages ?? ACTION_COPY.on_the_way.pendingMessages;
+  const confirmCopy = confirmActionId ? actionCopy[confirmActionId] : null;
+  const pendingMessages = confirmCopy?.pendingMessages ?? actionCopy.on_the_way.pendingMessages;
   const pendingMessage = useCyclingStatusMessage(
     phase === 'pending',
     pendingMessages,
@@ -534,17 +548,20 @@ export function BookingJobStatusSheet({
     }, SUCCESS_HOLD_MS);
   }, [clearSuccessTimer, resetToList]);
 
-  const enterError = useCallback((message) => {
-    busyRef.current = false;
-    setErrorMessage(message?.trim() || FALLBACK_ERROR);
-    setPhase('error');
-    fireErrorHaptic();
-  }, []);
+  const enterError = useCallback(
+    (message) => {
+      busyRef.current = false;
+      setErrorMessage(message?.trim() || fallbackError);
+      setPhase('error');
+      fireErrorHaptic();
+    },
+    [fallbackError],
+  );
 
   const runServerAction = useCallback(
     async (actionId, notify) => {
       if (!bookingId) {
-        return { ok: false, error: { message: FALLBACK_ERROR } };
+        return { ok: false, error: { message: fallbackError } };
       }
       const options = { suppressUiFeedback: true };
       if (actionId === 'on_the_way') {
@@ -556,9 +573,9 @@ export function BookingJobStatusSheet({
       if (actionId === 'work_finished') {
         return bookingAction.workFinished(bookingId, notify, options);
       }
-      return { ok: false, error: { message: FALLBACK_ERROR } };
+      return { ok: false, error: { message: fallbackError } };
     },
-    [bookingAction, bookingId],
+    [bookingAction, bookingId, fallbackError],
   );
 
   const runConfirm = useCallback(async () => {
@@ -607,7 +624,7 @@ export function BookingJobStatusSheet({
     if (phase !== 'idle' && phase !== 'error') {
       return;
     }
-    if (!ACTION_COPY[confirmActionId]?.showSkip) {
+    if (!actionCopy[confirmActionId]?.showSkip) {
       return;
     }
     if (bookingAction.disabled) {
@@ -637,6 +654,7 @@ export function BookingJobStatusSheet({
       enterError(err?.message);
     }
   }, [
+    actionCopy,
     applyServerResult,
     bookingAction.disabled,
     confirmActionId,
@@ -673,7 +691,7 @@ export function BookingJobStatusSheet({
     resetToList();
   }, [phase, resetToList]);
 
-  const footnote = rowStates.allDone ? 'Complete the appointment to close out.' : null;
+  const footnote = rowStates.allDone ? t('bookings.completeToCloseOut') : null;
   const inConfirm = phase !== 'list';
   const actionsBusy = bookingAction.disabled || phase === 'pending';
 
@@ -689,11 +707,11 @@ export function BookingJobStatusSheet({
           {confirmCopy.showSkip ? (
             <View style={styles.footerGrow}>
               <Button
-                accessibilityHint="Continues without texting the customer"
-                accessibilityLabel="Skip"
+                accessibilityHint={t('bookings.continuesWithoutTexting')}
+                accessibilityLabel={t('common.skip')}
                 disabled={actionsBusy}
                 fullWidth
-                title="Skip"
+                title={t('common.skip')}
                 variant="secondary"
                 onPress={() => {
                   void handleSkip();
@@ -703,12 +721,12 @@ export function BookingJobStatusSheet({
           ) : null}
           <View style={styles.footerGrow}>
             <Button
-              accessibilityHint="Texts the customer"
-              accessibilityLabel="Send"
+              accessibilityHint={t('bookings.textsTheCustomer')}
+              accessibilityLabel={t('bookings.send')}
               disabled={actionsBusy}
               fullWidth
               iconName="paper-plane-outline"
-              title="Send"
+              title={t('bookings.send')}
               variant="primary"
               onPress={() => {
                 void runConfirm();
@@ -722,11 +740,11 @@ export function BookingJobStatusSheet({
           {confirmCopy?.showSkip ? (
             <View style={styles.footerGrow}>
               <Button
-                accessibilityHint="Continues without texting the customer"
-                accessibilityLabel="Skip"
+                accessibilityHint={t('bookings.continuesWithoutTexting')}
+                accessibilityLabel={t('common.skip')}
                 disabled={actionsBusy}
                 fullWidth
-                title="Skip"
+                title={t('common.skip')}
                 variant="secondary"
                 onPress={() => {
                   void handleSkip();
@@ -736,9 +754,9 @@ export function BookingJobStatusSheet({
           ) : (
             <View style={styles.footerGrow}>
               <Button
-                accessibilityLabel="Back"
+                accessibilityLabel={t('common.back')}
                 fullWidth
-                title="Back"
+                title={t('common.back')}
                 variant="secondary"
                 onPress={handleConfirmBack}
               />
@@ -746,10 +764,10 @@ export function BookingJobStatusSheet({
           )}
           <View style={styles.footerGrow}>
             <Button
-              accessibilityLabel="Try again"
+              accessibilityLabel={t('common.tryAgain')}
               disabled={actionsBusy}
               fullWidth
-              title="Try again"
+              title={t('common.tryAgain')}
               variant="primary"
               onPress={() => {
                 void runConfirm();
@@ -798,6 +816,7 @@ export function BookingJobStatusSheet({
       <View style={styles.confirmStage}>
         <SuccessConfirmation
           body={confirmCopy.successBody}
+          iconAccessibilityLabel={t('common.success')}
           replayKey={successReplayKey}
           title={confirmCopy.successTitle}
         />
@@ -806,7 +825,7 @@ export function BookingJobStatusSheet({
   } else if (phase === 'error') {
     stageContent = (
       <View style={styles.confirmStage}>
-        <AppText style={styles.idleBody}>{errorMessage || FALLBACK_ERROR}</AppText>
+        <AppText style={styles.idleBody}>{errorMessage || fallbackError}</AppText>
       </View>
     );
   }
@@ -818,7 +837,7 @@ export function BookingJobStatusSheet({
       footer={footer}
       showCloseButton
       showHeaderDivider
-      title="Job status"
+      title={t('bookings.jobStatus')}
       visible={visible}
       onRequestClose={inConfirm ? handleConfirmBack : handleSheetClose}
     >

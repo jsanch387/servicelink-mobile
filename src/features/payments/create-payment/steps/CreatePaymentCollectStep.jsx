@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet } from 'react-native';
 import { AppText, Button } from '../../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
-import { CREATE_PAYMENT_COLLECT_SUBTITLE, CREATE_PAYMENT_COLLECT_TITLE } from '../constants';
 import { CreatePaymentChargePending } from '../components/CreatePaymentChargePending';
 import {
   CreatePaymentAmountCard,
@@ -26,6 +26,7 @@ export function CreatePaymentCollectStep({
   totalCaption = null,
   taxPending = false,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const parsed = parseCreatePaymentAmount(amount);
   const canCharge = parsed != null && hasCreatePaymentNote(note) && !taxPending;
@@ -58,7 +59,7 @@ export function CreatePaymentCollectStep({
           disabled={!canCharge}
           fullWidth
           testID="create-payment-charge"
-          title={hasError ? 'Try again' : 'Charge'}
+          title={hasError ? t('common.tryAgain') : t('payments.charge')}
           variant={chargeVariant}
           onLongPress={
             typeof __DEV__ !== 'undefined' && __DEV__ && typeof onPreviewPaid === 'function'
@@ -69,9 +70,9 @@ export function CreatePaymentCollectStep({
         />
       }
       amount={amount}
-      eyebrow={CREATE_PAYMENT_COLLECT_TITLE}
+      eyebrow={t('payments.tapToPay')}
       footerPadding={footerPadding}
-      hint={CREATE_PAYMENT_COLLECT_SUBTITLE}
+      hint={t('payments.theyTapOnYours')}
       note={note}
       taxCaption={taxCaption}
       testID="create-payment-collect"

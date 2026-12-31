@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { posthog } from '../../../lib/posthog';
 import { saveBusinessAvailability } from '../api/availability';
 import { AVAILABILITY_QUERY_ROOT, businessAvailabilityQueryKey } from '../queryKeys';
@@ -13,7 +14,12 @@ export function useSaveBusinessAvailability({ businessId }) {
         ...payload,
       });
       if (error) {
-        throw new Error(error.message ?? 'Could not save availability');
+        throw new Error(
+          error.message ??
+            i18n.t('availability.couldNotSaveAvailability', {
+              defaultValue: 'Could not save availability',
+            }),
+        );
       }
       return data;
     },

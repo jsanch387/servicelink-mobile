@@ -1,6 +1,7 @@
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
 import { mapTapToPayHttpError } from '../utils/mapTapToPayHttpError';
+import { i18n } from '../../../i18n';
 
 /** Shop owner or active teammate. Does not return secrets or bank details. */
 export const TAP_TO_PAY_READINESS_PATH = '/api/availability/tap-to-pay/readiness';
@@ -40,7 +41,7 @@ export async function fetchTapToPayReadiness(accessToken) {
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
 
   const url = `${origin}${TAP_TO_PAY_READINESS_PATH}`;

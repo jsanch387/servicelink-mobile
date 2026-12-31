@@ -1,12 +1,24 @@
+import { i18n } from '../../../../i18n';
 import { UNCATEGORIZED_SERVICES_GROUP_ID } from './categoryIds';
 
+export function getUncategorizedTabLabel() {
+  return i18n.t('services.noCategory');
+}
+
+export function getUncategorizedCategoryOption() {
+  return {
+    value: '',
+    label: i18n.t('services.none'),
+  };
+}
+
 /** Owner-facing label for services with no category (tab pill + empty states). */
-export const UNCATEGORIZED_TAB_LABEL = 'No category';
+export const UNCATEGORIZED_TAB_LABEL = i18n.t('services.noCategory');
 
 /** Prepended to category pickers so assignment stays optional. */
 export const UNCATEGORIZED_CATEGORY_OPTION = {
   value: '',
-  label: 'None',
+  label: i18n.t('services.none'),
 };
 
 /**

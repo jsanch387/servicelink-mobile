@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { appDateLocale, capitalizeLocaleLabel } from '../../i18n';
 import { useTheme } from '../../theme';
 import { AppointmentCountMarkers, appointmentDayFillOpacity } from './AppointmentCountMarkers';
 import { AppText } from './AppText';
@@ -14,8 +16,11 @@ import {
 /** Keep in sync with `features/availability/booking/constants` when used for booking. */
 const DEFAULT_MAX_DAYS_AHEAD = 365;
 
-const WEEK_HEADERS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const WEEK_HEADERS_COMPACT = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+/** Sunday-start week matching `buildMonthWeekGrid`. 2026-01-04 is a Sunday. */
+function weekHeadersForLocale(locale, compact) {
+  const fmt = new Intl.DateTimeFormat(locale, { weekday: compact ? 'narrow' : 'short' });
+  return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2026, 0, 4 + i)));
+}
 
 /**
  * Month calendar: weekday headers + rows aligned to Sun–Sat; only in-month dates are shown.
@@ -51,7 +56,9 @@ export function CalendarMonthPicker({
   plainNav = false,
   appearance = 'default',
 }) {
+  const { t, i18n } = useTranslation();
   const { colors, isDark } = useTheme();
+  const dateLocale = appDateLocale(i18n.language);
   const ownerCalendar = appearance === 'owner' || bookingCountByDateKey !== undefined;
   const isRangeMode = selectionMode === 'range';
 
@@ -85,11 +92,14 @@ export function CalendarMonthPicker({
 
   const monthLabel = useMemo(
     () =>
-      visibleMonthStart.toLocaleString(undefined, {
-        month: 'long',
-        year: 'numeric',
-      }),
-    [visibleMonthStart],
+      capitalizeLocaleLabel(
+        visibleMonthStart.toLocaleString(dateLocale, {
+          month: 'long',
+          year: 'numeric',
+        }),
+        dateLocale,
+      ),
+    [dateLocale, visibleMonthStart],
   );
 
   const weeks = useMemo(() => {
@@ -266,7 +276,10 @@ export function CalendarMonthPicker({
     return null;
   }, [weeks, isDisabled]);
 
-  const weekHeaders = ownerCalendar ? WEEK_HEADERS_COMPACT : WEEK_HEADERS;
+  const weekHeaders = useMemo(
+    () => weekHeadersForLocale(dateLocale, ownerCalendar),
+    [dateLocale, ownerCalendar],
+  );
   const rangeRadius = ownerCalendar ? 12 : 10;
 
   const effectiveRangeEnd = rangeEndKey || (rangeStartKey && !rangeEndKey ? rangeStartKey : null);
@@ -296,9 +309,9 @@ export function CalendarMonthPicker({
         appearance={plainNav ? 'plain' : 'bar'}
         label={monthLabel}
         nextDisabled={!canGoNext}
-        nextLabel="Next month"
+        nextLabel={t('common.nextMonth')}
         previousDisabled={!canGoPrev}
-        previousLabel="Previous month"
+        previousLabel={t('common.previousMonth')}
         style={styles.periodNav}
         onNext={goNextMonth}
         onPrevious={goPrevMonth}
@@ -372,7 +385,7 @@ export function CalendarMonthPicker({
                     />
                   ) : null}
                   <Pressable
-                    accessibilityLabel={`${key}${isToday ? ', today' : ''}${selected ? ', selected' : ''}${inRange ? ', in range' : ''}${hasBookings ? `, ${bookingCount} appointment${bookingCount === 1 ? '' : 's'}` : ''}${disabled ? ', unavailable' : ''}`}
+                    accessibilityLabel={`${key}${isToday ? `, ${t('common.a11yToday')}` : ''}${selected ? `, ${t('common.a11ySelected')}` : ''}${inRange ? `, ${t('common.a11yInRange')}` : ''}${hasBookings ? `, ${t('common.appointmentCount', { count: bookingCount })}` : ''}${disabled ? `, ${t('common.a11yUnavailable')}` : ''}`}
                     accessibilityRole="button"
                     accessibilityState={{ disabled, selected: selected || inRange }}
                     disabled={disabled}

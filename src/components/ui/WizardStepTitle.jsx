@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { FONT_FAMILIES, useTheme } from '../../theme';
@@ -13,6 +14,7 @@ const RING_STROKE = 2;
  * @param {{ title: string; stepIndex: number; stepCount: number }} props
  */
 export function WizardStepTitle({ title, stepIndex, stepCount }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const safeCount = Math.max(1, stepCount);
   const progress = (stepIndex + 1) / safeCount;
@@ -64,7 +66,10 @@ export function WizardStepTitle({ title, stepIndex, stepCount }) {
           {title}
         </AppText>
       </View>
-      <View accessibilityLabel={`Step ${stepIndex + 1} of ${safeCount}`} style={styles.stepRow}>
+      <View
+        accessibilityLabel={t('common.stepOf', { current: stepIndex + 1, total: safeCount })}
+        style={styles.stepRow}
+      >
         <Svg height={RING_SIZE} width={RING_SIZE}>
           <Circle
             cx={center}
@@ -88,7 +93,7 @@ export function WizardStepTitle({ title, stepIndex, stepCount }) {
           />
         </Svg>
         <AppText style={styles.stepCount}>
-          {stepIndex + 1} of {safeCount}
+          {t('common.ofCount', { current: stepIndex + 1, total: safeCount })}
         </AppText>
       </View>
     </Pressable>

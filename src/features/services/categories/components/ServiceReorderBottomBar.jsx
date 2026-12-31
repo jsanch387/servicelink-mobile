@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../../../../components/ui';
 
@@ -6,6 +7,7 @@ import { Button } from '../../../../components/ui';
  * Floating Cancel / Save order actions while reordering the catalog.
  */
 export function ServiceReorderBottomBar({ isSaving, onCancel, onSave }) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
   return (
@@ -14,7 +16,7 @@ export function ServiceReorderBottomBar({ isSaving, onCancel, onSave }) {
         <Button
           disabled={isSaving}
           style={styles.actionBtn}
-          title="Cancel"
+          title={t('common.cancel')}
           variant="secondary"
           onPress={onCancel}
         />
@@ -22,7 +24,7 @@ export function ServiceReorderBottomBar({ isSaving, onCancel, onSave }) {
           disabled={isSaving}
           loading={isSaving}
           style={styles.actionBtn}
-          title="Save order"
+          title={t('services.saveOrder')}
           variant="surfaceLight"
           onPress={onSave}
         />

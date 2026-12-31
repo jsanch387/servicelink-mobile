@@ -1,5 +1,6 @@
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
+import { i18n } from '../../../i18n';
 
 const SEND_SCHEDULE_LINK_TIMEOUT_MS = 30_000;
 
@@ -41,37 +42,37 @@ export function mapSendScheduleLinkHttpError(httpStatus, serverMessage, gate) {
   const fallback = serverMessage?.trim() || null;
 
   if (httpStatus === 401) {
-    return 'Sign in again to send a schedule link.';
+    return i18n.t('errors.signInAgainSendScheduleLink');
   }
   if (httpStatus === 403) {
-    if (gate === 'not_pro') return fallback || 'Upgrade to Pro to offer subscriptions.';
+    if (gate === 'not_pro') return fallback || i18n.t('errors.upgradeProOfferSubscriptions');
     if (gate === 'needs_connect') {
-      return fallback || 'Connect Stripe before sending schedule links.';
+      return fallback || i18n.t('errors.connectStripeScheduleLinks');
     }
     if (gate === 'needs_payments') {
-      return fallback || 'Turn on ServiceLink payments before sending schedule links.';
+      return fallback || i18n.t('errors.turnOnPaymentsScheduleLinks');
     }
-    return fallback || "You don't have permission to send this link.";
+    return fallback || i18n.t('errors.noPermissionSendScheduleLink');
   }
   if (httpStatus === 400) {
-    return fallback || 'Add an email or phone so we can send a schedule link.';
+    return fallback || i18n.t('errors.addContactForScheduleLink');
   }
   if (httpStatus === 404) {
-    return fallback || 'Subscriber not found.';
+    return fallback || i18n.t('errors.subscriberNotFound');
   }
   if (httpStatus === 409) {
-    return fallback || 'A visit is already set for this period.';
+    return fallback || i18n.t('errors.visitAlreadySet');
   }
   if (httpStatus === 429) {
-    return fallback || 'Already sent. Try again in a few minutes.';
+    return fallback || i18n.t('errors.alreadySentWait');
   }
   if (httpStatus >= 500) {
-    return fallback || 'Could not send the schedule link. Try again in a moment.';
+    return fallback || i18n.t('errors.couldNotSendScheduleLink');
   }
   if (httpStatus === 0) {
-    return fallback || 'Network error. Check your connection and try again.';
+    return fallback || i18n.t('errors.networkError');
   }
-  return fallback || `Could not send schedule link (${httpStatus}).`;
+  return fallback || i18n.t('errors.couldNotSendScheduleLinkStatus', { status: httpStatus });
 }
 
 /**
@@ -92,11 +93,11 @@ export async function postSendMembershipScheduleLink(accessToken, subscriberId) 
     return { ok: false, error: httpsErr, httpStatus: 0 };
   }
   if (!accessToken) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
   const id = String(subscriberId ?? '').trim();
   if (!id) {
-    return { ok: false, error: new Error('Missing subscriber'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('errors.missingSubscriber')), httpStatus: 0 };
   }
 
   const requestId = createRequestId();
@@ -125,7 +126,7 @@ export async function postSendMembershipScheduleLink(accessToken, subscriberId) 
       ok: false,
       error: new Error(
         aborted
-          ? 'That took too long. Check your connection and try again.'
+          ? i18n.t('errors.tookTooLong')
           : err instanceof Error
             ? err.message
             : 'Network request failed',

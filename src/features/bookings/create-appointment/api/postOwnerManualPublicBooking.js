@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../../lib/stripeMobileCheckoutOrigin';
 import { parseBookingSmsOutcome } from '../../utils/parseBookingSmsOutcome';
@@ -33,30 +34,27 @@ function readRequestIdHeader(headers) {
 export function mapOwnerManualBookingHttpError(httpStatus, serverMessage) {
   const fallback = serverMessage?.trim() || null;
   if (httpStatus === 401) {
-    return 'Sign in again to create this booking.';
+    return i18n.t('bookings.create.signInAgainToCreate');
   }
   if (httpStatus === 403) {
-    return (
-      fallback ||
-      "You can't create this booking for this business, or the free booking limit was reached."
-    );
+    return fallback || i18n.t('bookings.create.cantCreateOrLimit');
   }
   if (httpStatus === 404) {
-    return fallback || 'This business is not available for booking right now.';
+    return fallback || i18n.t('bookings.create.businessNotAvailable');
   }
   if (httpStatus === 409) {
-    return fallback || 'That time conflicts with time off. Pick another slot.';
+    return fallback || i18n.t('bookings.create.timeConflictsTimeOff');
   }
   if (httpStatus === 400) {
-    return fallback || 'Check the details and try again.';
+    return fallback || i18n.t('bookings.create.checkDetailsTryAgain');
   }
   if (httpStatus === 500) {
-    return fallback || 'Something went wrong on the server. Try again in a moment.';
+    return fallback || i18n.t('bookings.serverTryAgain');
   }
   if (httpStatus === 0) {
-    return fallback || 'Network error. Check your connection and try again.';
+    return fallback || i18n.t('bookings.networkTryAgain');
   }
-  return fallback || `Could not create booking (${httpStatus}).`;
+  return fallback || i18n.t('bookings.create.couldNotCreateStatus', { status: httpStatus });
 }
 
 /**
@@ -79,7 +77,7 @@ export async function postOwnerManualPublicBooking(accessToken, body) {
   }
   const token = String(accessToken ?? '').trim();
   if (!token) {
-    return { ok: false, error: new Error('Not signed in'), httpStatus: 0 };
+    return { ok: false, error: new Error(i18n.t('common.notSignedIn')), httpStatus: 0 };
   }
 
   const requestId = createRequestId();

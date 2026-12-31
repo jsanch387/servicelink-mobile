@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { BottomSheetModal } from '../../../../components/ui';
 import { ChoiceRow } from './ChoiceRow';
 
@@ -15,18 +16,19 @@ import { ChoiceRow } from './ChoiceRow';
  */
 export function PastAssetsPickerSheet({
   visible,
-  title = 'Past',
+  title,
   items = [],
   selectedId = null,
   onSelect,
   onRequestClose,
 }) {
+  const { t } = useTranslation();
   return (
     <BottomSheetModal
       allowBackdropClose
       fitContent={items.length <= 5}
       sheetHeightPercent={72}
-      title={title}
+      title={title ?? t('bookings.create.pastVehicles')}
       visible={visible}
       onRequestClose={onRequestClose}
     >

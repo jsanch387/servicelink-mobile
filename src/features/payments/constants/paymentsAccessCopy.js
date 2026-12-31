@@ -1,5 +1,18 @@
-/** App Store–safe copy when payments require expanded account access on web. */
-export const PAYMENTS_WEB_ACCESS_TITLE = 'Accept payments online';
-export const PAYMENTS_WEB_ACCESS_SUBTITLE =
-  'Card payments and deposits are set up on the ServiceLink website. Sign in with the same email you use in this app.';
-export const PAYMENTS_WEB_ACCESS_CTA = 'Subscribe on web';
+import { i18n } from '../../../i18n';
+
+/** App Store–safe copy when payments require expanded account access on web. Live getters. */
+export const paymentsAccessCopy = {
+  get title() {
+    return i18n.t('payments.acceptOnline');
+  },
+  get subtitle() {
+    return i18n.t('payments.webAccessSubtitle');
+  },
+  get cta() {
+    return i18n.t('common.subscribeOnWeb');
+  },
+};
+
+export const PAYMENTS_WEB_ACCESS_TITLE = i18n.t('payments.acceptOnline');
+export const PAYMENTS_WEB_ACCESS_SUBTITLE = i18n.t('payments.webAccessSubtitle');
+export const PAYMENTS_WEB_ACCESS_CTA = i18n.t('common.subscribeOnWeb');

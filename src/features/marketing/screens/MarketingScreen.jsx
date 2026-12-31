@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Alert,
@@ -28,12 +29,12 @@ import { PromoCodeSuccessModal } from '../components/PromoCodeSuccessModal';
 import { SaleSuccessModal } from '../components/SaleSuccessModal';
 import { MarketingShareStorySheet } from '../components/MarketingShareStorySheet';
 import {
+  getPromoCodesEmpty,
+  getSalesEmpty,
   MARKETING_TAB_PROMOS,
   MARKETING_TAB_SALES,
-  PROMO_CODES_EMPTY,
-  SALES_EMPTY,
 } from '../constants';
-import { MARKETING_PRO_ACCESS } from '../constants/marketingAccessCopy';
+import { getMarketingAccessCopy } from '../constants/marketingAccessCopy';
 import { usePromoCodes, useSales } from '../context/MarketingCampaignsContext';
 import { marketingErrorMessage } from '../utils/marketingDbMap';
 import { requestMarketingCampaignShare } from '../utils/requestMarketingCampaignShare';
@@ -42,13 +43,13 @@ const CREATE_BUTTON_BOTTOM = 20;
 const CREATE_BUTTON_HEIGHT = 52;
 const LIST_GAP = 10;
 
-const MARKETING_TOGGLE_OPTIONS = [
-  { key: MARKETING_TAB_PROMOS, label: 'Codes', iconName: 'ticket-outline' },
-  { key: MARKETING_TAB_SALES, label: 'Sales', iconName: 'megaphone-outline' },
-];
-
 export function MarketingScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const toggleOptions = [
+    { key: MARKETING_TAB_PROMOS, label: t('marketing.codes'), iconName: 'ticket-outline' },
+    { key: MARKETING_TAB_SALES, label: t('marketing.sales'), iconName: 'megaphone-outline' },
+  ];
   const { canUseShopTools, isOwnerProfileLoaded } = useShopToolAccess();
   const {
     promos,
@@ -104,7 +105,7 @@ export function MarketingScreen() {
 
   const isPromosTab = activeTab === MARKETING_TAB_PROMOS;
   const items = isPromosTab ? promos : sales;
-  const emptyCopy = isPromosTab ? PROMO_CODES_EMPTY : SALES_EMPTY;
+  const emptyCopy = isPromosTab ? getPromoCodesEmpty() : getSalesEmpty();
 
   const bottomBarReserve = CREATE_BUTTON_HEIGHT + CREATE_BUTTON_BOTTOM + 8;
 
@@ -174,9 +175,11 @@ export function MarketingScreen() {
   );
 
   const requirePro = useCallback(() => {
+    const copy = getMarketingAccessCopy();
     showWebAccountFeatureAlert({
-      title: MARKETING_PRO_ACCESS.alertTitle,
-      message: MARKETING_PRO_ACCESS.alertMessage,
+      title: copy.title,
+      message: copy.message,
+      confirmText: copy.cta,
     });
   }, []);
 
@@ -193,7 +196,12 @@ export function MarketingScreen() {
   async function handlePromoCreated(promo) {
     const { data, error } = await addPromo(promo);
     if (error) {
-      throw new Error(marketingErrorMessage(error, 'Could not create promo code.'));
+      throw new Error(
+        marketingErrorMessage(
+          error,
+          t('marketing.couldNotCreatePromo', { defaultValue: 'Could not create promo code.' }),
+        ),
+      );
     }
     pendingPromoSuccessRef.current = data ?? promo;
     setPromoCreateVisible(false);
@@ -202,7 +210,12 @@ export function MarketingScreen() {
   async function handleSaleCreated(sale) {
     const { data, error } = await addSale(sale);
     if (error) {
-      throw new Error(marketingErrorMessage(error, 'Could not create sale.'));
+      throw new Error(
+        marketingErrorMessage(
+          error,
+          t('marketing.couldNotCreateSale', { defaultValue: 'Could not create sale.' }),
+        ),
+      );
     }
     pendingSaleSuccessRef.current = data ?? sale;
     setSaleCreateVisible(false);
@@ -211,7 +224,12 @@ export function MarketingScreen() {
   async function handlePromoUpdated(updated) {
     const { error } = await updatePromo(updated.id, updated);
     if (error) {
-      throw new Error(marketingErrorMessage(error, 'Could not update promo code.'));
+      throw new Error(
+        marketingErrorMessage(
+          error,
+          t('marketing.couldNotUpdatePromo', { defaultValue: 'Could not update promo code.' }),
+        ),
+      );
     }
     closePromoSheet();
   }
@@ -219,7 +237,12 @@ export function MarketingScreen() {
   async function handleSaleUpdated(updated) {
     const { error } = await updateSale(updated.id, updated);
     if (error) {
-      throw new Error(marketingErrorMessage(error, 'Could not update sale.'));
+      throw new Error(
+        marketingErrorMessage(
+          error,
+          t('marketing.couldNotUpdateSale', { defaultValue: 'Could not update sale.' }),
+        ),
+      );
     }
     closeSaleSheet();
   }
@@ -230,20 +253,30 @@ export function MarketingScreen() {
       requirePro();
       return;
     }
-    Alert.alert('Delete promo code?', `Remove ${promo.code} permanently?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          void deletePromo(promo.id).then(({ error }) => {
-            if (error) {
-              Alert.alert('Could not delete', marketingErrorMessage(error));
-            }
-          });
+    Alert.alert(
+      t('marketing.deletePromoCodeTitle', { defaultValue: 'Delete promo code?' }),
+      t('marketing.removeCodePermanently', {
+        code: promo.code,
+        defaultValue: 'Remove {{code}} permanently?',
+      }),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.delete'),
+          style: 'destructive',
+          onPress: () => {
+            void deletePromo(promo.id).then(({ error }) => {
+              if (error) {
+                Alert.alert(
+                  t('marketing.couldNotDelete', { defaultValue: 'Could not delete' }),
+                  marketingErrorMessage(error),
+                );
+              }
+            });
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
   function handleDeleteSale(sale) {
@@ -252,20 +285,30 @@ export function MarketingScreen() {
       requirePro();
       return;
     }
-    Alert.alert('Delete sale?', `Remove ${sale.name} permanently?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => {
-          void deleteSale(sale.id).then(({ error }) => {
-            if (error) {
-              Alert.alert('Could not delete', marketingErrorMessage(error));
-            }
-          });
+    Alert.alert(
+      t('marketing.deleteSaleTitle', { defaultValue: 'Delete sale?' }),
+      t('marketing.removeSalePermanently', {
+        name: sale.name,
+        defaultValue: 'Remove {{name}} permanently?',
+      }),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('common.delete'),
+          style: 'destructive',
+          onPress: () => {
+            void deleteSale(sale.id).then(({ error }) => {
+              if (error) {
+                Alert.alert(
+                  t('marketing.couldNotDelete', { defaultValue: 'Could not delete' }),
+                  marketingErrorMessage(error),
+                );
+              }
+            });
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
   function handleTogglePromo(promo, isEnabled) {
@@ -276,7 +319,10 @@ export function MarketingScreen() {
     }
     void togglePromoEnabled(promo.id, isEnabled).then(({ error }) => {
       if (error) {
-        Alert.alert('Could not update', marketingErrorMessage(error));
+        Alert.alert(
+          t('marketing.couldNotUpdate', { defaultValue: 'Could not update' }),
+          marketingErrorMessage(error),
+        );
       }
     });
   }
@@ -289,7 +335,10 @@ export function MarketingScreen() {
     }
     void toggleSaleEnabled(sale.id, isEnabled).then(({ error }) => {
       if (error) {
-        Alert.alert('Could not update', marketingErrorMessage(error));
+        Alert.alert(
+          t('marketing.couldNotUpdate', { defaultValue: 'Could not update' }),
+          marketingErrorMessage(error),
+        );
       }
     });
   }
@@ -365,11 +414,7 @@ export function MarketingScreen() {
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.root}>
       <View style={styles.main}>
-        <SegmentedToggle
-          onSelect={setActiveTab}
-          options={MARKETING_TOGGLE_OPTIONS}
-          selected={activeTab}
-        />
+        <SegmentedToggle onSelect={setActiveTab} options={toggleOptions} selected={activeTab} />
 
         <View style={styles.body}>
           {errorMessage ? (
@@ -460,7 +505,11 @@ export function MarketingScreen() {
         <Button
           fullWidth
           iconName={isPromosTab ? 'ticket-outline' : 'megaphone-outline'}
-          title={isPromosTab ? 'New promo code' : 'New sale'}
+          title={
+            isPromosTab
+              ? t('marketing.newPromoCode', { defaultValue: 'New promo code' })
+              : t('marketing.newSale', { defaultValue: 'New sale' })
+          }
           variant="primary"
           onPress={handleOpenCreate}
         />

@@ -30,6 +30,23 @@ jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
 
+jest.mock('expo-localization', () => ({
+  getLocales: () => [{ languageCode: 'en', languageTag: 'en-US' }],
+  getCalendars: () => [
+    { calendar: 'gregory', timeZone: 'UTC', uses24hourClock: false, firstWeekday: 1 },
+  ],
+}));
+
+require('./src/i18n/i18n');
+
+afterEach(async () => {
+  const { i18n } = require('./src/i18n/i18n');
+  const { APP_LANGUAGE_EN } = require('./src/i18n/constants');
+  if (i18n.language !== APP_LANGUAGE_EN) {
+    await i18n.changeLanguage(APP_LANGUAGE_EN);
+  }
+});
+
 jest.mock('./src/theme/loadAppFonts', () => ({
   useLoadAppFonts: () => [true],
 }));

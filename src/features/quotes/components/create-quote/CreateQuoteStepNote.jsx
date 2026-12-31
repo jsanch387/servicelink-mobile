@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, AppTextInput, SurfaceCard } from '../../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
@@ -13,6 +14,7 @@ import { QUOTE_NOTE_MAX } from '../../constants/createQuoteFieldLimits';
  * @param {() => void} [props.onFocus]
  */
 export function CreateQuoteStepNote({ note, onNoteChange, onFocus }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const styles = useMemo(
     () =>
@@ -48,13 +50,13 @@ export function CreateQuoteStepNote({ note, onNoteChange, onFocus }) {
 
   return (
     <View style={styles.section}>
-      <AppText style={styles.title}>Note for customer</AppText>
+      <AppText style={styles.title}>{t('quotes.noteForCustomer')}</AppText>
       <SurfaceCard padding="none" style={styles.card}>
         <AppTextInput
           autoCapitalize="sentences"
           maxLength={QUOTE_NOTE_MAX}
           multiline
-          placeholder="Add details the customer should know…"
+          placeholder={t('quotes.notePlaceholder')}
           placeholderTextColor={colors.placeholder}
           style={styles.input}
           value={note}

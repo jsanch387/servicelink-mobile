@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -30,6 +31,7 @@ import { QUOTES_QUERY_ROOT, quoteDetailQueryKey, quotesListQueryKey } from '../q
 const EMAIL_COPIED_GREEN = '#22c55e';
 
 export function QuoteDetailScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const route = useRoute();
@@ -65,9 +67,9 @@ export function QuoteDetailScreen() {
 
   useLayoutEffect(() => {
     navigation.setOptions({
-      title: displayIsRequest ? 'Quote request' : 'Sent quote',
+      title: displayIsRequest ? t('quotes.quoteRequest') : t('quotes.sentQuote'),
     });
-  }, [displayIsRequest, navigation]);
+  }, [displayIsRequest, navigation, t]);
 
   const handleCreateQuote = useCallback(() => {
     if (!model) return;
@@ -93,14 +95,12 @@ export function QuoteDetailScreen() {
 
     const removingRequest = isRequest;
     Alert.alert(
-      removingRequest ? 'Remove this quote request?' : 'Delete this quote?',
-      removingRequest
-        ? 'This permanently removes the request from your inbox. You can still get new quote requests from customers.'
-        : 'This permanently removes the quote from your inbox. If you sent your customer a link to view or accept it, that link will stop working.',
+      removingRequest ? t('quotes.removeRequestTitle') : t('quotes.deleteQuoteTitle'),
+      removingRequest ? t('quotes.removeRequestBody') : t('quotes.deleteQuoteBody'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: removingRequest ? 'Remove' : 'Delete',
+          text: removingRequest ? t('common.remove') : t('common.delete'),
           style: 'destructive',
           onPress: () => {
             void (async () => {
@@ -108,8 +108,8 @@ export function QuoteDetailScreen() {
               try {
                 const { deleted, error } = await deleteQuoteForBusiness(businessId, quoteId);
                 if (error || !deleted) {
-                  showUserFacingErrorAlert('Could not delete', error, {
-                    fallback: 'Try again in a moment.',
+                  showUserFacingErrorAlert(t('quotes.couldNotDelete'), error, {
+                    fallback: t('quotes.tryAgainInAMoment'),
                   });
                   return;
                 }
@@ -128,7 +128,7 @@ export function QuoteDetailScreen() {
         },
       ],
     );
-  }, [businessId, deleting, isRequest, navigation, queryClient, quoteId]);
+  }, [businessId, deleting, isRequest, navigation, queryClient, quoteId, t]);
 
   const handleBackToQuotes = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: QUOTES_QUERY_ROOT });
@@ -198,7 +198,7 @@ export function QuoteDetailScreen() {
       };
       if (phoneDigits.length === 10) {
         Object.assign(row, {
-          accessibilityLabel: `Call ${phoneDisplay}`,
+          accessibilityLabel: t('quotes.callPhone', { phone: phoneDisplay }),
           onPress: () => {
             void Linking.openURL(`tel:+1${phoneDigits}`);
           },
@@ -214,12 +214,12 @@ export function QuoteDetailScreen() {
         icon: 'mail-outline',
         value: emailDisplay,
         interactionStyle: 'none',
-        accessibilityLabel: `Copy email ${emailDisplay}`,
+        accessibilityLabel: t('quotes.copyEmail', { email: emailDisplay }),
         trailing: emailCopyFeedback ? (
           <>
             <Ionicons color={EMAIL_COPIED_GREEN} name="checkmark-circle" size={18} />
             <AppText style={{ color: colors.textMuted, fontSize: 12, fontWeight: '600' }}>
-              Copied
+              {t('quotes.copied')}
             </AppText>
           </>
         ) : (
@@ -235,14 +235,14 @@ export function QuoteDetailScreen() {
       });
     }
     return rows;
-  }, [colors.textMuted, emailCopyFeedback, model]);
+  }, [colors.textMuted, emailCopyFeedback, model, t]);
 
   if (!quoteId) {
     return (
       <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.root}>
         <View style={[styles.content, { paddingTop: 20 }]}>
           <SurfaceCard padding="md">
-            <InlineCardError message="We could not load this quote. Go back and try again." />
+            <InlineCardError message={t('quotes.couldNotLoadGoBack')} />
           </SurfaceCard>
         </View>
       </SafeAreaView>
@@ -261,12 +261,12 @@ export function QuoteDetailScreen() {
           <SurfaceCard padding="md">
             <InlineCardError message={businessError} />
             <Button
-              accessibilityHint="Attempts to load this quote again"
-              accessibilityLabel="Try again"
+              accessibilityHint={t('quotes.tryLoadQuoteAgainHint')}
+              accessibilityLabel={t('common.tryAgain')}
               fullWidth
               loading={Boolean(isFetching && !isLoading)}
               style={styles.errorRetry}
-              title="Try again"
+              title={t('common.tryAgain')}
               variant="secondary"
               onPress={() => void refetch()}
             />
@@ -301,18 +301,14 @@ export function QuoteDetailScreen() {
           style={styles.scroll}
         >
           <SurfaceCard padding="md">
-            <InlineCardError
-              message={
-                detailError ?? 'We could not load this quote. Go back to Quotes and try again.'
-              }
-            />
+            <InlineCardError message={detailError ?? t('quotes.couldNotLoadGoBackToQuotes')} />
             <Button
-              accessibilityHint="Attempts to load this quote again"
-              accessibilityLabel="Try again"
+              accessibilityHint={t('quotes.tryLoadQuoteAgainHint')}
+              accessibilityLabel={t('common.tryAgain')}
               fullWidth
               loading={Boolean(isFetching && !isLoading)}
               style={styles.errorRetry}
-              title="Try again"
+              title={t('common.tryAgain')}
               variant="secondary"
               onPress={() => void refetch()}
             />
@@ -320,7 +316,7 @@ export function QuoteDetailScreen() {
           <View style={styles.errorFooter}>
             <Button
               fullWidth
-              title="Back to quotes"
+              title={t('quotes.backToQuotes')}
               variant="secondary"
               onPress={handleBackToQuotes}
             />
@@ -351,7 +347,7 @@ export function QuoteDetailScreen() {
         ) : (
           <SentQuoteDetailBody
             betweenProposalAndActivity={
-              <InfoSection rowGap={14} rows={customerRows} title="Customer" />
+              <InfoSection rowGap={14} rows={customerRows} title={t('common.customer')} />
             }
             businessName={businessName}
             model={model}
@@ -360,13 +356,18 @@ export function QuoteDetailScreen() {
 
         <View style={styles.actions}>
           {isRequest ? (
-            <Button fullWidth title="Create quote" variant="primary" onPress={handleCreateQuote} />
+            <Button
+              fullWidth
+              title={t('quotes.createQuote')}
+              variant="primary"
+              onPress={handleCreateQuote}
+            />
           ) : null}
           <DeleteButton
-            accessibilityLabel={isRequest ? 'Remove request' : 'Delete quote'}
+            accessibilityLabel={isRequest ? t('quotes.removeRequest') : t('quotes.deleteQuote')}
             disabled={!businessId || deleting}
             loading={deleting}
-            title={isRequest ? 'Remove request' : 'Delete quote'}
+            title={isRequest ? t('quotes.removeRequest') : t('quotes.deleteQuote')}
             onPress={handleDeleteQuote}
           />
         </View>

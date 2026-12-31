@@ -1,13 +1,20 @@
 import * as ImagePicker from 'expo-image-picker';
 import { ActionSheetIOS, Alert, Platform } from 'react-native';
+import { i18n } from '../../../i18n';
 import {
-  FILE_TOO_LARGE_ERROR,
   MAX_UPLOAD_BYTES,
-  UNSUPPORTED_IMAGE_ERROR,
   detectStoredImageMime,
+  getFileTooLargeError,
+  getUnsupportedImageError,
 } from './prepareBookingImagePlan';
 
-const IOS_OPTIONS = ['Cancel', 'Choose a photo', 'Take a new photo'];
+function getIosPickerOptions() {
+  return [
+    i18n.t('common.cancel'),
+    i18n.t('bookingLink.chooseAPhoto', 'Choose a photo'),
+    i18n.t('bookingLink.takeANewPhoto', 'Take a new photo'),
+  ];
+}
 
 /**
  * @param {ImagePicker.ImagePickerAsset | undefined} asset
@@ -16,11 +23,11 @@ function acceptPickedAsset(asset) {
   if (!asset?.uri) return null;
   const mimeType = detectStoredImageMime(asset.mimeType, asset.fileName || asset.uri);
   if (!mimeType) {
-    Alert.alert('Photo', UNSUPPORTED_IMAGE_ERROR);
+    Alert.alert(i18n.t('bookingLink.photo', 'Photo'), getUnsupportedImageError());
     return null;
   }
   if (typeof asset.fileSize === 'number' && asset.fileSize > MAX_UPLOAD_BYTES) {
-    Alert.alert('Photo', FILE_TOO_LARGE_ERROR);
+    Alert.alert(i18n.t('bookingLink.photo', 'Photo'), getFileTooLargeError());
     return null;
   }
   return {
@@ -38,10 +45,13 @@ async function pickFromLibrary() {
     const { status, canAskAgain } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== 'granted') {
       Alert.alert(
-        'Photo access',
+        i18n.t('bookingLink.photoAccess', 'Photo access'),
         canAskAgain
-          ? 'We need access to your photos for this.'
-          : 'Photo access is off. You can turn it on in Settings for this app.',
+          ? i18n.t('bookingLink.photoAccessAsk', 'We need access to your photos for this.')
+          : i18n.t(
+              'bookingLink.photoAccessOff',
+              'Photo access is off. You can turn it on in Settings for this app.',
+            ),
       );
       return null;
     }
@@ -61,10 +71,13 @@ async function pickFromCamera() {
   const { status, canAskAgain } = await ImagePicker.requestCameraPermissionsAsync();
   if (status !== 'granted') {
     Alert.alert(
-      'Camera access',
+      i18n.t('bookingLink.cameraAccess', 'Camera access'),
       canAskAgain
-        ? 'We need the camera for this.'
-        : 'Camera access is off. You can enable it in Settings for this app.',
+        ? i18n.t('bookingLink.cameraAccessAsk', 'We need the camera for this.')
+        : i18n.t(
+            'bookingLink.cameraAccessOff',
+            'Camera access is off. You can enable it in Settings for this app.',
+          ),
     );
     return null;
   }
@@ -88,7 +101,7 @@ export function pickProfileImage(config) {
       ActionSheetIOS.showActionSheetWithOptions(
         {
           cancelButtonIndex: 0,
-          options: IOS_OPTIONS,
+          options: getIosPickerOptions(),
           title,
           message,
           userInterfaceStyle: 'automatic',
@@ -111,16 +124,16 @@ export function pickProfileImage(config) {
   return new Promise((resolve) => {
     Alert.alert(title, message, [
       {
-        text: 'Choose a photo',
+        text: i18n.t('bookingLink.chooseAPhoto', 'Choose a photo'),
         onPress: () => void pickFromLibrary().then(resolve),
       },
       {
-        text: 'Take a new photo',
+        text: i18n.t('bookingLink.takeANewPhoto', 'Take a new photo'),
         onPress: () => void pickFromCamera().then(resolve),
       },
       {
         style: 'cancel',
-        text: 'Not now',
+        text: i18n.t('common.notNow'),
         onPress: () => resolve(null),
       },
     ]);
@@ -129,22 +142,27 @@ export function pickProfileImage(config) {
 
 export function pickCoverPhotoUri() {
   return pickProfileImage({
-    message:
+    message: i18n.t(
+      'bookingLink.coverPhotoPickerMessage',
       'Pick something welcoming. Your cover is the first impression when someone opens your link.',
-    title: 'Cover photo',
+    ),
+    title: i18n.t('bookingLink.coverPhoto'),
   });
 }
 
 export function pickLogoPhotoUri() {
   return pickProfileImage({
-    message: 'A clear mark works best next to your name.',
-    title: 'Business logo',
+    message: i18n.t('bookingLink.logoPickerMessage', 'A clear mark works best next to your name.'),
+    title: i18n.t('bookingLink.businessLogoPicker', 'Business logo'),
   });
 }
 
 export function pickGalleryPhotoUri() {
   return pickProfileImage({
-    message: 'Add a strong photo of your work. It will show in your gallery.',
-    title: 'Gallery photo',
+    message: i18n.t(
+      'bookingLink.galleryPhotoPickerMessage',
+      'Add a strong photo of your work. It will show in your gallery.',
+    ),
+    title: i18n.t('bookingLink.galleryPhoto', 'Gallery photo'),
   });
 }

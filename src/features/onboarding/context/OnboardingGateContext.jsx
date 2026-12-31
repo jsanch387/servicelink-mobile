@@ -14,6 +14,7 @@ import { resolvePostAuthDestination } from '../../shop/utils/resolvePostAuthDest
 import { fetchProfilesOnboardingState } from '../api/fetchProfilesOnboardingState';
 import { markOnboardingCompleted } from '../api/onboardingV2Api';
 import { resolveOnboardingScreen } from '../utils/onboardingFlow';
+import { i18n } from '../../../i18n';
 
 const OnboardingGateContext = createContext(null);
 
@@ -169,7 +170,7 @@ export function OnboardingGateProvider({ children }) {
 
   const completeOnboarding = useCallback(async () => {
     if (!userId) {
-      return { ok: false, error: new Error('Not signed in') };
+      return { ok: false, error: new Error(i18n.t('common.notSignedIn')) };
     }
     const result = await markOnboardingCompleted(userId);
     if (result.ok) {

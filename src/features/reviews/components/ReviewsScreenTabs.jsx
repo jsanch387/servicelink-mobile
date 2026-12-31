@@ -1,5 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import { WhiteSegmentedTabs } from '../../../components/ui';
-import { REVIEWS_SCREEN_TAB_OPTIONS } from '../constants/reviewsScreenTabs';
+import { getReviewsScreenTabOptions } from '../constants/reviewsScreenTabs';
 
 /**
  * Reviews screen tabs — Reviews and Settings.
@@ -10,7 +11,8 @@ import { REVIEWS_SCREEN_TAB_OPTIONS } from '../constants/reviewsScreenTabs';
  * }} props
  */
 export function ReviewsScreenTabs({ value, onChange }) {
+  useTranslation();
   return (
-    <WhiteSegmentedTabs options={REVIEWS_SCREEN_TAB_OPTIONS} value={value} onChange={onChange} />
+    <WhiteSegmentedTabs options={getReviewsScreenTabOptions()} value={value} onChange={onChange} />
   );
 }

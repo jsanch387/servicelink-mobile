@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -15,6 +16,7 @@ import { formatExpenseDollars } from '../utils/expenseMoney';
  * @param {() => void} props.onPress
  */
 export function ExpenseRow({ expense, showDividerBelow = true, onPress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const dayLabel = formatExpenseDayLabel(expense.chargedOn);
   const categoryLabel = expenseCategoryLabel(expense.category);
@@ -81,7 +83,7 @@ export function ExpenseRow({ expense, showDividerBelow = true, onPress }) {
 
   return (
     <Pressable
-      accessibilityHint="Opens expense details"
+      accessibilityHint={t('expenses.opensDetails', { defaultValue: 'Opens expense details' })}
       accessibilityLabel={`${expense.name}, ${amountLabel}, ${dayLabel}, ${categoryLabel}`}
       accessibilityRole="button"
       onPress={onPress}

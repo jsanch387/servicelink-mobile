@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SuccessMoment } from '../../../components/ui';
 
@@ -8,13 +9,14 @@ import { SuccessMoment } from '../../../components/ui';
  * @param {string} props.body
  */
 export function InvoiceSendSuccess({ body }) {
+  const { t } = useTranslation();
   return (
     <View style={styles.root}>
       <SuccessMoment
         body={body}
         centered
-        iconAccessibilityLabel="Invoice sent"
-        title="Invoice sent"
+        iconAccessibilityLabel={t('invoices.invoiceSent')}
+        title={t('invoices.invoiceSent')}
         variant="inline"
       />
     </View>

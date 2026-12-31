@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import { AppText } from '../../../../components/ui';
@@ -26,23 +27,24 @@ function getCompletionProgressTone(percent, colors) {
   return { ring: colors.danger, text: colors.danger };
 }
 
-function getCompletionSubtitle(percent) {
+function getCompletionSubtitle(percent, t) {
   if (percent >= 100) {
-    return 'All set';
+    return t('bookingLink.allSet', 'All set');
   }
   if (percent >= 75) {
-    return 'Almost done';
+    return t('home.almostDone');
   }
   if (percent >= 40) {
-    return 'A few items left';
+    return t('bookingLink.aFewItemsLeft', 'A few items left');
   }
-  return 'Getting started';
+  return t('bookingLink.gettingStarted', 'Getting started');
 }
 
 /**
  * Profile completion header for booking-link edit mode.
  */
 export function BookingLinkEditProfileCompletion({ percent = 0, onPress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const clampedPercent = Math.max(0, Math.min(100, Math.round(percent)));
   const isComplete = clampedPercent >= 100;
@@ -153,10 +155,10 @@ export function BookingLinkEditProfileCompletion({ percent = 0, onPress }) {
 
       <View style={styles.copy}>
         <View style={styles.titleRow}>
-          <AppText style={styles.title}>Profile completion</AppText>
+          <AppText style={styles.title}>{t('bookingLink.profileCompletion')}</AppText>
           <AppText style={[styles.percent, { color: percentColor }]}>{clampedPercent}%</AppText>
         </View>
-        <AppText style={styles.subtitle}>{getCompletionSubtitle(clampedPercent)}</AppText>
+        <AppText style={styles.subtitle}>{getCompletionSubtitle(clampedPercent, t)}</AppText>
       </View>
 
       <Ionicons
@@ -172,13 +174,18 @@ export function BookingLinkEditProfileCompletion({ percent = 0, onPress }) {
     return (
       <View style={styles.shell}>
         <Pressable
-          accessibilityHint="Opens profile completion details"
-          accessibilityLabel={`Profile completion ${clampedPercent} percent`}
+          accessibilityHint={t(
+            'bookingLink.profileCompletionHint',
+            'Opens profile completion details',
+          )}
+          accessibilityLabel={t('bookingLink.profileCompletionA11y', {
+            percent: clampedPercent,
+            defaultValue: 'Profile completion {{percent}} percent',
+          })}
           accessibilityRole="button"
-          style={styles.row}
           onPress={onPress}
         >
-          {content}
+          <View style={styles.row}>{content}</View>
         </Pressable>
       </View>
     );

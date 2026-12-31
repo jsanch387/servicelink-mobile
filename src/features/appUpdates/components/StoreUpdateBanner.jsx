@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -13,6 +14,7 @@ import { FONT_FAMILIES, useTheme } from '../../../theme';
  * }} props
  */
 export function StoreUpdateBanner({ minimumVersion, onPressUpdate }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const styles = useMemo(
@@ -96,8 +98,8 @@ export function StoreUpdateBanner({ minimumVersion, onPressUpdate }) {
   return (
     <SurfaceCard accessibilityRole="alert" outlined padding="none" style={styles.card}>
       <Pressable
-        accessibilityHint="Opens the App Store"
-        accessibilityLabel={`Update available. Version ${minimumVersion} is ready.`}
+        accessibilityHint={t('common.opensAppStore')}
+        accessibilityLabel={t('common.updateAvailableA11y', { version: minimumVersion })}
         accessibilityRole="button"
         onPress={() => {
           void onPressUpdate();
@@ -111,10 +113,10 @@ export function StoreUpdateBanner({ minimumVersion, onPressUpdate }) {
             </View>
             <View style={styles.copy}>
               <AppText includeFontPadding={false} style={styles.title}>
-                Update available
+                {t('common.updateAvailable')}
               </AppText>
               <AppText includeFontPadding={false} style={styles.body}>
-                Get the latest update
+                {t('common.getLatestUpdate')}
               </AppText>
             </View>
             <View style={styles.chevronCol}>

@@ -1,5 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Reanimated, {
   Easing,
@@ -90,6 +91,7 @@ function TapToPayReadyRing({ accentColor, scale, opacity }) {
  * }} props
  */
 export function TapToPayPulseVisual({ phase, accentColor }) {
+  const { t } = useTranslation();
   const breathe = useSharedValue(1);
   const iconOpacity = useSharedValue(1);
   const ring1Scale = useSharedValue(READY_RING_START_SCALE);
@@ -194,7 +196,11 @@ export function TapToPayPulseVisual({ phase, accentColor }) {
   return (
     <View pointerEvents="box-none" style={styles.visualStage}>
       {isPending ? (
-        <EchoBarsLoader accessibilityLabel="Processing payment" color={accentColor} size="large" />
+        <EchoBarsLoader
+          accessibilityLabel={t('tapToPay.processing')}
+          color={accentColor}
+          size="large"
+        />
       ) : null}
 
       {isReady ? (

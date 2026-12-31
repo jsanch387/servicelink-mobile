@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, InlineCardError, SkeletonBox, SurfaceCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -12,10 +13,11 @@ function timelineDotColor(statusKind, colors) {
 
 function RestOfTodaySkeleton() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <SurfaceCard
-      accessibilityLabel="Loading today's timeline"
+      accessibilityLabel={t('home.loadingTimeline')}
       accessibilityRole="progressbar"
       outlined={false}
       style={styles.card}
@@ -52,6 +54,7 @@ function RestOfTodaySkeleton() {
 
 export function RestOfTodayCard({ items, isLoading, error }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   if (isLoading) {
     return <RestOfTodaySkeleton />;
@@ -73,7 +76,7 @@ export function RestOfTodayCard({ items, isLoading, error }) {
             <Ionicons color={colors.textMuted} name="time-outline" size={18} />
           </View>
           <AppText style={[styles.emptyTitle, { color: colors.textMuted }]}>
-            Nothing scheduled today
+            {t('home.nothingScheduledToday')}
           </AppText>
         </View>
       </SurfaceCard>
@@ -90,11 +93,12 @@ export function RestOfTodayCard({ items, isLoading, error }) {
         const extraCount = Math.max(0, Math.round(Number(item.extraCount) || 0));
         const a11yStatus =
           item.statusKind === 'completed'
-            ? 'Completed'
+            ? t('home.statusCompleted')
             : item.statusKind === 'cancelled'
-              ? 'Canceled'
-              : 'Upcoming';
-        const a11yTitle = extraCount > 0 ? `${item.title} +${extraCount} more` : item.title;
+              ? t('home.statusCanceled')
+              : t('home.statusUpcoming');
+        const plusMore = extraCount > 0 ? t('home.plusMore', { count: extraCount }) : '';
+        const a11yTitle = extraCount > 0 ? `${item.title} ${plusMore}` : item.title;
         return (
           <View
             key={item.id}
@@ -145,7 +149,7 @@ export function RestOfTodayCard({ items, isLoading, error }) {
                       cancelled && { textDecorationLine: 'line-through' },
                     ]}
                   >
-                    {`+${extraCount} more`}
+                    {plusMore}
                   </AppText>
                 ) : null}
               </View>

@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -82,6 +83,7 @@ function InvoiceActionItem({ iconName, label, onPress }) {
  * @param {(state: { phase: 'pending' | 'error' | 'done'; message?: string }) => void} [props.onVoidState]
  */
 export function InvoiceActions({ isSent, amountDue = 0, invoiceId, shortCode = '', onVoidState }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const [markPaidOpen, setMarkPaidOpen] = useState(false);
   const [markingPaid, setMarkingPaid] = useState(false);
@@ -100,13 +102,19 @@ export function InvoiceActions({ isSent, amountDue = 0, invoiceId, shortCode = '
   const copyLink = async () => {
     const url = invoicePublicUrl(shortCode);
     if (!url) {
-      showUserFacingErrorAlert('Could not copy link', new Error('This invoice link is not ready.'));
+      showUserFacingErrorAlert(
+        t('invoices.couldNotCopyLink', { defaultValue: 'Could not copy link' }),
+        new Error(t('invoices.linkNotReady', { defaultValue: 'This invoice link is not ready.' })),
+      );
       return;
     }
     try {
       await Clipboard.setStringAsync(url);
     } catch (error) {
-      showUserFacingErrorAlert('Could not copy link', error);
+      showUserFacingErrorAlert(
+        t('invoices.couldNotCopyLink', { defaultValue: 'Could not copy link' }),
+        error,
+      );
       return;
     }
     setLinkCopied(true);
@@ -121,7 +129,10 @@ export function InvoiceActions({ isSent, amountDue = 0, invoiceId, shortCode = '
       const { data } = await getSession();
       const result = await postMarkInvoicePaid(data?.session?.access_token, invoiceId, method);
       if (!result.ok) {
-        showUserFacingErrorAlert('Could not mark as paid', result.error);
+        showUserFacingErrorAlert(
+          t('invoices.couldNotMarkAsPaid', { defaultValue: 'Could not mark as paid' }),
+          result.error,
+        );
         return;
       }
       await queryClient.invalidateQueries({ queryKey: INVOICES_QUERY_ROOT });
@@ -148,7 +159,9 @@ export function InvoiceActions({ isSent, amountDue = 0, invoiceId, shortCode = '
         onVoidState?.({
           phase: 'error',
           message: safeUserFacingMessage(result.error, {
-            fallback: 'Could not update this invoice.',
+            fallback: t('invoices.couldNotUpdate', {
+              defaultValue: 'Could not update this invoice.',
+            }),
           }),
         });
         return;
@@ -158,7 +171,11 @@ export function InvoiceActions({ isSent, amountDue = 0, invoiceId, shortCode = '
     } catch (error) {
       onVoidState?.({
         phase: 'error',
-        message: safeUserFacingMessage(error, { fallback: 'Could not update this invoice.' }),
+        message: safeUserFacingMessage(error, {
+          fallback: t('invoices.couldNotUpdate', {
+            defaultValue: 'Could not update this invoice.',
+          }),
+        }),
       });
     } finally {
       setVoiding(false);
@@ -172,12 +189,18 @@ export function InvoiceActions({ isSent, amountDue = 0, invoiceId, shortCode = '
       const { data } = await getSession();
       const result = await fetchInvoicePdf(data?.session?.access_token, invoiceId);
       if (!result.ok) {
-        showUserFacingErrorAlert('Could not download invoice', result.error);
+        showUserFacingErrorAlert(
+          t('invoices.couldNotDownload', { defaultValue: 'Could not download invoice' }),
+          result.error,
+        );
         return;
       }
       await shareInvoicePdf(result.bytes, result.filename);
     } catch (error) {
-      showUserFacingErrorAlert('Could not download invoice', error);
+      showUserFacingErrorAlert(
+        t('invoices.couldNotDownload', { defaultValue: 'Could not download invoice' }),
+        error,
+      );
     } finally {
       setDownloadingPdf(false);
     }
@@ -186,11 +209,18 @@ export function InvoiceActions({ isSent, amountDue = 0, invoiceId, shortCode = '
   const confirmVoid = () => {
     if (voiding) return;
     Alert.alert(
-      'Void this invoice?',
-      'This bill stays on record. The link will show Void, and it can no longer be paid.',
+      t('invoices.voidThisInvoice'),
+      t('invoices.voidConfirmMessage', {
+        defaultValue:
+          'This bill stays on record. The link will show Void, and it can no longer be paid.',
+      }),
       [
-        { text: 'Cancel', style: 'cancel' },
-        { text: 'Void invoice', style: 'destructive', onPress: () => void voidInvoice() },
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t('invoices.voidInvoice', { defaultValue: 'Void invoice' }),
+          style: 'destructive',
+          onPress: () => void voidInvoice(),
+        },
       ],
     );
   };
@@ -219,16 +249,21 @@ export function InvoiceActions({ isSent, amountDue = 0, invoiceId, shortCode = '
     {
       id: 'paid',
       iconName: 'checkmark-circle-outline',
-      label: 'Mark as paid',
+      label: t('invoices.markAsPaid'),
       onPress: () => setMarkPaidOpen(true),
     },
-    { id: 'void', iconName: 'close-circle-outline', label: 'Void', onPress: confirmVoid },
+    {
+      id: 'void',
+      iconName: 'close-circle-outline',
+      label: t('invoices.void'),
+      onPress: confirmVoid,
+    },
   ];
   const shareActions = [
     {
       id: 'pdf',
       iconName: 'download-outline',
-      label: downloadingPdf ? 'Preparing…' : 'Download PDF',
+      label: downloadingPdf ? t('invoices.preparing') : t('invoices.downloadPdf'),
       onPress: () => {
         void downloadPdf();
       },
@@ -236,7 +271,7 @@ export function InvoiceActions({ isSent, amountDue = 0, invoiceId, shortCode = '
     {
       id: 'copy',
       iconName: linkCopied ? 'checkmark' : 'link-outline',
-      label: linkCopied ? 'Copied' : 'Copy link',
+      label: linkCopied ? t('invoices.copied') : t('invoices.copyLink'),
       onPress: () => {
         void copyLink();
       },

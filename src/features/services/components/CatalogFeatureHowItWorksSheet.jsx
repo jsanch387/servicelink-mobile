@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -22,9 +23,11 @@ export function CatalogFeatureHowItWorksSheet({
   intro,
   items,
   optionalNote,
-  dismissLabel = 'Got it',
+  dismissLabel,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const resolvedDismissLabel = dismissLabel ?? t('common.gotIt');
 
   const styles = useMemo(
     () =>
@@ -111,7 +114,12 @@ export function CatalogFeatureHowItWorksSheet({
       fitContent
       footer={
         <View style={styles.footer}>
-          <Button fullWidth title={dismissLabel} variant="secondary" onPress={onRequestClose} />
+          <Button
+            fullWidth
+            title={resolvedDismissLabel}
+            variant="secondary"
+            onPress={onRequestClose}
+          />
         </View>
       }
       title={title}

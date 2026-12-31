@@ -1,19 +1,16 @@
 import { useCallback, useMemo } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { AppText, Button, SurfaceCard } from '../../../components/ui';
 import { getWebAccountAdminUrl } from '../../../lib/webAppOrigin';
 import { useTheme } from '../../../theme';
-import {
-  ACCOUNT_WEB_PANEL_NOTE_BODY,
-  ACCOUNT_WEB_PANEL_NOTE_TITLE,
-  ACCOUNT_WEB_PANEL_OPEN_BUTTON_LABEL,
-} from '../constants/accountWebPanelNote';
 
 /**
  * Account administration on web — opens the ServiceLink site in the browser (not in-app checkout).
  */
 export function AccountWebPanelNote() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const websiteUrl = useMemo(() => getWebAccountAdminUrl(), []);
 
   const handleOpenWebsite = useCallback(() => {
@@ -50,16 +47,18 @@ export function AccountWebPanelNote() {
   return (
     <View style={styles.root}>
       <AppText accessibilityRole="header" style={styles.title}>
-        {ACCOUNT_WEB_PANEL_NOTE_TITLE}
+        {t('account.yourPlan')}
       </AppText>
       <SurfaceCard padding="md">
-        <AppText style={styles.body}>{ACCOUNT_WEB_PANEL_NOTE_BODY}</AppText>
+        <AppText style={styles.body}>{t('account.planBody')}</AppText>
         <Button
-          accessibilityHint="Opens ServiceLink in your browser to manage your plan"
-          accessibilityLabel={ACCOUNT_WEB_PANEL_OPEN_BUTTON_LABEL}
+          accessibilityHint={t('account.opensPlanOnWeb')}
+          accessibilityLabel={t('account.managePlan')}
           fullWidth
+          iconName="open-outline"
+          iconPosition="right"
           style={styles.openButton}
-          title={ACCOUNT_WEB_PANEL_OPEN_BUTTON_LABEL}
+          title={t('account.managePlan')}
           variant="secondary"
           onPress={handleOpenWebsite}
         />

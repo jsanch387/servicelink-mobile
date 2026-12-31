@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, Switch, View } from 'react-native';
 import { AppText, SurfaceCard, SurfaceTextField } from '../../../../components/ui';
 import {
@@ -8,9 +9,9 @@ import {
 } from '../../../location';
 import { useTheme } from '../../../../theme';
 import {
-  BOOKING_DEFAULT_LANGUAGE_OPTIONS,
   BOOKING_SERVICE_TYPE_MOBILE,
-  BOOKING_SERVICE_TYPE_OPTIONS,
+  getBookingDefaultLanguageOptions,
+  getBookingServiceTypeOptions,
   bookingServiceTypeShowsServiceArea,
   bookingServiceTypeShowsShopAddress,
 } from '../constants/bookingLinkBookingTab';
@@ -61,7 +62,10 @@ export function BookingLinkEditBookingSection({
   policyInput,
   onPolicyInputChange,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
+  const serviceTypeOptions = getBookingServiceTypeOptions();
+  const languageOptions = getBookingDefaultLanguageOptions();
 
   const showShopAddress = bookingServiceTypeShowsShopAddress(serviceType);
   const showAddressSearch = isAddressAutocompleteAvailable();
@@ -84,12 +88,12 @@ export function BookingLinkEditBookingSection({
   return (
     <View style={[styles.bookingTabSection, rootStyle]}>
       <View style={styles.bookingBlock}>
-        <AppText style={styles.sectionTitle}>Where you work</AppText>
+        <AppText style={styles.sectionTitle}>{t('bookingLink.whereYouWork')}</AppText>
 
         <SurfaceCard padding="md" style={[styles.editSectionCard, styles.bookingWhereCard]}>
           <BookingLinkEditInlineSegment
-            accessibilityLabel="Service type"
-            options={BOOKING_SERVICE_TYPE_OPTIONS}
+            accessibilityLabel={t('bookingLink.serviceType', 'Service type')}
+            options={serviceTypeOptions}
             selectedKey={serviceType}
             styles={styles}
             onSelect={onServiceTypeChange}
@@ -103,7 +107,7 @@ export function BookingLinkEditBookingSection({
                     compact
                     containerStyle={FIELD_SHELL}
                     errorText={shopAddressError}
-                    label="Street address"
+                    label={t('bookingLink.streetAddress', 'Street address')}
                     maxLength={200}
                     placeholder="123 Main Street"
                     value={shopStreetInput}
@@ -112,7 +116,7 @@ export function BookingLinkEditBookingSection({
                   <SurfaceTextField
                     compact
                     containerStyle={FIELD_SHELL}
-                    label="City"
+                    label={t('bookingLink.city', 'City')}
                     maxLength={100}
                     placeholder="Austin"
                     value={shopCityInput}
@@ -124,7 +128,7 @@ export function BookingLinkEditBookingSection({
                         autoCapitalize="characters"
                         compact
                         containerStyle={FIELD_SHELL}
-                        label="State"
+                        label={t('bookingLink.state', 'State')}
                         maxLength={2}
                         placeholder="TX"
                         value={shopStateInput}
@@ -136,7 +140,7 @@ export function BookingLinkEditBookingSection({
                         compact
                         containerStyle={FIELD_SHELL}
                         keyboardType="number-pad"
-                        label="ZIP code"
+                        label={t('bookingLink.zipCode', 'ZIP code')}
                         maxLength={5}
                         placeholder="78701"
                         value={shopZipInput}
@@ -148,10 +152,10 @@ export function BookingLinkEditBookingSection({
               ) : (
                 <LocationAutocompleteField
                   errorText={shopAddressError}
-                  label="Search address"
+                  label={t('bookingLink.searchAddress', 'Search address')}
                   leftIcon={null}
                   mode="customer-address"
-                  placeholder="Search street address"
+                  placeholder={t('bookingLink.searchStreetAddress', 'Search street address')}
                   selectedLocation={selectedShopLocation}
                   showProviderFooter={false}
                   value={shopAddressInput}
@@ -162,7 +166,7 @@ export function BookingLinkEditBookingSection({
               )}
               <SurfaceTextField
                 containerStyle={styles.infoFieldLast}
-                label="Unit (optional)"
+                label={t('bookingLink.unitOptional', 'Unit (optional)')}
                 placeholder="Suite 4"
                 value={shopUnitInput}
                 onChangeText={onShopUnitInputChange}
@@ -175,7 +179,9 @@ export function BookingLinkEditBookingSection({
                   {({ pressed }) => (
                     <View style={pressed ? { opacity: 0.55 } : null}>
                       <AppText style={styles.bookingShopManualLink}>
-                        {shopAddressIsManual ? 'Search' : 'Enter manually'}
+                        {shopAddressIsManual
+                          ? t('common.search')
+                          : t('bookingLink.enterManually', 'Enter manually')}
                       </AppText>
                     </View>
                   )}
@@ -201,7 +207,7 @@ export function BookingLinkEditBookingSection({
                 footer="none"
                 locationError={locationError}
                 locationInput={locationInput}
-                locationLabel="Service area"
+                locationLabel={t('bookingLink.serviceArea', 'Service area')}
                 radius={radiusInput}
                 selectedLocation={selectedLocation}
                 onLocationInputChange={onLocationInputChange}
@@ -214,13 +220,21 @@ export function BookingLinkEditBookingSection({
       </View>
 
       <View style={styles.bookingBlock}>
-        <AppText style={styles.sectionTitle}>Languages</AppText>
+        <AppText style={styles.sectionTitle}>{t('bookingLink.languages')}</AppText>
 
         <SurfaceCard padding={spanishEnabled ? 'md' : 'sm'} style={styles.editSectionCard}>
           <View style={styles.bookingLanguageRowSolo}>
-            <AppText style={styles.bookingLanguageLabel}>Spanish</AppText>
+            <View style={styles.bookingLanguageLabelCol}>
+              <AppText style={styles.bookingLanguageLabel}>
+                {t('bookingLink.spanishLanguage')}
+              </AppText>
+            </View>
             <Switch
-              accessibilityLabel={spanishEnabled ? 'Spanish enabled' : 'Spanish disabled'}
+              accessibilityLabel={
+                spanishEnabled
+                  ? t('bookingLink.spanishEnabled', 'Spanish enabled')
+                  : t('bookingLink.spanishDisabled', 'Spanish disabled')
+              }
               thumbColor={isDark ? '#f8fafc' : '#f4f4f5'}
               trackColor={switchTrackColor}
               value={spanishEnabled}
@@ -230,11 +244,15 @@ export function BookingLinkEditBookingSection({
 
           {spanishEnabled ? (
             <View style={styles.bookingLanguageDefaultRow}>
-              <AppText style={styles.bookingLanguageLabel}>Default language</AppText>
+              <View style={styles.bookingLanguageLabelCol}>
+                <AppText style={styles.bookingLanguageLabel}>
+                  {t('bookingLink.defaultLanguage')}
+                </AppText>
+              </View>
               <BookingLinkEditInlineSegment
-                accessibilityLabel="Default language"
+                accessibilityLabel={t('bookingLink.defaultLanguage')}
                 compact
-                options={BOOKING_DEFAULT_LANGUAGE_OPTIONS}
+                options={languageOptions}
                 selectedKey={defaultLanguage}
                 styles={styles}
                 onSelect={onDefaultLanguageChange}

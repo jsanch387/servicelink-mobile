@@ -1,58 +1,89 @@
-/** App Store–safe: memberships require Pro; setup continues on web (same pattern as payments). */
-export const SUBSCRIPTIONS_NON_PRO_TITLE = 'Offer memberships';
-export const SUBSCRIPTIONS_NON_PRO_SUBTITLE =
-  'Let customers pay on a schedule for ongoing service.';
-export const SUBSCRIPTIONS_NON_PRO_CTA = 'Subscribe';
-export const SUBSCRIPTIONS_NON_PRO_SECTION_LABEL = 'What you get';
-export const SUBSCRIPTIONS_NON_PRO_BENEFITS = [
-  {
-    lead: 'Recurring subscriptions',
-    rest: 'Weekly, biweekly, monthly, or every 3 or 6 months.',
-  },
-  {
-    lead: 'Share a link',
-    rest: 'Customers subscribe themselves.',
-  },
-  {
-    lead: 'Track members',
-    rest: 'Active, past due, or canceled.',
-  },
-];
+import { i18n } from '../../../i18n';
 
-export const SUBSCRIPTIONS_PAYMENTS_OFF_TITLE = 'Turn on ServiceLink payments';
-export const SUBSCRIPTIONS_PAYMENTS_OFF_BODY =
-  'Memberships use the same checkout as bookings. Turn on payments to create your first subscription.';
-export const SUBSCRIPTIONS_PAYMENTS_OFF_CTA = 'Turn on payments';
-export const SUBSCRIPTIONS_PAYMENTS_OFF_CONNECTED = 'You are connected to Stripe.';
+/** Live copy — call at read time so language changes apply. */
+export function getSubscriptionsNonProCopy() {
+  return {
+    title: i18n.t('subscriptions.offerMemberships'),
+    subtitle: i18n.t('subscriptions.offerSubtitle'),
+    cta: i18n.t('subscriptions.subscribe'),
+    sectionLabel: i18n.t('subscriptions.whatYouGet'),
+    benefits: [
+      {
+        lead: i18n.t('subscriptions.recurring'),
+        rest: i18n.t('subscriptions.recurringRest'),
+      },
+      {
+        lead: i18n.t('subscriptions.shareALink'),
+        rest: i18n.t('subscriptions.shareALinkRest'),
+      },
+      {
+        lead: i18n.t('subscriptions.trackMembers'),
+        rest: i18n.t('subscriptions.trackMembersRest'),
+      },
+    ],
+  };
+}
 
-export const SUBSCRIPTIONS_CREATE_FIRST_TITLE = 'Create a subscription';
-export const SUBSCRIPTIONS_CREATE_FIRST_BODY =
-  'Set a subscription, share your link, and get paid on a schedule.';
-export const SUBSCRIPTIONS_CREATE_FIRST_CTA = 'Create a subscription';
-export const SUBSCRIPTIONS_CREATE_FIRST_HOW_LABEL = 'How it works';
+export function getSubscriptionsPaymentsOffCopy() {
+  return {
+    title: i18n.t('subscriptions.turnOnPaymentsTitle'),
+    body: i18n.t('subscriptions.turnOnPaymentsBody'),
+    cta: i18n.t('subscriptions.turnOnPayments'),
+    connected: i18n.t('subscriptions.youAreConnected'),
+  };
+}
 
-export const SUBSCRIPTIONS_CREATE_FIRST_POINTS = [
-  {
-    key: 'create',
-    icon: 'pricetag-outline',
-    title: 'Create a subscription',
-    body: 'Name it, set the price, and how often you visit.',
-  },
-  {
-    key: 'share',
-    icon: 'link-outline',
-    title: 'Share your link',
-    body: 'Customers pick a subscription and subscribe themselves.',
-  },
-  {
-    key: 'manage',
-    icon: 'people-outline',
-    title: 'Manage members',
-    body: 'See who’s active, past due, or canceled.',
-  },
-];
+export function getSubscriptionsCreateFirstCopy() {
+  return {
+    title: i18n.t('subscriptions.createASubscription'),
+    body: i18n.t('subscriptions.createFirstBody'),
+    cta: i18n.t('subscriptions.createASubscription'),
+    howLabel: i18n.t('common.howItWorks'),
+    points: [
+      {
+        key: 'create',
+        icon: 'pricetag-outline',
+        title: i18n.t('subscriptions.createASubscription'),
+        body: i18n.t('subscriptions.createPointBody'),
+      },
+      {
+        key: 'share',
+        icon: 'link-outline',
+        title: i18n.t('subscriptions.shareYourLink'),
+        body: i18n.t('subscriptions.sharePointBody'),
+      },
+      {
+        key: 'manage',
+        icon: 'people-outline',
+        title: i18n.t('subscriptions.manageMembers'),
+        body: i18n.t('subscriptions.managePointBody'),
+      },
+    ],
+  };
+}
 
-export const SUBSCRIPTIONS_MEMBERS_EMPTY_AFTER_SETUP = {
-  title: 'No subscribers yet',
-  body: 'When someone subscribes, they show up here.',
-};
+export function getSubscriptionsMembersEmptyAfterSetup() {
+  return {
+    title: i18n.t('subscriptions.noSubscribersYet'),
+    body: i18n.t('subscriptions.noSubscribersBody'),
+  };
+}
+
+export const SUBSCRIPTIONS_NON_PRO_TITLE = i18n.t('subscriptions.offerMemberships');
+export const SUBSCRIPTIONS_NON_PRO_SUBTITLE = i18n.t('subscriptions.offerSubtitle');
+export const SUBSCRIPTIONS_NON_PRO_CTA = i18n.t('subscriptions.subscribe');
+export const SUBSCRIPTIONS_NON_PRO_SECTION_LABEL = i18n.t('subscriptions.whatYouGet');
+export const SUBSCRIPTIONS_NON_PRO_BENEFITS = getSubscriptionsNonProCopy().benefits;
+
+export const SUBSCRIPTIONS_PAYMENTS_OFF_TITLE = i18n.t('subscriptions.turnOnPaymentsTitle');
+export const SUBSCRIPTIONS_PAYMENTS_OFF_BODY = i18n.t('subscriptions.turnOnPaymentsBody');
+export const SUBSCRIPTIONS_PAYMENTS_OFF_CTA = i18n.t('subscriptions.turnOnPayments');
+export const SUBSCRIPTIONS_PAYMENTS_OFF_CONNECTED = i18n.t('subscriptions.youAreConnected');
+
+export const SUBSCRIPTIONS_CREATE_FIRST_TITLE = i18n.t('subscriptions.createASubscription');
+export const SUBSCRIPTIONS_CREATE_FIRST_BODY = i18n.t('subscriptions.createFirstBody');
+export const SUBSCRIPTIONS_CREATE_FIRST_CTA = i18n.t('subscriptions.createASubscription');
+export const SUBSCRIPTIONS_CREATE_FIRST_HOW_LABEL = i18n.t('common.howItWorks');
+export const SUBSCRIPTIONS_CREATE_FIRST_POINTS = getSubscriptionsCreateFirstCopy().points;
+
+export const SUBSCRIPTIONS_MEMBERS_EMPTY_AFTER_SETUP = getSubscriptionsMembersEmptyAfterSetup();

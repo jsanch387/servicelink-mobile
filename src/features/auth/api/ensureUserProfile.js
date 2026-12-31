@@ -1,9 +1,7 @@
 import { Platform } from 'react-native';
 import { supabase } from '../../../lib/supabase';
-import {
-  NO_EXISTING_SERVICELINK_ACCOUNT_CODE,
-  NO_EXISTING_SERVICELINK_ACCOUNT_MESSAGE,
-} from '../constants/existingAccountOnlyCopy';
+import { NO_EXISTING_SERVICELINK_ACCOUNT_CODE } from '../constants/existingAccountOnlyCopy';
+import { i18n } from '../../../i18n';
 
 /**
  * @param {import('@supabase/supabase-js').User} user
@@ -19,7 +17,7 @@ export function pickFullNameFromUserMetadata(user) {
 }
 
 export function createNoExistingServiceLinkAccountError() {
-  const error = new Error(NO_EXISTING_SERVICELINK_ACCOUNT_MESSAGE);
+  const error = new Error(i18n.t('auth.noAccountTitle'));
   error.code = NO_EXISTING_SERVICELINK_ACCOUNT_CODE;
   return error;
 }
@@ -52,14 +50,17 @@ function readProfileUserId(userId, accessToken) {
 async function assertExistingServiceLinkAccount(session) {
   const userId = session?.user?.id;
   if (!userId) {
-    return { ok: false, error: new Error('Missing user id') };
+    return { ok: false, error: new Error(i18n.t('errors.missingUserId')) };
   }
 
   const accessToken = session?.access_token;
   const { data: existing, error: readError } = await readProfileUserId(userId, accessToken);
 
   if (readError) {
-    return { ok: false, error: new Error(readError.message ?? 'Could not read profile') };
+    return {
+      ok: false,
+      error: new Error(readError.message ?? i18n.t('errors.couldNotReadProfile')),
+    };
   }
   if (existing?.user_id) {
     return { ok: true };
@@ -69,7 +70,10 @@ async function assertExistingServiceLinkAccount(session) {
     await wait(ANDROID_PROFILE_LOOKUP_RETRY_MS);
     const { data: retried, error: retryError } = await readProfileUserId(userId, accessToken);
     if (retryError) {
-      return { ok: false, error: new Error(retryError.message ?? 'Could not read profile') };
+      return {
+        ok: false,
+        error: new Error(retryError.message ?? i18n.t('errors.couldNotReadProfile')),
+      };
     }
     if (retried?.user_id) {
       return { ok: true };
@@ -93,7 +97,7 @@ export async function ensureUserProfileRow(session) {
 
   const userId = session?.user?.id;
   if (!userId) {
-    return { ok: false, error: new Error('Missing user id') };
+    return { ok: false, error: new Error(i18n.t('errors.missingUserId')) };
   }
 
   const { data: existing, error: readError } = await supabase
@@ -103,7 +107,10 @@ export async function ensureUserProfileRow(session) {
     .maybeSingle();
 
   if (readError) {
-    return { ok: false, error: new Error(readError.message ?? 'Could not read profile') };
+    return {
+      ok: false,
+      error: new Error(readError.message ?? i18n.t('errors.couldNotReadProfile')),
+    };
   }
   if (existing?.user_id) {
     return { ok: true };
@@ -121,7 +128,10 @@ export async function ensureUserProfileRow(session) {
     if (code === '23505') {
       return { ok: true };
     }
-    return { ok: false, error: new Error(insertError.message ?? 'Could not create profile') };
+    return {
+      ok: false,
+      error: new Error(insertError.message ?? i18n.t('errors.couldNotCreateProfile')),
+    };
   }
 
   return { ok: true };

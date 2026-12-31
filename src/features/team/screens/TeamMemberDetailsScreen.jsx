@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText, DeleteButton, DetailsSectionCard, InlineCardError } from '../../../components/ui';
@@ -9,14 +10,7 @@ import { useTheme } from '../../../theme';
 import { TeamMemberContactCard } from '../components/TeamMemberContactCard';
 import { TeamNameSheet } from '../components/TeamNameSheet';
 import { TeamRoleSheet } from '../components/TeamRoleSheet';
-import {
-  TEAM_MEMBER_EDIT_NAME,
-  TEAM_MEMBER_NOT_FOUND,
-  TEAM_MEMBERS_LOADING,
-  TEAM_REMOVE_BUTTON,
-  TEAM_REMOVE_CONFIRM_BUTTON,
-  TEAM_REMOVE_SHEET_BODY,
-} from '../constants/teamMembersCopy';
+import { getTeamMembersCopy } from '../constants/teamMembersCopy';
 import { storedTeamRole, teamRoleCopy } from '../constants/teamRoles';
 import { useTeamMembers } from '../context/TeamMembersContext';
 import { presentTeamMember } from '../utils/teamMemberDisplay';
@@ -26,6 +20,8 @@ import { presentTeamMember } from '../utils/teamMemberDisplay';
  */
 export function TeamMemberDetailsScreen() {
   const { colors } = useTheme();
+  useTranslation();
+  const copy = getTeamMembersCopy();
   const navigation = useNavigation();
   const route = useRoute();
   const team = useTeamMembers();
@@ -156,10 +152,10 @@ export function TeamMemberDetailsScreen() {
     if (!member || busy) {
       return;
     }
-    Alert.alert(`Remove ${displayName}?`, TEAM_REMOVE_SHEET_BODY, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(copy.removeTitle(displayName), copy.removeSheetBody, [
+      { text: copy.cancelButton, style: 'cancel' },
       {
-        text: TEAM_REMOVE_CONFIRM_BUTTON,
+        text: copy.removeConfirmButton,
         style: 'destructive',
         onPress: () => {
           void (async () => {
@@ -177,9 +173,7 @@ export function TeamMemberDetailsScreen() {
     return (
       <SafeAreaView edges={['left', 'right']} style={styles.root}>
         <View style={styles.notFound}>
-          <AppText style={styles.notFoundText}>
-            {isLoading ? TEAM_MEMBERS_LOADING : TEAM_MEMBER_NOT_FOUND}
-          </AppText>
+          <AppText style={styles.notFoundText}>{isLoading ? copy.loading : copy.notFound}</AppText>
         </View>
       </SafeAreaView>
     );
@@ -201,9 +195,9 @@ export function TeamMemberDetailsScreen() {
         ) : null}
 
         <View style={styles.section}>
-          <DetailsSectionCard flush title="Details">
+          <DetailsSectionCard flush title={copy.detailsTitle}>
             <Pressable
-              accessibilityLabel={TEAM_MEMBER_EDIT_NAME}
+              accessibilityLabel={copy.editName}
               accessibilityRole="button"
               disabled={busy}
               onPress={() => setNameSheetOpen(true)}
@@ -211,7 +205,7 @@ export function TeamMemberDetailsScreen() {
               {({ pressed }) => (
                 <View style={[styles.row, pressed && styles.pressed]}>
                   <View style={styles.labelCol}>
-                    <AppText style={styles.label}>Name</AppText>
+                    <AppText style={styles.label}>{copy.nameLabel}</AppText>
                   </View>
                   <View style={styles.valueCol}>
                     <AppText numberOfLines={1} style={styles.value}>
@@ -227,7 +221,7 @@ export function TeamMemberDetailsScreen() {
             <View style={styles.rule} />
             <View style={styles.row}>
               <View style={styles.labelCol}>
-                <AppText style={styles.label}>Email</AppText>
+                <AppText style={styles.label}>{copy.emailLabel}</AppText>
               </View>
               <View style={styles.valueCol}>
                 <AppText numberOfLines={1} style={styles.value}>
@@ -239,9 +233,9 @@ export function TeamMemberDetailsScreen() {
         </View>
 
         <View style={styles.section}>
-          <DetailsSectionCard flush title="Access">
+          <DetailsSectionCard flush title={copy.accessTitle}>
             <Pressable
-              accessibilityLabel={`Role. Currently ${currentRoleLabel}. Tap to change.`}
+              accessibilityLabel={copy.roleA11y(currentRoleLabel)}
               accessibilityRole="button"
               disabled={busy}
               onPress={() => setRoleSheetOpen(true)}
@@ -266,7 +260,7 @@ export function TeamMemberDetailsScreen() {
         <DeleteButton
           disabled={busy}
           loading={isRemoving}
-          title={TEAM_REMOVE_BUTTON}
+          title={copy.removeButton}
           onPress={requestRemove}
         />
       </View>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { BottomSheetModal, Button, SurfaceTextField } from '../../../components/ui';
 import { DEPOSIT_AMOUNT_MODE } from '../../payments/constants/depositAmount';
@@ -56,6 +57,7 @@ export function CreateSaleSheet({
   editCampaign = null,
   onUpdated,
 }) {
+  const { t } = useTranslation();
   const isEdit = editCampaign != null;
   const [draft, setDraft] = useState(emptyDraft);
   const [errors, setErrors] = useState(/** @type {Record<string, string>} */ ({}));
@@ -140,7 +142,11 @@ export function CreateSaleSheet({
         await onCreated(built);
       }
     } catch (err) {
-      setSaveError(err instanceof Error ? err.message : 'Could not save sale.');
+      setSaveError(
+        err instanceof Error
+          ? err.message
+          : t('marketing.couldNotSaveSale', { defaultValue: 'Could not save sale.' }),
+      );
     } finally {
       setSaving(false);
     }
@@ -157,7 +163,7 @@ export function CreateSaleSheet({
               <Button
                 disabled={saving}
                 fullWidth
-                title="Cancel"
+                title={t('common.cancel')}
                 variant="secondary"
                 onPress={onRequestClose}
               />
@@ -167,7 +173,7 @@ export function CreateSaleSheet({
                 disabled={!canSave || saving}
                 fullWidth
                 loading={saving}
-                title="Save"
+                title={t('common.save')}
                 variant="primary"
                 onPress={() => {
                   void handleSave();
@@ -179,16 +185,24 @@ export function CreateSaleSheet({
       }
       sheetHeightPercent={92}
       stickyFooter
-      subtitle="Runs on your booking link. Turn it on or off anytime."
-      title={isEdit ? 'Edit sale' : 'Create sale'}
+      subtitle={t('marketing.saleSubtitle', {
+        defaultValue: 'Runs on your booking link. Turn it on or off anytime.',
+      })}
+      title={
+        isEdit
+          ? t('marketing.editSale', { defaultValue: 'Edit sale' })
+          : t('marketing.createSale', { defaultValue: 'Create sale' })
+      }
       visible={visible}
       onRequestClose={saving ? () => {} : onRequestClose}
     >
       <View style={styles.section}>
         <SurfaceTextField
           errorText={errors.name || saveError || undefined}
-          label="Sale name"
-          placeholder="e.g. Summer special"
+          label={t('marketing.saleName', { defaultValue: 'Sale name' })}
+          placeholder={t('marketing.saleNamePlaceholder', {
+            defaultValue: 'e.g. Summer special',
+          })}
           value={draft.name}
           onChangeText={(name) => updateDraft({ name })}
         />

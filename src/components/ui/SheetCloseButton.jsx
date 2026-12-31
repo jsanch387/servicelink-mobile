@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { SymbolView } from 'expo-symbols';
 import { Platform, Pressable, StyleSheet } from 'react-native';
+import { i18n } from '../../i18n';
 import { useTheme } from '../../theme';
 
 const CLOSE_SIZE = 30;
@@ -13,7 +14,7 @@ const CLOSE_SIZE = 30;
  * @param {() => void} props.onPress
  * @param {string} [props.accessibilityLabel]
  */
-export function SheetCloseButton({ onPress, accessibilityLabel = 'Close' }) {
+export function SheetCloseButton({ onPress, accessibilityLabel = i18n.t('common.close') }) {
   const { isDark } = useTheme();
   const tint = isDark ? 'rgba(235, 235, 245, 0.36)' : 'rgba(60, 60, 67, 0.3)';
   const fallback = <Ionicons color={tint} name="close-circle" size={CLOSE_SIZE} />;

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 import { AppText, AppTextInput, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -24,6 +25,7 @@ function filterSlugDraft(raw) {
  * @param {{ value: string; onChangeValue: (next: string) => void }} props
  */
 export function OnboardingSlugStep({ value, onChangeValue }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -81,7 +83,7 @@ export function OnboardingSlugStep({ value, onChangeValue }) {
           <AppTextInput
             autoCapitalize="none"
             autoCorrect={false}
-            placeholder="my-business"
+            placeholder={t('onboarding.slugPlaceholder')}
             placeholderTextColor={colors.placeholder}
             style={styles.slugInput}
             value={value}
@@ -89,7 +91,7 @@ export function OnboardingSlugStep({ value, onChangeValue }) {
           />
         </View>
       </View>
-      <AppText style={styles.hint}>Use letters, numbers, and hyphens only.</AppText>
+      <AppText style={styles.hint}>{t('onboarding.slugHint')}</AppText>
     </SurfaceCard>
   );
 }

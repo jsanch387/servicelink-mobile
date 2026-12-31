@@ -1,4 +1,5 @@
 import { InputAccessoryView, Keyboard, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
 
@@ -30,6 +31,7 @@ export function iosKeyboardDoneAccessoryInputProps({
  */
 export function KeyboardDoneAccessory() {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
 
   if (Platform.OS !== 'ios') {
     return null;
@@ -48,13 +50,13 @@ export function KeyboardDoneAccessory() {
       >
         <View style={styles.spacer} />
         <Pressable
-          accessibilityLabel="Done"
+          accessibilityLabel={t('common.done')}
           accessibilityRole="button"
           hitSlop={8}
           onPress={Keyboard.dismiss}
           style={styles.doneHit}
         >
-          <AppText style={[styles.doneLabel, { color: colors.accent }]}>Done</AppText>
+          <AppText style={[styles.doneLabel, { color: colors.accent }]}>{t('common.done')}</AppText>
         </Pressable>
       </View>
     </InputAccessoryView>

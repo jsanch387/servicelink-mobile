@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import * as WebBrowser from 'expo-web-browser';
 import { useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Button, InlineCardError, SurfaceCard } from '../../../components/ui';
@@ -27,7 +28,7 @@ import { DEPOSIT_AMOUNT_MODE } from '../constants/depositAmount';
 import { PAYMENTS_SCREEN_TAB } from '../constants/paymentsScreenTabs';
 import {
   CUSTOMER_PAYMENT_METHOD,
-  CUSTOMER_PAYMENT_METHOD_OPTIONS,
+  getCustomerPaymentMethodOptions,
 } from '../constants/customerPaymentMethods';
 import { enableServicelinkPaymentsViaSupabase } from '../api/enableServicelinkPaymentsViaSupabase';
 import { postStripeConnectOnboard } from '../api/postStripeConnectOnboard';
@@ -49,6 +50,7 @@ import { isSaveableTaxRate } from '../utils/taxRateModel';
 import { canSeeTaxSettings } from '../utils/resolveTaxSettingsAccess';
 
 export function PaymentsScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { user, session } = useAuth();
@@ -124,7 +126,7 @@ export function PaymentsScreen() {
   const onStripeConnectPress = useCallback(async () => {
     const token = session?.access_token ?? null;
     if (!token) {
-      Alert.alert('Sign in required', 'Please sign in again to continue.');
+      Alert.alert(t('payments.signInRequired'), t('onboarding.pleaseSignInAgain'));
       return;
     }
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -133,8 +135,8 @@ export function PaymentsScreen() {
       const created = await postStripeConnectOnboard(token);
       if ('error' in created) {
         Alert.alert(
-          'Could not open Stripe',
-          safeUserFacingMessage(created.error, { fallback: 'Something went wrong. Try again.' }),
+          t('payments.couldNotOpenStripe'),
+          safeUserFacingMessage(created.error, { fallback: t('payments.couldNotOpenStripeBody') }),
         );
         return;
       }
@@ -151,22 +153,19 @@ export function PaymentsScreen() {
       }
     } catch (e) {
       Alert.alert(
-        'Stripe',
-        safeUserFacingMessage(e, { fallback: 'Something went wrong. Try again.' }),
+        t('payments.stripe'),
+        safeUserFacingMessage(e, { fallback: t('payments.couldNotOpenStripeBody') }),
       );
     } finally {
       setConnectSubmitting(false);
     }
-  }, [payment, refetchSubscription, session?.access_token]);
+  }, [payment, refetchSubscription, session?.access_token, t]);
 
   const onServicelinkEnablePress = useCallback(async () => {
     const bid = payment.business?.id ?? null;
     const paymentAccountId = payment.paymentAccount?.id ?? null;
     if (!bid || !paymentAccountId) {
-      Alert.alert(
-        'Turn on payments',
-        'Your business or Stripe account is not ready yet. Try again in a moment.',
-      );
+      Alert.alert(t('payments.turnOnPayments'), t('payments.businessNotReady'));
       return;
     }
     setEnableSubmitting(true);
@@ -177,22 +176,22 @@ export function PaymentsScreen() {
       });
       if ('error' in out) {
         const msg = safeUserFacingMessage(out.error, {
-          fallback: 'Could not turn on payments. Try again.',
+          fallback: t('payments.couldNotTurnOn'),
         });
-        Alert.alert('Turn on payments', msg);
+        Alert.alert(t('payments.turnOnPayments'), msg);
         return;
       }
       await payment.refetchPayments();
       await refetchSubscription();
     } catch (e) {
       Alert.alert(
-        'Turn on payments',
-        safeUserFacingMessage(e, { fallback: 'Something went wrong. Try again.' }),
+        t('payments.turnOnPayments'),
+        safeUserFacingMessage(e, { fallback: t('payments.couldNotOpenStripeBody') }),
       );
     } finally {
       setEnableSubmitting(false);
     }
-  }, [payment, refetchSubscription]);
+  }, [payment, refetchSubscription, t]);
 
   useEffect(() => {
     const bid = payment.business?.id;
@@ -247,15 +246,12 @@ export function PaymentsScreen() {
   const handleRequireDepositsChange = useCallback(
     (next) => {
       if (next && !isPositiveDepositAmount(depositMode, depositAmount)) {
-        Alert.alert(
-          'Deposits',
-          'Enter a deposit amount greater than zero before requiring deposits.',
-        );
+        Alert.alert(t('payments.deposits'), t('payments.depositGreaterThanZero'));
         return;
       }
       setRequireDeposits(next);
     },
-    [depositAmount, depositMode],
+    [depositAmount, depositMode, t],
   );
 
   const methodDirty = selectedMethodId !== savedMethodId;
@@ -284,11 +280,11 @@ export function PaymentsScreen() {
   const handleSaveAll = useCallback(async () => {
     if (!businessId || !canPersist) return;
     if (requireDeposits && !isPositiveDepositAmount(depositMode, depositAmount)) {
-      Alert.alert('Deposits', 'Enter a deposit amount greater than zero to save.');
+      Alert.alert(t('payments.deposits'), t('payments.depositGreaterToSave'));
       return;
     }
     if (collectTax && !isSaveableTaxRate(taxRate)) {
-      Alert.alert('Taxes', 'Enter a sales tax rate from 0.01% to 25%.');
+      Alert.alert(t('payments.taxes'), t('payments.taxRateRange'));
       return;
     }
     const persistedTaxRate = collectTax ? taxRate.trim() : savedTax.taxRate;
@@ -316,7 +312,7 @@ export function PaymentsScreen() {
         taxRate: persistedTaxRate,
       });
     } catch (e) {
-      showUserFacingErrorAlert('Could not save', getPaymentSaveUserMessage(e));
+      showUserFacingErrorAlert(t('payments.couldNotSave'), getPaymentSaveUserMessage(e));
     }
   }, [
     acceptServicelinkPayments,
@@ -330,6 +326,7 @@ export function PaymentsScreen() {
     savePaymentSettings,
     savedTax.taxRate,
     selectedMethodId,
+    t,
     taxRate,
   ]);
 
@@ -376,9 +373,12 @@ export function PaymentsScreen() {
           paddingHorizontal: 2,
           paddingVertical: 2,
         },
+        connectedTitleCol: {
+          flex: 1,
+          minWidth: 0,
+        },
         connectedTitle: {
           color: colors.text,
-          flex: 1,
           fontSize: 13,
           fontWeight: '700',
           lineHeight: 18,
@@ -428,7 +428,7 @@ export function PaymentsScreen() {
   const showTransactionsTab = screenTab === PAYMENTS_SCREEN_TAB.TRANSACTIONS;
 
   if (payment.isPendingBusiness) {
-    return <PaymentsScreenSkeleton accessibilityLabel="Loading" />;
+    return <PaymentsScreenSkeleton accessibilityLabel={t('common.loading')} />;
   }
 
   if (payment.businessError) {
@@ -453,7 +453,7 @@ export function PaymentsScreen() {
 
   const verifyingSubscription = Boolean(user?.id) && subscriptionLoading && !isOwnerProfileLoaded;
   if (verifyingSubscription) {
-    return <PaymentsScreenSkeleton accessibilityLabel="Loading subscription status" />;
+    return <PaymentsScreenSkeleton accessibilityLabel={t('payments.loadingSubscription')} />;
   }
 
   const subscriptionVerifyFailed =
@@ -462,10 +462,12 @@ export function PaymentsScreen() {
     return (
       <View style={[styles.root, { gap: 16, paddingHorizontal: 16, paddingTop: 16 }]}>
         <SurfaceCard>
-          <InlineCardError message={subscriptionLoadError ?? 'Could not verify subscription'} />
+          <InlineCardError
+            message={subscriptionLoadError ?? t('payments.couldNotVerifySubscription')}
+          />
         </SurfaceCard>
         <Button
-          title="Try again"
+          title={t('common.tryAgain')}
           variant="secondary"
           onPress={() => {
             void refetchSubscription();
@@ -525,7 +527,7 @@ export function PaymentsScreen() {
         {showSettingsTab && settingsLoading ? (
           <View style={{ alignItems: 'center', paddingVertical: 40 }}>
             <ActivityIndicator
-              accessibilityLabel="Loading payment settings"
+              accessibilityLabel={t('payments.loadingPaymentSettings')}
               color={colors.accent}
             />
           </View>
@@ -537,7 +539,7 @@ export function PaymentsScreen() {
               <InlineCardError message={payment.paymentLoadError} />
             </SurfaceCard>
             <Button
-              title="Try again"
+              title={t('common.tryAgain')}
               variant="secondary"
               onPress={() => {
                 void payment.refetchPayments();
@@ -570,20 +572,20 @@ export function PaymentsScreen() {
               {payment.gateServicelinkCheckout ? (
                 <View style={styles.connectedRow}>
                   <Ionicons color="#22c55e" name="checkmark-circle" size={22} />
-                  <AppText style={styles.connectedTitle}>You are connected to Stripe.</AppText>
+                  <View style={styles.connectedTitleCol}>
+                    <AppText style={styles.connectedTitle}>{t('payments.youAreConnected')}</AppText>
+                  </View>
                 </View>
               ) : null}
 
               {payment.gateServicelinkCheckout ? (
                 <SurfaceCard outlined padding="sm" style={styles.gateCard}>
-                  <AppText style={styles.gateTitle}>Turn on ServiceLink payments</AppText>
-                  <AppText style={styles.gateBody}>
-                    Turn on payments to start accepting checkout payments in ServiceLink.
-                  </AppText>
+                  <AppText style={styles.gateTitle}>{t('payments.turnOnPaymentsTitle')}</AppText>
+                  <AppText style={styles.gateBody}>{t('payments.turnOnPaymentsBody')}</AppText>
                   <Button
                     fullWidth
                     loading={enableSubmitting}
-                    title={enableSubmitting ? 'Enabling…' : 'Turn on payments'}
+                    title={enableSubmitting ? t('payments.enabling') : t('payments.turnOnPayments')}
                     variant="surfaceLight"
                     onPress={() => {
                       void onServicelinkEnablePress();
@@ -614,7 +616,7 @@ export function PaymentsScreen() {
                   testID="payments-checkout-deposits-stack"
                 >
                   <PaymentHowCustomersPayCard
-                    options={CUSTOMER_PAYMENT_METHOD_OPTIONS}
+                    options={getCustomerPaymentMethodOptions()}
                     selectedId={selectedMethodId}
                     onSelectId={setSelectedMethodId}
                   />
@@ -647,7 +649,7 @@ export function PaymentsScreen() {
             disabled={saveDisabled || settingsLocked}
             fullWidth
             loading={isSaving}
-            title={isSaving ? 'Saving…' : 'Save changes'}
+            title={isSaving ? t('payments.saving') : t('payments.saveChanges')}
             variant="surfaceLight"
             onPress={() => {
               void handleSaveAll();

@@ -1,5 +1,6 @@
 import { WhiteSegmentedTabs } from '../../../components/ui';
-import { PAYMENTS_SCREEN_TAB_OPTIONS } from '../constants/paymentsScreenTabs';
+import { useTranslation } from 'react-i18next';
+import { getPaymentsScreenTabOptions } from '../constants/paymentsScreenTabs';
 
 /**
  * Payments screen tabs — white selector segment (distinct from graph range dropdown).
@@ -10,7 +11,8 @@ import { PAYMENTS_SCREEN_TAB_OPTIONS } from '../constants/paymentsScreenTabs';
  * }} props
  */
 export function PaymentsScreenTabs({ value, onChange }) {
+  useTranslation();
   return (
-    <WhiteSegmentedTabs options={PAYMENTS_SCREEN_TAB_OPTIONS} value={value} onChange={onChange} />
+    <WhiteSegmentedTabs options={getPaymentsScreenTabOptions()} value={value} onChange={onChange} />
   );
 }

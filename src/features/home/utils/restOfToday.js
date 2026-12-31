@@ -1,3 +1,4 @@
+import { appDateLocale, i18n } from '../../../i18n';
 import { getBookingStatusVisualKind } from '../../bookings/utils/bookingStatusVisual';
 import { actualDurationLabel } from '../../bookings/utils/formatActualDuration';
 import { getBookingServiceLabelParts } from '../../bookings/utils/formatBookingServiceLabel';
@@ -21,10 +22,13 @@ import { getBookingServiceLabelParts } from '../../bookings/utils/formatBookingS
  */
 export function mapBookingsToRestOfTodayItems(rows) {
   return (rows ?? []).map((row) => {
-    const time = new Date(`${row.scheduled_date}T${row.start_time}`).toLocaleTimeString(undefined, {
-      hour: 'numeric',
-      minute: '2-digit',
-    });
+    const time = new Date(`${row.scheduled_date}T${row.start_time}`).toLocaleTimeString(
+      appDateLocale(i18n.language),
+      {
+        hour: 'numeric',
+        minute: '2-digit',
+      },
+    );
     const statusKind = getBookingStatusVisualKind(row?.status);
     const { primary, extraCount } = getBookingServiceLabelParts(row);
     return {

@@ -1,6 +1,30 @@
+import { APP_LANGUAGE_EN, APP_LANGUAGE_ES, i18n } from '../../../i18n';
 import { buildBookingDetailsModel } from '../booking-details/utils/buildBookingDetailsModel';
 
 describe('buildBookingDetailsModel', () => {
+  afterEach(async () => {
+    await i18n.changeLanguage(APP_LANGUAGE_EN);
+  });
+
+  it('shows Not set when the service price is missing', () => {
+    const model = buildBookingDetailsModel({
+      service_name: 'Wash',
+    });
+    expect(model.formattedPrice.servicePrice).toBe('Not set');
+    expect(model.formattedPrice.total).toBe('Not set');
+    expect(model.formattedPrice.jobs[0].servicePriceLabel).toBe('Not set');
+  });
+
+  it('shows Sin definir when the service price is missing in Spanish', async () => {
+    await i18n.changeLanguage(APP_LANGUAGE_ES);
+    const model = buildBookingDetailsModel({
+      service_name: 'Wash',
+    });
+    expect(model.formattedPrice.servicePrice).toBe('Sin definir');
+    expect(model.formattedPrice.total).toBe('Sin definir');
+    expect(model.formattedPrice.jobs[0].servicePriceLabel).toBe('Sin definir');
+  });
+
   it('formats duration in hours and minutes', () => {
     const model = buildBookingDetailsModel({
       duration_minutes: 90,

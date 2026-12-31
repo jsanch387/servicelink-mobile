@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, Divider, MembershipMark, SurfaceCard } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -91,6 +92,7 @@ export function CustomerProfileContactCard({
   segment,
 }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const initials = useMemo(() => customerInitials(fullName), [fullName]);
   const tag = customerSegmentLabel(segment);
   const accent = customerSegmentColor(segment);
@@ -170,7 +172,9 @@ export function CustomerProfileContactCard({
   return (
     <SurfaceCard padding="md" style={styles.card}>
       <View
-        accessibilityLabel={hasSubscription ? `${fullName}, subscription member` : undefined}
+        accessibilityLabel={
+          hasSubscription ? t('customers.subscriptionMember', { name: fullName }) : undefined
+        }
         style={styles.topRow}
       >
         <View style={styles.avatar}>
@@ -196,7 +200,7 @@ export function CustomerProfileContactCard({
           <View style={styles.contactBlock}>
             {showPhone ? (
               <ContactLine
-                accessibilityLabel={hasCallablePhone ? 'Call phone number' : undefined}
+                accessibilityLabel={hasCallablePhone ? t('customers.callPhone') : undefined}
                 disabled={!hasCallablePhone}
                 icon="call-outline"
                 onPress={hasCallablePhone ? onCall : undefined}
@@ -205,7 +209,7 @@ export function CustomerProfileContactCard({
             ) : null}
             {showEmail ? (
               <ContactLine
-                accessibilityLabel="Compose email"
+                accessibilityLabel={t('customers.composeEmail')}
                 icon="mail-outline"
                 onPress={onEmail}
                 value={emailTrim}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -59,15 +60,17 @@ export function AddonEditorSheet({
   initialDescription = '',
   /** Passed to `DurationSelectField`: `'addon'` = optional extra time; `'service'` = full service duration. */
   durationMode = 'addon',
-  durationPlaceholder = 'No extra time',
+  durationPlaceholder,
   allowBackdropClose = false,
   onRequestClose,
   onSave,
   isSaving = false,
   submitError = '',
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [name, setName] = useState('');
+  const resolvedDurationPlaceholder = durationPlaceholder ?? t('services.noExtraTime');
   const [price, setPrice] = useState('');
   const [durationHHmm, setDurationHHmm] = useState('');
   const [description, setDescription] = useState('');
@@ -111,7 +114,7 @@ export function AddonEditorSheet({
       onRequestClose={onRequestClose}
     >
       <View style={styles.fieldWrap}>
-        <RequiredFieldLabel colors={colors} text="Name" />
+        <RequiredFieldLabel colors={colors} text={t('services.name')} />
         <SurfaceTextField
           containerStyle={styles.fieldBody}
           label={null}
@@ -120,7 +123,7 @@ export function AddonEditorSheet({
         />
       </View>
       <View style={styles.fieldWrap}>
-        <RequiredFieldLabel colors={colors} text="Price" />
+        <RequiredFieldLabel colors={colors} text={t('services.price')} />
         <SurfaceTextField
           containerStyle={styles.fieldBody}
           keyboardType="decimal-pad"
@@ -131,15 +134,15 @@ export function AddonEditorSheet({
       </View>
       <View style={styles.fieldWrap}>
         {durationRequired ? (
-          <RequiredFieldLabel colors={colors} text="Duration" />
+          <RequiredFieldLabel colors={colors} text={t('services.duration')} />
         ) : (
-          <OptionalFieldLabel colors={colors} text="Duration" />
+          <OptionalFieldLabel colors={colors} text={t('services.duration')} />
         )}
         <DurationSelectField
           containerStyle={styles.durationField}
           label={null}
           mode={durationMode}
-          placeholder={durationPlaceholder}
+          placeholder={resolvedDurationPlaceholder}
           onValueChange={setDurationHHmm}
           triggerStyle={{ borderColor: 'rgba(255,255,255,0.24)', borderWidth: 1 }}
           value={durationHHmm}
@@ -147,14 +150,14 @@ export function AddonEditorSheet({
       </View>
       {showDescription ? (
         <View style={styles.fieldWrap}>
-          <OptionalFieldLabel colors={colors} text="Description" />
+          <OptionalFieldLabel colors={colors} text={t('services.description')} />
           <SurfaceTextField
             containerStyle={styles.fieldBody}
             label={null}
             maxLength={ADDON_DESCRIPTION_MAX_LENGTH}
             multiline
             onChangeText={setDescription}
-            placeholder="Optional description"
+            placeholder={t('services.optionalDescription')}
             style={styles.descriptionInput}
             textAlignVertical="top"
             value={description}

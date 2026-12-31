@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { i18n } from '../../i18n';
 import { useTheme } from '../../theme';
 import { fireSuccessHaptic } from '../../utils/feedbackHaptics';
 import { AnimatedCheckmark } from './AnimatedCheckmark';
@@ -23,7 +24,7 @@ export function SuccessConfirmation({
   title,
   body,
   checkSize = 72,
-  iconAccessibilityLabel = 'Success',
+  iconAccessibilityLabel = i18n.t('common.success'),
   playHaptic = false,
   replayKey = 0,
   style,

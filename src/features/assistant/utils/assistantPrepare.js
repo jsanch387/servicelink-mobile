@@ -1,3 +1,9 @@
+import {
+  getAssistantCopy,
+  getAssistantPrepareCopy,
+  getAssistantSendCountLabel,
+} from '../constants/assistantCopy';
+
 export const ASSISTANT_REVIEW_LINK = '[review link]';
 
 /**
@@ -27,21 +33,14 @@ export function assistantCustomerMessage({ subject, businessName, bookingUrl }) 
  * @param {number} count
  */
 export function assistantSendLabel(count) {
-  if (count === 0) return 'Send';
-  if (count === 1) return 'Send 1 text';
-  return `Send ${count} texts`;
+  const copy = getAssistantCopy();
+  if (count === 0) return copy.send;
+  if (count === 1) return copy.sendOneText;
+  return getAssistantSendCountLabel(count);
 }
 
-export const ASSISTANT_PREPARE_COPY = {
-  review_followup: {
-    title: 'Ask for reviews',
-    subtitle: '',
-  },
-  rebook_checkin: {
-    title: 'Check in',
-    subtitle: '',
-  },
-};
+/** Frozen English at load. Call `getAssistantPrepareCopy()` in render. */
+export const ASSISTANT_PREPARE_COPY = getAssistantPrepareCopy();
 
 /**
  * @param {string | undefined} actionId
@@ -59,7 +58,8 @@ export function assistantSubjectForAction(actionId) {
 function presentPerson(row) {
   const id = String(row?.id ?? '').trim();
   if (!id) return null;
-  const name = String(row?.name ?? row?.firstName ?? '').trim() || 'Customer';
+  const name =
+    String(row?.name ?? row?.firstName ?? '').trim() || getAssistantCopy().customerFallback;
   return {
     id,
     customerId: row?.customerId ?? null,

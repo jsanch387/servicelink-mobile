@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -14,6 +15,7 @@ const DOT = 8;
  * @param {Array<{ key: string; title: string; detail?: string; tone?: 'danger' }>} props.events
  */
 export function QuoteActivityTimeline({ events }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const items = Array.isArray(events) ? events.filter((event) => event?.title) : [];
 
@@ -77,8 +79,8 @@ export function QuoteActivityTimeline({ events }) {
   }
 
   return (
-    <DetailsSectionCard bodyPadding="roomy" title="Activity">
-      <View accessibilityLabel="Quote activity" style={styles.list}>
+    <DetailsSectionCard bodyPadding="roomy" title={t('quotes.activity')}>
+      <View accessibilityLabel={t('quotes.quoteActivityA11y')} style={styles.list}>
         {items.map((event, index) => {
           const isLast = index === items.length - 1;
           const isDanger = event.tone === 'danger';

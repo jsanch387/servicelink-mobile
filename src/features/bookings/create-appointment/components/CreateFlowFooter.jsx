@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Keyboard, StyleSheet, View } from 'react-native';
 import { Button } from '../../../../components/ui';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
@@ -36,14 +37,17 @@ export function CreateFlowFooter({
   onBack,
   onContinue,
   onDone,
-  lastStepPrimaryTitle = 'Confirm',
+  lastStepPrimaryTitle,
   lastStepAccessibilityLabel,
   editHubMode = false,
   editSectionMode = false,
-  sectionPrimaryTitle = 'Done',
+  sectionPrimaryTitle,
   backTitle,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const confirmTitle = lastStepPrimaryTitle ?? t('common.confirm');
+  const doneTitle = sectionPrimaryTitle ?? t('common.done');
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -89,7 +93,7 @@ export function CreateFlowFooter({
         <Button
           fullWidth
           testID="create-appt-done"
-          title="Done"
+          title={t('common.done')}
           variant="primary"
           onPress={handleDone}
         />
@@ -106,19 +110,19 @@ export function CreateFlowFooter({
     return (
       <View style={[styles.footer, { paddingBottom }]}>
         <View style={styles.footerBtn}>
-          <Button fullWidth title="Back" variant="secondary" onPress={onBack} />
+          <Button fullWidth title={t('common.back')} variant="secondary" onPress={onBack} />
         </View>
         <View style={styles.footerBtn}>
           <Button
             accessibilityLabel={
-              sectionPrimaryTitle === lastStepPrimaryTitle || sectionPrimaryTitle === 'Save changes'
-                ? (lastStepAccessibilityLabel ?? sectionPrimaryTitle)
+              doneTitle === confirmTitle || doneTitle === t('bookings.create.saveChanges')
+                ? (lastStepAccessibilityLabel ?? doneTitle)
                 : undefined
             }
             disabled={!canContinue || confirmLoading}
             fullWidth
             loading={confirmLoading}
-            title={sectionPrimaryTitle}
+            title={doneTitle}
             variant="primary"
             onPress={handlePrimary}
           />
@@ -132,21 +136,19 @@ export function CreateFlowFooter({
       <View style={styles.footerBtn}>
         <Button
           fullWidth
-          title={backTitle ?? (step === 0 ? 'Cancel' : 'Back')}
+          title={backTitle ?? (step === 0 ? t('common.cancel') : t('common.back'))}
           variant="secondary"
           onPress={onBack}
         />
       </View>
       <View style={styles.footerBtn}>
         <Button
-          accessibilityLabel={
-            isLast ? (lastStepAccessibilityLabel ?? lastStepPrimaryTitle) : undefined
-          }
+          accessibilityLabel={isLast ? (lastStepAccessibilityLabel ?? confirmTitle) : undefined}
           disabled={!canContinue || (isLast && confirmLoading)}
           fullWidth
           loading={isLast && confirmLoading}
           testID="create-appt-continue"
-          title={isLast ? lastStepPrimaryTitle : 'Continue'}
+          title={isLast ? confirmTitle : t('common.continue')}
           variant="primary"
           onPress={handlePrimary}
         />

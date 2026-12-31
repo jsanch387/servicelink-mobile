@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBox, SurfaceCard } from '../../../components/ui';
+import { getAssistantCopy } from '../constants/assistantCopy';
 
 function RowBone() {
   return (
@@ -15,8 +17,10 @@ function RowBone() {
 
 /** Placeholder for the draft and the recipient list. */
 export function AssistantPrepareSkeleton() {
+  useTranslation();
+  const copy = getAssistantCopy();
   return (
-    <View accessibilityLabel="Loading message" accessibilityRole="progressbar">
+    <View accessibilityLabel={copy.loadingMessage} accessibilityRole="progressbar">
       <SkeletonBox borderRadius={6} height={15} pulse width={72} />
       <SurfaceCard style={styles.message}>
         <SkeletonBox borderRadius={6} height={16} pulse width="100%" />

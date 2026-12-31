@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBox, SurfaceCard } from '../../../components/ui';
 
@@ -33,9 +34,12 @@ function SectionSkeleton({ titleWidth = '28%', rows = 2 }) {
  * Subscriber detail loading placeholder.
  */
 export function SubscriptionDetailSkeleton() {
+  const { t } = useTranslation();
   return (
     <View
-      accessibilityLabel="Loading subscriber details"
+      accessibilityLabel={t('subscriptions.loadingSubscriberDetails', {
+        defaultValue: 'Loading subscriber details',
+      })}
       accessibilityRole="progressbar"
       accessible
       style={styles.column}

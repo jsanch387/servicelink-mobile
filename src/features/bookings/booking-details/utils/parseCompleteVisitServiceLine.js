@@ -1,3 +1,5 @@
+import { i18n } from '../../../../i18n';
+
 const OPTION_SEPARATOR = ' — ';
 
 /**
@@ -5,7 +7,7 @@ const OPTION_SEPARATOR = ' — ';
  * @returns {{ label: string; sublabel: string | null }}
  */
 export function parseCompleteVisitServiceLine(booking) {
-  const rawName = String(booking?.service_name ?? '').trim() || 'Detail package';
+  const rawName = String(booking?.service_name ?? '').trim() || i18n.t('common.detailPackage');
   const optionFromColumn = String(
     booking?.service_price_option_label ?? booking?.servicePriceOptionLabel ?? '',
   ).trim();
@@ -26,7 +28,7 @@ export function parseCompleteVisitServiceLine(booking) {
  * @returns {{ label: string; sublabel: string | null }}
  */
 export function splitCombinedServiceName(rawName) {
-  const trimmed = String(rawName ?? '').trim() || 'Detail package';
+  const trimmed = String(rawName ?? '').trim() || i18n.t('common.detailPackage');
 
   const emDashIndex = trimmed.indexOf(OPTION_SEPARATOR);
   if (emDashIndex > 0) {

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '../../../../components/ui';
@@ -12,6 +13,7 @@ export function BookingLinkEditFloatingActions({
   onDoneEditing,
   onSave,
 }) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors: themeColors } = useTheme();
 
@@ -62,26 +64,29 @@ export function BookingLinkEditFloatingActions({
         <View style={styles.row}>
           <View style={styles.actionCell}>
             <Button
-              accessibilityHint="Exits edit mode and returns to your booking link profile"
-              accessibilityLabel="Done"
+              accessibilityHint={t(
+                'bookingLink.doneA11yHint',
+                'Exits edit mode and returns to your booking link profile',
+              )}
+              accessibilityLabel={t('common.done')}
               fullWidth
               labelColor={colors.text}
               outlineBg={colors.buttonSecondaryBg}
               outlineBgPressed={colors.buttonSecondaryBgPressed}
               outlineColor={previewOutlineColor}
               outlineThin
-              title="Done"
+              title={t('common.done')}
               variant="outline"
               onPress={onDoneEditing}
             />
           </View>
           <View style={styles.actionCell}>
             <Button
-              accessibilityLabel="Save changes"
+              accessibilityLabel={t('bookingLink.saveChangesA11y', 'Save changes')}
               disabled={!canSave}
               fullWidth
               loading={isSaving}
-              title="Save Changes"
+              title={t('bookingLink.saveChanges')}
               variant="surfaceLight"
               onPress={onSave}
             />

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useRoute } from '@react-navigation/native';
@@ -98,6 +99,7 @@ function CustomerDetailsSkeleton() {
 
 export function CustomerDetailsScreen() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const queryClient = useQueryClient();
   const route = useRoute();
@@ -127,39 +129,36 @@ export function CustomerDetailsScreen() {
 
   const handleCallCustomer = useCallback(async () => {
     if (!hasCallablePhone || !customerTelUri) {
-      Alert.alert(
-        'No phone number',
-        'A valid phone number is not available for this customer yet.',
-      );
+      Alert.alert(t('customers.noPhoneNumber'), t('customers.noPhoneBody'));
       return;
     }
     const telUrl = `tel:${customerTelUri}`;
     const canOpen = await Linking.canOpenURL(telUrl);
     if (!canOpen) {
-      Alert.alert('Unable to open dialer', 'This device cannot open the phone dialer.');
+      Alert.alert(t('customers.unableToOpenDialer'), t('customers.deviceCannotDial'));
       return;
     }
     await Linking.openURL(telUrl);
-  }, [customerTelUri, hasCallablePhone]);
+  }, [customerTelUri, hasCallablePhone, t]);
 
   const handleEmailCustomer = useCallback(async () => {
     const email = typeof model?.email === 'string' ? model.email.trim() : '';
     if (!email) {
-      Alert.alert('No email', 'An email address is not available for this customer yet.');
+      Alert.alert(t('customers.noEmail'), t('customers.noEmailBody'));
       return;
     }
     const url = `mailto:${encodeURIComponent(email)}`;
     try {
       const supported = await Linking.canOpenURL(url);
       if (!supported) {
-        Alert.alert('Unable to open mail', 'No mail app is available on this device.');
+        Alert.alert(t('customers.unableToOpenMail'), t('customers.noMailApp'));
         return;
       }
       await Linking.openURL(url);
     } catch {
-      Alert.alert('Unable to open mail', 'Something went wrong opening your mail app.');
+      Alert.alert(t('customers.unableToOpenMail'), t('customers.mailOpenFailed'));
     }
-  }, [model?.email]);
+  }, [model?.email, t]);
 
   const handleSendText = useCallback(async () => {
     if (!model) {
@@ -173,10 +172,7 @@ export function CustomerDetailsScreen() {
       return;
     }
     if (!businessId || !detailCustomerId) {
-      Alert.alert(
-        'Unable to remove customer',
-        'Missing customer context. Please go back and retry.',
-      );
+      Alert.alert(t('customers.unableToRemove'), t('customers.missingContext'));
       return;
     }
 
@@ -185,8 +181,8 @@ export function CustomerDetailsScreen() {
       const { error } = await removeCustomerForBusiness(businessId, detailCustomerId);
       if (error) {
         Alert.alert(
-          'Unable to remove customer',
-          safeUserFacingMessage(error, { fallback: 'Please try again in a moment.' }),
+          t('customers.unableToRemove'),
+          safeUserFacingMessage(error, { fallback: t('customers.pleaseTryAgainInAMoment') }),
         );
         return;
       }
@@ -198,23 +194,23 @@ export function CustomerDetailsScreen() {
     } finally {
       setRemoveLoading(false);
     }
-  }, [businessId, detailCustomerId, navigation, queryClient, removeLoading]);
+  }, [businessId, detailCustomerId, navigation, queryClient, removeLoading, t]);
 
   const handleRemoveCustomer = useCallback(() => {
     if (removeLoading) {
       return;
     }
-    Alert.alert('Remove this customer?', 'This permanently removes them from your customer list.', [
-      { text: 'Keep customer', style: 'cancel' },
+    Alert.alert(t('customers.removeCustomerTitle'), t('customers.removeCustomerBody'), [
+      { text: t('customers.keepCustomer'), style: 'cancel' },
       {
-        text: 'Remove',
+        text: t('common.remove'),
         style: 'destructive',
         onPress: () => {
           void handleConfirmRemoveCustomer();
         },
       },
     ]);
-  }, [handleConfirmRemoveCustomer, removeLoading]);
+  }, [handleConfirmRemoveCustomer, removeLoading, t]);
 
   const handleStartEditNotes = useCallback(() => {
     if (notesSaving || !model) {
@@ -237,7 +233,7 @@ export function CustomerDetailsScreen() {
       return;
     }
     if (!businessId || !detailCustomerId) {
-      Alert.alert('Unable to save notes', 'Missing customer context. Please go back and retry.');
+      Alert.alert(t('customers.unableToSaveNotes'), t('customers.missingContext'));
       return;
     }
 
@@ -250,8 +246,8 @@ export function CustomerDetailsScreen() {
       );
       if (error) {
         Alert.alert(
-          'Unable to save notes',
-          safeUserFacingMessage(error, { fallback: 'Please try again in a moment.' }),
+          t('customers.unableToSaveNotes'),
+          safeUserFacingMessage(error, { fallback: t('customers.pleaseTryAgainInAMoment') }),
         );
         return;
       }
@@ -264,7 +260,7 @@ export function CustomerDetailsScreen() {
     } finally {
       setNotesSaving(false);
     }
-  }, [businessId, detailCustomerId, notesDraft, notesSaving, queryClient]);
+  }, [businessId, detailCustomerId, notesDraft, notesSaving, queryClient, t]);
 
   const linkedSubscription = useMemo(
     () => findSubscriberForCustomer(subscribers, detailCustomerId),
@@ -280,7 +276,7 @@ export function CustomerDetailsScreen() {
 
   const handleCreateAppointment = useCallback(() => {
     if (!detailCustomerId || !model) {
-      Alert.alert('Unable to create appointment', 'Missing customer context. Please try again.');
+      Alert.alert(t('customers.unableToCreateAppointment'), t('customers.pleaseTryAgain'));
       return;
     }
     navigation.navigate(ROUTES.CREATE_APPOINTMENT, {
@@ -292,7 +288,7 @@ export function CustomerDetailsScreen() {
         address: model.lastKnownAddress ?? null,
       },
     });
-  }, [detailCustomerId, model, navigation]);
+  }, [detailCustomerId, model, navigation, t]);
 
   const refreshControl = useMemo(
     () => (
@@ -351,14 +347,12 @@ export function CustomerDetailsScreen() {
   );
 
   if (invalidId || notFound) {
-    const message = invalidId
-      ? 'This screen needs a valid customer. Open the customer from your list.'
-      : 'We could not find this customer for your business. They may have been removed.';
+    const message = invalidId ? t('customers.invalidCustomer') : t('customers.customerNotFound');
     return (
       <SafeAreaView edges={['left', 'right']} style={styles.root}>
         <View style={styles.centered}>
           <AppText style={styles.fallbackText}>{message}</AppText>
-          <Button onPress={() => navigation.goBack()} title="Go back" variant="primary" />
+          <Button onPress={() => navigation.goBack()} title={t('common.back')} variant="primary" />
         </View>
       </SafeAreaView>
     );
@@ -376,12 +370,12 @@ export function CustomerDetailsScreen() {
           <SurfaceCard>
             <InlineCardError message={businessError} />
             <Button
-              accessibilityHint="Attempts to load this customer again"
-              accessibilityLabel="Try again"
+              accessibilityHint={t('customers.loadRetryThisHint')}
+              accessibilityLabel={t('common.tryAgain')}
               fullWidth
               loading={Boolean(isFetching && !isLoading)}
               style={styles.errorRetry}
-              title="Try again"
+              title={t('common.tryAgain')}
               variant="secondary"
               onPress={() => void refetch()}
             />
@@ -403,12 +397,12 @@ export function CustomerDetailsScreen() {
           <SurfaceCard>
             <InlineCardError message={detailError} />
             <Button
-              accessibilityHint="Attempts to load this customer again"
-              accessibilityLabel="Try again"
+              accessibilityHint={t('customers.loadRetryThisHint')}
+              accessibilityLabel={t('common.tryAgain')}
               fullWidth
               loading={Boolean(isFetching && !isLoading)}
               style={styles.errorRetry}
-              title="Try again"
+              title={t('common.tryAgain')}
               variant="secondary"
               onPress={() => void refetch()}
             />

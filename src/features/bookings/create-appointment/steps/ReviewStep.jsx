@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, DetailsSectionCard, ValueNavRow } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
@@ -125,6 +126,7 @@ export function ReviewStep({
   taxRateBps = null,
 }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const [swipeTipVisible, setSwipeTipVisible] = useState(false);
 
   const fallbackAddonRows = useMemo(() => {
@@ -278,7 +280,7 @@ export function ReviewStep({
   const timeRange =
     startMs != null && hasClock ? formatTimeRange(startMs, totalDurationMinutes) : '';
   const durationDisplay = formatBookingDurationMinutes(totalDurationMinutes);
-  const durationLine = durationDisplay === 'Duration not set' ? '' : durationDisplay;
+  const durationLine = durationDisplay === t('bookings.durationNotSet') ? '' : durationDisplay;
   const scheduleSubtitle = [timeRange, durationLine].filter(Boolean).join(' · ');
 
   const handleOpenMaps = useCallback(() => {
@@ -290,30 +292,38 @@ export function ReviewStep({
       const source = jobs[index];
       return (
         <SwipeToDeleteRow
-          accessibilityLabel={`Remove ${source?.serviceName || 'job'}`}
+          accessibilityLabel={t('bookings.create.removeName', {
+            name: source?.serviceName || t('bookings.edit.job'),
+          })}
           enabled={Boolean(canRemoveJobs && source?.localId)}
           onDeletePress={({ close }) => {
             if (!onRemoveJob || !source?.localId) return;
-            const name = String(source.serviceName ?? '').trim() || `Job ${index + 1}`;
-            Alert.alert('Remove from visit?', `Remove ${name} from this visit?`, [
-              {
-                text: 'Cancel',
-                style: 'cancel',
-                onPress: () => close?.(),
-              },
-              {
-                text: 'Remove',
-                style: 'destructive',
-                onPress: () => onRemoveJob(source.localId),
-              },
-            ]);
+            const name =
+              String(source.serviceName ?? '').trim() ||
+              t('bookings.create.jobN', { n: index + 1 });
+            Alert.alert(
+              t('bookings.create.removeFromVisitTitle'),
+              t('bookings.create.removeFromVisitBody', { name }),
+              [
+                {
+                  text: t('common.cancel'),
+                  style: 'cancel',
+                  onPress: () => close?.(),
+                },
+                {
+                  text: t('common.remove'),
+                  style: 'destructive',
+                  onPress: () => onRemoveJob(source.localId),
+                },
+              ],
+            );
           }}
         >
           {node}
         </SwipeToDeleteRow>
       );
     },
-    [canRemoveJobs, jobs, onRemoveJob],
+    [canRemoveJobs, jobs, onRemoveJob, t],
   );
 
   const styles = useMemo(
@@ -413,7 +423,9 @@ export function ReviewStep({
                 ) : null}
               </View>
               <AppText numberOfLines={1} style={styles.saleOptInLabel}>
-                {`Apply ${availableSaleDiscount.discountLabel || availableSaleDiscount.lineLabel}`}
+                {t('bookings.create.applySale', {
+                  label: availableSaleDiscount.discountLabel || availableSaleDiscount.lineLabel,
+                })}
               </AppText>
             </Pressable>
           ) : null}
@@ -439,11 +451,11 @@ export function ReviewStep({
           />
         ) : null}
 
-        <DetailsSectionCard flush title="Details">
-          {email ? <ValueNavRow label="Email" showDividerBelow value={email} /> : null}
+        <DetailsSectionCard flush title={t('bookings.details')}>
+          {email ? <ValueNavRow label={t('common.email')} showDividerBelow value={email} /> : null}
           <View style={styles.notesRow}>
-            <AppText style={styles.notesLabel}>Notes</AppText>
-            <AppText style={styles.notesBody}>{notesTrimmed || 'None'}</AppText>
+            <AppText style={styles.notesLabel}>{t('bookings.create.notes')}</AppText>
+            <AppText style={styles.notesBody}>{notesTrimmed || t('bookings.create.none')}</AppText>
           </View>
         </DetailsSectionCard>
 

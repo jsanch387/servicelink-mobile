@@ -1,4 +1,5 @@
 import { Alert, Linking, Platform } from 'react-native';
+import { i18n } from '../i18n';
 
 /**
  * Platform-correct SMS deep link (iOS: `sms:` + `&body=`; Android: `smsto:` + `?body=`).
@@ -44,7 +45,7 @@ export function buildSmsDeepLink({ address, body, useLegacySmsScheme = false }) 
 export async function openNativeSms({ address, body, noAddressMessage, unsupportedMessage }) {
   const addr = typeof address === 'string' ? address.trim() : '';
   if (!addr && noAddressMessage) {
-    Alert.alert('No phone number', noAddressMessage);
+    Alert.alert(i18n.t('sms.noPhone'), noAddressMessage);
     return;
   }
 
@@ -68,8 +69,5 @@ export async function openNativeSms({ address, body, noAddressMessage, unsupport
     }
   }
 
-  Alert.alert(
-    'Unable to open Messages',
-    unsupportedMessage ?? 'Open your SMS app manually to contact the customer.',
-  );
+  Alert.alert(i18n.t('sms.unableToOpen'), unsupportedMessage ?? i18n.t('sms.openManually'));
 }

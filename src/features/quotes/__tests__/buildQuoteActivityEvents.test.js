@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import {
   buildQuoteRequestActivityEvents,
   buildSentQuoteActivityEvents,
@@ -16,13 +17,18 @@ describe('buildSentQuoteActivityEvents', () => {
   it('starts with created from the quote payload', () => {
     const events = build({ createdAt: CREATED_AT });
 
-    expect(events).toEqual([{ key: 'created', title: 'Created', detail: 'Sep 1, 12:09 AM' }]);
+    expect(events).toEqual([
+      { key: 'created', title: i18n.t('quotes.created'), detail: 'Sep 1, 12:09 AM' },
+    ]);
   });
 
   it('adds viewed only when viewedAt is set', () => {
     const events = build({ createdAt: CREATED_AT, viewedAt: VIEWED_AT });
 
-    expect(events.map((event) => event.title)).toEqual(['Created', 'Viewed']);
+    expect(events.map((event) => event.title)).toEqual([
+      i18n.t('quotes.created'),
+      i18n.t('quotes.viewed'),
+    ]);
     expect(events[1].detail).toBe('Sep 1, 11:02 AM');
   });
 
@@ -42,10 +48,10 @@ describe('buildSentQuoteActivityEvents', () => {
     });
 
     expect(events.map((event) => event.title)).toEqual([
-      'Created',
-      'Viewed',
-      'Email sent',
-      'Text sent',
+      i18n.t('quotes.created'),
+      i18n.t('quotes.viewed'),
+      i18n.t('quotes.emailSent'),
+      i18n.t('quotes.textSent'),
     ]);
   });
 
@@ -59,7 +65,7 @@ describe('buildSentQuoteActivityEvents', () => {
 
     expect(events[1]).toEqual({
       key: 'delivery-sms-2026-09-01T00:09:00',
-      title: 'Text failed',
+      title: i18n.t('quotes.textFailed'),
       detail: 'Sep 1, 12:09 AM',
       tone: 'danger',
     });
@@ -74,7 +80,11 @@ describe('buildSentQuoteActivityEvents', () => {
       ],
     });
 
-    expect(events.map((event) => event.title)).toEqual(['Created', 'Reminder', 'Text sent']);
+    expect(events.map((event) => event.title)).toEqual([
+      i18n.t('quotes.created'),
+      i18n.t('quotes.reminder'),
+      i18n.t('quotes.textSent'),
+    ]);
   });
 
   it('ignores channels it cannot label', () => {
@@ -95,7 +105,7 @@ describe('buildSentQuoteActivityEvents', () => {
 describe('buildQuoteRequestActivityEvents', () => {
   it('returns a received event', () => {
     expect(buildQuoteRequestActivityEvents({ receivedAt: 'Aug 31, 2026, 11:09 PM' })).toEqual([
-      { key: 'received', title: 'Received', detail: 'Aug 31, 2026, 11:09 PM' },
+      { key: 'received', title: i18n.t('quotes.received'), detail: 'Aug 31, 2026, 11:09 PM' },
     ]);
   });
 

@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 import { AppText, Button } from '../../../components/ui';
 import { SCREEN_GUTTER } from '../../../constants/layout';
@@ -20,6 +21,7 @@ import {
  * Booking-link QR — encode public URL, share / save PNG for flyers.
  */
 export function QrCodeScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const navigation = useNavigation();
   const tabBarHeight = useBottomTabBarHeight();
@@ -124,11 +126,16 @@ export function QrCodeScreen() {
       await shareBookingLinkQr(uri);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch (err) {
-      Alert.alert('Could not share', err instanceof Error ? err.message : 'Something went wrong.');
+      Alert.alert(
+        t('qrCode.couldNotShare'),
+        err instanceof Error
+          ? err.message
+          : t('qrCode.somethingWentWrong', 'Something went wrong.'),
+      );
     } finally {
       setBusy(null);
     }
-  }, [canExport, runCapture]);
+  }, [canExport, runCapture, t]);
 
   const handleSave = useCallback(async () => {
     if (!canExport) return;
@@ -137,13 +144,18 @@ export function QrCodeScreen() {
       const uri = await runCapture();
       await saveBookingLinkQrToLibrary(uri);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      Alert.alert('Saved', 'QR code saved to your photo library.');
+      Alert.alert(t('qrCode.saved'), t('qrCode.savedToLibrary'));
     } catch (err) {
-      Alert.alert('Could not save', err instanceof Error ? err.message : 'Something went wrong.');
+      Alert.alert(
+        t('qrCode.couldNotSave'),
+        err instanceof Error
+          ? err.message
+          : t('qrCode.somethingWentWrong', 'Something went wrong.'),
+      );
     } finally {
       setBusy(null);
     }
-  }, [canExport, runCapture]);
+  }, [canExport, runCapture, t]);
 
   let stageContent = null;
   if (isLoading) {
@@ -152,9 +164,9 @@ export function QrCodeScreen() {
     stageContent = (
       <View style={styles.emptyBlock}>
         <Ionicons color={colors.textMuted} name="warning-outline" size={32} />
-        <AppText style={styles.emptyTitle}>Couldn’t load QR code</AppText>
+        <AppText style={styles.emptyTitle}>{t('qrCode.couldntLoad')}</AppText>
         <AppText style={styles.emptyBody}>{errorMessage}</AppText>
-        <Button title="Try again" variant="secondary" onPress={() => void refetch()} />
+        <Button title={t('common.tryAgain')} variant="secondary" onPress={() => void refetch()} />
       </View>
     );
   } else if (hasLink) {
@@ -181,12 +193,10 @@ export function QrCodeScreen() {
     stageContent = (
       <View style={styles.emptyBlock}>
         <Ionicons color={colors.textMuted} name="link-outline" size={32} />
-        <AppText style={styles.emptyTitle}>Set up your booking link</AppText>
-        <AppText style={styles.emptyBody}>
-          Add a booking link path first — your QR code will point customers there.
-        </AppText>
+        <AppText style={styles.emptyTitle}>{t('qrCode.setUpLink')}</AppText>
+        <AppText style={styles.emptyBody}>{t('qrCode.setUpLinkBody')}</AppText>
         <Button
-          title="Open booking link"
+          title={t('qrCode.openBookingLink')}
           variant="secondary"
           onPress={() => navigation.navigate(ROUTES.BOOKING_LINK)}
         />
@@ -200,23 +210,23 @@ export function QrCodeScreen() {
 
       <View style={styles.actions}>
         <Button
-          accessibilityLabel="Share QR code"
+          accessibilityLabel={t('qrCode.shareA11y')}
           disabled={!canExport}
           fullWidth
           iconName="share-outline"
           loading={busy === 'share'}
-          title="Share"
+          title={t('common.share')}
           onPress={() => {
             void handleShare();
           }}
         />
         <Button
-          accessibilityLabel="Save QR code"
+          accessibilityLabel={t('qrCode.saveA11y')}
           disabled={!canExport}
           fullWidth
           iconName="download-outline"
           loading={busy === 'save'}
-          title="Save"
+          title={t('common.save')}
           variant="secondary"
           onPress={() => {
             void handleSave();

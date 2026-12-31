@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../../theme';
 
@@ -10,13 +11,14 @@ import { useTheme } from '../../../theme';
  */
 export function NextUpNavigateIconButton({ onPress, testID }) {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const lightFace = String(colors.nextUpSurface ?? '').toLowerCase() === '#ffffff';
   const iconColor = lightFace ? '#0a0a0a' : '#fafafa';
 
   return (
     <Pressable
-      accessibilityHint="Opens directions in maps"
-      accessibilityLabel="Navigate"
+      accessibilityHint={t('home.opensMaps')}
+      accessibilityLabel={t('home.navigate')}
       accessibilityRole="button"
       hitSlop={8}
       style={({ pressed }) => [

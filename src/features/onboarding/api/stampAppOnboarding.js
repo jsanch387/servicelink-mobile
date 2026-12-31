@@ -1,4 +1,5 @@
 import { Platform } from 'react-native';
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 
 function appSignupPlatform() {
@@ -22,7 +23,7 @@ export async function stampAppOnboardingForNewProfile(userId) {
     .is('onboarding_flow', null);
 
   if (flowError) {
-    throw new Error(flowError.message ?? 'Could not start setup');
+    throw new Error(flowError.message ?? i18n.t('errors.couldNotStartSetup'));
   }
 
   const platform = appSignupPlatform();
@@ -36,6 +37,6 @@ export async function stampAppOnboardingForNewProfile(userId) {
     .is('signup_platform', null);
 
   if (platformError) {
-    throw new Error(platformError.message ?? 'Could not start setup');
+    throw new Error(platformError.message ?? i18n.t('errors.couldNotStartSetup'));
   }
 }

@@ -47,7 +47,6 @@ export function MaintenanceInviteStepPlan({
         label={<MaintenanceInviteFieldLabel required text="Service duration" />}
         mode="service"
         onValueChange={onDurationHhMmChange}
-        placeholder="Select duration"
         value={durationHhMm}
       />
     </MaintenanceInviteFieldStack>

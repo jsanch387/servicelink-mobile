@@ -1,16 +1,17 @@
+import { i18n } from '../../../i18n';
 import { CUSTOMER_FILTER_DUE, CUSTOMER_FILTER_NEW, CUSTOMER_FILTER_RETURNING } from '../constants';
 
 export function customerSegmentLabel(segment) {
   if (segment === CUSTOMER_FILTER_NEW) {
-    return 'New';
+    return i18n.t('customers.filterNew');
   }
   if (segment === CUSTOMER_FILTER_RETURNING) {
-    return 'Returning';
+    return i18n.t('customers.filterReturning');
   }
   if (segment === CUSTOMER_FILTER_DUE) {
-    return 'Due';
+    return i18n.t('customers.filterDue');
   }
-  return 'Customer';
+  return i18n.t('common.customer');
 }
 
 export function customerSegmentColor(segment) {

@@ -4,8 +4,8 @@ import { useAuth } from '../../auth';
 import { postSendMembershipScheduleLink } from '../api/postSendMembershipScheduleLink';
 import { membershipCatalogQueryKey } from '../queryKeys';
 import {
-  MEMBERSHIP_SCHEDULE_LINK_COOLDOWN_MESSAGE,
   createMembershipScheduleLinkGuard,
+  getMembershipScheduleLinkCooldownMessage,
 } from '../utils/scheduleLinkCooldown';
 
 /**
@@ -59,7 +59,7 @@ export function useSendMembershipScheduleLink({ businessId } = {}) {
         });
         const status = Number(error?.httpStatus) || 0;
         if (status === 429 && !String(error?.message ?? '').trim()) {
-          throw Object.assign(new Error(MEMBERSHIP_SCHEDULE_LINK_COOLDOWN_MESSAGE), {
+          throw Object.assign(new Error(getMembershipScheduleLinkCooldownMessage()), {
             httpStatus: 429,
             retryAfterSec: error?.retryAfterSec,
           });

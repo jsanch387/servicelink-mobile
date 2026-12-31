@@ -1,17 +1,12 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, BottomSheetModal, Button, InlineCardError } from '../../../components/ui';
 import { useTheme } from '../../../theme';
 import { fireSelectionHaptic } from '../../../utils/feedbackHaptics';
-import { TEAM_ROLE_SAVE_BUTTON, TEAM_ROLE_SHEET_TITLE } from '../constants/teamMembersCopy';
-import { ASSIGNABLE_TEAM_ROLES, storedTeamRole, TEAM_ROLE_COPY } from '../constants/teamRoles';
-
-const ROLE_OPTIONS = ASSIGNABLE_TEAM_ROLES.map((role) => ({
-  value: role,
-  label: TEAM_ROLE_COPY[role].label,
-  description: TEAM_ROLE_COPY[role].description,
-}));
+import { getTeamMembersCopy } from '../constants/teamMembersCopy';
+import { getAssignableTeamRoleOptions, storedTeamRole } from '../constants/teamRoles';
 
 /**
  * Pick a teammate's role, then save. Closing discards the draft.
@@ -25,6 +20,9 @@ export function TeamRoleSheet({
   onSave,
 }) {
   const { colors } = useTheme();
+  useTranslation();
+  const copy = getTeamMembersCopy();
+  const roleOptions = getAssignableTeamRoleOptions();
   const stored = storedTeamRole(value);
   const [draft, setDraft] = useState(stored);
 
@@ -101,7 +99,7 @@ export function TeamRoleSheet({
             disabled={saving || draft === stored}
             fullWidth
             loading={saving}
-            title={TEAM_ROLE_SAVE_BUTTON}
+            title={copy.roleSaveButton}
             onPress={() => {
               onSave(draft);
             }}
@@ -109,7 +107,7 @@ export function TeamRoleSheet({
         </View>
       }
       showCloseButton={!saving}
-      title={TEAM_ROLE_SHEET_TITLE}
+      title={copy.roleSheetTitle}
       visible={visible}
       onRequestClose={saving ? () => {} : onRequestClose}
     >
@@ -119,7 +117,7 @@ export function TeamRoleSheet({
         </View>
       ) : null}
       <View accessibilityRole="menu" style={styles.list}>
-        {ROLE_OPTIONS.map((option) => {
+        {roleOptions.map((option) => {
           const isSelected = option.value === draft;
           return (
             <Pressable

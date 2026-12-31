@@ -1,8 +1,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, Divider } from '../../../components/ui';
 import { useTheme } from '../../../theme';
+import { getSmsCopy } from '../constants/smsCopy';
+import { smsMessageStatusPresentation, smsMessageTypeLabel } from '../utils/smsMessagePresentation';
 
 const ICON_SIZE = 32;
 
@@ -24,9 +27,15 @@ const ICON_SIZE = 32;
  * }} props
  */
 export function SentTextRow({ item, showDividerBelow = false }) {
+  useTranslation();
+  const copy = getSmsCopy();
   const { colors } = useTheme();
   const [expanded, setExpanded] = useState(false);
   const hasBody = Boolean(item.body?.trim());
+  const title = item.type ? smsMessageTypeLabel(item.type) : item.title;
+  const statusLabel = item.status
+    ? smsMessageStatusPresentation(item.status).label
+    : item.statusLabel;
 
   const statusColor = useMemo(() => {
     if (item.statusTone === 'success') {
@@ -75,13 +84,19 @@ export function SentTextRow({ item, showDividerBelow = false }) {
           gap: 10,
           justifyContent: 'space-between',
         },
+        titleCol: {
+          flex: 1,
+          minWidth: 0,
+        },
         title: {
           color: colors.text,
-          flex: 1,
           fontSize: 15,
           fontWeight: '600',
           letterSpacing: -0.2,
           lineHeight: 20,
+        },
+        timeCol: {
+          flexShrink: 0,
         },
         time: {
           color: colors.textMuted,
@@ -115,7 +130,7 @@ export function SentTextRow({ item, showDividerBelow = false }) {
     [colors],
   );
 
-  const a11yLabel = `${item.title}. ${item.statusLabel}. ${item.phoneDisplay}. ${item.timeLabel}`;
+  const a11yLabel = `${title}. ${statusLabel}. ${item.phoneDisplay}. ${item.timeLabel}`;
 
   const content = (
     <View style={styles.row}>
@@ -124,12 +139,18 @@ export function SentTextRow({ item, showDividerBelow = false }) {
       </View>
       <View style={styles.copy}>
         <View style={styles.titleRow}>
-          <AppText style={styles.title}>{item.title}</AppText>
-          {item.timeLabel ? <AppText style={styles.time}>{item.timeLabel}</AppText> : null}
+          <View style={styles.titleCol}>
+            <AppText style={styles.title}>{title}</AppText>
+          </View>
+          {item.timeLabel ? (
+            <View style={styles.timeCol}>
+              <AppText style={styles.time}>{item.timeLabel}</AppText>
+            </View>
+          ) : null}
         </View>
         <AppText style={styles.meta}>
           <AppText style={[styles.meta, styles.status, { color: statusColor }]}>
-            {item.statusLabel}
+            {statusLabel}
           </AppText>
           {item.phoneDisplay ? ` · ${item.phoneDisplay}` : ''}
         </AppText>
@@ -142,7 +163,7 @@ export function SentTextRow({ item, showDividerBelow = false }) {
     <View style={styles.root}>
       {hasBody ? (
         <Pressable
-          accessibilityHint={expanded ? 'Hides the text message' : 'Shows the text message'}
+          accessibilityHint={expanded ? copy.hideMessage : copy.showMessage}
           accessibilityLabel={a11yLabel}
           accessibilityRole="button"
           accessibilityState={{ expanded }}

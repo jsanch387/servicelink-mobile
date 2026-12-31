@@ -1,9 +1,9 @@
 import { useStripeTerminal } from '@stripe/stripe-terminal-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { provisionTapToPayMerchantSetup } from '../api/provisionTapToPayMerchantSetup';
-import { TAP_TO_PAY_ENABLE_FAILED } from '../constants/tapToPayEnableCopy';
 import { TAP_TO_PAY_USE_TERMINAL_SDK } from '../constants/tapToPayFeatureFlags';
 import { warmTapToPayReader } from '../terminal/tapToPayTerminalConnect';
 import {
@@ -229,9 +229,10 @@ export function useTapToPayEnablement() {
       logTapToPayInfo('enable.ok', { stripeAccountId: maskId(accountId) });
       return true;
     } catch (err) {
-      const message = err instanceof Error ? err.message : TAP_TO_PAY_ENABLE_FAILED;
+      const enableFailed = i18n.t('tapToPay.enableFailed');
+      const message = err instanceof Error ? err.message : enableFailed;
       logTapToPayFailure('enable', { message });
-      Alert.alert('Tap to Pay', message.trim() || TAP_TO_PAY_ENABLE_FAILED);
+      Alert.alert(i18n.t('tapToPay.title'), message.trim() || enableFailed);
       return false;
     } finally {
       setIsEnabling(false);

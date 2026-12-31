@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { supabase } from '../../../lib/supabase';
 import { normalizeCalendarYyyyMmDd } from '../../customers/maintenance-invite/utils/formatPreferredDateDisplay';
 import { enrichCustomersWithLinkedBookingStatuses } from './fetchLinkedBookingStatuses';
@@ -103,7 +104,8 @@ export function mapMaintenanceCustomerRecord(customerRow, enrollmentRow) {
   return {
     id,
     fullName:
-      String(customerRow.full_name ?? customerRow.fullName ?? 'Customer').trim() || 'Customer',
+      String(customerRow.full_name ?? customerRow.fullName ?? i18n.t('common.customer')).trim() ||
+      i18n.t('common.customer'),
     email: String(customerRow.email ?? '').trim(),
     maintenanceEnrollment,
     maintenanceVisitsCompleted,

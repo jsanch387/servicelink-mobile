@@ -1,22 +1,16 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useNavigation } from '@react-navigation/native';
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useCallback, useMemo, useState } from 'react';
-import {
-  Alert,
-  Linking,
-  Pressable,
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import {
   AppText,
   AppVersionFootnote,
   Button,
   InlineCardError,
+  SettingsSection,
   SurfaceCard,
+  ValueNavRow,
 } from '../../../components/ui';
 import { useAuth } from '../../auth';
 import { ROUTES } from '../../../routes/routes';
@@ -34,6 +28,7 @@ import { SCREEN_GUTTER } from '../../../constants/layout';
 
 export function AccountSettingsScreen() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   const navigation = useNavigation();
   const { user, signOut } = useAuth();
   const tabBarHeight = useBottomTabBarHeight();
@@ -91,6 +86,9 @@ export function AccountSettingsScreen() {
         sectionFirst: {
           marginTop: 0,
         },
+        emailCard: {
+          borderRadius: 12,
+        },
         sectionTitleRow: {
           alignItems: 'center',
           flexDirection: 'row',
@@ -103,27 +101,6 @@ export function AccountSettingsScreen() {
           fontSize: 15,
           fontWeight: '600',
           letterSpacing: -0.2,
-        },
-        sectionTitleInRow: {
-          flex: 1,
-          marginRight: 8,
-        },
-        iconHit: {
-          alignItems: 'center',
-          height: 32,
-          justifyContent: 'center',
-          marginLeft: 8,
-          width: 32,
-        },
-        iconHitDisabled: {
-          opacity: 0.35,
-        },
-        accountEmail: {
-          color: colors.text,
-          fontSize: 15,
-          fontWeight: '500',
-          letterSpacing: -0.15,
-          lineHeight: 21,
         },
         loadErrorRetry: {
           marginTop: 12,
@@ -181,14 +158,9 @@ export function AccountSettingsScreen() {
     const { error } = await signOut();
     setIsSigningOut(false);
     if (error) {
-      Alert.alert('Sign out failed', safeUserFacingMessage(error));
+      Alert.alert(t('account.signOutFailed'), safeUserFacingMessage(error));
     }
-  }, [signOut]);
-
-  const handleOpenBookingPage = useCallback(() => {
-    if (!linkModel.httpsUrl) return;
-    void Linking.openURL(linkModel.httpsUrl);
-  }, [linkModel.httpsUrl]);
+  }, [signOut, t]);
 
   const refreshControl = useMemo(
     () => (
@@ -210,28 +182,25 @@ export function AccountSettingsScreen() {
   );
 
   const signedInSection = (
-    <View style={[styles.section, styles.sectionFirst]}>
-      <View style={styles.sectionTitleRow}>
-        <AppText style={styles.sectionTitle}>Account</AppText>
-      </View>
-      <SurfaceCard>
-        <AppText selectable style={styles.accountEmail}>
-          {signedInEmail}
-        </AppText>
-      </SurfaceCard>
-    </View>
+    <SettingsSection cardStyle={styles.emailCard} first title={t('account.sectionAccount')}>
+      <ValueNavRow
+        accessibilityLabel={signedInEmail}
+        label={signedInEmail}
+        showDividerBelow={false}
+      />
+    </SettingsSection>
   );
 
   const signOutSection = (
     <View style={styles.signOutSection}>
       <Button
-        accessibilityHint="Signs you out of ServiceLink on this device"
-        accessibilityLabel="Log out"
+        accessibilityHint={t('account.signOutHint')}
+        accessibilityLabel={t('more.logOut')}
         fullWidth
         iconName="log-out-outline"
         loading={isSigningOut}
         style={styles.signOutButton}
-        title="Log out"
+        title={t('more.logOut')}
         variant="secondary"
         onPress={() => void handleSignOut()}
       />
@@ -263,12 +232,12 @@ export function AccountSettingsScreen() {
       >
         <InlineCardError message={loadError} />
         <Button
-          accessibilityHint="Attempts to load account settings again"
-          accessibilityLabel="Try again"
+          accessibilityHint={t('account.loadRetryHint')}
+          accessibilityLabel={t('common.tryAgain')}
           fullWidth
           loading={Boolean(isFetching && !isLoading)}
           style={styles.loadErrorRetry}
-          title="Try again"
+          title={t('common.tryAgain')}
           variant="secondary"
           onPress={() => void refetch()}
         />
@@ -301,16 +270,14 @@ export function AccountSettingsScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionTitleRow}>
-            <AppText style={styles.sectionTitle}>Business</AppText>
+            <AppText style={styles.sectionTitle}>{t('account.sectionBusiness')}</AppText>
           </View>
           <SurfaceCard>
-            <AppText style={styles.businessBody}>
-              Add a business profile to manage your booking link and public page.
-            </AppText>
+            <AppText style={styles.businessBody}>{t('account.addBusinessProfile')}</AppText>
             <Button
               fullWidth
               style={styles.businessCta}
-              title="Open booking link"
+              title={t('account.openBookingLink')}
               variant="secondary"
               onPress={() => navigation.navigate(ROUTES.BOOKING_LINK)}
             />
@@ -335,18 +302,7 @@ export function AccountSettingsScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionTitleRow}>
-            <AppText style={[styles.sectionTitle, styles.sectionTitleInRow]}>Booking link</AppText>
-            <Pressable
-              accessibilityLabel="Open public booking page"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !linkModel.hasSlug }}
-              disabled={!linkModel.hasSlug}
-              hitSlop={8}
-              style={[styles.iconHit, !linkModel.hasSlug && styles.iconHitDisabled]}
-              onPress={handleOpenBookingPage}
-            >
-              <Ionicons color={colors.textMuted} name="open-outline" size={22} />
-            </Pressable>
+            <AppText style={styles.sectionTitle}>{t('account.sectionBookingLink')}</AppText>
           </View>
           <AccountBookingLinkCard
             canEditSlug={canEditSlug}
@@ -361,17 +317,15 @@ export function AccountSettingsScreen() {
 
         <View style={styles.section}>
           <View style={styles.sectionTitleRow}>
-            <AppText style={styles.sectionTitle}>Danger zone</AppText>
+            <AppText style={styles.sectionTitle}>{t('account.sectionDanger')}</AppText>
           </View>
           <SurfaceCard>
-            <AppText style={styles.dangerBody}>
-              This closes your account for good. Your profile and data will be deleted.
-            </AppText>
+            <AppText style={styles.dangerBody}>{t('account.deleteHint')}</AppText>
             <Button
-              accessibilityLabel="Delete account"
+              accessibilityLabel={t('account.deleteAccount')}
               fullWidth
               style={styles.dangerButton}
-              title="Delete account"
+              title={t('account.deleteAccount')}
               variant="danger"
               onPress={() => {
                 setDeleteSheetVisible(true);
@@ -379,9 +333,7 @@ export function AccountSettingsScreen() {
               }}
             />
             {deleteEmailConfirmed ? (
-              <AppText style={styles.deleteHint}>
-                Email confirmed. Deletion request is not connected yet.
-              </AppText>
+              <AppText style={styles.deleteHint}>{t('account.emailConfirmedPending')}</AppText>
             ) : null}
           </SurfaceCard>
         </View>
@@ -419,7 +371,7 @@ export function AccountSettingsScreen() {
             await deleteAccount({ confirmEmail });
             const { error } = await signOut();
             if (error) {
-              Alert.alert('Sign out failed', safeUserFacingMessage(error));
+              Alert.alert(t('account.signOutFailed'), safeUserFacingMessage(error));
               return;
             }
             setDeleteEmailConfirmed(true);

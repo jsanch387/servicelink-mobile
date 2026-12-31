@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { SurfaceTextField } from './SurfaceTextField';
 import { formatPhoneInputAsYouType, US_NANP_FORMATTED_MAX_LENGTH } from '../../utils/phone';
 
@@ -7,11 +8,12 @@ import { formatPhoneInputAsYouType, US_NANP_FORMATTED_MAX_LENGTH } from '../../u
  *
  * @param {import('react').ComponentProps<typeof SurfaceTextField>} props
  */
-export function SurfacePhoneField({ label = 'Phone (optional)', onChangeText, ...rest }) {
+export function SurfacePhoneField({ label, onChangeText, ...rest }) {
+  const { t } = useTranslation();
   return (
     <SurfaceTextField
       keyboardType="phone-pad"
-      label={label}
+      label={label ?? t('common.phoneOptional')}
       maxLength={US_NANP_FORMATTED_MAX_LENGTH}
       {...rest}
       onChangeText={(t) => onChangeText(formatPhoneInputAsYouType(t))}

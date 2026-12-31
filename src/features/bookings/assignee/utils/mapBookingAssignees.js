@@ -1,3 +1,4 @@
+import { i18n } from '../../../../i18n';
 import { presentPersonDisplay } from '../../../../utils/presentPersonDisplay';
 
 /**
@@ -123,7 +124,7 @@ export function mergeAssigneesKeepingFormer(primary, extra) {
  */
 export function buildAssignablePickerOptions(assignees) {
   const people = (assignees ?? []).filter((row) => row.kind === 'owner' || row.kind === 'member');
-  return [{ userId: null, label: 'Unassigned', kind: 'unassigned' }, ...people];
+  return [{ userId: null, label: i18n.t('bookings.unassigned'), kind: 'unassigned' }, ...people];
 }
 
 /**
@@ -138,7 +139,7 @@ export function assigneeUiLabel(row) {
   }
   const raw = String(row.label ?? '').trim();
   if (!raw) {
-    return row.kind === 'owner' ? 'Owner' : null;
+    return row.kind === 'owner' ? i18n.t('bookings.owner') : null;
   }
   return presentAssigneeDisplay(raw, row.email).title;
 }
@@ -155,10 +156,19 @@ export function presentAssigneeDisplay(rawLabel, email = '') {
   const value = stripAssigneeRoleSuffix(rawLabel);
   const mail = readAssigneeEmail(email) || readAssigneeEmail(rawLabel);
   if (value && !value.includes('@')) {
-    return presentPersonDisplay(value, mail);
+    const display = presentPersonDisplay(value, mail);
+    const roleKey =
+      value.toLowerCase() === 'owner'
+        ? 'bookings.owner'
+        : value.toLowerCase() === 'member'
+          ? 'bookings.member'
+          : value.toLowerCase() === 'team member'
+            ? 'bookings.teamMember'
+            : null;
+    return roleKey ? { ...display, title: i18n.t(roleKey) } : display;
   }
   return {
-    title: 'Team member',
+    title: i18n.t('bookings.teamMember'),
     subtitle: mail || (value.includes('@') ? value : ''),
     initial: 'T',
   };

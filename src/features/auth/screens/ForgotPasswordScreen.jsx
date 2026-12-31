@@ -1,5 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { openWebPageInAppBrowser } from '../../../lib/openWebPageInAppBrowser';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -11,6 +12,7 @@ import { useTheme, FONT_FAMILIES } from '../../../theme';
 
 export function ForgotPasswordScreen() {
   const navigation = useNavigation();
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const url = useMemo(() => getWebForgotPasswordUrl(), []);
   const openedOnce = useRef(false);
@@ -79,7 +81,7 @@ export function ForgotPasswordScreen() {
       <SafeAreaView edges={['top', 'left', 'right', 'bottom']} style={{ flex: 1 }}>
         <View style={styles.header}>
           <Pressable
-            accessibilityLabel="Go back"
+            accessibilityLabel={t('common.back')}
             accessibilityRole="button"
             hitSlop={12}
             onPress={() => navigation.goBack()}
@@ -88,27 +90,25 @@ export function ForgotPasswordScreen() {
             <Ionicons color={colors.text} name="chevron-back" size={28} />
           </Pressable>
           <AppText numberOfLines={1} style={styles.headerTitle}>
-            Reset password
+            {t('auth.resetPassword')}
           </AppText>
           <View style={{ width: 44 }} />
         </View>
 
         <View style={styles.body}>
-          <AppText style={styles.lead}>
-            Use the secure browser sheet to reset your password, then return here and sign in.
-          </AppText>
+          <AppText style={styles.lead}>{t('auth.resetPasswordBody')}</AppText>
           <Button
-            accessibilityLabel="Open reset password"
+            accessibilityLabel={t('auth.openResetPassword')}
             fullWidth
             onPress={() => void openForgotPage()}
-            title="Open reset password"
+            title={t('auth.openResetPassword')}
           />
           <View style={{ height: 12 }} />
           <Button
-            accessibilityLabel="Back to sign in"
+            accessibilityLabel={t('auth.backToSignIn')}
             fullWidth
             onPress={() => navigation.navigate(ROUTES.LOGIN)}
-            title="Back to sign in"
+            title={t('auth.backToSignIn')}
             variant="secondary"
           />
         </View>

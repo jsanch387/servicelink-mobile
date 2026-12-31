@@ -1,12 +1,15 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../../components/ui';
 import { SCREEN_GUTTER } from '../../../../constants/layout';
 import { useTheme } from '../../../../theme';
-import { BOOKING_LINK_PREVIEW_TABS } from '../../constants/bookingLinkPreviewTabs';
+import { getBookingLinkPreviewTabs } from '../../constants/bookingLinkPreviewTabs';
 
 export function BookingLinkTabs({ activeTab, onChangeTab }) {
+  useTranslation();
   const { colors } = useTheme();
+  const tabs = getBookingLinkPreviewTabs();
 
   const styles = useMemo(
     () =>
@@ -41,7 +44,7 @@ export function BookingLinkTabs({ activeTab, onChangeTab }) {
 
   return (
     <View style={styles.tabsRow}>
-      {BOOKING_LINK_PREVIEW_TABS.map((tab) => {
+      {tabs.map((tab) => {
         const isActive = activeTab === tab.key;
         return (
           <Pressable

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { i18n } from '../../../i18n';
 import { useAuth } from '../../auth';
 import { fetchNotificationUnreadCount } from '../api/fetchNotificationUnreadCount';
 import { notificationUnreadCountQueryKey } from '../queryKeys';
@@ -18,7 +19,9 @@ export function useNotificationUnreadCount() {
   return {
     unreadCount: query.data ?? 0,
     isLoading: query.isPending,
-    loadError: query.isError ? (query.error?.message ?? 'Could not load notifications') : null,
+    loadError: query.isError
+      ? (query.error?.message ?? i18n.t('errors.couldNotLoadNotifications'))
+      : null,
     refetch: query.refetch,
   };
 }

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -19,15 +20,16 @@ const ACTIVE_BG = '#ffffff';
  * @param {object} props
  * @param {string} props.value
  * @param {(id: string) => void} props.onChange
- * @param {{ id: string, label: string }[]} [props.options]
- * @param {(option: { id: string, label: string }) => string} [props.accessibilityLabelFor]
+ * @param {{ id: string, labelKey: string }[]} [props.options]
+ * @param {(option: { id: string, labelKey: string }, label: string) => string} [props.accessibilityLabelFor]
  */
 export function BookingsCalendarGranularityTabs({
   value,
   onChange,
   options = BOOKINGS_CALENDAR_GRANULARITY_OPTIONS,
-  accessibilityLabelFor = (option) => `${option.label} calendar view`,
+  accessibilityLabelFor,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const styles = useMemo(
@@ -95,11 +97,16 @@ export function BookingsCalendarGranularityTabs({
       <View style={styles.track}>
         {options.map((opt) => {
           const selected = opt.id === value;
+          const label = t(opt.labelKey);
           return (
             <View key={opt.id} style={styles.segmentSlot}>
               {selected ? <View pointerEvents="none" style={styles.selectedFill} /> : null}
               <Pressable
-                accessibilityLabel={accessibilityLabelFor(opt)}
+                accessibilityLabel={
+                  accessibilityLabelFor
+                    ? accessibilityLabelFor(opt, label)
+                    : t('bookings.calendarA11y', { label })
+                }
                 accessibilityRole="tab"
                 accessibilityState={{ selected }}
                 android_ripple={{ color: 'transparent' }}
@@ -108,7 +115,7 @@ export function BookingsCalendarGranularityTabs({
                 {({ pressed }) => (
                   <View style={[styles.segment, pressed && { opacity: 0.88 }]}>
                     <AppText numberOfLines={1} style={[styles.label, selected && styles.labelOn]}>
-                      {opt.label}
+                      {label}
                     </AppText>
                   </View>
                 )}

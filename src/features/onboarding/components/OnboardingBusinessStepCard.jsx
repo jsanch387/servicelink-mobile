@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SelectField, SpecialtyChips, SurfaceCard, SurfaceTextField } from '../../../components/ui';
 import { getSpecialtiesForBusinessType } from '../../../constants/businessSpecialties';
@@ -19,6 +20,7 @@ export function OnboardingBusinessStepCard({
   onSpecialtiesChange,
   specialtyError,
 }) {
+  const { t } = useTranslation();
   const specialtyOptions = businessType ? getSpecialtiesForBusinessType(businessType) : [];
 
   const styles = useMemo(
@@ -41,20 +43,20 @@ export function OnboardingBusinessStepCard({
         <SurfaceTextField
           autoCapitalize="words"
           containerStyle={styles.flush}
-          label="Business name"
+          label={t('onboarding.businessName')}
           maxLength={MAX_ONBOARDING_BUSINESS_NAME_LENGTH}
           onChangeText={onBusinessNameChange}
-          placeholder="Your business name"
+          placeholder={t('onboarding.yourBusinessName')}
           value={businessName}
         />
 
         <SelectField
           fieldStyle={styles.flush}
-          label="Industry"
+          label={t('onboarding.industry')}
           options={getBusinessTypeSelectOptions(businessType)}
-          placeholder="Pick one"
+          placeholder={t('onboarding.pickOne')}
           presentation="wheel"
-          title="Industry"
+          title={t('onboarding.industry')}
           value={businessType || null}
           onValueChange={onBusinessTypeChange}
         />

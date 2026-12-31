@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, SurfaceCard, SurfaceTextField } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -26,6 +27,7 @@ export function PlanOptionEditor({
   onPressDuration,
   onPressSchedule,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const prices = Array.isArray(draft?.prices) ? draft.prices : [];
   const usedKeys = prices.map((row) => row.cadenceKey);
@@ -83,7 +85,7 @@ export function PlanOptionEditor({
         autoCapitalize="words"
         compact
         containerStyle={styles.fieldReset}
-        label="Name"
+        label={t('subscriptions.name', { defaultValue: 'Name' })}
         placeholder={namePlaceholder}
         value={draft?.name ?? ''}
         onChangeText={(name) => onChange({ ...draft, name })}
@@ -106,7 +108,7 @@ export function PlanOptionEditor({
       </SurfaceCard>
       {canAdd ? (
         <Pressable
-          accessibilityLabel="Add schedule"
+          accessibilityLabel={t('subscriptions.addSchedule', { defaultValue: 'Add schedule' })}
           accessibilityRole="button"
           style={styles.addHit}
           onPress={() => {
@@ -120,7 +122,9 @@ export function PlanOptionEditor({
           {({ pressed }) => (
             <View style={[styles.addFace, pressed && { opacity: 0.6 }]}>
               <Ionicons color={colors.text} name="add" size={18} />
-              <AppText style={styles.addLabel}>Add schedule</AppText>
+              <AppText style={styles.addLabel}>
+                {t('subscriptions.addSchedule', { defaultValue: 'Add schedule' })}
+              </AppText>
             </View>
           )}
         </Pressable>

@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 import { AppText, Button, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -16,6 +17,7 @@ const mono = Platform.select({
  * @param {{ activationLink: string; onActivatePress?: () => void; activateSubmitting?: boolean }} props
  */
 export function OnboardingTrialStep({ activationLink, onActivatePress, activateSubmitting }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const displayLink =
@@ -93,7 +95,7 @@ export function OnboardingTrialStep({ activationLink, onActivatePress, activateS
 
   return (
     <SurfaceCard outlined={false} padding="none" style={styles.card}>
-      <AppText style={styles.linkLabel}>Your booking link</AppText>
+      <AppText style={styles.linkLabel}>{t('onboarding.yourBookingLink')}</AppText>
       <AppText style={styles.linkMono}>{displayLink}</AppText>
 
       <View style={styles.highlightBox}>
@@ -101,10 +103,8 @@ export function OnboardingTrialStep({ activationLink, onActivatePress, activateS
           <Ionicons color={colors.buttonPrimaryText} name="flash" size={26} />
         </View>
         <View style={styles.grabCol}>
-          <AppText style={styles.grabTitle}>Ready to go live?</AppText>
-          <AppText style={styles.grabSub}>
-            Tap below, then share your link so clients can book you.
-          </AppText>
+          <AppText style={styles.grabTitle}>{t('onboarding.readyToGoLive')}</AppText>
+          <AppText style={styles.grabSub}>{t('onboarding.tapThenShare')}</AppText>
         </View>
       </View>
 
@@ -114,7 +114,7 @@ export function OnboardingTrialStep({ activationLink, onActivatePress, activateS
         iconName="arrow-forward"
         iconPosition="right"
         loading={Boolean(activateSubmitting)}
-        title="Activate my link"
+        title={t('onboarding.activateMyLink')}
         variant="primary"
         onPress={onActivatePress ?? (() => {})}
       />

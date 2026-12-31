@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Keyboard, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from './AppText';
 import { SCREEN_GUTTER } from '../../constants/layout';
@@ -23,13 +24,15 @@ export function WizardStepHeader({
   stepCount,
   title,
   subtitle,
-  progressAccessibilityLabel = 'Wizard progress',
+  progressAccessibilityLabel,
   embedded = false,
   showProgress = true,
   compactCopy = false,
   style,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const progressLabel = progressAccessibilityLabel ?? t('common.wizardProgress');
   const titleText = String(title ?? '').trim();
   const subtitleText = String(subtitle ?? '').trim();
   const hasCopy = Boolean(titleText || subtitleText);
@@ -87,7 +90,10 @@ export function WizardStepHeader({
     >
       {showProgress ? (
         <View
-          accessibilityLabel={`${progressAccessibilityLabel} ${Math.round(progress)} percent`}
+          accessibilityLabel={t('common.progressPercent', {
+            label: progressLabel,
+            percent: Math.round(progress),
+          })}
           style={styles.track}
         >
           <View style={[styles.fill, { width: `${progress}%` }]} />

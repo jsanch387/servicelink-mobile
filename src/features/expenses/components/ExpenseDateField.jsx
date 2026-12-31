@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -14,6 +15,7 @@ import { formatExpenseDateFieldLabel } from '../utils/expenseDate';
  * @param {(next: string) => void} props.onChange
  */
 export function ExpenseDateField({ valueYyyyMmDd, onChange }) {
+  useTranslation();
   const { colors } = useTheme();
   const today = useMemo(() => {
     const now = new Date();

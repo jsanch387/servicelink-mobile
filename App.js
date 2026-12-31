@@ -12,6 +12,7 @@ import { queryClient } from './src/lib/queryClient';
 import { ThemeProvider, TypographyProvider, useTheme } from './src/theme';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StripeTerminalAppProvider } from './src/features/tap-to-pay/providers/StripeTerminalAppProvider';
+import { I18nProvider } from './src/i18n';
 
 function AppShell() {
   const { colors, isDark } = useTheme();
@@ -41,13 +42,15 @@ export default function App() {
   return (
     <GestureHandlerRootView style={[styles.root, { backgroundColor: '#0a0a0a' }]}>
       <ThemeProvider initialScheme="dark">
-        <TypographyProvider>
-          <QueryClientProvider client={queryClient}>
-            <StripeTerminalAppProvider>
-              <AppShell />
-            </StripeTerminalAppProvider>
-          </QueryClientProvider>
-        </TypographyProvider>
+        <I18nProvider>
+          <TypographyProvider>
+            <QueryClientProvider client={queryClient}>
+              <StripeTerminalAppProvider>
+                <AppShell />
+              </StripeTerminalAppProvider>
+            </QueryClientProvider>
+          </TypographyProvider>
+        </I18nProvider>
       </ThemeProvider>
     </GestureHandlerRootView>
   );

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../theme';
 import { AppText } from './AppText';
@@ -13,6 +14,7 @@ import { AppText } from './AppText';
  * }} props
  */
 export function LoadMoreLink({ label, accessibilityHint, loading = false, onPress }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   return (
@@ -27,7 +29,7 @@ export function LoadMoreLink({ label, accessibilityHint, loading = false, onPres
         onPress={onPress}
       >
         <AppText style={[styles.link, { color: colors.link }, loading && styles.disabled]}>
-          {loading ? 'Loading…' : label}
+          {loading ? t('common.loadingEllipsis') : label}
         </AppText>
       </Pressable>
     </View>

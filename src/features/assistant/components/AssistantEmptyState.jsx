@@ -1,13 +1,16 @@
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import { ASSISTANT_EMPTY_DETAIL, ASSISTANT_INTRO_NONE } from '../constants/assistantCopy';
+import { getAssistantCopy } from '../constants/assistantCopy';
 
 /** Both due lists are empty. No zero-count cards. */
 export function AssistantEmptyState() {
   const { colors } = useTheme();
+  useTranslation();
+  const copy = getAssistantCopy();
   const styles = useMemo(
     () =>
       StyleSheet.create({
@@ -49,8 +52,8 @@ export function AssistantEmptyState() {
       <View style={styles.icon}>
         <MaterialCommunityIcons color={colors.text} name="robot-outline" size={40} />
       </View>
-      <AppText style={styles.title}>{ASSISTANT_INTRO_NONE}</AppText>
-      <AppText style={styles.detail}>{ASSISTANT_EMPTY_DETAIL}</AppText>
+      <AppText style={styles.title}>{copy.introNone}</AppText>
+      <AppText style={styles.detail}>{copy.emptyDetail}</AppText>
     </View>
   );
 }

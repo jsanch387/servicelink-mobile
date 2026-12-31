@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
+import { i18n } from '../../../i18n';
 import { ThemeProvider, TypographyProvider } from '../../../theme';
 import { QuoteActivityTimeline } from '../components/QuoteActivityTimeline';
 
@@ -18,7 +19,7 @@ describe('QuoteActivityTimeline', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByText('Activity')).toBeTruthy();
+    expect(screen.getByText(i18n.t('quotes.activity'))).toBeTruthy();
     expect(screen.getByText('Sent')).toBeTruthy();
     expect(screen.getByText('Aug 31, 2026, 11:09 PM')).toBeTruthy();
     expect(screen.getByText('Viewed')).toBeTruthy();
@@ -60,6 +61,6 @@ describe('QuoteActivityTimeline', () => {
       </ThemeProvider>,
     );
 
-    expect(screen.queryByText('Activity')).toBeNull();
+    expect(screen.queryByText(i18n.t('quotes.activity'))).toBeNull();
   });
 });

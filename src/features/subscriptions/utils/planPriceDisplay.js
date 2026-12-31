@@ -1,3 +1,4 @@
+import { i18n } from '../../../i18n';
 import { formatPlanPriceCents } from '../constants/planCadence';
 
 /**
@@ -10,9 +11,19 @@ export function formatCadencePriceSuffix(count, interval) {
     .trim()
     .toLowerCase();
   const n = Math.max(1, Math.round(Number(count)) || 1);
-  if (raw === 'year') return n === 1 ? '/yr' : `/${n}yr`;
-  if (raw === 'week') return n === 1 ? '/wk' : `/${n}wk`;
-  return n === 1 ? '/mo' : `/${n}mo`;
+  if (raw === 'year') {
+    return n === 1
+      ? i18n.t('subscriptions.suffixYear', { defaultValue: '/yr' })
+      : i18n.t('subscriptions.suffixYears', { n, defaultValue: `/${n}yr` });
+  }
+  if (raw === 'week') {
+    return n === 1
+      ? i18n.t('subscriptions.suffixWeek', { defaultValue: '/wk' })
+      : i18n.t('subscriptions.suffixWeeks', { n, defaultValue: `/${n}wk` });
+  }
+  return n === 1
+    ? i18n.t('subscriptions.suffixMonth', { defaultValue: '/mo' })
+    : i18n.t('subscriptions.suffixMonths', { n, defaultValue: `/${n}mo` });
 }
 
 /**
@@ -25,14 +36,36 @@ export function formatPlanScheduleLabel(count, interval) {
     .trim()
     .toLowerCase();
   const n = Math.max(1, Math.round(Number(count)) || 1);
-  if (raw === 'week' && n === 1) return 'Weekly';
-  if (raw === 'week' && n === 2) return 'Every 2 weeks';
-  if (raw === 'month' && n === 1) return 'Monthly';
-  if (raw === 'month' && n === 3) return 'Every 3 months';
-  if (raw === 'month' && n === 6) return 'Every 6 months';
-  if (raw === 'year' && n === 1) return 'Yearly';
-  if (raw === 'week') return n === 1 ? 'Weekly' : `Every ${n} weeks`;
-  return n === 1 ? 'Monthly' : `Every ${n} months`;
+  if (raw === 'week' && n === 1) return i18n.t('subscriptions.weekly');
+  if (raw === 'week' && n === 2) {
+    return i18n.t('subscriptions.everyCountUnit', {
+      count: 2,
+      unit: i18n.t('subscriptions.weeksUnit'),
+      defaultValue: 'Every 2 weeks',
+    });
+  }
+  if (raw === 'month' && n === 1) return i18n.t('subscriptions.monthly');
+  if (raw === 'month' && n === 3) return i18n.t('subscriptions.every3Months');
+  if (raw === 'month' && n === 6) return i18n.t('subscriptions.every6Months');
+  if (raw === 'year' && n === 1) {
+    return i18n.t('subscriptions.yearly', { defaultValue: 'Yearly' });
+  }
+  if (raw === 'week') {
+    return n === 1
+      ? i18n.t('subscriptions.weekly')
+      : i18n.t('subscriptions.everyCountUnit', {
+          count: n,
+          unit: i18n.t('subscriptions.weeksUnit'),
+          defaultValue: `Every ${n} weeks`,
+        });
+  }
+  return n === 1
+    ? i18n.t('subscriptions.monthly')
+    : i18n.t('subscriptions.everyCountUnit', {
+        count: n,
+        unit: i18n.t('subscriptions.monthsUnit'),
+        defaultValue: `Every ${n} months`,
+      });
 }
 
 function priceIdentity(row) {
@@ -92,7 +125,7 @@ export function planPriceSticker(prices) {
   const multiple = rows.length > 1;
   return {
     multiple,
-    prefix: multiple ? 'From' : null,
+    prefix: multiple ? i18n.t('subscriptions.from', { defaultValue: 'From' }) : null,
     amount: formatPlanPriceCents(lowest.priceCents),
     suffix: multiple ? '' : formatCadencePriceSuffix(lowest.count, lowest.interval),
   };

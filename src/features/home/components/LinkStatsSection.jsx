@@ -1,16 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { AppText, InlineCardError, SkeletonBox, SurfaceCard } from '../../../components/ui';
+import { appDateLocale } from '../../../i18n';
 import { useTheme } from '../../../theme';
-import { LINK_VIEWS_PERIOD_LABELS } from '../constants/linkViews';
+import { getLinkViewsPeriodLabels } from '../constants/linkViews';
 import { getBookingLinkDisplay, getBookingLinkHttpsUrl } from '../utils/bookingLink';
 import { formatLinkViewsLastVisit } from '../utils/formatLinkViewsLastVisit';
 import { LinkViewsPeriodPicker } from './LinkViewsPeriodPicker';
 
 function LinkStatsSkeleton() {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const wellBg = useMemo(
     () => ({
       backgroundColor: isDark ? '#0e0e0e' : colors.shellElevated,
@@ -20,7 +23,7 @@ function LinkStatsSkeleton() {
 
   return (
     <SurfaceCard
-      accessibilityLabel="Loading link visits"
+      accessibilityLabel={t('home.loadingLinkVisits')}
       accessibilityRole="progressbar"
       outlined={false}
       padding="none"
@@ -68,6 +71,7 @@ export function LinkStatsSection({
   linkSectionDegraded = false,
 }) {
   const { colors, isDark } = useTheme();
+  const { t, i18n } = useTranslation();
   const [copied, setCopied] = useState(false);
 
   const hasSlug = useMemo(() => Boolean(slug?.trim()), [slug]);
@@ -82,11 +86,15 @@ export function LinkStatsSection({
     if (Number.isNaN(n)) {
       return '0';
     }
-    return n.toLocaleString();
-  }, [isLoading, isPendingViews, views]);
+    return n.toLocaleString(appDateLocale(i18n.language));
+  }, [i18n.language, isLoading, isPendingViews, views]);
 
-  const periodLabel = LINK_VIEWS_PERIOD_LABELS[effectivePeriod] ?? LINK_VIEWS_PERIOD_LABELS['24h'];
-  const lastVisitRelative = useMemo(() => formatLinkViewsLastVisit(lastViewedAt), [lastViewedAt]);
+  const periodLabels = getLinkViewsPeriodLabels();
+  const periodLabel = periodLabels[effectivePeriod] ?? periodLabels['24h'];
+  const lastVisitRelative = useMemo(() => {
+    void i18n.language;
+    return formatLinkViewsLastVisit(lastViewedAt);
+  }, [i18n.language, lastViewedAt]);
   const visitsCount = useMemo(() => {
     if (viewsDisplay === null) {
       return null;
@@ -156,7 +164,7 @@ export function LinkStatsSection({
           ) : null}
           <View style={[styles.linkRow, linkWellStyle, styles.linkRowMuted]}>
             <AppText style={[styles.linkUnavailable, { color: colors.textMuted }]}>
-              Link unavailable until your business profile loads.
+              {t('home.linkUnavailable')}
             </AppText>
           </View>
         </View>
@@ -174,13 +182,13 @@ export function LinkStatsSection({
           </View>
         ) : null}
         <Pressable
-          accessibilityHint={hasSlug ? 'Copies your booking link' : undefined}
+          accessibilityHint={hasSlug ? t('home.copiesBookingLink') : undefined}
           accessibilityLabel={
             hasSlug
               ? copied
-                ? 'Link copied'
-                : 'Copy booking link'
-              : 'No booking link. Set business slug in your dashboard.'
+                ? t('home.linkCopied')
+                : t('home.copyBookingLink')
+              : t('home.noBookingLink')
           }
           accessibilityRole="button"
           accessibilityState={{ disabled: !hasSlug }}
@@ -210,7 +218,7 @@ export function LinkStatsSection({
                     : { color: colors.textMuted },
                 ]}
               >
-                {hasSlug ? displayLink : 'Set your business slug to get a shareable link.'}
+                {hasSlug ? displayLink : t('home.setSlugForLink')}
               </AppText>
             </View>
             <View pointerEvents="none" style={styles.copyHit}>

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
@@ -71,6 +72,7 @@ export function PlanDetailBody({
   onDelete,
   deleting = false,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const description = String(plan?.description ?? '').trim();
   const descriptionBlocks = useMemo(() => parseDescriptionBlocks(description), [description]);
@@ -181,7 +183,9 @@ export function PlanDetailBody({
   return (
     <View style={styles.root}>
       <View>
-        <AppText style={styles.name}>{plan?.name || 'Subscription'}</AppText>
+        <AppText style={styles.name}>
+          {plan?.name || t('subscriptions.fallbackName', { defaultValue: 'Subscription' })}
+        </AppText>
         {description ? (
           <View style={styles.description}>
             {visibleDescriptionBlocks.map((block, index) => {
@@ -213,7 +217,11 @@ export function PlanDetailBody({
                 style={styles.more}
                 onPress={() => setDescExpanded((open) => !open)}
               >
-                <AppText style={styles.moreText}>{descExpanded ? 'Less' : 'More'}</AppText>
+                <AppText style={styles.moreText}>
+                  {descExpanded
+                    ? t('subscriptions.less', { defaultValue: 'Less' })
+                    : t('subscriptions.more', { defaultValue: 'More' })}
+                </AppText>
               </Pressable>
             ) : null}
           </View>
@@ -221,7 +229,9 @@ export function PlanDetailBody({
       </View>
 
       <View>
-        <AppText style={styles.sectionLabel}>Price options</AppText>
+        <AppText style={styles.sectionLabel}>
+          {t('subscriptions.priceOptions', { defaultValue: 'Price options' })}
+        </AppText>
         <PlanDetailPrices plan={plan} />
       </View>
 
@@ -233,7 +243,9 @@ export function PlanDetailBody({
 
       <View style={styles.deleteWrap}>
         <Pressable
-          accessibilityLabel="Delete subscription"
+          accessibilityLabel={t('subscriptions.deleteSubscription', {
+            defaultValue: 'Delete subscription',
+          })}
           accessibilityRole="button"
           accessibilityState={{ busy: deleting, disabled: deleting }}
           disabled={deleting}
@@ -245,7 +257,7 @@ export function PlanDetailBody({
               <ActivityIndicator color={colors.danger} />
             ) : (
               <AppText style={[styles.delete, pressed && { opacity: 0.6 }]}>
-                Delete subscription
+                {t('subscriptions.deleteSubscription', { defaultValue: 'Delete subscription' })}
               </AppText>
             )
           }

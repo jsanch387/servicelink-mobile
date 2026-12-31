@@ -1,3 +1,10 @@
+import { i18n } from '../../../i18n';
+import { appDateLocale } from '../../../i18n/appDateLocale';
+
+function dateLocale() {
+  return appDateLocale(i18n.language);
+}
+
 /**
  * @param {string | null | undefined} yyyyMmDd
  * @returns {boolean}
@@ -21,7 +28,7 @@ export function formatScheduledDateUserFacing(yyyyMmDd) {
   if (!isValidCalendarYyyyMmDd(s)) return '';
   const [y, mo, d] = s.split('-').map((x) => Number(x));
   const dt = new Date(y, mo - 1, d);
-  return dt.toLocaleDateString(undefined, {
+  return dt.toLocaleDateString(dateLocale(), {
     weekday: 'long',
     month: 'long',
     day: 'numeric',
@@ -49,13 +56,13 @@ export function formatQuoteRowScheduleLabel(row) {
       const mm = Number(m[2]);
       if (Number.isFinite(hh) && Number.isFinite(mm)) {
         const t = new Date(2000, 0, 1, hh, mm);
-        timePart = t.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        timePart = t.toLocaleTimeString(dateLocale(), { hour: 'numeric', minute: '2-digit' });
       }
     }
     if (!timePart) {
       const asDate = new Date(timeRaw);
       if (Number.isFinite(asDate.getTime()) && !Number.isNaN(asDate.getTime())) {
-        timePart = asDate.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+        timePart = asDate.toLocaleTimeString(dateLocale(), { hour: 'numeric', minute: '2-digit' });
       } else {
         timePart = timeRaw;
       }

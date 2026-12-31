@@ -6,6 +6,7 @@ import { EasOverTheAirUpdateBootstrap } from '../features/appUpdates';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Animated, StyleSheet, View } from 'react-native';
 import { AppFontLoadingShell } from '../components/ui';
 import { useAuth } from '../features/auth';
@@ -43,12 +44,13 @@ const Stack = createNativeStackNavigator();
 
 function MainAppSubscriptionBootScreen() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
   return (
     <AppFontLoadingShell
-      accessibilityLabel="Loading subscription status"
+      accessibilityLabel={t('auth.loadingSubscription')}
       bottomSlot={
         <ActivityIndicator
-          accessibilityLabel="Loading subscription status"
+          accessibilityLabel={t('auth.loadingSubscription')}
           color={colors.accent}
           size="small"
           testID="subscription-boot"
@@ -60,6 +62,7 @@ function MainAppSubscriptionBootScreen() {
 
 export function AuthNavigator() {
   const { colors, isDark } = useTheme();
+  const { t } = useTranslation();
   const { session, isReady, user } = useAuth();
   const {
     needsOnboarding,
@@ -268,7 +271,13 @@ export function AuthNavigator() {
     : 'auth';
 
   if (boot) {
-    return <AppFontLoadingShell accessibilityLabel="Loading" animateEntrance testID="auth-boot" />;
+    return (
+      <AppFontLoadingShell
+        accessibilityLabel={t('common.loading')}
+        animateEntrance
+        testID="auth-boot"
+      />
+    );
   }
 
   return (
@@ -357,7 +366,7 @@ export function AuthNavigator() {
                   name={ROUTES.NOTIFICATIONS_INBOX}
                   options={{
                     headerShown: true,
-                    title: 'Notifications',
+                    title: t('nav.notifications'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -367,7 +376,7 @@ export function AuthNavigator() {
                   name={ROUTES.CREATE_APPOINTMENT}
                   options={{
                     headerShown: true,
-                    title: 'New appointment',
+                    title: t('nav.newAppointment'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -377,7 +386,7 @@ export function AuthNavigator() {
                   name={ROUTES.EDIT_BOOKING}
                   options={{
                     headerShown: true,
-                    title: 'Edit appointment',
+                    title: t('nav.editAppointment'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -387,7 +396,7 @@ export function AuthNavigator() {
                   name={ROUTES.RESCHEDULE_BOOKING}
                   options={{
                     headerShown: true,
-                    title: 'Reschedule',
+                    title: t('nav.reschedule'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -397,7 +406,7 @@ export function AuthNavigator() {
                   name={ROUTES.CREATE_PAYMENT}
                   options={{
                     headerShown: true,
-                    title: 'New payment',
+                    title: t('nav.newPayment'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -416,7 +425,7 @@ export function AuthNavigator() {
                   name={ROUTES.CREATE_INVOICE}
                   options={{
                     headerShown: true,
-                    title: 'New invoice',
+                    title: t('nav.newInvoice'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -431,7 +440,7 @@ export function AuthNavigator() {
                   name={ROUTES.CREATE_INVOICE_PREVIEW}
                   options={{
                     headerShown: true,
-                    title: 'Invoice',
+                    title: t('nav.invoice'),
                     headerBackButtonDisplayMode: 'minimal',
                     headerBackTitleVisible: false,
                   }}
@@ -452,7 +461,7 @@ export function AuthNavigator() {
       </NavigationContainer>
       {session && postActivationHandoff ? (
         <Animated.View
-          accessibilityLabel="Finishing setup"
+          accessibilityLabel={t('auth.finishingSetup')}
           pointerEvents="auto"
           style={[
             StyleSheet.absoluteFillObject,
@@ -466,7 +475,11 @@ export function AuthNavigator() {
             },
           ]}
         >
-          <ActivityIndicator accessibilityLabel="Loading" color={colors.accent} size="large" />
+          <ActivityIndicator
+            accessibilityLabel={t('common.loading')}
+            color={colors.accent}
+            size="large"
+          />
         </Animated.View>
       ) : null}
     </View>

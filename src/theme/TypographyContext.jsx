@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
+import { i18n } from '../i18n';
 import { useTheme } from './ThemeContext';
 import { useLoadAppFonts } from './loadAppFonts';
 import { FONT_FAMILIES } from './typographyPresets';
@@ -38,7 +39,10 @@ export function TypographyProvider({ children }) {
   if (!fontsLoaded || !fontsApplied) {
     // Native splash stays visible (see index.js + AuthNavigator hideAsync); avoid a second branded screen.
     return (
-      <View accessibilityLabel="Loading fonts" style={{ backgroundColor: colors.shell, flex: 1 }} />
+      <View
+        accessibilityLabel={i18n.t('common.loadingFonts')}
+        style={{ backgroundColor: colors.shell, flex: 1 }}
+      />
     );
   }
 

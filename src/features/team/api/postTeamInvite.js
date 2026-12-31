@@ -1,9 +1,7 @@
+import { i18n } from '../../../i18n';
 import { productionWebApiHttpsGuard } from '../../../lib/productionWebApiHttpsGuard';
 import { resolveStripeMobileCheckoutOrigin } from '../../../lib/stripeMobileCheckoutOrigin';
-import {
-  TEAM_INVITE_DUPLICATE_EMAIL,
-  TEAM_INVITE_INVALID_EMAIL,
-} from '../constants/teamMembersCopy';
+import { getTeamMembersCopy } from '../constants/teamMembersCopy';
 import { storedTeamRole } from '../constants/teamRoles';
 
 function createRequestId() {
@@ -32,25 +30,52 @@ function readServerErrorMessage(body) {
  */
 export function mapTeamInviteHttpError(httpStatus, serverMessage) {
   const fallback = serverMessage?.trim() || null;
+  const copy = getTeamMembersCopy();
   if (httpStatus === 400) {
-    return fallback || TEAM_INVITE_INVALID_EMAIL;
+    return fallback || copy.invalidEmail;
   }
   if (httpStatus === 401) {
-    return fallback || 'Sign in again to invite a team member.';
+    return (
+      fallback ||
+      i18n.t('team.signInAgainToInvite', {
+        defaultValue: 'Sign in again to invite a team member.',
+      })
+    );
   }
   if (httpStatus === 403) {
-    return fallback || 'Only the shop owner can invite team members.';
+    return (
+      fallback ||
+      i18n.t('team.onlyOwnerCanInvite', {
+        defaultValue: 'Only the shop owner can invite team members.',
+      })
+    );
   }
   if (httpStatus === 409) {
-    return fallback || TEAM_INVITE_DUPLICATE_EMAIL;
+    return fallback || copy.duplicateEmail;
   }
   if (httpStatus >= 500) {
-    return fallback || 'Couldn’t send invite. Try again in a moment.';
+    return (
+      fallback ||
+      i18n.t('team.couldntSendInviteRetry', {
+        defaultValue: 'Couldn’t send invite. Try again in a moment.',
+      })
+    );
   }
   if (httpStatus === 0) {
-    return fallback || 'Network error. Check your connection and try again.';
+    return (
+      fallback ||
+      i18n.t('team.networkError', {
+        defaultValue: 'Network error. Check your connection and try again.',
+      })
+    );
   }
-  return fallback || `Couldn’t send invite (${httpStatus}).`;
+  return (
+    fallback ||
+    i18n.t('team.couldntSendInviteStatus', {
+      status: httpStatus,
+      defaultValue: `Couldn’t send invite (${httpStatus}).`,
+    })
+  );
 }
 
 /**
@@ -79,7 +104,7 @@ export async function postTeamInvite(accessToken, email, name = '', role = 'memb
   if (!accessToken) {
     return {
       ok: false,
-      error: new Error('Not signed in'),
+      error: new Error(i18n.t('common.notSignedIn')),
       httpStatus: 0,
       userMessage: mapTeamInviteHttpError(401, null),
     };

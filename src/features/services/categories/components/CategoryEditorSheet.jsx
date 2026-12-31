@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -28,6 +29,7 @@ export function CategoryEditorSheet({
   isSaving = false,
   submitError = '',
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const [name, setName] = useState('');
 
@@ -58,7 +60,7 @@ export function CategoryEditorSheet({
       }}
     >
       <View style={styles.fieldWrap}>
-        <RequiredFieldLabel colors={colors} text="Name" />
+        <RequiredFieldLabel colors={colors} text={t('services.name')} />
         <SurfaceTextField
           containerStyle={styles.fieldBody}
           label={null}

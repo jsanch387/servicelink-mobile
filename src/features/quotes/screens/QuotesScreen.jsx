@@ -1,6 +1,7 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import {
@@ -26,27 +27,29 @@ import { QuotesHowItWorks } from '../components/QuotesHowItWorks';
 import {
   QUOTE_DETAIL_KIND_REQUEST,
   QUOTES_FILTER_APPROVED,
-  QUOTES_FILTER_OPTIONS,
   QUOTES_FILTER_REQUEST,
   QUOTES_FILTER_SENT,
+  getQuotesFilterOptions,
 } from '../constants';
 import { useQuotesInbox } from '../hooks/useQuotesInbox';
 import { groupApprovedQuotesByMonth } from '../utils/groupApprovedQuotesByMonth';
 
-const FILTER_EMPTY_COPY = {
-  [QUOTES_FILTER_REQUEST]: {
-    title: 'No quote requests',
-    body: 'New requests and unfinished drafts will appear here.',
-  },
-  [QUOTES_FILTER_SENT]: {
-    title: 'No sent quotes',
-    body: 'Quotes you send appear here while you wait for the customer.',
-  },
-  [QUOTES_FILTER_APPROVED]: {
-    title: 'No approved quotes',
-    body: 'Quotes customers accept will appear here.',
-  },
-};
+function getFilterEmptyCopy(t) {
+  return {
+    [QUOTES_FILTER_REQUEST]: {
+      title: t('quotes.noQuoteRequests'),
+      body: t('quotes.noQuoteRequestsBody'),
+    },
+    [QUOTES_FILTER_SENT]: {
+      title: t('quotes.noSentQuotes'),
+      body: t('quotes.noSentQuotesBody'),
+    },
+    [QUOTES_FILTER_APPROVED]: {
+      title: t('quotes.noApprovedQuotes'),
+      body: t('quotes.noApprovedQuotesBody'),
+    },
+  };
+}
 
 function QuotesListSkeleton() {
   return (
@@ -75,7 +78,10 @@ function QuotesListSkeleton() {
 }
 
 export function QuotesScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const filterEmptyCopy = getFilterEmptyCopy(t);
+  const filterOptions = getQuotesFilterOptions();
   const { user } = useAuth();
   const userId = user?.id;
   const { canUseShopTools, isOwnerProfileLoaded } = useShopToolAccess();
@@ -235,7 +241,7 @@ export function QuotesScreen() {
       ? (approvedMonthGroups[visibleApprovedMonthCount] ?? null)
       : null;
   const hasNoQuotes = quotesList.totalQuotesCount === 0;
-  const activeEmptyCopy = FILTER_EMPTY_COPY[activeFilter];
+  const activeEmptyCopy = filterEmptyCopy[activeFilter];
   const renderQuoteCard = (row) => (
     <QuoteInboxCard
       customerName={row.customerName}
@@ -296,7 +302,7 @@ export function QuotesScreen() {
                 <View style={styles.pills}>
                   <FilterPills
                     onSelect={setActiveFilter}
-                    options={QUOTES_FILTER_OPTIONS}
+                    options={filterOptions}
                     selectedKey={activeFilter}
                   />
                 </View>
@@ -321,17 +327,15 @@ export function QuotesScreen() {
                 <QuotesListSkeleton />
               ) : showBusinessMissing ? (
                 <View style={styles.emptyWrap}>
-                  <AppText style={styles.emptyTitle}>Business profile not found</AppText>
+                  <AppText style={styles.emptyTitle}>{t('quotes.businessProfileNotFound')}</AppText>
                   <AppText style={styles.emptyBody}>
-                    Finish onboarding on this account so we can load quotes for your business.
+                    {t('quotes.finishOnboardingForQuotes')}
                   </AppText>
                 </View>
               ) : quotesList.listError ? null : hasNoQuotes ? (
                 <View style={[styles.emptyWrap, styles.emptyCenteredWrap]}>
-                  <AppText style={styles.emptyTitle}>No quotes yet</AppText>
-                  <AppText style={styles.emptyBody}>
-                    Create a quote or accept customer requests.
-                  </AppText>
+                  <AppText style={styles.emptyTitle}>{t('quotes.noQuotesYet')}</AppText>
+                  <AppText style={styles.emptyBody}>{t('quotes.noQuotesBody')}</AppText>
                   <View style={styles.emptyHelp}>
                     <QuotesHowItWorks />
                   </View>
@@ -354,8 +358,8 @@ export function QuotesScreen() {
                     : activeQuotes.map(renderQuoteCard)}
                   {nextApprovedMonth ? (
                     <LoadMoreLink
-                      accessibilityHint="Shows approved quotes from the next older month"
-                      label={`Load ${nextApprovedMonth.label}`}
+                      accessibilityHint={t('quotes.loadOlderApprovedHint')}
+                      label={t('quotes.loadMonth', { month: nextApprovedMonth.label })}
                       onPress={() => setVisibleApprovedMonthCount((count) => count + 1)}
                     />
                   ) : null}

@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../theme';
-import {
-  SUBSCRIPTIONS_EMPTY_TITLE,
-  SUBSCRIPTIONS_HOW_IT_WORKS_LINK_LABEL,
-} from '../constants/subscriptionsHowItWorksCopy';
+import { getSubscriptionsHowItWorksCopy } from '../constants/subscriptionsHowItWorksCopy';
 import { SubscriptionsHowItWorksSheet } from './SubscriptionsHowItWorksSheet';
 
 /**
  * Empty subscriptions hub: centered title + How it works journey.
  */
 export function SubscriptionsEmptyLearning() {
+  const { t } = useTranslation();
+  const copy = getSubscriptionsHowItWorksCopy();
   const { colors } = useTheme();
   const [sheetOpen, setSheetOpen] = useState(false);
 
@@ -52,16 +52,18 @@ export function SubscriptionsEmptyLearning() {
 
   return (
     <View style={styles.wrap}>
-      <AppText style={styles.title}>{SUBSCRIPTIONS_EMPTY_TITLE}</AppText>
+      <AppText style={styles.title}>{copy.emptyTitle}</AppText>
       <Pressable
-        accessibilityHint="Opens a short guide to how subscriptions work"
-        accessibilityLabel={SUBSCRIPTIONS_HOW_IT_WORKS_LINK_LABEL}
+        accessibilityHint={t('subscriptions.howItWorksHint', {
+          defaultValue: 'Opens a short guide to how subscriptions work',
+        })}
+        accessibilityLabel={copy.linkLabel}
         accessibilityRole="button"
         hitSlop={10}
         style={styles.linkHit}
         onPress={() => setSheetOpen(true)}
       >
-        <AppText style={styles.link}>{SUBSCRIPTIONS_HOW_IT_WORKS_LINK_LABEL}</AppText>
+        <AppText style={styles.link}>{copy.linkLabel}</AppText>
       </Pressable>
       <SubscriptionsHowItWorksSheet
         visible={sheetOpen}

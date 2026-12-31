@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -10,6 +11,7 @@ const BAR_GAP = 6;
  * Top onboarding stepper: “Step n of m” and five pill segments (current only highlighted).
  */
 export function OnboardingProgressStepper({ currentIndex, totalSteps = 5 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
 
   const styles = useMemo(() => {
@@ -49,7 +51,7 @@ export function OnboardingProgressStepper({ currentIndex, totalSteps = 5 }) {
   return (
     <View style={styles.root}>
       <AppText style={styles.stepOf}>
-        Step {currentIndex + 1} of {totalSteps}
+        {t('onboarding.stepOf', { current: currentIndex + 1, total: totalSteps })}
       </AppText>
       <View style={styles.barsRow}>
         {Array.from({ length: totalSteps }, (_, i) => (

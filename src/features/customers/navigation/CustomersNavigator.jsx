@@ -1,5 +1,9 @@
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { nativeStackScreenOptions } from '../../../navigation/nativeStackScreenOptions';
+import { useTranslation } from 'react-i18next';
+import {
+  nativeStackScreenOptions,
+  nativeStackTitledOptions,
+} from '../../../navigation/nativeStackScreenOptions';
 import { ROUTES } from '../../../routes/routes';
 import { useTheme } from '../../../theme';
 import { SubscriptionDetailScreen } from '../../subscriptions';
@@ -11,6 +15,7 @@ const Stack = createNativeStackNavigator();
 
 export function CustomersNavigator() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <Stack.Navigator screenOptions={nativeStackScreenOptions({ colors })}>
@@ -22,20 +27,12 @@ export function CustomersNavigator() {
       <Stack.Screen
         component={CustomerDetailsScreen}
         name={ROUTES.CUSTOMER_DETAILS}
-        options={{
-          title: 'Customer details',
-          headerBackButtonDisplayMode: 'minimal',
-          headerBackTitleVisible: false,
-        }}
+        options={nativeStackTitledOptions(t('nav.customerDetails'))}
       />
       <Stack.Screen
         component={MaintenanceInviteScreen}
         name={ROUTES.MAINTENANCE_INVITE}
-        options={{
-          title: 'Maintenance offer',
-          headerBackButtonDisplayMode: 'minimal',
-          headerBackTitleVisible: false,
-        }}
+        options={nativeStackTitledOptions(t('nav.maintenanceOffer'))}
       />
       <Stack.Screen
         component={SubscriptionDetailScreen}

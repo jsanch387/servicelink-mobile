@@ -1,4 +1,8 @@
-import { EXPENSE_CATEGORY_OPTIONS, normalizeExpenseCategory } from '../constants/expenseCategories';
+import { i18n } from '../../../i18n';
+import {
+  getExpenseCategoryOptions,
+  normalizeExpenseCategory,
+} from '../constants/expenseCategories';
 import {
   EXPENSE_RANGE,
   expenseRangeCaption,
@@ -15,16 +19,18 @@ import {
 } from './expenseWindows';
 
 function buildCategoryBreakdown(expenses) {
-  const totals = new Map(EXPENSE_CATEGORY_OPTIONS.map((option) => [option.key, 0]));
+  const categoryOptions = getExpenseCategoryOptions();
+  const totals = new Map(categoryOptions.map((option) => [option.key, 0]));
   for (const item of expenses) {
     const key = normalizeExpenseCategory(item?.category);
     totals.set(key, (totals.get(key) ?? 0) + (Number(item?.amount) || 0));
   }
-  return EXPENSE_CATEGORY_OPTIONS.map((option) => ({
-    key: option.key,
-    label: option.label,
-    amount: totals.get(option.key) ?? 0,
-  }))
+  return categoryOptions
+    .map((option) => ({
+      key: option.key,
+      label: option.label,
+      amount: totals.get(option.key) ?? 0,
+    }))
     .filter((row) => row.amount > 0)
     .sort((a, b) => b.amount - a.amount);
 }
@@ -36,9 +42,28 @@ function percentChange(current, prior) {
 
 function formatChangeSentence(changePct, compareName) {
   if (changePct == null || !compareName) return '';
-  if (changePct === 0) return `Same as ${compareName}`;
-  const direction = changePct > 0 ? 'more' : 'less';
-  return `${Math.abs(changePct)}% ${direction} than ${compareName}`;
+  if (changePct === 0) {
+    return i18n.t('expenses.sameAsPeriod', {
+      period: compareName,
+      defaultValue: `Same as ${compareName}`,
+    });
+  }
+  const key = changePct > 0 ? 'expenses.moreThanPeriod' : 'expenses.lessThanPeriod';
+  return i18n.t(key, {
+    pct: Math.abs(changePct),
+    period: compareName,
+    defaultValue: `${Math.abs(changePct)}% ${changePct > 0 ? 'more' : 'less'} than ${compareName}`,
+  });
+}
+
+function formatCompareLabel(range, compareName) {
+  if (!compareName) return null;
+  if (range === EXPENSE_RANGE.WEEK) return i18n.t('expenses.vsLastWeek');
+  if (range === EXPENSE_RANGE.YEAR) return i18n.t('expenses.vsLastYear');
+  if (range === EXPENSE_RANGE.CUSTOM) {
+    return i18n.t('expenses.vsPriorPeriod', { defaultValue: 'vs prior period' });
+  }
+  return i18n.t('expenses.vsLastMonth');
 }
 
 /**
@@ -77,7 +102,7 @@ export function summarizeExpenseOutflow(
     caption: expenseRangeCaption(range),
     windowCaption: formatExpenseWindowCaption(captionWindow.fromYmd, captionWindow.toYmd),
     changeSentence: formatChangeSentence(changePct, compareName),
-    compareLabel: changePct == null || !compareName ? null : `vs ${compareName}`,
+    compareLabel: changePct == null ? null : formatCompareLabel(range, compareName),
     changePct,
     yearToDate: sumExpenseAmounts(yearItems),
     showYearToDate:

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import {
   AppText,
@@ -33,6 +34,7 @@ import { QuoteRequestCustomerCard } from './QuoteRequestCustomerCard';
  * }} props.model
  */
 export function QuoteRequestDetailBody({ model }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const vehicleDisplay = String(model.vehicle ?? '').trim();
   const brief = useMemo(
@@ -101,7 +103,7 @@ export function QuoteRequestDetailBody({ model }) {
       ) : null}
 
       {requestMessage ? (
-        <DetailsSectionCard bodyPadding="roomy" title="Request">
+        <DetailsSectionCard bodyPadding="roomy" title={t('quotes.request')}>
           <AppText style={styles.requestText}>{requestMessage}</AppText>
         </DetailsSectionCard>
       ) : null}
@@ -111,7 +113,7 @@ export function QuoteRequestDetailBody({ model }) {
           bodyPadding="roomy"
           rowGap={14}
           rows={vehicleRows}
-          title={vehicleRows.length > 1 ? 'Vehicles' : 'Vehicle'}
+          title={vehicleRows.length > 1 ? t('quotes.vehicles') : t('quotes.vehicle')}
         />
       ) : null}
 
@@ -120,18 +122,18 @@ export function QuoteRequestDetailBody({ model }) {
           bodyPadding="roomy"
           rowGap={14}
           rows={[{ icon: 'construct-outline', value: catalogService }]}
-          title="Service"
+          title={t('common.service')}
         />
       ) : null}
 
       {hasSchedule ? (
-        <DetailsSectionCard bodyPadding="roomy" title="Schedule">
+        <DetailsSectionCard bodyPadding="roomy" title={t('quotes.schedule')}>
           <View style={styles.fieldsStack}>
             {brief.preferredTiming ? (
               <DetailIconFieldRow
                 centerIcon
                 icon="calendar-outline"
-                label="Preferred timing"
+                label={t('quotes.preferredTiming')}
                 labelUppercase={false}
                 value={brief.preferredTiming}
               />
@@ -140,7 +142,7 @@ export function QuoteRequestDetailBody({ model }) {
               <DetailIconFieldRow
                 centerIcon
                 icon="calendar-outline"
-                label="Date"
+                label={t('quotes.date')}
                 labelUppercase={false}
                 value={requestedDateLabel}
               />
@@ -149,7 +151,7 @@ export function QuoteRequestDetailBody({ model }) {
               <DetailIconFieldRow
                 centerIcon
                 icon="time-outline"
-                label="Time"
+                label={t('quotes.time')}
                 labelUppercase={false}
                 value={requestedTimeLabel}
               />
@@ -158,7 +160,9 @@ export function QuoteRequestDetailBody({ model }) {
         </DetailsSectionCard>
       ) : null}
 
-      {serviceAddressLine ? <LocationSection address={serviceAddressLine} /> : null}
+      {serviceAddressLine ? (
+        <LocationSection address={serviceAddressLine} title={t('quotes.location')} />
+      ) : null}
 
       <QuoteActivityTimeline events={activityEvents} />
     </View>

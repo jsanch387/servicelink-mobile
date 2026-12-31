@@ -1,10 +1,12 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBox, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
 
 /** Placeholder while notification permission is read. */
 export function NotificationSettingsScreenSkeleton() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const dividerStyle = useMemo(
     () => [
@@ -21,7 +23,7 @@ export function NotificationSettingsScreenSkeleton() {
       <View style={styles.sectionFirst}>
         <SkeletonBox borderRadius={6} height={15} pulse style={styles.sectionLabel} width="36%" />
         <SurfaceCard
-          accessibilityLabel="Loading notification settings"
+          accessibilityLabel={t('notifications.loadingSettings')}
           padding="none"
           style={styles.card}
         >

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -15,6 +16,7 @@ export function WeeklyScheduleSection({
   style,
   showTitle = true,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
 
   const styles = useMemo(
@@ -33,7 +35,11 @@ export function WeeklyScheduleSection({
 
   return (
     <View style={style}>
-      {showTitle ? <AppText style={styles.sectionTitle}>Weekly schedule</AppText> : null}
+      {showTitle ? (
+        <AppText style={styles.sectionTitle}>
+          {t('availability.weeklySchedule', { defaultValue: 'Weekly schedule' })}
+        </AppText>
+      ) : null}
       <WeeklyScheduleCard
         dayEnabledMap={dayEnabledMap}
         dayTimeRanges={dayTimeRanges}

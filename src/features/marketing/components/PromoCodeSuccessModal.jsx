@@ -2,6 +2,7 @@ import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Animated,
   Easing,
@@ -30,6 +31,7 @@ import {
  * @param {(promo: import('../utils/marketingCampaignModel').MarketingCampaign) => void} [props.onShare]
  */
 export function PromoCodeSuccessModal({ visible, promo, onDone, onShare }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
   const [mounted, setMounted] = useState(false);
@@ -241,13 +243,16 @@ export function PromoCodeSuccessModal({ visible, promo, onDone, onShare }) {
           gap: 10,
         },
         copyBtn: {
-          alignItems: 'center',
           backgroundColor: colors.text,
           borderRadius: 12,
+          paddingVertical: 14,
+        },
+        copyBtnRow: {
+          alignItems: 'center',
           flexDirection: 'row',
           gap: 8,
           justifyContent: 'center',
-          paddingVertical: 14,
+          width: '100%',
         },
         copyBtnDone: {
           backgroundColor: isDark ? 'rgba(110,231,183,0.18)' : 'rgba(4,120,87,0.12)',
@@ -261,15 +266,18 @@ export function PromoCodeSuccessModal({ visible, promo, onDone, onShare }) {
           color: colors.textSuccess,
         },
         shareBtn: {
-          alignItems: 'center',
           backgroundColor: isDark ? colors.shellElevated : colors.shell,
           borderColor: colors.borderStrong,
           borderRadius: 12,
           borderWidth: 1,
+          paddingVertical: 14,
+        },
+        shareBtnRow: {
+          alignItems: 'center',
           flexDirection: 'row',
           gap: 8,
           justifyContent: 'center',
-          paddingVertical: 14,
+          width: '100%',
         },
         shareLabel: {
           color: colors.text,
@@ -302,7 +310,11 @@ export function PromoCodeSuccessModal({ visible, promo, onDone, onShare }) {
   return (
     <Modal animationType="none" transparent visible={mounted} onRequestClose={handleClose}>
       <View style={styles.root}>
-        <Pressable accessibilityLabel="Close" style={StyleSheet.absoluteFill} onPress={handleClose}>
+        <Pressable
+          accessibilityLabel={t('common.close')}
+          style={StyleSheet.absoluteFill}
+          onPress={handleClose}
+        >
           <Animated.View style={[styles.backdrop, { opacity: backdropOpacity }]} />
         </Pressable>
 
@@ -317,7 +329,7 @@ export function PromoCodeSuccessModal({ visible, promo, onDone, onShare }) {
           ]}
         >
           <Pressable
-            accessibilityLabel="Close"
+            accessibilityLabel={t('common.close')}
             accessibilityRole="button"
             hitSlop={8}
             style={styles.closeHit}
@@ -330,12 +342,20 @@ export function PromoCodeSuccessModal({ visible, promo, onDone, onShare }) {
             <Animated.View style={[styles.iconRing, { transform: [{ scale: iconScale }] }]}>
               <Ionicons color={SUBMIT_OUTCOME_SUCCESS.color} name="ticket" size={22} />
             </Animated.View>
-            <AppText style={styles.title}>Code created</AppText>
-            <AppText style={styles.subtitle}>Copy it and share anywhere customers book.</AppText>
+            <AppText style={styles.title}>
+              {t('marketing.codeCreated', { defaultValue: 'Code created' })}
+            </AppText>
+            <AppText style={styles.subtitle}>
+              {t('marketing.codeCreatedSubtitle', {
+                defaultValue: 'Copy it and share anywhere customers book.',
+              })}
+            </AppText>
           </View>
 
           <View style={styles.ticket}>
-            <AppText style={styles.ticketLabel}>Your code</AppText>
+            <AppText style={styles.ticketLabel}>
+              {t('marketing.yourCode', { defaultValue: 'Your code' })}
+            </AppText>
             <AppText selectable style={styles.code}>
               {code}
             </AppText>
@@ -349,31 +369,41 @@ export function PromoCodeSuccessModal({ visible, promo, onDone, onShare }) {
 
           <View style={styles.actions}>
             <Pressable
-              accessibilityLabel={copied ? 'Code copied' : 'Copy promo code'}
+              accessibilityLabel={
+                copied
+                  ? t('marketing.codeCopied', { defaultValue: 'Code copied' })
+                  : t('marketing.copyPromoCode', { defaultValue: 'Copy promo code' })
+              }
               accessibilityRole="button"
               style={[styles.copyBtn, copied && styles.copyBtnDone]}
               onPress={() => {
                 void handleCopy();
               }}
             >
-              <Ionicons
-                color={copied ? colors.textSuccess : colors.surface}
-                name={copied ? 'checkmark-circle' : 'copy-outline'}
-                size={18}
-              />
-              <AppText style={[styles.copyLabel, copied && styles.copyLabelDone]}>
-                {copied ? 'Copied!' : 'Copy code'}
-              </AppText>
+              <View style={styles.copyBtnRow}>
+                <Ionicons
+                  color={copied ? colors.textSuccess : colors.surface}
+                  name={copied ? 'checkmark-circle' : 'copy-outline'}
+                  size={18}
+                />
+                <AppText style={[styles.copyLabel, copied && styles.copyLabelDone]}>
+                  {copied
+                    ? t('marketing.copiedExclaim', { defaultValue: 'Copied!' })
+                    : t('marketing.copyCode', { defaultValue: 'Copy code' })}
+                </AppText>
+              </View>
             </Pressable>
             {onShare ? (
               <Pressable
-                accessibilityLabel="Share"
+                accessibilityLabel={t('common.share')}
                 accessibilityRole="button"
                 style={styles.shareBtn}
                 onPress={handleShare}
               >
-                <Ionicons color={colors.text} name="share-social-outline" size={18} />
-                <AppText style={styles.shareLabel}>Share</AppText>
+                <View style={styles.shareBtnRow}>
+                  <Ionicons color={colors.text} name="share-social-outline" size={18} />
+                  <AppText style={styles.shareLabel}>{t('common.share')}</AppText>
+                </View>
               </Pressable>
             ) : null}
           </View>

@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { BottomSheetModal, Button } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -21,6 +22,7 @@ import { MarketingShareStoryCard } from './MarketingShareStoryCard';
  * @param {import('../utils/marketingCampaignModel').MarketingCampaign | null} props.campaign
  */
 export function MarketingShareStorySheet({ visible, onRequestClose, campaign }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const { width: windowWidth } = useWindowDimensions();
   const { businessName, bookingLinkDisplay } = useMarketingShareBusiness();
@@ -71,11 +73,14 @@ export function MarketingShareStorySheet({ visible, onRequestClose, campaign }) 
       await shareMarketingShareStory(uri);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch (err) {
-      Alert.alert('Could not share', err instanceof Error ? err.message : 'Something went wrong.');
+      Alert.alert(
+        t('marketing.couldNotShare', { defaultValue: 'Could not share' }),
+        err instanceof Error ? err.message : t('common.somethingWentWrong'),
+      );
     } finally {
       setBusy(null);
     }
-  }, [busy, campaign, runCapture]);
+  }, [busy, campaign, runCapture, t]);
 
   const handleSave = useCallback(async () => {
     if (!campaign || busy) return;
@@ -84,13 +89,19 @@ export function MarketingShareStorySheet({ visible, onRequestClose, campaign }) 
       const uri = await runCapture();
       await saveMarketingShareStoryToLibrary(uri);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      Alert.alert('Saved', 'Image saved to your photo library.');
+      Alert.alert(
+        t('marketing.saved', { defaultValue: 'Saved' }),
+        t('marketing.savedToPhotos', { defaultValue: 'Image saved to your photo library.' }),
+      );
     } catch (err) {
-      Alert.alert('Could not save', err instanceof Error ? err.message : 'Something went wrong.');
+      Alert.alert(
+        t('marketing.couldNotSave', { defaultValue: 'Could not save' }),
+        err instanceof Error ? err.message : t('common.somethingWentWrong'),
+      );
     } finally {
       setBusy(null);
     }
-  }, [busy, campaign, runCapture]);
+  }, [busy, campaign, runCapture, t]);
 
   return (
     <BottomSheetModal
@@ -102,7 +113,7 @@ export function MarketingShareStorySheet({ visible, onRequestClose, campaign }) 
             fullWidth
             iconName="share-social-outline"
             loading={busy === 'share'}
-            title="Share"
+            title={t('common.share')}
             variant="primary"
             onPress={() => {
               void handleShare();
@@ -113,7 +124,7 @@ export function MarketingShareStorySheet({ visible, onRequestClose, campaign }) 
             fullWidth
             iconName="download-outline"
             loading={busy === 'save'}
-            title="Save to Photos"
+            title={t('marketing.saveToPhotos', { defaultValue: 'Save to Photos' })}
             variant="secondary"
             onPress={() => {
               void handleSave();
@@ -122,8 +133,10 @@ export function MarketingShareStorySheet({ visible, onRequestClose, campaign }) 
         </View>
       }
       stickyFooter
-      subtitle="Share this offer by text, social, or anywhere."
-      title="Share"
+      subtitle={t('marketing.shareSubtitle', {
+        defaultValue: 'Share this offer by text, social, or anywhere.',
+      })}
+      title={t('common.share')}
       visible={show}
       onRequestClose={busy ? () => {} : onRequestClose}
     >

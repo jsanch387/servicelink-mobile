@@ -1,5 +1,7 @@
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { SkeletonBox, SurfaceCard } from '../../../components/ui';
+import { getAssistantCopy } from '../constants/assistantCopy';
 
 const CARD_PADDING = 16;
 const ICON_WELL = 36;
@@ -28,8 +30,10 @@ function AssistantCardSkeleton() {
 
 /** Placeholder for the intro line and the two summary cards. */
 export function AssistantScreenSkeleton() {
+  useTranslation();
+  const copy = getAssistantCopy();
   return (
-    <View accessibilityLabel="Loading assistant" accessibilityRole="progressbar">
+    <View accessibilityLabel={copy.loadingAssistant} accessibilityRole="progressbar">
       <View style={styles.intro}>
         <SkeletonBox borderRadius={6} height={22} pulse width={22} />
         <View style={styles.introLine}>

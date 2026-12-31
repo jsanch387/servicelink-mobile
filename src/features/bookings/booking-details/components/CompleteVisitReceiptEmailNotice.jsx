@@ -1,13 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, Button } from '../../../../components/ui';
 import { useTheme } from '../../../../theme';
-import {
-  COMPLETE_VISIT_RECEIPT_CONTACT_ADD_LINK,
-  COMPLETE_VISIT_RECEIPT_CONTACT_CTA_DETAIL,
-  COMPLETE_VISIT_RECEIPT_CONTACT_NEEDED,
-} from '../constants/completeVisitReceiptEmailCopy';
+import { getCompleteVisitReceiptContactCopy } from '../constants/completeVisitReceiptEmailCopy';
 
 /**
  * Tap to Pay receipt contact prompt — sits below the Payment card when neither
@@ -16,6 +13,8 @@ import {
  * @param {{ onPressAddContact: () => void }} props
  */
 export function CompleteVisitReceiptEmailNotice({ onPressAddContact }) {
+  useTranslation();
+  const copy = getCompleteVisitReceiptContactCopy();
   const { colors, isDark } = useTheme();
 
   const styles = useMemo(
@@ -73,16 +72,11 @@ export function CompleteVisitReceiptEmailNotice({ onPressAddContact }) {
           <Ionicons color={colors.textMuted} name="person-outline" size={16} />
         </View>
         <View style={styles.textWrap}>
-          <AppText style={styles.title}>{COMPLETE_VISIT_RECEIPT_CONTACT_NEEDED}</AppText>
-          <AppText style={styles.detail}>{COMPLETE_VISIT_RECEIPT_CONTACT_CTA_DETAIL}</AppText>
+          <AppText style={styles.title}>{copy.needed}</AppText>
+          <AppText style={styles.detail}>{copy.ctaDetail}</AppText>
         </View>
       </View>
-      <Button
-        fullWidth
-        title={COMPLETE_VISIT_RECEIPT_CONTACT_ADD_LINK}
-        variant="secondary"
-        onPress={onPressAddContact}
-      />
+      <Button fullWidth title={copy.addLink} variant="secondary" onPress={onPressAddContact} />
     </View>
   );
 }

@@ -6,6 +6,7 @@ import {
 } from '../utils/logTapToPayDebug';
 import { createTapToPayStagedError } from '../utils/createTapToPayStagedError';
 import { mapTapToPayTerminalErrorMessage } from './tapToPayTerminalConnect';
+import { i18n } from '../../../i18n';
 
 /** @typedef {import('@stripe/stripe-terminal-react-native').PaymentIntent.Type} StripePaymentIntent */
 
@@ -51,7 +52,7 @@ export async function runTapToPayTerminalPayment({
       'collect',
       mapTapToPayTerminalErrorMessage(
         collectError?.code,
-        collectError?.message || 'Payment failed. Try again or mark as paid.',
+        collectError?.message || i18n.t('errors.paymentFailedRetry'),
       ),
       collectError?.code,
     );
@@ -81,7 +82,7 @@ export async function runTapToPayTerminalPayment({
       'confirm',
       mapTapToPayTerminalErrorMessage(
         confirmError?.code,
-        confirmError?.message || 'Payment failed. Try again or mark as paid.',
+        confirmError?.message || i18n.t('errors.paymentFailedRetry'),
       ),
       confirmError?.code,
     );

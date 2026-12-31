@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { i18n } from '../../../../i18n';
 import { useToast } from '../../../../components/ui';
 import { posthog } from '../../../../lib/posthog';
 import { posthogLog } from '../../../../lib/posthogLogs';
@@ -213,8 +214,8 @@ export function useCreateAppointmentController({
   const customPriceError =
     customPriceRaw.length > 0 && parsedCustomPriceCents == null
       ? isMembershipVisit
-        ? 'Enter a valid price (0 or more).'
-        : 'Price must be greater than $0.'
+        ? i18n.t('bookings.create.enterValidPrice')
+        : i18n.t('bookings.create.priceMustBePositive')
       : undefined;
   const customDurationMinutes = serviceDurationHHmmToMinutes(customDurationHhMm);
   const customJobComplete = Boolean(
@@ -231,7 +232,7 @@ export function useCreateAppointmentController({
   const parsedCatalogPriceCents = parseRequiredCustomJobPriceCents(catalogPriceRaw);
   const catalogPriceError =
     !isCustomJob && catalogPriceRaw.length > 0 && parsedCatalogPriceCents == null
-      ? 'Price must be greater than $0.'
+      ? i18n.t('bookings.create.priceMustBePositive')
       : undefined;
 
   const enabledServices = useMemo(
@@ -714,14 +715,14 @@ export function useCreateAppointmentController({
     mutationFn: async () => {
       const token = String(accessToken ?? '').trim();
       if (!token) {
-        throw new Error('Not signed in');
+        throw new Error(i18n.t('common.notSignedIn'));
       }
       const allJobs =
         selectedServiceId || isCustomJob
           ? [...committedJobs, buildCurrentJobSnapshot()]
           : [...committedJobs];
       if (!allJobs.length) {
-        throw new Error('Add at least one job before confirming.');
+        throw new Error(i18n.t('bookings.create.addAtLeastOneJob'));
       }
 
       const body = buildOwnerManualPublicBookingBody({
@@ -974,7 +975,7 @@ export function useCreateAppointmentController({
     if (!fromReview && !fromVehicle) return;
     if (!canContinue) return;
     if (visitJobs.length >= CREATE_APPOINTMENT_MAX_JOBS) {
-      toast.info(`You can add up to ${CREATE_APPOINTMENT_MAX_JOBS} jobs on one visit.`);
+      toast.info(i18n.t('bookings.create.maxJobs', { count: CREATE_APPOINTMENT_MAX_JOBS }));
       return;
     }
 
@@ -1007,7 +1008,7 @@ export function useCreateAppointmentController({
       const id = String(localId ?? '');
       if (!id) return;
       if (visitJobs.length <= 1) {
-        toast.info('Keep at least one job on this visit.');
+        toast.info(i18n.t('bookings.create.keepAtLeastOneJob'));
         return;
       }
 
@@ -1086,9 +1087,7 @@ export function useCreateAppointmentController({
         freshSchedule = await server.refreshSchedulingData();
       } catch {
         setConfirmRequested(false);
-        handleMutationError(
-          new Error('Could not refresh availability. Check your connection and try again.'),
-        );
+        handleMutationError(new Error(i18n.t('bookings.create.couldNotRefreshAvailability')));
         return;
       }
 
@@ -1119,7 +1118,7 @@ export function useCreateAppointmentController({
         setStep(CREATE_APPOINTMENT_STEP.SCHEDULE);
         setConfirmRequested(false);
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-        toast.info('That time is no longer available. Choose another time.');
+        toast.info(i18n.t('bookings.create.timeNoLongerAvailable'));
         return;
       }
 
@@ -1351,11 +1350,11 @@ export function useCreateAppointmentController({
       step,
       backTitle:
         step === CREATE_APPOINTMENT_STEP.SERVICE && servicePickPhase === 'catalog'
-          ? 'Back'
+          ? i18n.t('common.back')
           : step === CREATE_APPOINTMENT_STEP.SERVICE &&
               servicePickPhase === 'chooser' &&
               jobIndex > 0
-            ? 'Cancel job'
+            ? i18n.t('bookings.create.cancelJob')
             : undefined,
       onBack: handleBack,
       onContinue: handleContinue,

@@ -1,5 +1,6 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme';
@@ -57,6 +58,7 @@ export function ToastView({
   onDismiss,
   onPress,
 }) {
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
   const translateY = useRef(new Animated.Value(-24)).current;
@@ -158,7 +160,7 @@ export function ToastView({
         style={[styles.animWrap, { opacity, transform: [{ translateY }] }]}
       >
         <Pressable
-          accessibilityHint="Swipe up to dismiss"
+          accessibilityHint={t('common.swipeToDismiss')}
           accessibilityLiveRegion="polite"
           accessibilityRole="button"
           onPress={handlePress}

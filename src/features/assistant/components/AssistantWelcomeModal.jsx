@@ -1,5 +1,6 @@
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   AccessibilityInfo,
   Animated,
@@ -13,7 +14,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, Button } from '../../../components/ui';
 import { useTheme } from '../../../theme';
-import { ASSISTANT_WELCOME_STEPS, ASSISTANT_WELCOME_TITLE } from '../constants/assistantCopy';
+import { getAssistantCopy, getAssistantStepOf } from '../constants/assistantCopy';
 
 /** Blur only when this binary includes ExpoBlur. A missing view crashes older installs. */
 let welcomeBlurView = null;
@@ -50,12 +51,15 @@ function WelcomeBlur({ isDark }) {
  */
 export function AssistantWelcomeModal({ visible = false, onDismiss }) {
   const { colors, isDark } = useTheme();
+  useTranslation();
+  const copy = getAssistantCopy();
+  const steps = copy.welcomeSteps;
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState(0);
   const wiggle = useRef(new Animated.Value(0)).current;
   const dismiss = onDismiss ?? (() => {});
-  const current = ASSISTANT_WELCOME_STEPS[step] ?? ASSISTANT_WELCOME_STEPS[0];
-  const isLast = step === ASSISTANT_WELCOME_STEPS.length - 1;
+  const current = steps[step] ?? steps[0];
+  const isLast = step === steps.length - 1;
 
   useEffect(() => {
     if (!visible) setStep(0);
@@ -274,13 +278,9 @@ export function AssistantWelcomeModal({ visible = false, onDismiss }) {
         <View style={styles.dim} />
       </View>
       <Modal animationType="fade" statusBarTranslucent transparent visible onRequestClose={dismiss}>
-        <View
-          accessibilityLabel={ASSISTANT_WELCOME_TITLE}
-          accessibilityViewIsModal
-          style={styles.stage}
-        >
+        <View accessibilityLabel={copy.welcomeTitle} accessibilityViewIsModal style={styles.stage}>
           <Pressable
-            accessibilityLabel="Dismiss"
+            accessibilityLabel={copy.dismiss}
             accessibilityRole="button"
             style={styles.blur}
             onPress={dismiss}
@@ -288,12 +288,12 @@ export function AssistantWelcomeModal({ visible = false, onDismiss }) {
           <View style={styles.card}>
             <View style={styles.skipRow}>
               <Pressable
-                accessibilityLabel="Skip"
+                accessibilityLabel={copy.skip}
                 accessibilityRole="button"
                 style={styles.skipHit}
                 onPress={dismiss}
               >
-                <AppText style={styles.skip}>Skip</AppText>
+                <AppText style={styles.skip}>{copy.skip}</AppText>
               </Pressable>
             </View>
 
@@ -322,11 +322,11 @@ export function AssistantWelcomeModal({ visible = false, onDismiss }) {
             ) : null}
 
             <View style={styles.footer}>
-              <View accessibilityLabel="Welcome steps" style={styles.dots}>
-                {ASSISTANT_WELCOME_STEPS.map((item, index) => (
+              <View accessibilityLabel={copy.welcomeStepsA11y} style={styles.dots}>
+                {steps.map((item, index) => (
                   <Pressable
                     key={item.id}
-                    accessibilityLabel={`Step ${index + 1} of ${ASSISTANT_WELCOME_STEPS.length}`}
+                    accessibilityLabel={getAssistantStepOf(index + 1, steps.length)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: index === step }}
                     style={styles.dotHit}
@@ -341,7 +341,7 @@ export function AssistantWelcomeModal({ visible = false, onDismiss }) {
                   <View style={styles.backCol}>
                     <Button
                       labelColor={colors.text}
-                      title="Back"
+                      title={copy.back}
                       variant="ghost"
                       onPress={() => setStep(step - 1)}
                     />
@@ -350,7 +350,7 @@ export function AssistantWelcomeModal({ visible = false, onDismiss }) {
                 <View style={styles.nextCol}>
                   <Button
                     fullWidth
-                    title={isLast ? 'Get started' : 'Next'}
+                    title={isLast ? copy.getStarted : copy.next}
                     variant="primary"
                     onPress={() => {
                       if (isLast) dismiss();

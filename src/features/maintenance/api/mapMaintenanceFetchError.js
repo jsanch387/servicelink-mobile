@@ -1,3 +1,5 @@
+import { i18n } from '../../../i18n';
+
 /**
  * User-facing copy for maintenance Supabase read failures (before generic sanitization).
  *
@@ -19,16 +21,16 @@ export function mapMaintenanceFetchError(error) {
     lower.includes('permission denied') ||
     lower.includes('row-level security')
   ) {
-    return 'We could not load maintenance offers for this account.';
+    return i18n.t('maintenance.couldNotLoadOffersAccount');
   }
 
   if (lower.includes('does not exist') && lower.includes('column')) {
-    return 'Maintenance data is temporarily unavailable. Pull down to refresh.';
+    return i18n.t('maintenance.dataUnavailable');
   }
 
   if (message) {
     return message;
   }
 
-  return 'Could not load maintenance offers.';
+  return i18n.t('maintenance.couldNotLoadOffers');
 }

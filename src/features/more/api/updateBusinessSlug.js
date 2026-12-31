@@ -1,6 +1,7 @@
 import { supabase } from '../../../lib/supabase';
 import { getBookingLinkDisplay } from '../../home/utils/bookingLink';
 import { sanitizeBusinessSlugForSave } from '../utils/businessSlug';
+import { i18n } from '../../../i18n';
 
 /**
  * Ensures no other business row owns this slug (same business may keep its current slug).
@@ -17,10 +18,10 @@ async function assertBusinessSlugAvailable(businessSlug, excludeBusinessId) {
     .maybeSingle();
 
   if (error) {
-    throw new Error(error.message ?? 'Could not verify link availability.');
+    throw new Error(error.message ?? i18n.t('errors.couldNotVerifyLink'));
   }
   if (data?.id) {
-    throw new Error('That link is already taken. Try another.');
+    throw new Error(i18n.t('errors.linkTaken'));
   }
 }
 
@@ -31,7 +32,7 @@ async function assertBusinessSlugAvailable(businessSlug, excludeBusinessId) {
 export async function updateBusinessSlug({ userId, businessId, slugRaw }) {
   const business_slug = sanitizeBusinessSlugForSave(slugRaw);
   if (!business_slug) {
-    throw new Error('Enter a path for your booking link.');
+    throw new Error(i18n.t('errors.enterBookingLinkPath'));
   }
 
   await assertBusinessSlugAvailable(business_slug, businessId);
@@ -48,8 +49,8 @@ export async function updateBusinessSlug({ userId, businessId, slugRaw }) {
   if (error) {
     const code = error.code ?? '';
     if (code === '23505') {
-      throw new Error('That link is already taken. Try another.');
+      throw new Error(i18n.t('errors.linkTaken'));
     }
-    throw new Error(error.message ?? 'Could not update link');
+    throw new Error(error.message ?? i18n.t('errors.couldNotUpdateLink'));
   }
 }

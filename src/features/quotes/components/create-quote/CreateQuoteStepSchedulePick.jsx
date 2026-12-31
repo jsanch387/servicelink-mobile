@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import { AppText, MonthCalendar, TimeSelectField } from '../../../../components/ui';
 import { FONT_FAMILIES, useTheme } from '../../../../theme';
@@ -19,6 +20,7 @@ export function CreateQuoteStepSchedulePick({
   scheduledStartTime12h,
   onScheduledStartTimeChange,
 }) {
+  const { t } = useTranslation();
   const { colors } = useTheme();
   const range = useMemo(() => {
     const now = new Date();
@@ -52,10 +54,10 @@ export function CreateQuoteStepSchedulePick({
         selectedDateKey={scheduledDateYyyyMmDd || null}
         onSelectDateKey={onScheduledDateChange}
       />
-      <AppText style={styles.dateLabel}>{dateLabel || 'Choose a day'}</AppText>
+      <AppText style={styles.dateLabel}>{dateLabel || t('quotes.chooseADay')}</AppText>
       <TimeSelectField
-        placeholder="Select time"
-        title="Start time"
+        placeholder={t('quotes.selectTime')}
+        title={t('quotes.startTime')}
         value={scheduledStartTime12h}
         onValueChange={onScheduledStartTimeChange}
       />

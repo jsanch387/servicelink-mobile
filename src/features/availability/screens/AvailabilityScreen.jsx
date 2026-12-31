@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -31,11 +32,6 @@ const AVAILABILITY_TAB = {
   SETTINGS: 'settings',
 };
 
-const AVAILABILITY_TAB_OPTIONS = [
-  { key: AVAILABILITY_TAB.SCHEDULE, label: 'Your schedule' },
-  { key: AVAILABILITY_TAB.SETTINGS, label: 'Settings' },
-];
-
 function createTimeOffId() {
   if (globalThis.crypto?.randomUUID) {
     return globalThis.crypto.randomUUID();
@@ -53,7 +49,18 @@ function createTimeOffId() {
 }
 
 export function AvailabilityScreen() {
+  const { t } = useTranslation();
   const { colors } = useTheme();
+  const tabOptions = [
+    {
+      key: AVAILABILITY_TAB.SCHEDULE,
+      label: t('availability.yourSchedule', { defaultValue: 'Your schedule' }),
+    },
+    {
+      key: AVAILABILITY_TAB.SETTINGS,
+      label: t('availability.settings', { defaultValue: 'Settings' }),
+    },
+  ];
   const insets = useSafeAreaInsets();
   const availability = useBusinessAvailability();
   const {
@@ -177,7 +184,10 @@ export function AvailabilityScreen() {
     const normalizedTimeOff = normalizeTimeOffBlocksForSave(timeOffBlocks);
     const timeOffValidationError = validateTimeOffBlocks(normalizedTimeOff);
     if (timeOffValidationError) {
-      Alert.alert('Could not save', safeUserFacingMessage(timeOffValidationError));
+      Alert.alert(
+        t('availability.couldNotSave', { defaultValue: 'Could not save' }),
+        safeUserFacingMessage(timeOffValidationError),
+      );
       return;
     }
     await saveAvailability({
@@ -220,11 +230,7 @@ export function AvailabilityScreen() {
   return (
     <View style={styles.root}>
       <View style={styles.tabs}>
-        <SegmentedToggle
-          options={AVAILABILITY_TAB_OPTIONS}
-          selected={activeTab}
-          onSelect={setActiveTab}
-        />
+        <SegmentedToggle options={tabOptions} selected={activeTab} onSelect={setActiveTab} />
       </View>
       <ScrollView
         contentContainerStyle={styles.content}
@@ -243,12 +249,14 @@ export function AvailabilityScreen() {
         ) : null}
         {availability.businessError || availability.availabilityError ? (
           <Button
-            accessibilityHint="Attempts to load availability again"
-            accessibilityLabel="Try again"
+            accessibilityHint={t('availability.tryAgainHint', {
+              defaultValue: 'Attempts to load availability again',
+            })}
+            accessibilityLabel={t('common.tryAgain')}
             fullWidth
             loading={Boolean(availabilityIsFetching && !availabilityIsLoading)}
             style={{ marginBottom: 14 }}
-            title="Try again"
+            title={t('common.tryAgain')}
             variant="secondary"
             onPress={() => void refetchAvailability()}
           />
@@ -312,7 +320,11 @@ export function AvailabilityScreen() {
           disabled={!hasChanges || isSaving || availability.isLoading}
           fullWidth
           loading={isSaving}
-          title={isSaving ? 'Saving…' : 'Save changes'}
+          title={
+            isSaving
+              ? t('availability.saving', { defaultValue: 'Saving…' })
+              : t('availability.saveChanges', { defaultValue: 'Save changes' })
+          }
           variant="surfaceLight"
           onPress={() => {
             void handleSave();

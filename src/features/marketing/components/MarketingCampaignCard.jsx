@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Platform, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { AppText, SurfaceCard } from '../../../components/ui';
 import { useTheme } from '../../../theme';
@@ -33,6 +34,7 @@ export function MarketingCampaignCard({
   onToggleEnabled,
   actionsDisabled = false,
 }) {
+  const { t } = useTranslation();
   const { colors, isDark } = useTheme();
   const isPromo = campaign.kind === MARKETING_CAMPAIGN_KIND.PROMO_CODE;
   const title = isPromo ? campaign.code : campaign.name;
@@ -52,13 +54,15 @@ export function MarketingCampaignCard({
           flexDirection: 'row',
           gap: 10,
         },
+        titleCol: {
+          flex: 1,
+          minWidth: 0,
+        },
         title: {
           color: colors.text,
-          flex: 1,
           fontSize: isPromo ? 17 : 16,
           fontWeight: '800',
           letterSpacing: isPromo ? 1.2 : -0.2,
-          minWidth: 0,
         },
         titlePromo: {
           fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
@@ -103,9 +107,12 @@ export function MarketingCampaignCard({
         infoIcon: {
           width: 18,
         },
+        infoLabelCol: {
+          flex: 1,
+          minWidth: 0,
+        },
         infoLabel: {
           color: colors.textMuted,
-          flex: 1,
           fontSize: 13,
           fontWeight: '500',
         },
@@ -153,9 +160,11 @@ export function MarketingCampaignCard({
   return (
     <SurfaceCard padding="md" style={styles.card}>
       <View style={styles.headerRow}>
-        <AppText numberOfLines={2} style={[styles.title, isPromo && styles.titlePromo]}>
-          {title}
-        </AppText>
+        <View style={styles.titleCol}>
+          <AppText numberOfLines={2} style={[styles.title, isPromo && styles.titlePromo]}>
+            {title}
+          </AppText>
+        </View>
         <View style={styles.pill}>
           <AppText style={styles.pillText}>{marketingStatusLabel(status)}</AppText>
         </View>
@@ -169,7 +178,11 @@ export function MarketingCampaignCard({
             size={16}
             style={styles.infoIcon}
           />
-          <AppText style={styles.infoLabel}>Discount</AppText>
+          <View style={styles.infoLabelCol}>
+            <AppText style={styles.infoLabel}>
+              {t('marketing.discount', { defaultValue: 'Discount' })}
+            </AppText>
+          </View>
           <AppText style={styles.infoValue}>{discountLabel}</AppText>
         </View>
         <View style={styles.infoRow}>
@@ -179,7 +192,11 @@ export function MarketingCampaignCard({
             size={16}
             style={styles.infoIcon}
           />
-          <AppText style={styles.infoLabel}>Dates</AppText>
+          <View style={styles.infoLabelCol}>
+            <AppText style={styles.infoLabel}>
+              {t('marketing.dates', { defaultValue: 'Dates' })}
+            </AppText>
+          </View>
           <AppText numberOfLines={2} style={styles.infoValue}>
             {dateRange}
           </AppText>
@@ -192,7 +209,11 @@ export function MarketingCampaignCard({
               size={16}
               style={styles.infoIcon}
             />
-            <AppText style={styles.infoLabel}>Uses</AppText>
+            <View style={styles.infoLabelCol}>
+              <AppText style={styles.infoLabel}>
+                {t('marketing.uses', { defaultValue: 'Uses' })}
+              </AppText>
+            </View>
             <AppText style={styles.infoValue}>{campaign.currentUseCount ?? 0}</AppText>
           </View>
         ) : null}
@@ -203,7 +224,7 @@ export function MarketingCampaignCard({
       <View style={styles.bottomRow}>
         <View style={styles.actionGroup}>
           <Pressable
-            accessibilityLabel="Edit"
+            accessibilityLabel={t('common.edit')}
             accessibilityRole="button"
             disabled={actionsDisabled}
             hitSlop={4}
@@ -213,7 +234,7 @@ export function MarketingCampaignCard({
             <Ionicons color={EDIT_ACCENT} name="create-outline" size={20} />
           </Pressable>
           <Pressable
-            accessibilityLabel="Delete"
+            accessibilityLabel={t('common.delete')}
             accessibilityRole="button"
             disabled={actionsDisabled}
             hitSlop={4}
@@ -224,7 +245,7 @@ export function MarketingCampaignCard({
           </Pressable>
           {onShare ? (
             <Pressable
-              accessibilityLabel="Share"
+              accessibilityLabel={t('common.share')}
               accessibilityRole="button"
               hitSlop={4}
               style={styles.actionButton}
@@ -236,7 +257,11 @@ export function MarketingCampaignCard({
         </View>
         <View style={styles.toggleWrap}>
           <Switch
-            accessibilityLabel={enabled ? 'Turn off' : 'Turn on'}
+            accessibilityLabel={
+              enabled
+                ? t('marketing.turnOff', { defaultValue: 'Turn off' })
+                : t('marketing.turnOn', { defaultValue: 'Turn on' })
+            }
             disabled={actionsDisabled}
             onValueChange={onToggleEnabled}
             thumbColor={enabled ? '#f8fafc' : '#f4f4f5'}
