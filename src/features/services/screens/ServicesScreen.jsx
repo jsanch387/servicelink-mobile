@@ -583,15 +583,16 @@ export function ServicesScreen() {
         defaultValue: 'This service will be deleted. This cannot be undone.',
       }),
       [
-      { style: 'cancel', text: t('common.cancel') },
-      {
-        style: 'destructive',
-        text: t('common.delete'),
-        onPress: () => {
-          void handleDeleteService(item);
+        { style: 'cancel', text: t('common.cancel') },
+        {
+          style: 'destructive',
+          text: t('common.delete'),
+          onPress: () => {
+            void handleDeleteService(item);
+          },
         },
-      },
-    ]);
+      ],
+    );
   }
 
   async function handleDeleteService(item) {

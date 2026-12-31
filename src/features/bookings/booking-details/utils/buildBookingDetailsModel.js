@@ -80,7 +80,7 @@ function formatDuration(minutesValue) {
   });
 }
 
-function formatMoneyOrFallback(amount, fallback = i18n.t('bookings.notSet')) {
+function formatMoneyOrFallback(amount, fallback = i18n.t('bookings.edit.notSet')) {
   if (!Number.isFinite(amount)) {
     return fallback;
   }

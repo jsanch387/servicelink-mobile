@@ -17,10 +17,8 @@ export function ServiceCatalogMetaRow({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const resolvedReorderLabel =
-    reorderLabel ?? t('services.reorder', { defaultValue: 'Reorder' });
-  const resolvedReorderA11y =
-    reorderAccessibilityLabel ?? t('services.reorderServices');
+  const resolvedReorderLabel = reorderLabel ?? t('services.reorder', { defaultValue: 'Reorder' });
+  const resolvedReorderA11y = reorderAccessibilityLabel ?? t('services.reorderServices');
 
   if (!countLabel && !showReorder) return null;
 

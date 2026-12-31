@@ -92,7 +92,9 @@ export function ServiceEntityCard({
             <Animated.View style={{ opacity: dragPulse }}>
               <Ionicons color="#22c55e" name="reorder-three-outline" size={18} />
             </Animated.View>
-            <AppText style={styles.dragLabel}>{t('services.hold', { defaultValue: 'Hold' })}</AppText>
+            <AppText style={styles.dragLabel}>
+              {t('services.hold', { defaultValue: 'Hold' })}
+            </AppText>
           </View>
         </View>
       ) : null}

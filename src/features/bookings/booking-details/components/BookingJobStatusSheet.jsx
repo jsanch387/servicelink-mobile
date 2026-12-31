@@ -816,6 +816,7 @@ export function BookingJobStatusSheet({
       <View style={styles.confirmStage}>
         <SuccessConfirmation
           body={confirmCopy.successBody}
+          iconAccessibilityLabel={t('common.success')}
           replayKey={successReplayKey}
           title={confirmCopy.successTitle}
         />

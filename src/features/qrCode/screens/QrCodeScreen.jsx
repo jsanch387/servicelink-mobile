@@ -128,7 +128,9 @@ export function QrCodeScreen() {
     } catch (err) {
       Alert.alert(
         t('qrCode.couldNotShare'),
-        err instanceof Error ? err.message : t('qrCode.somethingWentWrong', 'Something went wrong.'),
+        err instanceof Error
+          ? err.message
+          : t('qrCode.somethingWentWrong', 'Something went wrong.'),
       );
     } finally {
       setBusy(null);
@@ -146,7 +148,9 @@ export function QrCodeScreen() {
     } catch (err) {
       Alert.alert(
         t('qrCode.couldNotSave'),
-        err instanceof Error ? err.message : t('qrCode.somethingWentWrong', 'Something went wrong.'),
+        err instanceof Error
+          ? err.message
+          : t('qrCode.somethingWentWrong', 'Something went wrong.'),
       );
     } finally {
       setBusy(null);

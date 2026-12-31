@@ -75,7 +75,9 @@ export function CatalogEntityCard({
             <Animated.View style={{ opacity: dragPulse }}>
               <Ionicons color="#22c55e" name="reorder-three-outline" size={18} />
             </Animated.View>
-            <AppText style={styles.dragLabel}>{t('services.hold', { defaultValue: 'Hold' })}</AppText>
+            <AppText style={styles.dragLabel}>
+              {t('services.hold', { defaultValue: 'Hold' })}
+            </AppText>
           </View>
         </View>
       ) : null}
@@ -110,7 +112,9 @@ export function CatalogEntityCard({
             >
               <View style={styles.actionFace}>
                 <Ionicons color={EDIT_ACCENT} name="create-outline" size={16} />
-                <AppText style={[styles.actionText, { color: EDIT_ACCENT }]}>{t('common.edit')}</AppText>
+                <AppText style={[styles.actionText, { color: EDIT_ACCENT }]}>
+                  {t('common.edit')}
+                </AppText>
               </View>
             </Pressable>
             <Pressable

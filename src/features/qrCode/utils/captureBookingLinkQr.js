@@ -53,10 +53,7 @@ export async function saveBookingLinkQrToLibrary(uri) {
   const permission = await MediaLibrary.requestPermissionsAsync(true);
   if (!permission.granted) {
     throw new Error(
-      i18n.t(
-        'qrCode.photoLibraryNeeded',
-        'Photo library access is needed to save the QR code.',
-      ),
+      i18n.t('qrCode.photoLibraryNeeded', 'Photo library access is needed to save the QR code.'),
     );
   }
   return (await MediaLibrary.createAssetAsync(uri)).id;

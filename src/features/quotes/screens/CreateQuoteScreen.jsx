@@ -73,7 +73,7 @@ import {
  * Cold start from Home omits params.
  */
 export function CreateQuoteScreen() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
@@ -349,6 +349,7 @@ export function CreateQuoteScreen() {
   const visibleStepIndex = getCreateQuoteWizardStepIndex(stepIndex, skipArgs);
 
   const stepDef = useMemo(() => {
+    void i18n.language;
     const steps = getCreateQuoteWizardSteps();
     const base = steps[stepIndex] ?? steps[0];
     if (stepIndex === CREATE_QUOTE_STEP.SERVICE && servicePickPhase === 'catalog') {
@@ -359,7 +360,7 @@ export function CreateQuoteScreen() {
       return { ...base, ...getCreateQuoteCustomDetailsCopy() };
     }
     return { ...base, ...getCreateQuotePricingDetailsCopy() };
-  }, [isCustomJob, servicePickPhase, stepIndex, t]);
+  }, [i18n.language, isCustomJob, servicePickPhase, stepIndex]);
 
   const formSnapshot = useMemo(
     () => ({

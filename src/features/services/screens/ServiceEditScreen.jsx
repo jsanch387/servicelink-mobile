@@ -520,9 +520,7 @@ export function ServiceEditScreen({ route }) {
       setAddonSheetOpen(false);
       setEditingAddonId(null);
     } catch (err) {
-      setAddonSheetError(
-        safeUserFacingMessage(err, { fallback: t('services.couldNotSaveAddon') }),
-      );
+      setAddonSheetError(safeUserFacingMessage(err, { fallback: t('services.couldNotSaveAddon') }));
     }
   }
 
@@ -877,7 +875,9 @@ export function ServiceEditScreen({ route }) {
               fullWidth
               loading={isSaving}
               title={
-                saveFeedback === SAVE_FEEDBACK_SAVED ? t('services.saved') : t('services.saveChanges')
+                saveFeedback === SAVE_FEEDBACK_SAVED
+                  ? t('services.saved')
+                  : t('services.saveChanges')
               }
               onPress={handleSaveChanges}
               variant="surfaceLight"

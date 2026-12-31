@@ -46,9 +46,7 @@ export function useMutateServiceAddon({ businessId, userId, serviceId: _serviceI
         return { addon: mapServiceAddonRowToEditorOption(data) };
       }
       if (!addonId)
-        throw new Error(
-          i18n.t('services.missingAddonId', { defaultValue: 'Missing add-on id' }),
-        );
+        throw new Error(i18n.t('services.missingAddonId', { defaultValue: 'Missing add-on id' }));
       const { data, error } = await updateServiceAddon({
         businessId,
         addonId,

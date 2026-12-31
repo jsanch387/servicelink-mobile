@@ -14,13 +14,7 @@ import { useTheme } from '../../../../theme';
  *   hint?: string | null;
  * }} props
  */
-export function ServiceCategoryPickerField({
-  options,
-  value,
-  onValueChange,
-  label,
-  hint = null,
-}) {
+export function ServiceCategoryPickerField({ options, value, onValueChange, label, hint = null }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const resolvedLabel = label === null ? undefined : (label ?? t('services.category'));

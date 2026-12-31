@@ -12,6 +12,4 @@ export function getOwnerPaymentFailedNoticeCopy() {
 
 export const OWNER_PAYMENT_FAILED_NOTICE_TITLE = i18n.t('ownerSubscription.paymentFailedTitle');
 export const OWNER_PAYMENT_FAILED_NOTICE_BODY = i18n.t('ownerSubscription.paymentFailedBody');
-export const OWNER_PAYMENT_FAILED_NOTICE_DISMISS_LABEL = i18n.t(
-  'ownerSubscription.dismissNotice',
-);
+export const OWNER_PAYMENT_FAILED_NOTICE_DISMISS_LABEL = i18n.t('ownerSubscription.dismissNotice');

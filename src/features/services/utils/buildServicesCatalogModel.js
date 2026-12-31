@@ -1,9 +1,6 @@
 import { minutesToServiceDurationHHmm } from '../../../components/ui/durationTime';
 import { i18n } from '../../../i18n';
-import {
-  formatCatalogAddonDuration,
-  formatCatalogServiceDuration,
-} from './formatCatalogDuration';
+import { formatCatalogAddonDuration, formatCatalogServiceDuration } from './formatCatalogDuration';
 import { formatAddonCount } from './serviceCountCopy';
 
 function numberOrNull(value) {
