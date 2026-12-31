@@ -1,4 +1,5 @@
 import { useBottomTabBarHeight } from '@react-navigation/bottom-tabs';
+import { useFocusEffect, useNavigation, useRoute } from '@react-navigation/native';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -32,10 +33,12 @@ import {
   REVIEWS_FILTER_NEEDS_REPLY,
   getReviewsFilterOptions,
 } from '../constants';
+import { REVIEWS_ROUTE_PARAMS } from '../constants/reviewsRouteParams';
 import { REVIEWS_SCREEN_TAB } from '../constants/reviewsScreenTabs';
 import { useReviewsInbox } from '../hooks/useReviewsInbox';
 import { useSubmitReviewReply } from '../hooks/useSubmitReviewReply';
 import { filterReviews } from '../utils/filterReviews';
+import { resolveReviewsScreenTabParam } from '../utils/resolveReviewsScreenTabParam';
 
 const KEYBOARD_SCROLL_INSET = 24;
 const IOS_KEYBOARD_VERTICAL_OFFSET = 88;
@@ -43,6 +46,8 @@ const IOS_KEYBOARD_VERTICAL_OFFSET = 88;
 export function ReviewsScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const navigation = useNavigation();
+  const route = useRoute();
   const tabBarHeight = useBottomTabBarHeight();
   const inbox = useReviewsInbox();
   const submitReply = useSubmitReviewReply();
@@ -127,6 +132,20 @@ export function ReviewsScreen() {
   const handleComposerClose = useCallback(() => {
     composingReviewIdRef.current = null;
   }, []);
+
+  /** Feature announcements — open the Settings tab when a push deep-links here. */
+  useFocusEffect(
+    useCallback(() => {
+      const nextTab = resolveReviewsScreenTabParam(route.params);
+      if (!nextTab) {
+        return;
+      }
+      setScreenTab(nextTab);
+      navigation.setParams({
+        [REVIEWS_ROUTE_PARAMS.SCREEN_TAB]: undefined,
+      });
+    }, [navigation, route.params]),
+  );
 
   const handleReplySubmit = useCallback(
     async (reviewId, replyText) => {

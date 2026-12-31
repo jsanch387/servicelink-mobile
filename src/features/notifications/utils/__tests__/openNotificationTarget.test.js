@@ -5,6 +5,7 @@ import {
   BOOKING_LINK_ROUTE_PARAMS,
 } from '../../../bookingLink/constants/bookingLinkRouteParams';
 import { BOOKING_LINK_EDIT_TAB_DETAILS } from '../../../bookingLink/edit/constants/bookingLinkEditTabs';
+import { REVIEWS_ANNOUNCEMENT_SETTINGS_PARAMS } from '../../../reviews/constants/reviewsRouteParams';
 import { openNotificationTarget } from '../openNotificationTarget';
 
 function nav() {
@@ -161,6 +162,43 @@ describe('openNotificationTarget', () => {
       params: {
         state: {
           routes: [{ name: ROUTES.MORE_HOME }, { name: ROUTES.REVIEWS }],
+          index: 1,
+        },
+      },
+    });
+  });
+
+  it('navigates to reviews settings for review_settings screen slug', () => {
+    const navigation = nav();
+    openNotificationTarget(navigation, {
+      referenceType: 'screen',
+      referenceId: 'review_settings',
+    });
+    expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.MAIN_APP, {
+      screen: ROUTES.MORE,
+      params: {
+        state: {
+          routes: [
+            { name: ROUTES.MORE_HOME },
+            { name: ROUTES.REVIEWS, params: REVIEWS_ANNOUNCEMENT_SETTINGS_PARAMS },
+          ],
+          index: 1,
+        },
+      },
+    });
+  });
+
+  it('navigates to notification settings for notification_settings screen slug', () => {
+    const navigation = nav();
+    openNotificationTarget(navigation, {
+      referenceType: 'screen',
+      referenceId: 'notification_settings',
+    });
+    expect(navigation.navigate).toHaveBeenCalledWith(ROUTES.MAIN_APP, {
+      screen: ROUTES.MORE,
+      params: {
+        state: {
+          routes: [{ name: ROUTES.MORE_HOME }, { name: ROUTES.NOTIFICATIONS }],
           index: 1,
         },
       },

@@ -5,6 +5,7 @@ import {
   BOOKING_LINK_ROUTE_PARAMS,
 } from '../../../bookingLink/constants/bookingLinkRouteParams';
 import { BOOKING_LINK_EDIT_TAB_DETAILS } from '../../../bookingLink/edit/constants/bookingLinkEditTabs';
+import { REVIEWS_ANNOUNCEMENT_SETTINGS_PARAMS } from '../../../reviews/constants/reviewsRouteParams';
 import { resolvePushDestination } from '../resolvePushDestination';
 
 describe('resolvePushDestination', () => {
@@ -86,6 +87,41 @@ describe('resolvePushDestination', () => {
       kind: 'main_app_tab',
       tab: ROUTES.MORE,
       stackScreen: ROUTES.QR_CODE,
+    });
+  });
+
+  it('opens reviews settings for review_settings slug and path aliases', () => {
+    const expected = {
+      kind: 'main_app_tab',
+      tab: ROUTES.MORE,
+      stackScreen: ROUTES.REVIEWS,
+      stackParams: REVIEWS_ANNOUNCEMENT_SETTINGS_PARAMS,
+    };
+    expect(
+      resolvePushDestination({ referenceType: 'screen', referenceId: 'review_settings' }),
+    ).toEqual(expected);
+    expect(
+      resolvePushDestination({ referenceType: 'screen', referenceId: 'reviews_settings' }),
+    ).toEqual(expected);
+    expect(
+      resolvePushDestination({ referenceType: 'screen', referenceId: '/reviews/settings' }),
+    ).toEqual(expected);
+    expect(
+      resolvePushDestination({
+        referenceType: 'announcement',
+        referenceId: 'review_settings',
+      }),
+    ).toEqual(expected);
+    expect(resolvePushDestination({ referenceType: 'review_settings', referenceId: '' })).toEqual(
+      expected,
+    );
+  });
+
+  it('opens the reviews list for the reviews slug', () => {
+    expect(resolvePushDestination({ referenceType: 'screen', referenceId: 'reviews' })).toEqual({
+      kind: 'main_app_tab',
+      tab: ROUTES.MORE,
+      stackScreen: ROUTES.REVIEWS,
     });
   });
 

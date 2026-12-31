@@ -139,6 +139,8 @@ export const PATHS = {
   QUOTES: '/quotes',
   QUOTE_DETAIL: '/quotes/detail',
   REVIEWS: '/reviews',
+  /** Reviews screen Settings tab. */
+  REVIEWS_SETTINGS: '/reviews/settings',
   ASSISTANT: '/assistant',
   ASSISTANT_ACTION: '/assistant/action',
   ASSISTANT_CHAT: '/assistant/chat',

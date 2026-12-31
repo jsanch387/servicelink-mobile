@@ -109,7 +109,9 @@ Implemented in **`openNotificationTarget`** (shared by inbox and push):
 - **`reference_type`** is **`review`** (or contains `review`) → **More** stack → **Reviews** list (`reference_id` ignored for navigation).
 - **`reference_type`** is **`subscriber`** or **`membership`** (alias) → **More** stack → **Subscriber detail** (`subscriptionId` = `customer_memberships.id`). Missing id → **Subscriptions** hub.
 - **`payment`**, **`payout`**, or **`deposit`** → **More** → **Payments** (`MORE_PAYMENTS`).
-- **`screen`** or **`announcement`** → `reference_id` is a screen slug or path (no entity id). Slugs are listed in `resolvePushDestination.js`. Examples: `team`, `expenses`, `help`, `support`, `legal`, `inbox`, `create_appointment`. Detail screens that need an id (a teammate, a booking, a quote) stay on their entity `reference_type`.
+- **`screen`** or **`announcement`** → `reference_id` is a screen slug or path (no entity id). Slugs are listed in `resolvePushDestination.js`. Examples: `team`, `expenses`, `help`, `support`, `legal`, `inbox`, `create_appointment`, `review_settings`, `notification_settings`. Detail screens that need an id (a teammate, a booking, a quote) stay on their entity `reference_type`.
+- **`review_settings`** or **`reviews_settings`** → **More** → **Reviews** with the **Settings** tab selected. Path alias: `/reviews/settings`.
+- **`notification_settings`** or **`notifications`** → **More** → **Notification settings**. Path alias: `/more/notifications`.
 - Otherwise → **Home** fallback.
 
 Push payloads may use **snake_case** or **camelCase** keys; **`navigateFromPushPayload`** normalizes both.
@@ -153,6 +155,32 @@ On the **same code path** where you insert (or have already committed) a **`noti
 ```
 
 **Contract with mobile:** `data.reference_type` and `data.reference_id` must match the semantics of the **`notifications`** row for that event (same values you store in `reference_type` / `reference_id`). The app does **not** require a separate `type` inside `data` for routing; routing is driven by **`reference_*`**.
+
+Broadcast examples that open settings screens:
+
+```json
+{
+  "to": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+  "title": "Review settings",
+  "body": "Choose where review requests send customers.",
+  "data": {
+    "reference_type": "screen",
+    "reference_id": "review_settings"
+  }
+}
+```
+
+```json
+{
+  "to": "ExponentPushToken[xxxxxxxxxxxxxxxxxxxxxx]",
+  "title": "Notification settings",
+  "body": "Turn on alerts so you never miss a booking.",
+  "data": {
+    "reference_type": "screen",
+    "reference_id": "notification_settings"
+  }
+}
+```
 
 ### Idempotency
 
